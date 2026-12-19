@@ -44,7 +44,7 @@ fn play_and_continue_recheck_the_import_and_continue_selects_the_newest_save() {
     let root = fixture.copy();
     fixture.select(&root);
     assert_eq!(start(false)["data"], json!(["--play", "--menu", "--no-mod-layers", "--android-player-start"]));
-    assert_eq!(start(true)["error"], "No NVForever save is available to continue.");
+    assert_eq!(start(true)["error"], "No F3Forever save is available to continue.");
     let saves = EngineHome::new(fixture.home()).saves();
     fs::create_dir_all(&saves).unwrap();
     for (name, time) in [("Earlier", 2), ("Latest", 8)] {

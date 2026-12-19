@@ -428,7 +428,7 @@ impl App {
     /// A failed INI write gives the folder its old name back.
     fn save_draft(&mut self, anyway: bool) -> bool {
         let Some(dir) = self.themes_dir() else {
-            self.editor_said("There is no NVForever folder to save the theme in.", true);
+            self.editor_said("There is no F3Forever folder to save the theme in.", true);
             return false;
         };
         let game = self.game();

@@ -99,11 +99,11 @@ final class MobileLauncher {
         ImageView icon = new ImageView(activity);
         icon.setImageResource(R.mipmap.ic_launcher);
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        icon.setContentDescription("NVForever");
+        icon.setContentDescription("F3Forever");
         LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(36), dp(36));
         iconLp.rightMargin = dp(10);
         header.addView(icon, iconLp);
-        TextView title = label("NVForever", 22, gold); title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        TextView title = label("F3Forever", 22, gold); title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         title.setSingleLine(true); title.setEllipsize(TextUtils.TruncateAt.END);
         header.addView(title, new LinearLayout.LayoutParams(0, dp(44), 1)); title.setGravity(Gravity.CENTER_VERTICAL);
         countdownBadge = column();
@@ -347,7 +347,7 @@ final class MobileLauncher {
     }
 
     private void homePage() throws JSONException {
-        LinearLayout about = card("NVForever for Android");
+        LinearLayout about = card("F3Forever for Android");
         add(about, label("Experimental build (" + activity.installedVersion() + ") · play with touch, a controller, or a keyboard and mouse.", 15, weak));
         if (state.isNull("folder")) add(about, tap("Set up a game folder", true, true, () -> showGameFolder("Import a complete game folder to enable Play.")));
         add(about, tap(updateChecking ? "Checking for updates…" : "Check for updates", false, !updateChecking && !updateDownloading, () -> checkForUpdates(true)));
@@ -435,7 +435,7 @@ final class MobileLauncher {
                             confirmAndDownloadUpdate(result);
                         }
                     } else {
-                        if (userInitiated) message("NVForever is up to date (" + current + ").");
+                        if (userInitiated) message("F3Forever is up to date (" + current + ").");
                         if (page == Page.HOME) render();
                     }
                 });
@@ -460,12 +460,12 @@ final class MobileLauncher {
         if (asset != null) {
             long size = asset.optLong("size", 0);
             String sizeText = size > 0 ? " (" + UpdatePolicy.formatBytes(size) + ")" : "";
-            dialog.setMessage("NVForever v" + nextVersion + " is available" + sizeText
+            dialog.setMessage("F3Forever v" + nextVersion + " is available" + sizeText
                 + ". Would you like to download and install the update now?")
                 .setPositiveButton("Update", (d, which) -> downloadAndInstallUpdate(info))
                 .setNegativeButton("Later", null);
         } else {
-            dialog.setMessage("NVForever v" + nextVersion + " is available on GitHub, but no ARM64 APK asset is attached yet.")
+            dialog.setMessage("F3Forever v" + nextVersion + " is available on GitHub, but no ARM64 APK asset is attached yet.")
                 .setNegativeButton("Later", null);
             if (!releaseUrl.isEmpty()) dialog.setPositiveButton("Open release page", (d, which) -> openLink(releaseUrl));
         }

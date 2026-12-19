@@ -201,7 +201,7 @@ pub fn stale_staging(cache: &Path, current: &str) -> Vec<PathBuf> {
 /// user folder ([`guard_write`]).
 pub fn check_install(dir: &Path, game: Option<&GameInstall>) -> Result<(), String> {
     if game.is_some_and(|g| g.contains(dir)) {
-        return Err("NVForever is unpacked inside the game folder, which it never writes to: move it to a folder of its own to update it.".into());
+        return Err("F3Forever is unpacked inside the game folder, which it never writes to: move it to a folder of its own to update it.".into());
     }
     if dir.ancestors().any(|a| a.join("engine").join("Cargo.toml").is_file()) {
         return Err("This launcher is a build of the source code: update it with git and cargo.".into());
@@ -273,7 +273,7 @@ pub fn unpack(archive: &Path, kind: ArchiveKind, dest: &Path) -> Result<PathBuf,
     let root = payload_root(dest).map_err(|e| format!("{}: {e}", dest.display()))?;
     let need = &programs()[0];
     if !root.join(need).is_file() {
-        return Err(format!("the archive has no {need}: not an NVForever release for this system"));
+        return Err(format!("the archive has no {need}: not an F3Forever release for this system"));
     }
     Ok(root)
 }
@@ -823,10 +823,10 @@ pub fn install(install: &Path, ready: &Ready, current: &str, game: Option<&GameI
 /// inside the game folder.
 pub fn install_new(dir: &Path, ready: &Ready, game: Option<&GameInstall>) -> Result<String, String> {
     if dir.join(&programs()[0]).exists() {
-        return Err(format!("{} already holds NVForever", dir.display()));
+        return Err(format!("{} already holds F3Forever", dir.display()));
     }
     if game.is_some_and(|g| g.contains(dir)) {
-        return Err("the folder is inside the game folder, which NVForever never writes to".into());
+        return Err("the folder is inside the game folder, which F3Forever never writes to".into());
     }
     guard_write(dir, game).map_err(|e| e.to_string())?;
     fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
@@ -1074,7 +1074,7 @@ mod tests {
         let mut z = zip::ZipWriter::new(fs::File::create(d.join("other.zip")).unwrap());
         z.start_file("readme.txt", zip::write::SimpleFileOptions::default()).unwrap();
         z.finish().unwrap();
-        assert!(unpack(&d.join("other.zip"), ArchiveKind::Zip, &d.join("out")).unwrap_err().contains("not an NVForever release"));
+        assert!(unpack(&d.join("other.zip"), ArchiveKind::Zip, &d.join("out")).unwrap_err().contains("not an F3Forever release"));
         // A tar.gz with one top folder, as the Linux archive is.
         let tgz = d.join("a.tar.gz");
         {

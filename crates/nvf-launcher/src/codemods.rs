@@ -427,7 +427,7 @@ impl Release {
     fn unsupported(&self) -> Option<String> {
         if !APIS.contains(&self.info.api.as_str()) {
             return Some(format!(
-                "Needs an NVForever with code-mod API {}. This one supports {}.",
+                "Needs an F3Forever with code-mod API {}. This one supports {}.",
                 self.info.api,
                 APIS.join(", ")
             ));
@@ -451,7 +451,7 @@ impl Release {
         let unknown: Vec<_> = self.unknown_permissions().collect();
         (!unknown.is_empty()).then(|| {
             format!(
-                "Needs a newer NVForever. This one doesn't know the permission {}.",
+                "Needs a newer F3Forever. This one doesn't know the permission {}.",
                 unknown.join(", ")
             )
         })
@@ -553,7 +553,7 @@ const REQUIREMENT_FIELDS: &[&str] = &["id", "version"];
 const LIMIT_FIELDS: &[&str] = &["memory-mb", "motion-workers"];
 
 /// Shown for an entry this build can't read; it doesn't promise that updating helps.
-const UNREADABLE: &str = "This entry uses something this NVForever doesn't understand.";
+const UNREADABLE: &str = "This entry uses something this F3Forever doesn't understand.";
 
 type Fields = serde_json::Map<String, serde_json::Value>;
 

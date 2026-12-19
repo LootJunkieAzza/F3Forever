@@ -88,7 +88,7 @@ fn handle(home: &EngineHome, req: Request, get: &mut impl FnMut(&str) -> Result<
                 return Err(IMPORT_FIRST.into());
             }
             let start = if resume {
-                let (path, _) = newest_save(home).ok_or("No NVForever save is available to continue.")?;
+                let (path, _) = newest_save(home).ok_or("No F3Forever save is available to continue.")?;
                 launch::Start::Load(path)
             } else {
                 launch::Start::MainMenu

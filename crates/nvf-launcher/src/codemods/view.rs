@@ -243,7 +243,7 @@ impl Browser {
     pub(crate) fn page(&mut self, ui: &mut egui::Ui, home: Option<&EngineHome>, ini: &str) {
         ui.heading("Code Mods");
         let Some(home) = home else {
-            ui.label("NVForever needs a home folder before it can manage code mods.");
+            ui.label("F3Forever needs a home folder before it can manage code mods.");
             return;
         };
         self.poll(ui);
