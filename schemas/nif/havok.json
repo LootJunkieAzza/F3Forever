@@ -611,7 +611,7 @@
     },
     "bhkConvexListShape": {
       "inherit": "bhkShape",
-      "note": "nif.xml <niobject name=\"bhkConvexListShape\"> (33 trailing bytes observed across all 71 Fallout 3 GOTY instances).",
+      "note": "nif.xml <niobject name=\"bhkConvexListShape\"> (33 trailing bytes after sub_shapes observed across all 71 Fallout 3 GOTY instances: 4+4+4+4+12+1+4).",
       "fields": [
         {"name": "num_sub_shapes", "type": "u32"},
         {"name": "sub_shapes", "type": "ref", "length": "num_sub_shapes"},
@@ -621,7 +621,7 @@
         {"name": "unknown_float_1", "type": "f32"},
         {"name": "child_shape_property", "type": "bhkWorldObjCInfoProperty"},
         {"name": "use_cached_aabb", "type": "u8"},
-        {"name": "unknown_bytes", "type": "bytes", "length": 8}
+        {"name": "unknown_bytes", "type": "bytes", "length": 4}
       ]
     },
     "bhkPackedNiTriStripsShape": {

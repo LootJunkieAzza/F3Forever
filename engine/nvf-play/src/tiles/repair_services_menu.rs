@@ -103,6 +103,7 @@ pub struct Words {
     pub condition: String,
     pub damage: String,
     pub threshold: String,
+    pub resistance: String,
     /// `sPCMenuHintA` and `sPCMenuHintE` as the device names them.
     pub hints: [String; 2],
 }
@@ -117,6 +118,10 @@ impl Words {
             condition: word("sInventoryCondition"),
             damage: word("sInventoryDamage"),
             threshold: word("sInventoryDamageThreshold"),
+            resistance: {
+                let s = word("sInventoryDamageResistance");
+                if s.is_empty() { "DR".to_string() } else { s }
+            },
             hints: [
                 crate::pad::game_hint(&word("sPCMenuHintA"), &[KeyCode::KeyA], pad),
                 crate::pad::game_hint(&word("sPCMenuHintE"), &[KeyCode::KeyE, KeyCode::Escape], pad),
@@ -187,6 +192,7 @@ fn figures(r: &RowView, w: &Words) -> Figures {
     };
     let stat_title = match r.stat {
         Some(("DAM", ..)) => w.damage.clone(),
+        Some(("DR", ..)) => w.resistance.clone(),
         Some(_) => w.threshold.clone(),
         None => String::new(),
     };
@@ -645,7 +651,7 @@ pub(crate) mod tests {
     }
 
     fn words() -> Words {
-        Words { skill: "Own skill".into(), caps: "Coins".into(), condition: "State".into(), damage: "Force".into(), threshold: "Guard".into(), hints: ["[A]".into(), "[E]".into()] }
+        Words { skill: "Own skill".into(), caps: "Coins".into(), condition: "State".into(), damage: "Force".into(), threshold: "Guard".into(), resistance: "DR".into(), hints: ["[A]".into(), "[E]".into()] }
     }
 
     fn row(id: u32, condition: f32, quote: Quote, ready: bool) -> RowView {
@@ -1076,6 +1082,19 @@ pub(crate) mod tests {
         assert_eq!(ui.tile(img0).get("filename").map(Value::text).as_deref(), Some("icons\\pistol.dds"));
         assert_eq!(ui.tile(img1).get("filename").map(Value::text).as_deref(), Some("icons\\blank.dds"));
         assert_eq!(st.clicked(&ui, img0), Some(RepairServicesTile::Row(0)));
+    }
+
+    #[test]
+    fn dr_stat_uses_resistance_label_and_dt_uses_threshold() {
+        let w = words();
+        let make = |stat: (&'static str, i32, i32)| {
+            let mut r = row(1, 0.5, Quote::Repair { to: 1.0, cost: 10 }, true);
+            r.stat = Some(stat);
+            r
+        };
+        assert_eq!(figures(&make(("DR", 10, 20)), &w).stat_title, "DR");
+        assert_eq!(figures(&make(("DT", 5, 10)), &w).stat_title, w.threshold);
+        assert_eq!(figures(&make(("DAM", 8, 16)), &w).stat_title, w.damage);
     }
 }
 

@@ -127,6 +127,7 @@ pub struct Words {
     pub condition: String,
     pub damage: String,
     pub threshold: String,
+    pub resistance: String,
     /// `sPCMenuHintE` as the device names it.
     pub cancel_hint: String,
 }
@@ -139,6 +140,10 @@ impl Words {
             condition: word("sInventoryCondition"),
             damage: word("sInventoryDamage"),
             threshold: word("sInventoryDamageThreshold"),
+            resistance: {
+                let s = word("sInventoryDamageResistance");
+                if s.is_empty() { "DR".to_string() } else { s }
+            },
             cancel_hint: crate::pad::game_hint(&word("sPCMenuHintE"), &[KeyCode::KeyE, KeyCode::Escape], crate::pad::at_menu(codes::REPAIR)),
         }
     }
@@ -198,7 +203,7 @@ impl Shown {
         let stat_title = match (now, o.gear) {
             (None, _) => String::new(),
             (Some(_), Gear::Weapon) => w.damage.clone(),
-            (Some(_), Gear::Armor) => w.threshold.clone(),
+            (Some(_), Gear::Armor) => if s.is_fallout3 { w.resistance.clone() } else { w.threshold.clone() },
         };
         let figures = Figures {
             condition_title: w.condition.clone(),
@@ -686,7 +691,7 @@ fn pass(p: &mut RepairPage<'_>, late: bool) -> Option<Result<TileId, String>> {
     }
     p.tiles.waiting = false;
     p.tiles.follow_model(session.selected);
-    let stat_at = |c: f32| crate::pipboy::repair::stat(combat, &session.offer, c);
+    let stat_at = |c: f32| crate::pipboy::repair::stat(combat, &session.offer, c, session.is_fallout3);
     let mut shown = Shown::of(session, p.tiles.on_rows, p.tiles.pointer_pick, p.tiles.navigated, &stat_at, &Words::read(game));
     let add_icons = game.ysi_add_inventory_icons();
     shown.ysi_icons = add_icons;
@@ -969,7 +974,7 @@ mod tests {
     }
 
     fn words() -> Words {
-        Words { skill: "Own skill".into(), condition: "State".into(), damage: "Force".into(), threshold: "Guard".into(), cancel_hint: "[E]".into() }
+        Words { skill: "Own skill".into(), condition: "State".into(), damage: "Force".into(), threshold: "Guard".into(), resistance: "DR".into(), cancel_hint: "[E]".into() }
     }
 
     fn stat(c: f32) -> Option<(&'static str, i32)> {
