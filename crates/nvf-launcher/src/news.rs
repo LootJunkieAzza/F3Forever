@@ -17,9 +17,22 @@ use std::path::{Path, PathBuf};
 #[cfg(feature = "desktop")]
 use std::time::Duration;
 
+/// Whether this project has a news site ([`SITE`]). F3Forever has none yet: nv-forever.com
+/// is NVForever's, so the launcher asks it nothing, and the news are the release notes
+/// (F3Forever #3).
+pub const HAS_SITE: bool = false;
 pub const SITE_NEWS: &str = "https://nv-forever.com/news.json";
-pub const RELEASES: &str = "https://api.github.com/repos/LootJunkieAzza/NVForever/releases?per_page=10";
+/// This repository's releases: the news when there is no site, and the update check.
+pub const RELEASES: &str = "https://api.github.com/repos/LootJunkieAzza/F3Forever/releases?per_page=10";
 pub const SITE: &str = "https://nv-forever.com";
+/// The news site's posts, or why there are none ([`HAS_SITE`]); `get` fetches a URL.
+pub fn site_news(get: impl FnOnce(&str) -> Result<String, String>) -> Result<String, String> {
+    if HAS_SITE {
+        get(SITE_NEWS)
+    } else {
+        Err("no news site".into())
+    }
+}
 const CACHE_FILE: &str = "launcher-news.json";
 /// The longest a news image may be; a bigger one is left out.
 #[cfg(feature = "desktop")]
@@ -191,7 +204,7 @@ pub enum Source {
 #[cfg(feature = "desktop")]
 pub fn fetch() -> Result<(Vec<Post>, Source), String> {
     let agent = agent();
-    let (mut posts, source) = select_posts(get_text(&agent, SITE_NEWS), || release_list(&agent))?;
+    let (mut posts, source) = select_posts(site_news(|u| get_text(&agent, u)), || release_list(&agent))?;
     std::thread::scope(|s| {
         for p in &mut posts {
             if let Some(url) = p.image.clone().filter(|u| u.starts_with("https://")) {
@@ -434,6 +447,9 @@ pub fn fetch_latest() -> Result<Option<Latest>, String> {
 /// The nightly channel's newest build (docs/design/nightly-channel.md §7): the code-free
 /// repository's `releases/latest`, which is always the newest nightly (they are not marked
 /// pre-release there). One request, next to the news fetch.
+/// F3Forever has no nightly channel yet ([`HAS_NIGHTLY`]): the repository below is
+/// NVForever's, so nothing is asked of it (F3Forever #3).
+pub const HAS_NIGHTLY: bool = false;
 pub const NIGHTLY_LATEST: &str = "https://api.github.com/repos/LootJunkieAzza/NVForever-Nightly/releases/latest";
 /// What a nightly's tag starts with (`nightly-20261212.1`, .github/workflows/nightly.yml).
 pub const NIGHTLY_TAG: &str = "nightly-";
@@ -463,6 +479,9 @@ pub fn is_build_id(s: &str) -> bool {
 /// The newest nightly, when GitHub answers; `None` when there is none yet (404).
 #[cfg(feature = "desktop")]
 pub fn fetch_nightly_latest() -> Result<Option<Latest>, String> {
+    if !HAS_NIGHTLY {
+        return Ok(None);
+    }
     match get_text(&agent(), NIGHTLY_LATEST) {
         Ok(text) => parse_nightly_latest(&text),
         Err(e) if e.contains("404") => Ok(None),
@@ -486,6 +505,9 @@ pub fn parse_nightly_list(text: &str) -> Result<Vec<Latest>, String> {
 /// The published nightlies, newest first; empty when there are none yet.
 #[cfg(feature = "desktop")]
 pub fn fetch_nightly_list() -> Result<Vec<Latest>, String> {
+    if !HAS_NIGHTLY {
+        return Ok(Vec::new());
+    }
     match get_text(&agent(), NIGHTLY_RELEASES) {
         Ok(text) => parse_nightly_list(&text),
         Err(e) if e.contains("404") => Ok(Vec::new()),
@@ -496,6 +518,9 @@ pub fn fetch_nightly_list() -> Result<Vec<Latest>, String> {
 /// The site's next release, if it announces one.
 #[cfg(feature = "desktop")]
 pub fn fetch_next_release() -> Result<Option<NextRelease>, String> {
+    if !HAS_SITE {
+        return Ok(None);
+    }
     let js = get_text(&agent(), SITE_CONFIG)?;
     Ok(parse_next_release(&js))
 }

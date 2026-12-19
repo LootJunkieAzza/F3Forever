@@ -970,7 +970,7 @@ pub enum DdsCmd {
 
 #[derive(Args)]
 pub struct HomeArg {
-    /// NVForever home directory (default: NVFOREVER_HOME, else Documents\My Games\NVForever
+    /// NVForever home directory (default: NVFOREVER_HOME, else Documents\My Games\F3Forever
     /// on Windows, the platform data dir elsewhere).
     #[arg(long)]
     pub home: Option<PathBuf>,

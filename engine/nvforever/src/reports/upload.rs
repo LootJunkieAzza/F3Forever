@@ -41,8 +41,11 @@ pub const MAX_DUMP_BYTES: usize = 4 * 1024 * 1024;
 /// One request's limit (§8).
 #[cfg_attr(target_os = "android", allow(dead_code))]
 pub const TIMEOUT: Duration = Duration::from_secs(10);
-/// The project's server, used when `[Reports] Endpoint` is empty.
-pub const DEFAULT_ENDPOINT: &str = "https://reports-api.nv-forever.com";
+/// The project's server, used when `[Reports] Endpoint` is empty: none. F3Forever has no
+/// reports server of its own yet, and NVForever's (reports-api.nv-forever.com) is not ours
+/// to send to, so nothing is sent and the popup never shows unless a server is named
+/// (`[Reports] Endpoint`, `NVF_REPORTS_ENDPOINT`) (F3Forever #3).
+pub const PROJECT_SERVER: Option<&str> = None;
 
 /// What to do with a pending file after one attempt.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -262,10 +262,17 @@ fn choose(developer_data: bool, handoff: bool) -> Option<Active> {
         }
     }
     let mut r = Reports::load(&home);
-    // A local build only reports to a server it is pointed at (module notes).
-    if !test_on && !OFFICIAL_BUILD && endpoint_env.is_none() && r.endpoint.is_none() && !production_allowed() {
-        eprintln!("reports: off (a local build: only official releases send to the project's server; NVF_REPORTS_ENDPOINT for a test server)");
-        return None;
+    // With no server named, reports go to the project's server: there is none yet (upload.rs,
+    // F3Forever #3), and a local build only reports to a server it is pointed at (module notes).
+    if !test_on && endpoint_env.is_none() && r.endpoint.is_none() {
+        if upload::PROJECT_SERVER.is_none() {
+            eprintln!("reports: off (no reports server: F3Forever has none yet; [Reports] Endpoint or NVF_REPORTS_ENDPOINT names one)");
+            return None;
+        }
+        if !OFFICIAL_BUILD && !production_allowed() {
+            eprintln!("reports: off (a local build: only official releases send to the project's server; NVF_REPORTS_ENDPOINT for a test server)");
+            return None;
+        }
     }
     if test_on {
         if r.send != Some(true) || r.install_id.is_none() {
@@ -296,14 +303,17 @@ fn choose(developer_data: bool, handoff: bool) -> Option<Active> {
     };
     let test_run = test_on && forced_off(developer_data).is_some();
     let ini_endpoint = r.endpoint.is_some();
-    let endpoint = endpoint_env.clone().or(r.endpoint).unwrap_or_else(|| upload::DEFAULT_ENDPOINT.to_string());
+    // Only `NVF_REPORTS=1` with no server named reaches here without one, and `may_send`
+    // keeps that run from sending: the empty endpoint is never asked.
+    let endpoint = endpoint_env.clone().or(r.endpoint).or(upload::PROJECT_SERVER.map(str::to_string)).unwrap_or_default();
     let may_send = may_send(SendCase {
         test_on,
         test_run,
         endpoint_env: endpoint_env.is_some(),
         ini_endpoint,
-    });
-    eprintln!("reports: on, sending to {endpoint}{}", if may_send { "" } else { " (not in this test run: no NVF_REPORTS_ENDPOINT)" });
+    }) && !endpoint.is_empty();
+    let shown = if endpoint.is_empty() { "no server" } else { endpoint.as_str() };
+    eprintln!("reports: on, sending to {shown}{}", if may_send { "" } else { " (not in this test run: no NVF_REPORTS_ENDPOINT)" });
     Some(Active { install_id, delete_token, endpoint: endpoint.trim_end_matches('/').to_string(), may_send })
 }
 
@@ -336,8 +346,15 @@ fn may_send(c: SendCase) -> bool {
 /// bench_upload.rs), or why it cannot go (§8), from what the run was given:
 /// `NVF_REPORTS_ENDPOINT` first (a test server, even in a developer or smoke run); else
 /// nothing from a run [`forced_off`] holds back; else `[Reports] Endpoint`; else the
-/// project's server, only from an official build (or with `NVF_REPORTS_PRODUCTION=1`).
+/// project's server ([`upload::PROJECT_SERVER`] when there is one), only from an official
+/// build (or with `NVF_REPORTS_PRODUCTION=1`).
 pub(crate) fn hand_destination(endpoint_env: Option<&str>, forced_off: Option<&str>, ini_endpoint: Option<&str>, official: bool, production: bool) -> Result<String, String> {
+    hand_destination_to(upload::PROJECT_SERVER, endpoint_env, forced_off, ini_endpoint, official, production)
+}
+
+/// [`hand_destination`] with the project's server given (tests try both a project with one
+/// and one without).
+pub(crate) fn hand_destination_to(project: Option<&str>, endpoint_env: Option<&str>, forced_off: Option<&str>, ini_endpoint: Option<&str>, official: bool, production: bool) -> Result<String, String> {
     let trimmed = |s: &str| s.trim().trim_end_matches('/').to_string();
     if let Some(e) = endpoint_env.filter(|v| !v.trim().is_empty()) {
         return Ok(trimmed(e));
@@ -348,8 +365,11 @@ pub(crate) fn hand_destination(endpoint_env: Option<&str>, forced_off: Option<&s
     if let Some(e) = ini_endpoint.filter(|v| !v.trim().is_empty()) {
         return Ok(trimmed(e));
     }
+    let Some(project) = project else {
+        return Err("This build does not send reports: there is no reports server yet ([Reports] Endpoint names one)".to_string());
+    };
     if official || production {
-        return Ok(upload::DEFAULT_ENDPOINT.to_string());
+        return Ok(project.to_string());
     }
     Err("This build does not send reports: only official releases send to the project's server".to_string())
 }

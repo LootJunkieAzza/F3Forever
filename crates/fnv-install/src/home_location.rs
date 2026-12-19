@@ -8,7 +8,7 @@
 //! The home is, in order ([`resolve`]):
 //! 1. `NVFOREVER_HOME` when set and not empty (developers, the smoke tests);
 //! 2. the folder the location file names, when that folder exists;
-//! 3. the default (`Documents\My Games\NVForever` on Windows, the local data folder
+//! 3. the default (`Documents\My Games\F3Forever` on Windows, the local data folder
 //!    elsewhere).
 //!
 //! A location file naming a folder that is gone (an unplugged drive) is not followed, so no
@@ -28,7 +28,7 @@ pub const LOCATION_FILE: &str = "home-location.txt";
 /// Where the home in use comes from, as the launcher's Home folder row says it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HomeSource {
-    /// No choice made: `Documents\My Games\NVForever` (Windows) or the local data folder.
+    /// No choice made: `Documents\My Games\F3Forever` (Windows) or the local data folder.
     Default,
     /// The launcher's Home folder setting ([`LOCATION_FILE`]).
     Chosen,
@@ -51,12 +51,13 @@ pub fn location_file() -> Option<PathBuf> {
     crate::local_data_dir().map(|d| d.join(LOCATION_FILE))
 }
 
-/// The default home, as when no choice is made: on Windows `Documents\My Games\NVForever`
+/// The default home, as when no choice is made: on Windows `Documents\My Games\F3Forever`
+/// ([`crate::PRODUCT_DIR`])
 /// (the Documents known folder, so a redirected Documents is followed; beside the original
 /// game's `My Games\FalloutNV`, never inside it), elsewhere the local data folder.
 pub fn default_home() -> Option<PathBuf> {
     if cfg!(windows) {
-        directories::UserDirs::new().and_then(|u| u.document_dir().map(|d| d.join("My Games").join("NVForever")))
+        directories::UserDirs::new().and_then(|u| u.document_dir().map(|d| d.join("My Games").join(crate::PRODUCT_DIR)))
     } else {
         crate::local_data_dir()
     }
@@ -75,7 +76,7 @@ pub fn parse_location(text: &str) -> Option<PathBuf> {
 /// The text a location file is written with.
 pub fn location_text(home: &Path) -> String {
     format!(
-        "# NVForever's home folder, chosen on the launcher's Game folder page.\n\
+        "# F3Forever's home folder, chosen on the launcher's Game folder page.\n\
          # Delete this file to go back to the default.\n{}\n",
         home.display()
     )

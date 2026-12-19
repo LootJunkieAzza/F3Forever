@@ -52,7 +52,7 @@ pub fn service() -> Option<String> {
     match std::env::var(SERVICE_ENV) {
         Ok(v) if v.trim().eq_ignore_ascii_case("off") => None,
         Ok(v) if !v.trim().is_empty() => Some(v.trim().trim_end_matches('/').to_string()),
-        _ => Some(nvf_signal::DEFAULT_SERVICE.to_string()),
+        _ => nvf_signal::DEFAULT_SERVICE.map(str::to_string),
     }
 }
 
@@ -524,7 +524,7 @@ mod tests {
     #[ignore = "against the live signalling service, run by hand"]
     fn live_rate_limit_waits() {
         let agent = agent();
-        let service = nvf_signal::DEFAULT_SERVICE;
+        let Some(service) = service() else { return println!("no service: set {SERVICE_ENV}") };
         for i in 0..14 {
             let t = std::time::Instant::now();
             let what = match tries(|| agent.get(format!("{service}/v1/lobbies/ZZZZZZ")).call()) {
@@ -551,8 +551,9 @@ mod tests {
     #[test]
     #[ignore = "against the live signalling service, run by hand"]
     fn live_socket_attempts() {
+        let Some(svc) = service() else { return println!("no service: set {SERVICE_ENV}") };
         for i in 0..10 {
-            let r = tungstenite::connect(ws_url(nvf_signal::DEFAULT_SERVICE, "AAAAAA"));
+            let r = tungstenite::connect(ws_url(&svc, "AAAAAA"));
             let what = match r {
                 Ok(_) => "open".to_string(),
                 Err(tungstenite::Error::Http(resp)) => format!("http {}", resp.status()),
@@ -567,7 +568,7 @@ mod tests {
     #[test]
     #[ignore = "against the live signalling service, run by hand"]
     fn live_lobby_attempts() {
-        let svc = nvf_signal::DEFAULT_SERVICE;
+        let Some(svc) = service() else { return println!("no service: set {SERVICE_ENV}") };
         for i in 0..5 {
             let body = CreateLobby { wire: 1, protocol: crate::net::FAMILY, build: "test".into(), load_order_hash: String::new(), max_players: 6, host_key: "ab".repeat(32), name: "probe".into(), listing: None, origin: None, edition: None };
             let resp = agent().post(format!("{svc}/v1/lobbies")).header("content-type", "application/json").send(serde_json::to_string(&body).unwrap().as_str());
@@ -610,7 +611,7 @@ mod tests {
         std::env::set_var(SERVICE_ENV, "http://127.0.0.1:8787/");
         assert_eq!(service().as_deref(), Some("http://127.0.0.1:8787"));
         std::env::remove_var(SERVICE_ENV);
-        assert_eq!(service().as_deref(), Some(nvf_signal::DEFAULT_SERVICE));
+        assert_eq!(service().as_deref(), nvf_signal::DEFAULT_SERVICE);
     }
 }
 

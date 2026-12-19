@@ -7,6 +7,14 @@ below the credits is still NVForever's own and has not yet been rewritten for Fa
 
 **Status: early.** No builds are published here yet.
 
+**Separate from NVForever** ([#3](https://github.com/LootJunkieAzza/F3Forever/issues/3)):
+F3Forever keeps its settings and saves in its own home folder (`Documents\My Games\F3Forever`
+on Windows), and its launcher looks for updates and release notes in this repository only.
+It has no online services of its own yet. Player reports are off unless you name a server of
+your own (`[Reports] Endpoint`). Co-op works over LAN and direct connections, and online lobbies
+need a matchmaking server you run yourself (`nvf-signal-server`, then `[Coop] SignalUrl`).
+F3Forever never uses NVForever's servers.
+
 ## Credits
 
 The native Fallout 3 work this repository starts from was written by

@@ -12,7 +12,7 @@
 //! NVForever's home and executable (`fnv_install::check_separation`); otherwise the game
 //! does not start and says what is wrong.
 //!
-//! The home (`Documents\My Games\NVForever` on Windows) is made here, and on its first
+//! The home (`Documents\My Games\F3Forever` on Windows) is made here, and on its first
 //! start the settings and saves of an earlier build's home (`%LOCALAPPDATA%\NVForever`)
 //! are copied into it (`fnv_install::EngineHome::adopt_legacy`).
 //!

@@ -9,7 +9,7 @@
 //!   (`%LOCALAPPDATA%\FalloutNV\plugins.txt`).
 //! - Everything NVForever writes (settings, saves, logs, its own mods) lives under its own
 //!   **home** directory, chosen by `NVFOREVER_HOME`, the launcher's Home folder setting
-//!   ([`home_location`]) or a platform default (Windows: `Documents\My Games\NVForever`);
+//!   ([`home_location`]) or a platform default (Windows: `Documents\My Games\F3Forever`);
 //!   caches go to the local data folder.
 //! - The game's location is kept in the home's `NVForever.ini`; before a run,
 //!   [`GameInstall::missing_files`] names any base game file NVForever needs that is absent.
@@ -42,7 +42,7 @@ use std::fmt;
 use std::path::{Component, Path, PathBuf};
 
 /// The settings file in the home: the game's location (owner request 2026-10-16: an INI in
-/// `My Games\NVForever`).
+/// `My Games\F3Forever`).
 pub const CONFIG_FILE: &str = "NVForever.ini";
 /// The settings file of earlier builds (home `%LOCALAPPDATA%\NVForever`), read when there
 /// is no INI yet.
@@ -285,12 +285,18 @@ fn this_build_is_nightly() -> bool {
     nvf_build::channel() == nvf_build::Channel::Nightly
 }
 
+/// The name of F3Forever's own folders (the default home, the local data folder): never
+/// NVForever's, so the two programs installed side by side keep their settings, saves and
+/// choices apart (F3Forever #3).
+pub const PRODUCT_DIR: &str = "F3Forever";
+
 /// The per-user local data directory (`directories` crate): Windows
-/// `%LOCALAPPDATA%\NVForever` (the Local AppData known folder), macOS
-/// `~/Library/Application Support/NVForever`, other Unix `$XDG_DATA_HOME/nvforever` or
-/// `~/.local/share/nvforever`. The home of earlier builds on Windows.
+/// `%LOCALAPPDATA%\F3Forever` (the Local AppData known folder), macOS
+/// `~/Library/Application Support/F3Forever`, other Unix `$XDG_DATA_HOME/f3forever` or
+/// `~/.local/share/f3forever` ([`PRODUCT_DIR`]).
 pub(crate) fn local_data_dir() -> Option<PathBuf> {
-    let name = if cfg!(any(windows, target_os = "macos")) { "NVForever" } else { "nvforever" };
+    let lower = PRODUCT_DIR.to_ascii_lowercase();
+    let name = if cfg!(any(windows, target_os = "macos")) { PRODUCT_DIR } else { lower.as_str() };
     directories::BaseDirs::new().map(|d| d.data_local_dir().join(name))
 }
 
@@ -298,7 +304,7 @@ impl EngineHome {
     /// The home's folder, in order ([`home_location::resolve`]): `NVFOREVER_HOME` if set;
     /// else the folder the launcher's Home folder setting chose, when it exists
     /// ([`home_location::LOCATION_FILE`], #6080); else on Windows
-    /// `Documents\My Games\NVForever` (the Documents known folder, so a redirected Documents
+    /// `Documents\My Games\F3Forever` (the Documents known folder, so a redirected Documents
     /// is followed; beside the original game's `My Games\FalloutNV`, never inside it),
     /// elsewhere the local data directory.
     pub fn default_root() -> Option<PathBuf> {

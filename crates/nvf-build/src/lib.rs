@@ -208,7 +208,7 @@ pub const ORIGIN: &str = match option_env!("NVF_BUILD_ORIGIN") {
 
 /// The project's own repository, as [`ORIGIN`] names it lowercased (the co-op service's
 /// `nvf_signal::wire::OFFICIAL_ORIGIN` is the same; a test in nvf-coop keeps them equal).
-pub const MAIN_ORIGIN: &str = "lootjunkieazza/nvforever";
+pub const MAIN_ORIGIN: &str = "lootjunkieazza/f3forever";
 
 /// What made a build: the project's release or nightly workflow, a fork's copy of them, or
 /// anything else (a local build, which may hold changes of its own) [design: #5092].
@@ -347,7 +347,7 @@ mod tests {
         use Provenance::*;
         assert_eq!(Provenance::of(false, None, Channel::Stable), Local);
         assert_eq!(Provenance::of(false, Some(MAIN_ORIGIN), Channel::Nightly), Local, "the origin alone makes nothing official");
-        assert_eq!(Provenance::of(true, Some("LootJunkieAzza/NVForever"), Channel::Stable), Release);
+        assert_eq!(Provenance::of(true, Some("LootJunkieAzza/F3Forever"), Channel::Stable), Release);
         assert_eq!(Provenance::of(true, None, Channel::Stable), Release, "from before NVF_BUILD_ORIGIN");
         assert_eq!(Provenance::of(true, Some(MAIN_ORIGIN), Channel::Nightly), Nightly);
         assert_eq!(Provenance::of(true, Some("someone/nvforever"), Channel::Nightly), Fork("someone/nvforever".into()));

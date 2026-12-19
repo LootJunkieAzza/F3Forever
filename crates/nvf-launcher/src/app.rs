@@ -2382,7 +2382,7 @@ impl App {
             ui.add_space(6.0);
             ui.separator();
             ui.add_space(6.0);
-            if nav_button(ui, "WEBSITE", false).on_hover_text(news::SITE).clicked() {
+            if news::HAS_SITE && nav_button(ui, "WEBSITE", false).on_hover_text(news::SITE).clicked() {
                 launch::open_url(news::SITE);
             }
             if nav_button(ui, "GITHUB", false).on_hover_text(REPO).clicked() {
@@ -2483,7 +2483,7 @@ impl App {
     }
 }
 
-const REPO: &str = "https://github.com/LootJunkieAzza/NVForever";
+const REPO: &str = "https://github.com/LootJunkieAzza/F3Forever";
 
 /// A drop that did not come with a real path (the name only). The bytes are written
 /// aside and installed from there, so a name alone never becomes an empty mod folder.
@@ -3239,7 +3239,7 @@ impl App {
                     self.fetch_news(ui.ctx());
                 }
                 let mut fetch = on;
-                if ui.checkbox(&mut fetch, RichText::new("Fetch news").small()).on_hover_text("Ask nv-forever.com (and GitHub) for the news when the launcher opens").changed() {
+                if ui.checkbox(&mut fetch, RichText::new("Fetch news").small()).on_hover_text("Ask GitHub for F3Forever's release notes when the launcher opens").changed() {
                     self.set_launcher_key("News", if fetch { "1" } else { "0" });
                     if fetch {
                         self.fetch_news(ui.ctx());
@@ -3267,7 +3267,7 @@ impl App {
                 card(ui, |ui| {
                     ui.set_width(ui.available_width());
                     ui.label(RichText::new("No news yet").size(20.0).color(theme::p().accent_text));
-                    ui.label("Posts from nv-forever.com and the release notes show here once the launcher has fetched them.");
+                    ui.label("F3Forever's release notes show here once the launcher has fetched them.");
                 });
             }
             for i in 0..self.news.len() {
@@ -3454,13 +3454,13 @@ impl App {
         card(ui, |ui| {
             ui.set_width(ui.available_width());
             self.start_row(ui, ttw);
-            ui.checkbox(&mut self.ini.news, "Fetch news").on_hover_text("[Launcher] News. Ask nv-forever.com (and GitHub) for the news when the launcher opens.");
+            ui.checkbox(&mut self.ini.news, "Fetch news").on_hover_text("[Launcher] News. Ask GitHub for F3Forever's release notes when the launcher opens.");
             ui.checkbox(&mut self.ini.close, "Close the launcher when the game starts").on_hover_text("[Launcher] CloseOnPlay.");
             self.exe_row(ui);
             let device = ini_get(&self.ini_text, "Controls", "Input Device").filter(|s| !s.is_empty()).unwrap_or_else(|| "not set".into());
             ui.label(RichText::new(format!("Input device: {device}")).small().color(theme::p().weak)).on_hover_text("[Controls] Input Device. The game writes this. It is not changed here.");
             if let Some(path) = self.ini_path() {
-                ui.label(RichText::new(path.display().to_string()).small().color(theme::p().weak)).on_hover_text("The file these values are saved in. Its folder is NVFOREVER_HOME when that is set, else Documents\\My Games\\NVForever on Windows, ~/Library/Application Support/NVForever on macOS, and ~/.local/share/nvforever (or $XDG_DATA_HOME/nvforever) on Linux.");
+                ui.label(RichText::new(path.display().to_string()).small().color(theme::p().weak)).on_hover_text("The file these values are saved in. Its folder is NVFOREVER_HOME when that is set, else Documents\\My Games\\F3Forever on Windows, ~/Library/Application Support/F3Forever on macOS, and ~/.local/share/f3forever (or $XDG_DATA_HOME/f3forever) on Linux.");
             }
             let dirty = self.ini_form_dirty();
             ui.horizontal(|ui| {

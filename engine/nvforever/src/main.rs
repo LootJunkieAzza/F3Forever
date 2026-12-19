@@ -1642,7 +1642,7 @@ pub fn run() -> AppExit {
             std::env::set_var("NVFOREVER_DATA", home.join("Documents/Game/Data"));
         }
         if std::env::var_os("NVFOREVER_HOME").is_none() {
-            std::env::set_var("NVFOREVER_HOME", home.join("Library/Application Support/NVForever"));
+            std::env::set_var("NVFOREVER_HOME", home.join("Library/Application Support/F3Forever"));
         }
     }
     // Started as this run's exit watcher (exit_watch.rs): wait for the game's process, no game.
