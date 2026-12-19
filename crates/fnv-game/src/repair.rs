@@ -128,7 +128,7 @@ pub fn merged_condition(s: &MergeSettings, target: f32, source: f32, skill: f32)
 
 /// The highest condition fraction the player may self-repair an item to in Fallout 3:
 /// `0.40 + 0.60 * Repair / 100` (40 % at Repair 0, 70 % at Repair 50, 100 % at Repair 100)
-/// [documented: Fallout 3 Item Repair Formula].
+/// [documented: Fallout Wiki "Fallout 3 Item Repair Formula" (`40% + 0.6% * Repair`)].
 pub fn max_repair_condition_fo3(skill: f32) -> f32 {
     (0.40 + 0.60 * skill.clamp(0.0, 100.0) / 100.0).clamp(0.0, 1.0)
 }

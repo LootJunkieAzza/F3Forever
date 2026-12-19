@@ -192,8 +192,10 @@ pub const IS_HORSE_STOLEN: u16 = 282;
 
 /// WhichServiceMenu's condition index, without parameters [documented: xEdit
 /// wbCTDAFunctions (Core/wbDefinitionsFNV.pas), "Index: 323; Name: 'WhichServiceMenu'";
-/// GECK wiki classifies it as unused]. Its sole use across all six Fallout 3 GOTY masters
-/// is `Fallout3.esm` INFO `0x000200F4` (`MegMercNoWeapons`, `== 1`).
+/// GECK wiki classifies it as unused]. Its sole use across all six Fallout 3 GOTY
+/// masters [observed: Fallout 3 GOTY 1.7.0.3, read-only `CTDA` scan across
+/// `Fallout3.esm` and the five DLC masters (65,688 entries)] is `Fallout3.esm` INFO
+/// `0x000200F4` (`MegMercNoWeapons`, `== 1`).
 pub const WHICH_SERVICE_MENU: u16 = 323;
 
 /// Whether condition index `function` is answered without a registered script function

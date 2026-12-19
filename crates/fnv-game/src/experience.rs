@@ -22,7 +22,8 @@ use fnv_sim::FormId;
 pub const DEFAULT_MAX_LEVEL: i32 = 30;
 
 /// `iMaxCharacterLevel` in native Fallout 3 when the masters do not set it [observed:
-/// unset in Fallout3.esm, overridden to 30 by BrokenSteel.esm].
+/// Fallout 3 GOTY 1.7.0.3, read-only `GMST` scan — unset in `Fallout3.esm`, overridden
+/// to 30 by `BrokenSteel.esm`].
 pub const DEFAULT_FO3_MAX_LEVEL: i32 = 20;
 
 /// The story add-ons, each of which raises the level cap by [`DLC_LEVELS`] when it is in

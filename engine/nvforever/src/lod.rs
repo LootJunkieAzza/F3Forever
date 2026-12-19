@@ -260,9 +260,9 @@ pub(crate) fn block_path(world_name: &str, x: i32, y: i32) -> String {
 }
 
 /// Optional post-apocalypse object LOD block variant checked after `TriggerLODApocalypse`
-/// (`<world>_pa.level4.x<X>.y<Y>.nif`) [hypothesis: Fallout 3 ships `*_lod_pa.nif` static
-/// meshes for Megaton, not a separate `wasteland_pa` block atlas, so absent `_pa` blocks
-/// fall back to [`block_path`]].
+/// (`<world>_pa.level4.x<X>.y<Y>.nif`) [hypothesis: Fallout 3 GOTY 1.7.0.3 read-only
+/// `Fallout - Meshes.bsa` scan ships `*_lod_pa.nif` static meshes for Megaton, not a
+/// separate `wasteland_pa` block atlas, so absent `_pa` blocks fall back to [`block_path`]].
 pub(crate) fn apocalypse_block_path(world_name: &str, x: i32, y: i32) -> String {
     format!("meshes\\landscape\\lod\\{world_name}\\blocks\\{world_name}_pa.level{LEVEL}.x{x}.y{y}.nif")
 }
@@ -685,12 +685,6 @@ impl LodState {
 
     fn terrain_path(&self, (l, x, y): Chunk) -> String {
         format!("meshes\\landscape\\lod\\{0}\\{0}.level{l}.x{x}.y{y}.nif", self.world_name)
-    }
-
-    /// Whether `TriggerLODApocalypse` is active for this session.
-    #[cfg_attr(not(test), allow(dead_code))]
-    pub fn apocalypse(&self) -> bool {
-        self.apocalypse
     }
 
     pub(crate) fn block_path_in(&self, x: i32, y: i32, exists: impl Fn(&str) -> bool) -> String {

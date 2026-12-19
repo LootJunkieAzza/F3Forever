@@ -30,8 +30,8 @@ pub const DEFAULT_LEVELS_PER_PERK: i32 = 2;
 pub const DEFAULT_FO3_LEVELS_PER_PERK: i32 = 1;
 
 /// `iLevelUpSkillPointsBase` and `iLevelUpSkillPointsInterval` in native Fallout 3
-/// [documented: GECK wiki Derived Skill Settings; observed: Fallout3.esm sets 11 and 1,
-/// yielding `10 + INT`].
+/// [documented: GECK wiki "Derived Skill Settings"; observed: Fallout 3 GOTY 1.7.0.3,
+/// read-only `GMST` scan of `Fallout3.esm` sets 11 and 1, yielding `10 + INT`].
 pub const DEFAULT_FO3_SKILL_POINTS_BASE: i32 = 11;
 pub const DEFAULT_FO3_SKILL_POINTS_INTERVAL: i32 = 1;
 

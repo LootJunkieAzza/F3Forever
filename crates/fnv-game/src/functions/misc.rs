@@ -92,8 +92,9 @@ pub fn show_message(g: &mut Game, ctx: &Ctx, a: &Args) -> Result<Value, String> 
 /// and NVDLC02-05's LoadMessage01/02 (Honest Hearts, Old World Blues, Lonesome Road, Gun
 /// Runners' Arsenal) [observed: `fnvtool esm inventory` of the five DLC masters], plus
 /// Fallout 3's five DLC start messages (DLC01DownloadMessage, DLC02StartMessage,
-/// DLC03StartMessage, DLC04StartMessage, DLC05StartMessage) [observed: the five Fallout 3
-/// DLC masters].
+/// DLC03StartMessage, DLC04StartMessage, DLC05StartMessage) [observed: Fallout 3 GOTY
+/// 1.7.0.3, read-only `MESG` EDID scan of `ThePitt.esm`, `Anchorage.esm`,
+/// `BrokenSteel.esm`, `PointLookout.esm`, and `Zeta.esm`].
 pub fn dlc_start_message(edid: &str) -> bool {
     let e = edid.to_ascii_lowercase();
     e == "nvdlc01loadedmsg"
@@ -285,8 +286,9 @@ pub fn sqrt(_g: &mut Game, _ctx: &Ctx, a: &Args) -> Result<Value, String> {
 }
 
 /// `Sin degrees [arc]`: sine of `degrees`, or with nonzero `arc` the arcsine in degrees
-/// [documented: catalogue summary; matches `fnv_script::vm` named dispatch; observed
-/// opcode 0x121C in BrokenSteel.esm `DLC03TeslaChainEffectVTwo01..03Script`].
+/// [documented: catalogue summary; matches `fnv_script::vm` named dispatch; observed:
+/// Fallout 3 GOTY 1.7.0.3, read-only `SCPT` `SCDA` bytecode scan found opcode `0x121C`
+/// in `BrokenSteel.esm` `DLC03TeslaChainEffectVTwo01..03Script`].
 pub fn sin(_g: &mut Game, _ctx: &Ctx, a: &Args) -> Result<Value, String> {
     let x = a.num(0)?;
     Ok(Value::Num(if a.num_or(1, 0.0) != 0.0 { x.asin().to_degrees() } else { x.to_radians().sin() }))
@@ -294,7 +296,8 @@ pub fn sin(_g: &mut Game, _ctx: &Ctx, a: &Args) -> Result<Value, String> {
 
 /// `Tan degrees [arc]`: tangent of `degrees`, or with nonzero `arc` the arctangent in
 /// degrees [documented: catalogue summary; matches `fnv_script::vm` named dispatch;
-/// observed opcode 0x121E in Fallout3.esm `MQ11LDPrimeSCRIPT` and BrokenSteel.esm
+/// observed: Fallout 3 GOTY 1.7.0.3, read-only `SCPT` `SCDA` bytecode scan found opcode
+/// `0x121E` in `Fallout3.esm` `MQ11LDPrimeSCRIPT` and `BrokenSteel.esm`
 /// `DLC03TeslaChainEffectVTwo01..03Script`].
 pub fn tan(_g: &mut Game, _ctx: &Ctx, a: &Args) -> Result<Value, String> {
     let x = a.num(0)?;
