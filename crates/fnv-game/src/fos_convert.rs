@@ -2405,7 +2405,7 @@ pub fn convert_fos_with_cosave(
             header.game_days_passed = Some(cal.days_passed);
         }
     }
-    header.player_name = snapshot.player.name.clone().unwrap_or_else(|| "Courier".into());
+    header.player_name = snapshot.player.name.clone().unwrap_or_else(|| crate::chargen::default_name_for(g.game_kind()).into());
     header.level = g.player_level().max(1.0) as u32;
     header.location = if !fos.header.location.is_empty() {
         fos.header.location.clone()

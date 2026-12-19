@@ -4916,14 +4916,18 @@ pub fn interior_light_from(xy: i32, z: i32) -> Vec3 {
     -Vec3::new(az.sin() * el.cos(), az.cos() * el.cos(), el.sin())
 }
 
-/// Whether a record's plugin is the base game or one of its add-ons
-/// (`crate::reports::OFFICIAL_PLUGINS`, by file name whatever its case). Their data is
+/// Whether a record's plugin is the base game or one of its add-ons for the active game
+/// (`crate::reports::official_plugins_for`, by file name whatever its case). Their data is
 /// the game's as shipped: FalloutNV.esm's NVWastelandClearNight names
 /// `sky\NVWastelandStarfieldSky.dds` for its first cloud layer and no base archive has
 /// it [observed: world.md, "Stars and moon"; `missing_asset` from 25 of 43 installs,
 /// issue #2408], so a file such a record names and nobody has is not reported as missing.
 fn official_plugin(name: Option<&str>) -> bool {
-    name.is_some_and(|n| crate::reports::OFFICIAL_PLUGINS.iter().any(|o| o.eq_ignore_ascii_case(n)))
+    official_plugin_for(name, nvf_play::interface::default_game_kind())
+}
+
+fn official_plugin_for(name: Option<&str>, kind: fnv_install::GameKind) -> bool {
+    name.is_some_and(|n| crate::reports::official_plugins_for(kind).iter().any(|o| o.eq_ignore_ascii_case(n)))
 }
 
 #[cfg(test)]
@@ -5043,8 +5047,14 @@ mod tests {
         for name in ["FalloutNV.esm", "falloutnv.esm", "DeadMoney.esm", "GunRunnersArsenal.esm", "CaravanPack.esm"] {
             assert!(official_plugin(Some(name)), "{name}");
         }
-        for name in [Some("MyWeatherMod.esp"), Some("FalloutNV.esm.bak"), Some("TaleOfTwoWastelands.esm"), None] {
+        for name in [Some("MyWeatherMod.esp"), Some("FalloutNV.esm.bak"), Some("TaleOfTwoWastelands.esm"), Some("Fallout3.esm"), None] {
             assert!(!official_plugin(name), "{name:?}");
+        }
+        for name in ["Fallout3.esm", "fallout3.esm", "Anchorage.esm", "ThePitt.esm", "BrokenSteel.esm", "PointLookout.esm", "Zeta.esm"] {
+            assert!(official_plugin_for(Some(name), fnv_install::GameKind::Fallout3), "{name}");
+        }
+        for name in [Some("FalloutNV.esm"), Some("MyFO3Mod.esp"), None] {
+            assert!(!official_plugin_for(name, fnv_install::GameKind::Fallout3), "{name:?}");
         }
     }
 

@@ -1498,7 +1498,8 @@ fn header(world: &World, kind: SaveKind, game: &fnv_game::game::GameSnapshot, en
         (h.game_year, h.game_month, h.game_day, h.game_hour) = (c.year as u32, c.month as u32, c.day as u32, c.hour);
         h.game_days_passed = Some(c.days_passed);
     }
-    h.player_name = game.player.name.clone().unwrap_or_else(|| "Courier".into());
+    let kind = crate::game_files::game_kind_of_order(d.lo);
+    h.player_name = game.player.name.clone().unwrap_or_else(|| fnv_game::chargen::default_name_for(kind).into());
     if let Some(rt) = world.resource::<ScriptState>().rt.as_ref() {
         h.level = rt.game.player_level().max(1.0) as u32;
     }

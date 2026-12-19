@@ -36,6 +36,16 @@ pub const WILD_WASTELAND_EDID: &str = "WildWasteland";
 /// The name the name menu offers when the game has no `sDefaultPlayerName` [observed: the
 /// masters' value, and "Courier" in the owner's screenshot of the menu].
 pub const DEFAULT_NAME: &str = "Courier";
+/// Fallback player name for native Fallout 3 saves when `player.name` is unset.
+pub const FO3_DEFAULT_NAME: &str = "Lone Wanderer";
+
+/// Fallback player name for `kind` when `player.name` is unset.
+pub fn default_name_for(kind: fnv_install::GameKind) -> &'static str {
+    match kind {
+        fnv_install::GameKind::FalloutNV => DEFAULT_NAME,
+        fnv_install::GameKind::Fallout3 => FO3_DEFAULT_NAME,
+    }
+}
 /// The longest name the name menu takes [hypothesis: the original's limit is not
 /// captured; long enough for any name the box shows on one line].
 pub const NAME_MAX_CHARS: usize = 24;

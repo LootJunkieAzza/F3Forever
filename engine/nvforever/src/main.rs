@@ -1525,6 +1525,11 @@ fn with_default_mode(mut args: Vec<String>) -> Vec<String> {
     args
 }
 
+/// Whether `flag` was passed explicitly on the command line (as `--flag value` or `--flag=value`).
+fn cli_flag_passed(args: &[String], flag: &str) -> bool {
+    args.iter().skip(1).take_while(|a| a.as_str() != "--").any(|a| a.split('=').next() == Some(flag))
+}
+
 #[cfg(any(target_os = "android", test))]
 fn android_startup_line(mut extra: Vec<String>) -> Vec<String> {
     if extra.is_empty() {
@@ -1814,8 +1819,17 @@ fn run_with_args(line: Vec<String>) -> AppExit {
     // also where the writer has none at hand (saves, test aids; #994).
     fnv_install::remember_game(&install);
     let default_plugins = args.plugins.iter().map(String::as_str).eq(MASTERS);
-    if default_plugins && install.kind == fnv_install::GameKind::Fallout3 {
-        args.plugins = fnv_vfs::FO3_DEFAULT_PLUGINS.map(String::from).to_vec();
+    if install.kind == fnv_install::GameKind::Fallout3 {
+        let cli_args = COMMAND_LINE.get().map(Vec::as_slice).unwrap_or(&[]);
+        if default_plugins {
+            args.plugins = fnv_vfs::FO3_DEFAULT_PLUGINS.map(String::from).to_vec();
+        }
+        if !cli_flag_passed(cli_args, "--world") && args.world == "WastelandNV" {
+            args.world = "Wasteland".to_string();
+        }
+        if !cli_flag_passed(cli_args, "--cell") && args.cell == "Goodsprings" {
+            args.cell = "MegatonTown".to_string();
+        }
     }
     // A Mod Organizer 2 instance named on the command line (#1526): its selected (or
     // `--profile`) profile's mods layer over Data and its plugins load, with MO2 closed.

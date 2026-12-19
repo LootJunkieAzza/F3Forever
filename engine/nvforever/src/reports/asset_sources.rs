@@ -24,7 +24,12 @@ pub struct Sources {
 
 /// Whether a plugin is the base game or one of its add-ons, by file name whatever its case.
 pub fn official(plugin: &str) -> bool {
-    super::OFFICIAL_PLUGINS.iter().any(|o| o.eq_ignore_ascii_case(plugin))
+    official_for(plugin, nvf_play::interface::default_game_kind())
+}
+
+/// Whether a plugin is the base game or one of its add-ons for `kind`, by file name whatever its case.
+pub fn official_for(plugin: &str, kind: fnv_install::GameKind) -> bool {
+    super::official_plugins_for(kind).iter().any(|o| o.eq_ignore_ascii_case(plugin))
 }
 
 /// A path as the lists and the log lines are compared: lower case, backslashes.
