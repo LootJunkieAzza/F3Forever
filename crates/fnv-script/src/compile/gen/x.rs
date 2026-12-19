@@ -443,7 +443,9 @@ impl Gen<'_> {
     }
 
     fn xfunction(&self, name: &str) -> Option<XFn> {
-        if let Some(op) = self.numbered(name) {
+        // A function numbered from another game's data only is the extender's here
+        // (`FunctionTable::foreign_numbered`).
+        if let Some(op) = self.numbered(name).filter(|_| !self.table.foreign_numbered.contains(&name.to_ascii_lowercase())) {
             let f = self.table.get(op)?;
             let params = match f.param_count {
                 Some(n) => Some(n),

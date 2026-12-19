@@ -199,6 +199,12 @@ pub struct FunctionTable {
     /// Opcode → catalogue name of the functions in `unnumbered` that the original
     /// numbers ([`OPCODES_JSON`]); opcodes `functions` holds are left out.
     pub ext_names: HashMap<u16, String>,
+    /// Lower-case names (and aliases) of functions whose opcodes the catalogue has from
+    /// another game's data only (`opcode_games` without `FalloutNV`): Sin and Tan, seen
+    /// in Fallout 3's bytecode [observed: ba9eeb76c, Fallout 3 GOTY `SCDA` scan]. The
+    /// classic grammar compiles them to that opcode; the extender grammar keeps calling
+    /// them by name, as it did before they had one (their rows are in `unnumbered` too).
+    pub foreign_numbered: std::collections::HashSet<String>,
     classic_ext_params: HashMap<u16, Vec<ParamEnc>>,
     by_name: HashMap<String, u16>,
 }
@@ -386,6 +392,22 @@ impl FunctionTable {
                     }
                 }
                 continue;
+            }
+            // Opcodes seen in another game's data only: the extender grammar still takes
+            // the function by name (see `foreign_numbered`).
+            let games = strings(func.get("opcode_games"));
+            if !games.is_empty() && !games.iter().any(|g| g == "FalloutNV") {
+                let u = Unnumbered {
+                    name: name.clone(),
+                    origin: func.get("origin").and_then(Value::as_str).unwrap_or_default().to_string(),
+                    params: params.clone(),
+                    aware: strings(func.get("categories")).iter().any(|c| c.to_ascii_lowercase().replace(' ', "_").contains("nvse-aware")),
+                    own_page: func.get("page").and_then(Value::as_str).is_some_and(|p| p.eq_ignore_ascii_case(&name)),
+                };
+                for s in std::iter::once(&name).chain(&strings(func.get("aliases"))) {
+                    t.unnumbered.entry(s.to_ascii_lowercase()).or_insert_with(|| u.clone());
+                    t.foreign_numbered.insert(s.to_ascii_lowercase());
+                }
             }
             let xedit_types = strings(func.get("xedit_param_types"));
             let n = |k: &str| func.get(k).and_then(Value::as_u64).unwrap_or(0);
