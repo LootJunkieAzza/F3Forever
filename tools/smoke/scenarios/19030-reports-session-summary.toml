@@ -7,7 +7,7 @@ env = { NVFOREVER_HOME = "reports-on-home", NVF_REPORTS = "1" }
 args = ["--cell", "Goodsprings"]
 run_seconds = 15
 expect = [
-  "reports: on, sending to https://reports-api.nv-forever.com (not in this test run: no NVF_REPORTS_ENDPOINT)",
+  "reports: on, sending to https://reports-api.f3-forever.com (not in this test run: no NVF_REPORTS_ENDPOINT)",
   "reports: sending skipped in this test run (no NVF_REPORTS_ENDPOINT)",
   { re = 'reports: session summary written to .*session-\d{8}-\d{6}-\d+\.json$', label = "the summary written at exit to <home>/reports/pending" },
   "run log: the game exited normally",

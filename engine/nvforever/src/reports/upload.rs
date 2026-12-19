@@ -42,7 +42,7 @@ pub const MAX_DUMP_BYTES: usize = 4 * 1024 * 1024;
 #[cfg_attr(target_os = "android", allow(dead_code))]
 pub const TIMEOUT: Duration = Duration::from_secs(10);
 /// The project's server, used when `[Reports] Endpoint` is empty.
-pub const DEFAULT_ENDPOINT: &str = "https://reports-api.nv-forever.com";
+pub const DEFAULT_ENDPOINT: &str = "https://reports-api.f3-forever.com";
 
 /// What to do with a pending file after one attempt.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

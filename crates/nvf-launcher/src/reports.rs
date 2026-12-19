@@ -12,7 +12,7 @@ use std::path::Path;
 use std::time::Duration;
 
 /// The project's server, as the game's `upload::DEFAULT_ENDPOINT`.
-pub const DEFAULT_ENDPOINT: &str = "https://reports-api.nv-forever.com";
+pub const DEFAULT_ENDPOINT: &str = "https://reports-api.f3-forever.com";
 
 /// Where deletions go: `NVF_REPORTS_ENDPOINT`, `[Reports] Endpoint`, else the project's.
 pub fn endpoint(r: &Reports) -> String {
