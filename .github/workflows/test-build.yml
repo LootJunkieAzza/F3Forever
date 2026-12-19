@@ -6,6 +6,9 @@ name: test-build
 # the run's page. Run it by hand: Actions tab > test-build > Run workflow, on any branch.
 on:
   workflow_dispatch:
+  # Temporary: builds this session's branch on push; dropped in the next commit.
+  push:
+    branches: ["claude/gifted-einstein-38p1et"]
 
 permissions:
   contents: read
