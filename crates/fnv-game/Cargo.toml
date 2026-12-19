@@ -194,3 +194,7 @@ path = "tests/yui_plugin_version.rs"
 [[test]]
 name = "ui_hud_template_locus"
 path = "tests/ui_hud_template_locus.rs"
+
+[[test]]
+name = "fallout3_scripts"
+path = "tests/fallout3_scripts.rs"
