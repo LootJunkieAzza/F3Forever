@@ -48,7 +48,7 @@ use std::path::{Path, PathBuf};
 /// The list's file in the home.
 pub const PLUGINS_FILE: &str = "plugins.txt";
 
-const HEADER: &str = "; NVForever's plugins, in load order (top loads first). A * in front of a plugin turns\n\
+const HEADER: &str = "; F3Forever's plugins, in load order (top loads first). A * in front of a plugin turns\n\
 ; it on; take the * away to turn it off, or move a line to change the order. A plugin is\n\
 ; read from the mod folders that are on (the highest in the launcher's list first, a\n\
 ; nested folder too), then from the top of the mods folder, then from Data. A mod that\n\

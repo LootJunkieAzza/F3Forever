@@ -195,10 +195,10 @@ pub fn install_fonts(game: &GameInstall, cjk_font_path: Option<PathBuf>) {
 }
 
 #[cfg(windows)]
-const INTRO: &str = "Welcome to NVForever.\n\n\
-    NVForever runs on your own copy of Fallout: New Vegas and only reads its files; it never \
-    changes the game's folder.\n\n\
-    Choose the game's folder next: the one that holds FalloutNV.exe and the Data folder, \
+const INTRO: &str = "Welcome to F3Forever.\n\n\
+    F3Forever runs on your own copy of Fallout 3 or Fallout: New Vegas and only reads its files; \
+    it never changes the game's folder.\n\n\
+    Choose the game's folder next: the one that holds Fallout3.exe or FalloutNV.exe and the Data folder, \
     for example\nF:\\SteamLibrary\\steamapps\\common\\Fallout New Vegas\n\n\
     It is remembered for later starts.";
 

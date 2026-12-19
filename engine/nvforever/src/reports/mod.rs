@@ -386,10 +386,10 @@ fn production_allowed() -> bool {
 
 const ASK_TITLE: &str = "Help fix F3Forever?";
 /// The popup's words (player-reports.md §2.1; our own words).
-const ASK_TEXT: &str = "NVForever can send a report after each session: the build, your PC's hardware and settings, \
+const ASK_TEXT: &str = "F3Forever can send a report after each session: the build, your PC's hardware and settings, \
     your mod list, how the game ran, the game's log and any problems it noticed. No personal details and no saves.\n\n\
     The reports are kept private and used only to find and fix bugs. You can change this at any time in \
-    Settings > Gameplay > Bug Reports.\n\nWhat is sent: https://github.com/LootJunkieAzza/NVForever/blob/main/docs/design/player-reports.md";
+    Settings > Gameplay > Bug Reports.\n\nWhat is sent: https://github.com/LootJunkieAzza/F3Forever/blob/main/docs/design/player-reports.md";
 
 /// The popup; true: Send reports. Closing it or Esc is Not now.
 #[cfg(windows)]
