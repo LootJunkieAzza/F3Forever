@@ -1994,3 +1994,52 @@ fn split_beam_applies_30_percent_damage_bonus_after_additive_damage_mods() {
     // (22 + 3) * 1.3 / 3 = 10.8333 per beam (32.50 total across 3 beams).
     assert!((d_both.dealt * 3.0 - 32.5).abs() < 1e-3);
 }
+
+#[test]
+fn big_guns_skill_scales_heavy_weapons_without_fnv_exclusion() {
+    for (name, dmg) in [
+        ("Minigun", 5),
+        ("Missile Launcher", 150),
+        ("Fat Man", 1600),
+        ("Flamer", 14),
+        ("Gatling Laser", 8),
+    ] {
+        let w = WeaponStats {
+            edid: Some(name.into()),
+            base_damage: dmg,
+            skill: Some("Big Guns".into()),
+            anim_type: Some("Rifle - Automatic (2 Hand)".into()),
+            ..Default::default()
+        };
+        let d0 = hit(&w, 1, &Attacker { skill: 0.0, ..Attacker::default() }, &Target::default(), &[], HitPart::default(), 0.99);
+        let d50 = hit(&w, 1, &Attacker { skill: 50.0, ..Attacker::default() }, &Target::default(), &[], HitPart::default(), 0.99);
+        let d100 = hit(&w, 1, &Attacker { skill: 100.0, ..Attacker::default() }, &Target::default(), &[], HitPart::default(), 0.99);
+        assert!(close(d0.dealt, dmg as f32 * 0.5), "{name} skill 0: {d0:?}");
+        assert!(close(d50.dealt, dmg as f32 * 0.75), "{name} skill 50: {d50:?}");
+        assert!(close(d100.dealt, dmg as f32), "{name} skill 100: {d100:?}");
+    }
+}
+
+#[test]
+fn dr_only_armour_mitigation_has_no_dt_floor_in_fallout3_tuning() {
+    let w = gun(100);
+    let r = Rules::defaults();
+    let fo3 = CombatTuning::fallout3();
+    let fnv = CombatTuning::default();
+    let h = HitInput { weapon: &w, projectiles: 1, condition: 1.0, ammo_effects: &[], part: HitPart::default(), power: 1.0 };
+
+    // DR 0 -> 100%, DR 50 -> 50% in both modes.
+    for dr in [0.0, 50.0] {
+        let d = damage::hit(&r, &fo3, &h, &skilled(), &Target { dt: 0.0, dr, ..Target::default() }, &NoPerks, &NoPerks, 0.99);
+        assert!(close(d.dealt, 100.0 * (1.0 - dr / 100.0)), "FO3 dr={dr}: {d:?}");
+    }
+    // DR 85 (max armour rating): FO3 deals 15% (no DT floor), FNV clamps to 20%.
+    let d_fo3 = damage::hit(&r, &fo3, &h, &skilled(), &Target { dt: 0.0, dr: 85.0, ..Target::default() }, &NoPerks, &NoPerks, 0.99);
+    let d_fnv = damage::hit(&r, &fnv, &h, &skilled(), &Target { dt: 0.0, dr: 85.0, ..Target::default() }, &NoPerks, &NoPerks, 0.99);
+    assert!(close(d_fo3.dealt, 15.0) && d_fo3.armour_penetrated, "FO3 dr=85: {d_fo3:?}");
+    assert!(close(d_fnv.dealt, 20.0) && !d_fnv.armour_penetrated, "FNV dr=85: {d_fnv:?}");
+
+    // Blast damage also honours DR-only with dt_floor=0.
+    let b_fo3 = damage::blast_hit(&r, &fo3, 100.0, 0.0, 85.0, &NoPerks, &NoPerks);
+    assert!(close(b_fo3.dealt, 15.0), "FO3 blast dr=85: {b_fo3:?}");
+}

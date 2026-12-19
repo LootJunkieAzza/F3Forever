@@ -4110,7 +4110,38 @@ fn canonical_save_event_name(name: &str) -> String {
     }
 }
 
+impl GameData {
+    /// Which base game this load order belongs to, derived from its index-0 master:
+    /// `Fallout3.esm` selects [`fnv_install::GameKind::Fallout3`], while everything else
+    /// (including Tale of Two Wastelands, which puts `FalloutNV.esm` at index 0) selects
+    /// [`fnv_install::GameKind::FalloutNV`].
+    pub fn game_kind(&self) -> fnv_install::GameKind {
+        let base = fnv_install::GameKind::Fallout3.base_master();
+        if self.load_order.first().is_some_and(|m| m.eq_ignore_ascii_case(base)) {
+            fnv_install::GameKind::Fallout3
+        } else {
+            fnv_install::GameKind::FalloutNV
+        }
+    }
+
+    /// Whether this load order is native Fallout 3 (`Fallout3.esm` at index 0).
+    pub fn is_fallout3(&self) -> bool {
+        self.game_kind() == fnv_install::GameKind::Fallout3
+    }
+}
+
 impl<'a> Game<'a> {
+    /// Which base game this session is running (`FalloutNV` for FNV and TTW, `Fallout3`
+    /// for native Fallout 3).
+    pub fn game_kind(&self) -> fnv_install::GameKind {
+        self.data.game_kind()
+    }
+
+    /// Whether this session is running native Fallout 3 (`Fallout3.esm` at index 0).
+    pub fn is_fallout3(&self) -> bool {
+        self.data.is_fallout3()
+    }
+
     pub fn new(data: &'a GameData, mut world: World<'a>, cfg: GameConfig) -> Game<'a> {
         // GetTimePlayed counts from the first game the process makes (`nvse_jg5`).
         crate::nvse_jg5::mark_launch();

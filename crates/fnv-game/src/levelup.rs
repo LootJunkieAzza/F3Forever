@@ -10,7 +10,7 @@
 //! - Each sheet starts from the player as the game holds them and changes nothing until
 //!   its `apply`.
 
-use crate::actor_values::{BIG_GUNS, INTELLIGENCE, SKILLS};
+use crate::actor_values::{is_active_skill, INTELLIGENCE, SKILLS};
 use crate::chargen;
 use crate::combat::setting;
 use crate::functions::actor;
@@ -25,6 +25,23 @@ pub const SKILL_MAX: i32 = 100;
 /// `iLevelsPerPerk` when the masters do not set it [documented: GECK wiki, "iLevelsPerPerk
 /// is 2 (default)"; observed: not among FalloutNV.esm's GMST].
 pub const DEFAULT_LEVELS_PER_PERK: i32 = 2;
+
+/// `iLevelsPerPerk` in native Fallout 3 when the masters do not set it (a perk every level).
+pub const DEFAULT_FO3_LEVELS_PER_PERK: i32 = 1;
+
+/// `iLevelUpSkillPointsBase` and `iLevelUpSkillPointsInterval` in native Fallout 3
+/// [documented: GECK wiki Derived Skill Settings; observed: Fallout3.esm sets 11 and 1,
+/// yielding `10 + INT`].
+pub const DEFAULT_FO3_SKILL_POINTS_BASE: i32 = 11;
+pub const DEFAULT_FO3_SKILL_POINTS_INTERVAL: i32 = 1;
+
+/// The skill points a level brings in Fallout 3 at a permanent Intelligence:
+/// `base + (intelligence - 1) * interval` (`iLevelUpSkillPointsBase` = 11,
+/// `iLevelUpSkillPointsInterval` = 1 -> `10 + INT`) [documented: GECK wiki "Derived Skill
+/// Settings", Fallout 3].
+pub fn skill_points_fo3(base: i32, interval: i32, intelligence: i32) -> i32 {
+    base + (intelligence - 1) * interval
+}
 
 /// Perks chosen at a perk level [observed: "CHOOSE 1 PERK" at level 4].
 pub const PERKS_PER_LEVEL: usize = 1;
@@ -62,6 +79,11 @@ pub fn points_for(g: &mut Game, level: i32) -> i32 {
     // The player's tweak: its own base and points per Intelligence [design: docs/design/tweaks.md].
     let base = match g.tweaks.skill_points {
         Some((b, per_int)) => custom_skill_points(b, per_int, int),
+        None if g.is_fallout3() => {
+            let fo3_base = setting(g, "iLevelUpSkillPointsBase", DEFAULT_FO3_SKILL_POINTS_BASE as f64) as i32;
+            let fo3_interval = setting(g, "iLevelUpSkillPointsInterval", DEFAULT_FO3_SKILL_POINTS_INTERVAL as f64) as i32;
+            skill_points_fo3(fo3_base, fo3_interval, int)
+        }
         None => skill_points(int, level),
     };
     let (v, by) = g.entry_point(FormId::PLAYER_REF, crate::perks::ADJUST_GAINED_SKILL_POINTS, f64::from(base));
@@ -74,9 +96,11 @@ pub fn points_for(g: &mut Game, level: i32) -> i32 {
 }
 
 /// Whether reaching `level` brings a perk: every `iLevelsPerPerk` levels [documented:
-/// GECK wiki, iLevelsPerPerk; hypothesis: counted from level 0, so levels 2, 4, 6 …].
+/// GECK wiki, iLevelsPerPerk; hypothesis: counted from level 0, so levels 2, 4, 6 … in
+/// New Vegas (default 2) and every level in Fallout 3 (default 1)].
 pub fn perk_due(g: &Game, level: i32) -> bool {
-    let every = setting(g, "iLevelsPerPerk", DEFAULT_LEVELS_PER_PERK as f64) as i32;
+    let default = if g.is_fallout3() { DEFAULT_FO3_LEVELS_PER_PERK } else { DEFAULT_LEVELS_PER_PERK };
+    let every = setting(g, "iLevelsPerPerk", default as f64) as i32;
     every > 0 && level % every == 0
 }
 
@@ -96,11 +120,11 @@ pub fn advance(g: &mut Game) -> i32 {
     level
 }
 
-/// The skills in the menu's order: every skill but Big Guns, by name [observed: the
-/// owner's screenshots of the level-up menu list the thirteen of the tag-skill menu in
-/// the same order].
+/// The skills in the menu's order, by name: every skill except Big Guns in New Vegas
+/// [observed: the owner's screenshots of the level-up menu list the thirteen of the
+/// tag-skill menu in the same order], and every skill except Survival in Fallout 3.
 pub fn menu_skills(g: &Game) -> Vec<u16> {
-    let mut skills: Vec<u16> = SKILLS.filter(|&c| c != BIG_GUNS).collect();
+    let mut skills: Vec<u16> = SKILLS.filter(|&c| is_active_skill(c, g.is_fallout3())).collect();
     skills.sort_by_key(|&c| chargen::skill_name(g, c).to_lowercase());
     skills
 }

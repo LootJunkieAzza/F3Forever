@@ -7,7 +7,7 @@
 //! Each sheet starts from the player as the game holds them (so a menu opened again shows
 //! what was chosen before) and changes nothing until [`apply`](SpecialSheet::apply).
 
-use crate::actor_values::{self as av, BARTER, BIG_GUNS, SKILLS, SPECIALS, STRENGTH};
+use crate::actor_values::{self as av, BARTER, SKILLS, SPECIALS, STRENGTH};
 use crate::cond::{Cmp, Condition, Operand};
 use crate::functions::actor;
 use crate::game::Game;
@@ -248,9 +248,10 @@ pub fn special_code(i: usize) -> u16 {
 /// The tag-skill menu: its list of skills and those tagged.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TagSheet {
-    /// The skills in the menu's order: every skill but Big Guns, by name [observed: the
-    /// owner's screenshot lists the thirteen in alphabetical order; Big Guns' AVIF is
-    /// named "Big Guns - OBSOLETE" in the masters].
+    /// The skills in the menu's order, by name: in New Vegas every skill except Big Guns
+    /// [observed: the owner's screenshot lists the thirteen in alphabetical order; Big
+    /// Guns' AVIF is named "Big Guns - OBSOLETE" in the masters]; in Fallout 3 every skill
+    /// except Survival (Big Guns active, Guns named "Small Guns" via its AVIF).
     pub skills: Vec<u16>,
     pub tagged: BTreeSet<u16>,
     /// How many skills are tagged when the menu may be left: [`TAG_COUNT`], or more
@@ -266,7 +267,7 @@ impl TagSheet {
     /// opening) tagged [observed: layer5-captures.md §10.3, VCG01Test tags three skills
     /// before stage 90 opens the menu].
     pub fn of_player(g: &Game) -> TagSheet {
-        let mut skills: Vec<u16> = SKILLS.filter(|&c| c != BIG_GUNS).collect();
+        let mut skills: Vec<u16> = SKILLS.filter(|&c| av::is_active_skill(c, g.is_fallout3())).collect();
         skills.sort_by_key(|&c| skill_name(g, c).to_lowercase());
         let tagged = g.player.tag_skills.iter().copied().filter(|c| skills.contains(c)).collect();
         TagSheet { skills, tagged, count: TAG_COUNT, locked: BTreeSet::new() }

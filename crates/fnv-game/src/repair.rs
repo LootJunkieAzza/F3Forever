@@ -126,6 +126,26 @@ pub fn merged_condition(s: &MergeSettings, target: f32, source: f32, skill: f32)
     (target + gain.max(0.0) / 100.0).clamp(0.05, 1.0)
 }
 
+/// The highest condition fraction the player may self-repair an item to in Fallout 3:
+/// `0.40 + 0.60 * Repair / 100` (40 % at Repair 0, 70 % at Repair 50, 100 % at Repair 100)
+/// [documented: Fallout 3 Item Repair Formula].
+pub fn max_repair_condition_fo3(skill: f32) -> f32 {
+    (0.40 + 0.60 * skill.clamp(0.0, 100.0) / 100.0).clamp(0.0, 1.0)
+}
+
+/// Like [`merged_condition`], capping the repaired condition at
+/// [`max_repair_condition_fo3`] when `is_fallout3` is true (never lowering an item already
+/// above that cap).
+pub fn merged_condition_for(s: &MergeSettings, target: f32, source: f32, skill: f32, is_fallout3: bool) -> f32 {
+    let merged = merged_condition(s, target, source, skill);
+    if is_fallout3 {
+        let cap = max_repair_condition_fo3(skill).max(target.clamp(0.0, 1.0));
+        merged.min(cap)
+    } else {
+        merged
+    }
+}
+
 /// Whether `source` can go into `target`: the same kind of item, or one on the target's
 /// repair list.
 pub fn repairs_with(target: FormId, source: FormId, repair_list: &[FormId]) -> bool {
@@ -262,6 +282,16 @@ pub enum Gear {
 pub fn vendor_lists(gear: Gear, health: Option<i32>, dt: Option<f32>, condition: f32) -> bool {
     let sound = health.is_some_and(|h| h > 0) && condition < SHOWN_FULL;
     sound && (gear == Gear::Weapon || dt.is_some_and(|d| d >= 1.0))
+}
+
+/// Like [`vendor_lists`], except in Fallout 3 armour uses DR only (`DT == 0`), so any
+/// damaged armour with positive health is repairable by a vendor.
+pub fn vendor_lists_for(gear: Gear, health: Option<i32>, dt: Option<f32>, condition: f32, is_fallout3: bool) -> bool {
+    if is_fallout3 {
+        health.is_some_and(|h| h > 0) && condition < SHOWN_FULL
+    } else {
+        vendor_lists(gear, health, dt, condition)
+    }
 }
 
 /// The condition (a fraction) a vendor with this Repair skill restores an item to.

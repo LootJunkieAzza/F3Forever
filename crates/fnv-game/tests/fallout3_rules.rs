@@ -1,0 +1,272 @@
+//! Native Fallout 3 gameplay rules and FNV/TTW zero-regression tests (FO3-P3).
+//!
+//! Synthetic plugins only — no local game paths.
+
+mod common;
+
+use common::{record, sub, tes4, top, z};
+use fnv_esm::{LoadOrder, Plugin, Schema};
+use fnv_game::actor_values::{self as av, BIG_GUNS, GUNS, SKILLS, SURVIVAL};
+use fnv_game::chargen::{skill_name, SpecialSheet, TagSheet};
+use fnv_game::experience::{self, DEFAULT_FO3_MAX_LEVEL, DEFAULT_MAX_LEVEL};
+use fnv_game::game::{Game, GameConfig};
+use fnv_game::levelup::{self, skill_points, skill_points_fo3, DEFAULT_FO3_SKILL_POINTS_BASE, DEFAULT_FO3_SKILL_POINTS_INTERVAL};
+use fnv_game::repair::{self, Gear, MergeSettings};
+use fnv_game::GameData;
+use fnv_install::GameKind;
+use fnv_script::FunctionTable;
+use fnv_sim::{FormStore, RefTable, SimConfig, World};
+use serde_json::Value as Json;
+use std::collections::BTreeSet;
+
+fn gmst_int(fid: u32, edid: &str, value: i32) -> Vec<u8> {
+    record(b"GMST", 0, fid, &[sub(b"EDID", z(edid)), sub(b"DATA", value.to_le_bytes().to_vec())])
+}
+
+fn avif(code: u16, edid: &str, full: &str) -> Vec<u8> {
+    let fid = 0x4B0 + u32::from(code - av::BARTER);
+    record(b"AVIF", 0, fid, &[sub(b"EDID", z(edid)), sub(b"FULL", z(full))])
+}
+
+fn player_npc() -> Vec<u8> {
+    let data = [100i32.to_le_bytes().to_vec(), vec![5; 7]].concat();
+    record(b"NPC_", 0, 0x7, &[sub(b"EDID", z("Player")), sub(b"DATA", data)])
+}
+
+struct Fixture {
+    data: GameData,
+    forms: FormStore,
+    refs: RefTable,
+}
+
+fn build_fixture(plugins_spec: &[(&str, Vec<u8>)]) -> Fixture {
+    let plugins: Vec<Plugin> = plugins_spec.iter().map(|(name, bytes)| Plugin::parse(bytes, (*name).into()).unwrap()).collect();
+    let lo = LoadOrder::new(&plugins).unwrap();
+    let schema = Schema::load_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../../schemas/fnv")).unwrap();
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../schemas/script/functions.json");
+    let table_json: Json = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+    let table = FunctionTable::load(&path).unwrap();
+    let forms = FormStore::build(&lo, &schema);
+    let refs = RefTable::build(&lo, &schema);
+    let data = GameData::build(&lo, &schema, table, &table_json, &refs);
+    Fixture { data, forms, refs }
+}
+
+fn fo3_master(extra_gmsts: &[(&str, i32)]) -> Vec<u8> {
+    let mut gmsts = Vec::new();
+    for (i, (edid, val)) in extra_gmsts.iter().enumerate() {
+        gmsts.extend(gmst_int(0x200 + i as u32, edid, *val));
+    }
+    let mut avifs = Vec::new();
+    avifs.extend(avif(BIG_GUNS, "AVBigGuns", "Big Guns"));
+    avifs.extend(avif(GUNS, "AVSmallGuns", "Small Guns"));
+    avifs.extend(avif(SURVIVAL, "AVSurvival", "Survival"));
+    let mut out = [tes4(), top(b"NPC_", &player_npc()), top(b"AVIF", &avifs)].concat();
+    if !gmsts.is_empty() {
+        out.extend(top(b"GMST", &gmsts));
+    }
+    out
+}
+
+fn fnv_master(extra_gmsts: &[(&str, i32)]) -> Vec<u8> {
+    let mut gmsts = Vec::new();
+    for (i, (edid, val)) in extra_gmsts.iter().enumerate() {
+        gmsts.extend(gmst_int(0x200 + i as u32, edid, *val));
+    }
+    let mut avifs = Vec::new();
+    avifs.extend(avif(BIG_GUNS, "AVBigGuns", "Big Guns - OBSOLETE"));
+    avifs.extend(avif(GUNS, "AVSmallGuns", "Guns"));
+    avifs.extend(avif(SURVIVAL, "AVThrowing", "Survival"));
+    let mut out = [tes4(), top(b"NPC_", &player_npc()), top(b"AVIF", &avifs)].concat();
+    if !gmsts.is_empty() {
+        out.extend(top(b"GMST", &gmsts));
+    }
+    out
+}
+
+#[test]
+fn game_kind_detection_distinguishes_fo3_fnv_and_ttw() {
+    let fo3 = build_fixture(&[("Fallout3.esm", fo3_master(&[]))]);
+    assert_eq!(fo3.data.game_kind(), GameKind::Fallout3);
+    assert!(fo3.data.is_fallout3());
+
+    let fnv = build_fixture(&[("FalloutNV.esm", fnv_master(&[]))]);
+    assert_eq!(fnv.data.game_kind(), GameKind::FalloutNV);
+    assert!(!fnv.data.is_fallout3());
+
+    // TTW keeps FalloutNV.esm at index 0 with Fallout3.esm loaded after it.
+    let ttw = build_fixture(&[("FalloutNV.esm", fnv_master(&[])), ("Fallout3.esm", [tes4()].concat())]);
+    assert_eq!(ttw.data.game_kind(), GameKind::FalloutNV);
+    assert!(!ttw.data.is_fallout3());
+
+    // Case-insensitive base master match.
+    let fo3_case = build_fixture(&[("fallout3.esm", fo3_master(&[]))]);
+    assert_eq!(fo3_case.data.game_kind(), GameKind::Fallout3);
+    assert!(fo3_case.data.is_fallout3());
+}
+
+#[test]
+fn skills_and_avif_names_switch_cleanly_between_fo3_and_fnv() {
+    let fo3 = build_fixture(&[("Fallout3.esm", fo3_master(&[]))]);
+    let fo3_world = World::new(&fo3.forms, &fo3.refs, SimConfig::default());
+    let fo3_game = Game::new(&fo3.data, fo3_world, GameConfig::default());
+
+    assert!(av::is_active_skill(BIG_GUNS, true));
+    assert!(!av::is_active_skill(SURVIVAL, true));
+    assert_eq!(skill_name(&fo3_game, GUNS), "Small Guns");
+    assert_eq!(skill_name(&fo3_game, BIG_GUNS), "Big Guns");
+
+    let fo3_tags = TagSheet::of_player(&fo3_game);
+    assert_eq!(fo3_tags.skills.len(), 13);
+    assert!(fo3_tags.skills.contains(&BIG_GUNS));
+    assert!(!fo3_tags.skills.contains(&SURVIVAL));
+
+    let fo3_level_skills = levelup::menu_skills(&fo3_game);
+    assert_eq!(fo3_level_skills.len(), 13);
+    assert!(fo3_level_skills.contains(&BIG_GUNS));
+    assert!(!fo3_level_skills.contains(&SURVIVAL));
+
+    let fnv = build_fixture(&[("FalloutNV.esm", fnv_master(&[]))]);
+    let fnv_world = World::new(&fnv.forms, &fnv.refs, SimConfig::default());
+    let fnv_game = Game::new(&fnv.data, fnv_world, GameConfig::default());
+
+    assert!(!av::is_active_skill(BIG_GUNS, false));
+    assert!(av::is_active_skill(SURVIVAL, false));
+    assert_eq!(skill_name(&fnv_game, GUNS), "Guns");
+
+    let fnv_tags = TagSheet::of_player(&fnv_game);
+    assert_eq!(fnv_tags.skills.len(), 13);
+    assert!(!fnv_tags.skills.contains(&BIG_GUNS));
+    assert!(fnv_tags.skills.contains(&SURVIVAL));
+
+    let fnv_level_skills = levelup::menu_skills(&fnv_game);
+    assert_eq!(fnv_level_skills.len(), 13);
+    assert!(!fnv_level_skills.contains(&BIG_GUNS));
+    assert!(fnv_level_skills.contains(&SURVIVAL));
+
+    // All 14 codes still belong to SKILLS range.
+    let union: BTreeSet<u16> = fo3_tags.skills.into_iter().chain(fnv_tags.skills).collect();
+    assert_eq!(union.len(), SKILLS.count());
+}
+
+fn set_player_int(g: &mut Game, target_int: i32) {
+    let mut sheet = SpecialSheet::of_player(g);
+    sheet.values[4] = target_int; // Strength=0, Perception=1, Endurance=2, Charisma=3, Intelligence=4
+    sheet.apply(g);
+}
+
+#[test]
+fn skill_points_follow_fo3_gmst_formula_while_fnv_stays_unchanged() {
+    assert_eq!(skill_points_fo3(DEFAULT_FO3_SKILL_POINTS_BASE, DEFAULT_FO3_SKILL_POINTS_INTERVAL, 1), 11);
+    assert_eq!(skill_points_fo3(DEFAULT_FO3_SKILL_POINTS_BASE, DEFAULT_FO3_SKILL_POINTS_INTERVAL, 5), 15);
+    assert_eq!(skill_points_fo3(DEFAULT_FO3_SKILL_POINTS_BASE, DEFAULT_FO3_SKILL_POINTS_INTERVAL, 10), 20);
+
+    // Base FO3 (defaults: iLevelUpSkillPointsBase=11, iLevelUpSkillPointsInterval=1 => 10 + INT).
+    let fo3 = build_fixture(&[("Fallout3.esm", fo3_master(&[]))]);
+    let fo3_world = World::new(&fo3.forms, &fo3.refs, SimConfig::default());
+    let mut g = Game::new(&fo3.data, fo3_world, GameConfig::default());
+    set_player_int(&mut g, 7);
+    assert_eq!(levelup::points_for(&mut g, 2), 17);
+    assert_eq!(levelup::points_for(&mut g, 3), 17);
+
+    // Custom tweak override still wins over the FO3 formula.
+    g.tweaks.skill_points = Some((12, 0.5));
+    assert_eq!(levelup::points_for(&mut g, 3), 16);
+
+    // Explicit FO3 GMST overrides are honored.
+    let fo3_mod = build_fixture(&[(
+        "Fallout3.esm",
+        fo3_master(&[("iLevelUpSkillPointsBase", 13), ("iLevelUpSkillPointsInterval", 2)]),
+    )]);
+    let world_mod = World::new(&fo3_mod.forms, &fo3_mod.refs, SimConfig::default());
+    let mut g_mod = Game::new(&fo3_mod.data, world_mod, GameConfig::default());
+    set_player_int(&mut g_mod, 6);
+    // 13 + (6 - 1) * 2 = 23
+    assert_eq!(levelup::points_for(&mut g_mod, 2), 23);
+
+    // FNV formula stays 100% unchanged (INT 5: 13 even / 12 odd).
+    let fnv = build_fixture(&[("FalloutNV.esm", fnv_master(&[]))]);
+    let fnv_world = World::new(&fnv.forms, &fnv.refs, SimConfig::default());
+    let mut g_fnv = Game::new(&fnv.data, fnv_world, GameConfig::default());
+    set_player_int(&mut g_fnv, 5);
+    assert_eq!(levelup::points_for(&mut g_fnv, 2), skill_points(5, 2));
+    assert_eq!(levelup::points_for(&mut g_fnv, 3), skill_points(5, 3));
+    assert_eq!(levelup::points_for(&mut g_fnv, 2), 13);
+    assert_eq!(levelup::points_for(&mut g_fnv, 3), 12);
+}
+
+#[test]
+fn perk_cadence_and_max_level_follow_fo3_defaults_and_gmst_overrides() {
+    // Base FO3: perk every level, max level 20 (even with non-Broken-Steel DLCs).
+    let fo3 = build_fixture(&[
+        ("Fallout3.esm", fo3_master(&[])),
+        ("Anchorage.esm", [tes4()].concat()),
+        ("ThePitt.esm", [tes4()].concat()),
+        ("PointLookout.esm", [tes4()].concat()),
+        ("Zeta.esm", [tes4()].concat()),
+    ]);
+    let g_fo3 = Game::new(&fo3.data, World::new(&fo3.forms, &fo3.refs, SimConfig::default()), GameConfig::default());
+    assert!(levelup::perk_due(&g_fo3, 2));
+    assert!(levelup::perk_due(&g_fo3, 3));
+    assert!(levelup::perk_due(&g_fo3, 4));
+    assert_eq!(experience::max_level(&g_fo3), DEFAULT_FO3_MAX_LEVEL);
+    assert_eq!(experience::max_level(&g_fo3), 20);
+
+    // BrokenSteel.esm raises iMaxCharacterLevel to 30 via GMST; custom iLevelsPerPerk override also applies.
+    let fo3_bs = build_fixture(&[
+        ("Fallout3.esm", fo3_master(&[])),
+        ("BrokenSteel.esm", [tes4(), top(b"GMST", &[gmst_int(0x300, "iMaxCharacterLevel", 30), gmst_int(0x301, "iLevelsPerPerk", 2)].concat())].concat()),
+    ]);
+    let g_bs = Game::new(&fo3_bs.data, World::new(&fo3_bs.forms, &fo3_bs.refs, SimConfig::default()), GameConfig::default());
+    assert_eq!(experience::max_level(&g_bs), 30);
+    assert!(levelup::perk_due(&g_bs, 2));
+    assert!(!levelup::perk_due(&g_bs, 3));
+
+    // FNV: perk every 2 levels, max level 30 (+5 per FNV story DLC).
+    let fnv = build_fixture(&[("FalloutNV.esm", fnv_master(&[])), ("DeadMoney.esm", [tes4()].concat())]);
+    let g_fnv = Game::new(&fnv.data, World::new(&fnv.forms, &fnv.refs, SimConfig::default()), GameConfig::default());
+    assert!(levelup::perk_due(&g_fnv, 2));
+    assert!(!levelup::perk_due(&g_fnv, 3));
+    assert!(levelup::perk_due(&g_fnv, 4));
+    assert_eq!(DEFAULT_MAX_LEVEL, 30);
+    assert_eq!(experience::max_level(&g_fnv), 35);
+}
+
+#[test]
+fn repair_caps_and_vendor_rules_differ_cleanly_for_fo3_vs_fnv() {
+    let s = MergeSettings::default();
+    assert!((repair::max_repair_condition_fo3(0.0) - 0.40).abs() < 1e-6);
+    assert!((repair::max_repair_condition_fo3(50.0) - 0.70).abs() < 1e-6);
+    assert!((repair::max_repair_condition_fo3(100.0) - 1.00).abs() < 1e-6);
+
+    // At Repair 50 (FO3 cap = 70%), merging two 65% items stops at 70% in FO3,
+    // whereas FNV lets it go past 70%.
+    let fo3_res = repair::merged_condition_for(&s, 0.65, 0.65, 50.0, true);
+    let fnv_res = repair::merged_condition_for(&s, 0.65, 0.65, 50.0, false);
+    assert!((fo3_res - 0.70).abs() < 1e-6, "fo3 capped: {fo3_res}");
+    assert!(fnv_res > 0.75, "fnv uncapped: {fnv_res}");
+    assert_eq!(fnv_res, repair::merged_condition(&s, 0.65, 0.65, 50.0));
+
+    // Never lowers an item that is already above the player's FO3 repair cap.
+    assert!((repair::merged_condition_for(&s, 0.85, 0.50, 0.0, true) - 0.85).abs() < 1e-6);
+
+    // FO3 armour has DT == 0: vendors still list damaged armour with positive health.
+    assert!(repair::vendor_lists_for(Gear::Armor, Some(100), Some(0.0), 0.5, true));
+    assert!(repair::vendor_lists_for(Gear::Armor, Some(100), None, 0.5, true));
+    assert!(!repair::vendor_lists_for(Gear::Armor, Some(0), Some(0.0), 0.5, true));
+    assert!(!repair::vendor_lists_for(Gear::Armor, Some(100), Some(0.0), 1.0, true));
+
+    // FNV still requires DT >= 1.0 for vendor armour repair.
+    assert!(!repair::vendor_lists_for(Gear::Armor, Some(100), Some(0.0), 0.5, false));
+    assert!(repair::vendor_lists_for(Gear::Armor, Some(100), Some(1.0), 0.5, false));
+}
+
+#[test]
+fn empty_repu_list_in_fo3_is_handled_gracefully() {
+    let fo3 = build_fixture(&[("Fallout3.esm", fo3_master(&[]))]);
+    let g = Game::new(&fo3.data, World::new(&fo3.forms, &fo3.refs, SimConfig::default()), GameConfig::default());
+    assert!(g.data.reputations.is_empty());
+    assert!(g.player.reputation.is_empty());
+    assert!(g.shown_reputation().is_empty());
+    assert_eq!(fnv_game::functions::reputation_level(0.0, 0.0), 0);
+}

@@ -90,6 +90,12 @@ pub const IGNORE_CRIPPLED_LIMBS: u16 = 72;
 pub const SPECIALS: std::ops::RangeInclusive<u16> = STRENGTH..=LUCK;
 /// The skill codes, Barter to Unarmed.
 pub const SKILLS: std::ops::RangeInclusive<u16> = BARTER..=UNARMED;
+
+/// Whether `code` is an active skill for this game: Fallout 3 keeps Big Guns (33) and
+/// omits Survival (44); Fallout: New Vegas (and TTW) keeps Survival and omits Big Guns.
+pub fn is_active_skill(code: u16, is_fallout3: bool) -> bool {
+    SKILLS.contains(&code) && if is_fallout3 { code != SURVIVAL } else { code != BIG_GUNS }
+}
 /// The limb-condition codes, Perception Condition to Brain Condition.
 pub const LIMB_CONDITIONS: std::ops::RangeInclusive<u16> = 25..=BRAIN_CONDITION;
 

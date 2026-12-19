@@ -434,6 +434,14 @@ pub struct CombatTuning {
     pub jam_fallback: f32,
 }
 
+impl CombatTuning {
+    /// Tuning for native Fallout 3: no New Vegas 20 % DT floor, so DR-only armour
+    /// mitigates cleanly down to `1.0 - fMaxArmorRating / 100` (15 % at DR 85).
+    pub fn fallout3() -> Self {
+        CombatTuning { dt_floor: 0.0, ..Self::default() }
+    }
+}
+
 impl Default for CombatTuning {
     fn default() -> Self {
         CombatTuning {
