@@ -262,11 +262,12 @@ fn choose(developer_data: bool, handoff: bool) -> Option<Active> {
         }
     }
     let mut r = Reports::load(&home);
-    // With no server named, reports go to the project's server: there is none yet (upload.rs,
-    // F3Forever #3), and a local build only reports to a server it is pointed at (module notes).
+    // With no server named, reports go to the project's server (upload.rs: F3Forever's own,
+    // F3Forever #3) when the build has one; a local build only reports to a server it is
+    // pointed at (module notes).
     if !test_on && endpoint_env.is_none() && r.endpoint.is_none() {
         if upload::PROJECT_SERVER.is_none() {
-            eprintln!("reports: off (no reports server: F3Forever has none yet; [Reports] Endpoint or NVF_REPORTS_ENDPOINT names one)");
+            eprintln!("reports: off (this build has no reports server; [Reports] Endpoint or NVF_REPORTS_ENDPOINT names one)");
             return None;
         }
         if !OFFICIAL_BUILD && !production_allowed() {
@@ -366,7 +367,7 @@ pub(crate) fn hand_destination_to(project: Option<&str>, endpoint_env: Option<&s
         return Ok(trimmed(e));
     }
     let Some(project) = project else {
-        return Err("This build does not send reports: there is no reports server yet ([Reports] Endpoint names one)".to_string());
+        return Err("This build does not send reports: it has no reports server ([Reports] Endpoint names one)".to_string());
     };
     if official || production {
         return Ok(project.to_string());

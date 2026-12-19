@@ -88,7 +88,7 @@ pub struct Inputs {
     pub official: bool,
     /// `NVF_REPORTS_PRODUCTION=1`.
     pub production: bool,
-    /// The project's server (`upload::PROJECT_SERVER`): none yet (F3Forever #3).
+    /// The project's server (`upload::PROJECT_SERVER`, F3Forever's own: F3Forever #3).
     pub project: Option<&'static str>,
 }
 
@@ -539,14 +539,14 @@ mod tests {
         }
     }
 
-    /// A project server for the tests of a project that has one (F3Forever has none yet).
+    /// A project server for the tests of a project that has one (the tests try both).
     const PROJECT: &str = "https://project.example";
 
     #[test]
     fn with_no_project_server_only_a_named_server_is_sent_to() {
         let none = Inputs { project: None, ..on() };
-        assert!(decide(&none).unwrap_err().contains("there is no reports server yet"));
-        assert!(decide(&Inputs { production: true, ..none.clone() }).unwrap_err().contains("there is no reports server yet"));
+        assert!(decide(&none).unwrap_err().contains("it has no reports server"));
+        assert!(decide(&Inputs { production: true, ..none.clone() }).unwrap_err().contains("it has no reports server"));
         assert_eq!(decide(&Inputs { ini_endpoint: Some("https://self.example".into()), ..none.clone() }).unwrap().endpoint, "https://self.example");
         assert_eq!(decide(&Inputs { endpoint_env: Some("http://127.0.0.1:9".into()), ..none }).unwrap().endpoint, "http://127.0.0.1:9");
         assert_eq!(super::super::hand_destination_to(None, None, None, None, true, true).map_err(|e| e.contains("no reports server")), Err(true));

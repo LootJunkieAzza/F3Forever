@@ -11,11 +11,11 @@ use fnv_install::EngineHome;
 use std::path::Path;
 use std::time::Duration;
 
-/// The project's server, as the game's `upload::PROJECT_SERVER`: none yet (F3Forever #3).
-pub const PROJECT_SERVER: Option<&str> = None;
+/// The project's server, as the game's `upload::PROJECT_SERVER` (F3Forever #3).
+pub const PROJECT_SERVER: Option<&str> = Some("https://reports-api.f3-forever.com");
 
 /// Where deletions go: `NVF_REPORTS_ENDPOINT`, `[Reports] Endpoint`, else the project's;
-/// `None` when there is none, so nothing was sent anywhere.
+/// `None` only in a build with no project server, where nothing was sent anywhere.
 pub fn endpoint(r: &Reports) -> Option<String> {
     std::env::var("NVF_REPORTS_ENDPOINT")
         .ok()
