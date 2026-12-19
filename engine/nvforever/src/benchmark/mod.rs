@@ -236,6 +236,10 @@ pub(crate) struct Job {
     /// the reason beside its capture ([`Job::skip`]), not a failed run.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     skip_data_errors: bool,
+    /// Base master for stock runs (`FalloutNV.esm` or `Fallout3.esm`); `None` defaults to
+    /// `FalloutNV.esm` so older serialized jobs keep working [design].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    base_master: Option<String>,
     /// `--benchmark-sweep`: the process plans the settings sweep once the rows are registered,
     /// then prints the plan and exits (`--benchmark-sweep-plan`) or measures it after warm-up
     /// (sweep.rs, sweep_run.rs).
@@ -449,6 +453,7 @@ pub(crate) fn run(args: &Args, selection: &str, line: &[String]) -> Result<(), S
                 overlay: true,
                 quality: quality.clone(),
                 skip_data_errors: from_folder,
+                base_master: Some(install.kind.base_master().to_owned()),
                 sweep: None,
             };
             run_job(&executable, &line[1..], &job, &label)?;
@@ -634,7 +639,7 @@ impl Job {
         // any row (it keeps this state only for a shadow switch given on the command line).
         args.sun_shadows = sun_shadows_at_start(args.no_sun_shadows, args.sun_shadows);
         if job.builtin {
-            args.plugins = vec!["FalloutNV.esm".into()];
+            args.plugins = vec![job.base_master().into()];
             args.mo2 = None;
             args.mod_layers.clear();
         }
@@ -667,6 +672,12 @@ impl Job {
 
     pub(crate) fn builtin(&self) -> bool {
         self.builtin
+    }
+
+    pub(crate) fn base_master(&self) -> &str {
+        self.base_master
+            .as_deref()
+            .unwrap_or(fnv_install::GameKind::FalloutNV.base_master())
     }
 
     pub(crate) fn ttw(&self) -> bool {
@@ -1059,6 +1070,7 @@ fn test_job(selection: &str, process: Process) -> Job {
         overlay: true,
         quality: None,
         skip_data_errors: false,
+        base_master: None,
         sweep: None,
     }
 }
@@ -1403,6 +1415,20 @@ mod tests {
             assert!(skipped.is_none());
         }
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn job_base_master_defaults_to_fnv_and_respects_fo3() {
+        let mut job = test_job("goodsprings-day", Process::Fresh);
+        assert_eq!(job.base_master(), "FalloutNV.esm");
+        let encoded = serde_json::to_vec(&job).unwrap();
+        let decoded: Job = serde_json::from_slice(&encoded).unwrap();
+        assert_eq!(decoded.base_master(), "FalloutNV.esm");
+
+        job.base_master = Some("Fallout3.esm".into());
+        let encoded = serde_json::to_vec(&job).unwrap();
+        let decoded: Job = serde_json::from_slice(&encoded).unwrap();
+        assert_eq!(decoded.base_master(), "Fallout3.esm");
     }
 
     /// #5421: a battle scene runs alone in a shared run, the world routes on either side of

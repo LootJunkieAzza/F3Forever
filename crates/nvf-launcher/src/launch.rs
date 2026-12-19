@@ -72,10 +72,10 @@ impl Start {
 /// The game program: `[Launcher] Exe` of the INI when it is a file outside the game folder
 /// (`game`), else the one beside the launcher (a release archive has both), else a build of
 /// this checkout (developers). A program inside the game folder is the original game's
-/// (`FalloutNV.exe`, `FalloutNVLauncher.exe`), never NVForever's: NVForever is unpacked outside
-/// it (README-release.md), and the Steam copy's `FalloutNV.exe` started this way stops with
-/// Steam's "Application load error 5:0000065434" [observed 2026-12-04: v0.9.0, `Exe=` set to
-/// the Steam copy's `FalloutNV.exe`, Play pressed].
+/// (`FalloutNV.exe`, `FalloutNVLauncher.exe`, `Fallout3.exe`, `FalloutLauncher.exe`), never
+/// NVForever's: NVForever is unpacked outside it (README-release.md), and the Steam copy's
+/// `FalloutNV.exe` started this way stops with Steam's "Application load error 5:0000065434"
+/// [observed 2026-12-04: v0.9.0, `Exe=` set to the Steam copy's `FalloutNV.exe`, Play pressed].
 pub fn find_game(configured: Option<&Path>, game: Option<&fnv_install::GameInstall>) -> Option<PathBuf> {
     if let Some(p) = configured.filter(|p| p.is_file() && !in_game_folder(p, game)) {
         return Some(p.to_path_buf());
@@ -351,6 +351,34 @@ mod tests {
         assert_ne!(find_game(Some(&original), Some(&game)), Some(original.clone()));
         // Without a game folder known, or for a program outside it, the INI's choice stands.
         assert_eq!(find_game(Some(&original), None), Some(original.clone()));
+        assert_eq!(find_game(Some(&elsewhere.join(GAME_EXE)), Some(&game)), Some(elsewhere.join(GAME_EXE)));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn configured_fo3_program_inside_the_game_folder_is_passed_over() {
+        let root = std::env::temp_dir().join(format!("nvf-launcher-fo3-exe-{}", std::process::id()));
+        let game_dir = root.join("Fallout 3");
+        std::fs::create_dir_all(game_dir.join("Data")).unwrap();
+        std::fs::write(game_dir.join("Data").join("Fallout3.esm"), "TES4").unwrap();
+        std::fs::write(game_dir.join("Fallout3.exe"), "MZ").unwrap();
+        std::fs::write(game_dir.join("FalloutLauncher.exe"), "MZ").unwrap();
+        let elsewhere = root.join("NVForever");
+        std::fs::create_dir_all(&elsewhere).unwrap();
+        std::fs::write(elsewhere.join(GAME_EXE), "MZ").unwrap();
+        let game = fnv_install::GameInstall::open(&game_dir).unwrap();
+        assert_eq!(game.kind, fnv_install::GameKind::Fallout3);
+        for name in ["Fallout3.exe", "FalloutLauncher.exe"] {
+            let original = game_dir.join(name);
+            assert!(in_game_folder(&original, Some(&game)), "{name}");
+            assert_ne!(find_game(Some(&original), Some(&game)), Some(original.clone()), "{name}");
+        }
+        #[cfg(windows)]
+        {
+            let lower = game_dir.join("fallout3.exe");
+            assert!(in_game_folder(&lower, Some(&game)));
+            assert_ne!(find_game(Some(&lower), Some(&game)), Some(lower));
+        }
         assert_eq!(find_game(Some(&elsewhere.join(GAME_EXE)), Some(&game)), Some(elsewhere.join(GAME_EXE)));
         let _ = std::fs::remove_dir_all(&root);
     }

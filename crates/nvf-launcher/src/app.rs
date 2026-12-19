@@ -72,14 +72,19 @@ struct IniForm {
 
 impl IniForm {
     /// The form as the INI `text` has it, with the launcher's defaults for keys it lacks.
-    fn read(text: &str) -> IniForm {
+    fn read_for(text: &str, kind: fnv_install::GameKind) -> IniForm {
         let flag = |key, default| ini_get(text, LAUNCHER, key).map_or(default, |v| v != "0");
         IniForm {
-            start: crate::start::Fields::read(text),
+            start: crate::start::Fields::read_for(text, kind),
             exe: ini_get(text, LAUNCHER, "Exe").unwrap_or_default(),
             news: flag("News", true),
             close: flag("CloseOnPlay", false),
         }
+    }
+
+    #[cfg(test)]
+    fn read(text: &str) -> IniForm {
+        Self::read_for(text, fnv_install::GameKind::FalloutNV)
     }
 
     /// The form as it would be saved: the typed program without surrounding spaces.
@@ -204,8 +209,8 @@ fn new_folders_listed_message(count: usize) -> Option<String> {
 }
 
 /// On a start with no game folder set (#2938): at the launcher's start, and on Play.
-const NEEDS_FOLDER: &str = "Set your Fallout: New Vegas folder here, then Save: the game needs it to start.";
-const NEEDS_FOLDER_FIRST: &str = "Set your Fallout: New Vegas folder first (here, then Save): the game cannot start without it.";
+const NEEDS_FOLDER: &str = "Set your Fallout: New Vegas or Fallout 3 folder here, then Save: the game needs it to start.";
+const NEEDS_FOLDER_FIRST: &str = "Set your Fallout: New Vegas or Fallout 3 folder first (here, then Save): the game cannot start without it.";
 
 #[derive(Clone)]
 struct NewestSave {
@@ -951,9 +956,9 @@ enum PluginAct {
     /// Open the folder the Origin column names, and mark its mod in the mod list.
     Show(usize),
     Copy(String),
-    /// Enable or disable the plugins in the multi-select. FalloutNV.esm stays.
+    /// Enable or disable the plugins in the multi-select. The base master stays.
     Selected(bool),
-    /// Enable or disable every plugin except FalloutNV.esm.
+    /// Enable or disable every plugin except the base master.
     All(bool),
 }
 
@@ -1330,7 +1335,6 @@ impl App {
         self.edits.clear();
         self.reload_settings_menu();
         self.game_edit = Config::from_ini(&self.ini_text).game_dir.map(|p| p.display().to_string()).unwrap_or_default();
-        self.ini = IniForm::read(&self.ini_text);
         self.resolve_theme();
         self.scanlines = theme::Scanlines::from_ini(ini_get(&self.ini_text, LAUNCHER, "Scanlines").as_deref());
         // None set: the box starts on Steam's usual folder when the game is there; it is
@@ -1344,6 +1348,8 @@ impl App {
         // The nightly always starts its own game: the shared INI's Exe is the stable one's.
         let configured = ini_get(&self.ini_text, LAUNCHER, "Exe").filter(|s| !s.is_empty() && Channel::this() == Channel::Stable).map(PathBuf::from);
         let game = self.game();
+        let kind = game.as_ref().map_or(fnv_install::GameKind::FalloutNV, |g| g.kind);
+        self.ini = IniForm::read_for(&self.ini_text, kind);
         self.exe_in_game_folder = configured.as_deref().is_some_and(|p| launch::in_game_folder(p, game.as_ref()));
         self.exe = launch::find_game(configured.as_deref(), game.as_ref());
         // The game folder may have changed: the Benchmark page looks for its quality presets again.
@@ -3533,12 +3539,14 @@ impl App {
     }
 
     fn ini_form_dirty(&self) -> bool {
-        self.ini.trimmed() != IniForm::read(&self.ini_text)
+        let kind = self.game().map_or(fnv_install::GameKind::FalloutNV, |g| g.kind);
+        self.ini.trimmed() != IniForm::read_for(&self.ini_text, kind)
     }
 
     /// The card's Save: the changed keys over the file as it is on disk ([`IniForm::apply`]).
     fn save_ini_form(&mut self, ctx: &egui::Context) {
-        let was = IniForm::read(&self.ini_text);
+        let kind = self.game().map_or(fnv_install::GameKind::FalloutNV, |g| g.kind);
+        let was = IniForm::read_for(&self.ini_text, kind);
         let form = self.ini.trimmed();
         if let Err(e) = form.check(&was, |f| PathBuf::from(f).is_file()) {
             self.message = Some((e, true));
@@ -4646,7 +4654,7 @@ impl App {
                 egui::ScrollArea::vertical().id_salt("profile-tab").auto_shrink([false, false]).show(ui, |ui| self.profile_row(ui));
             }
             TAB_FAQ => coming_tab(ui, "Short answers about the mod list, load order and installs."),
-            TAB_RESOURCES => coming_tab(ui, "Links to guides and tools for New Vegas mods."),
+            TAB_RESOURCES => coming_tab(ui, "Links to guides and tools for New Vegas and Fallout 3 mods."),
             _ => self.plugin_column(ui),
         }
     }
@@ -9488,7 +9496,7 @@ impl App {
 
     fn game_page(&mut self, ui: &mut egui::Ui) {
         ui.heading(theme::heading_text("Game folder"));
-        ui.label(RichText::new("Your Fallout: New Vegas folder, the one holding Data. NVForever only reads it.").small().color(theme::p().weak));
+        ui.label(RichText::new("Your Fallout: New Vegas or Fallout 3 folder, the one holding Data. NVForever only reads it.").small().color(theme::p().weak));
         ui.add_space(8.0);
         card(ui, |ui| {
             ui.set_width(ui.available_width());
@@ -9498,16 +9506,16 @@ impl App {
                 ui.add(egui::TextEdit::singleline(&mut self.game_edit).desired_width(ui.available_width() - reserve));
                 if ui.button("Browse…").clicked() {
                     if cfg!(windows) {
-                        if let Some(d) = pick_folder("Your Fallout: New Vegas folder") {
+                        if let Some(d) = pick_folder("Your Fallout: New Vegas or Fallout 3 folder") {
                             self.game_edit = d.display().to_string();
                         }
                     } else {
-                        self.ask_path(PathBox::new("Your Fallout: New Vegas folder", PathKind::Folder, PathFor::GameFolder).with_text(&self.game_edit));
+                        self.ask_path(PathBox::new("Your Fallout: New Vegas or Fallout 3 folder", PathKind::Folder, PathFor::GameFolder).with_text(&self.game_edit));
                     }
                 }
                 if !cfg!(windows) && ui.button("Find game folder").clicked() {
                     match Self::game_folders().as_slice() {
-                        [] => self.message = Some(("No Fallout: New Vegas folder in Steam, GOG, or Epic.".into(), true)),
+                        [] => self.message = Some(("No Fallout: New Vegas or Fallout 3 folder in Steam, GOG, or Epic.".into(), true)),
                         [one] => {
                             self.game_edit = one.0.display().to_string();
                             self.message = Some((format!("Filled in {} from {}.", one.0.display(), one.1), false));
@@ -9532,9 +9540,9 @@ impl App {
                 Ok(g) => {
                     let missing = g.missing_files();
                     if missing.is_empty() {
-                        ui.label(RichText::new("Every game file NVForever needs is there.").color(theme::p().good));
+                        ui.label(RichText::new(format!("Detected {}: every game file NVForever needs is there.", g.kind.display_name())).color(theme::p().good));
                     } else {
-                        ui.label(RichText::new(format!("Missing from Data: {}", missing.join(", "))).color(theme::p().bad));
+                        ui.label(RichText::new(format!("Detected {}. Missing from Data: {}", g.kind.display_name(), missing.join(", "))).color(theme::p().bad));
                     }
                     let addons = g.addon_masters();
                     ui.label(RichText::new(format!("Add-ons found: {}", if addons.is_empty() { "none".to_string() } else { addons.join(", ") })).small().color(theme::p().weak));
@@ -10691,6 +10699,9 @@ mod tests {
         let bare = "[Game]\nPath=F:\\FNV\n";
         let was = IniForm::read(bare);
         assert_eq!(IniForm { news: false, ..was.clone() }.apply(&was, bare), "[Game]\nPath=F:\\FNV\n\n[Launcher]\nNews=0\n");
+        // A Fallout 3 install reads Fallout 3's default start quest and intro film when unset.
+        let fo3_bare = "[Game]\nPath=F:\\FO3\n";
+        assert_eq!(IniForm::read_for(fo3_bare, fnv_install::GameKind::Fallout3).start, crate::start::Fields::fallout3());
     }
 
     /// A size reads in bytes below 1 KB, then KB, MB and GB with one decimal.

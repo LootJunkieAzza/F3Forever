@@ -77,11 +77,39 @@ pub const MAIN_STORY: &[&str] = &[
     "VMQ06", "VMQEndStates", "VMQEndStatesFreeside", "VMQEndStatesTheStrip",
 ];
 
-/// Whether `q` is base-game main story: a FalloutNV.esm quest (load-order index 0, the
-/// first master) whose editor ID is in [`MAIN_STORY`]. Every DLC quest, main line
-/// included, is claimable [design].
+/// Fallout3.esm's base-game main story. Kept for the logs and tools alongside
+/// [`MAIN_STORY`] [design]. Verified against Fallout3.esm `QUST` records
+/// [observed: Fallout 3 GOTY `Fallout3.esm`, 192 `QUST` records, read-only scan of
+/// `EDID`/`INDX`/`SCTX`]. `MQ12` ("Last Rites") has 0 stages and 0 objectives in
+/// `Fallout3.esm` and is omitted; `MQ11LD` drives Liberty Prime's assault stages and
+/// calls `SetStage MQ11 40`.
+pub const FO3_MAIN_STORY: &[&str] = &[
+    // Opening (Vault 101).
+    "CG00", "CG01", "CG02", "CG03", "CG03Test", "CG04", "CGTutorial",
+    // Base-game main quest.
+    "MQ01", "MQ02", "MQ03", "MQ04", "MQ05", "MQ06", "MQ07", "MQ08", "MQ09", "MQ10", "MQ11",
+    // Ending / Project Purity branch and search marker.
+    "MQA", "MQSearch",
+    // Support quest driving MQ11's Liberty Prime assault (stage 50 sets MQ11 stage 40).
+    "MQ11LD",
+];
+
+/// The base-game main story quest editor IDs for `kind` ([`MAIN_STORY`] for Fallout: New
+/// Vegas and TTW; [`FO3_MAIN_STORY`] for native Fallout 3) [design].
+pub fn main_story_for(kind: fnv_install::GameKind) -> &'static [&'static str] {
+    match kind {
+        fnv_install::GameKind::FalloutNV => MAIN_STORY,
+        fnv_install::GameKind::Fallout3 => FO3_MAIN_STORY,
+    }
+}
+
+/// Whether `q` is base-game main story: a base-master quest (load-order index 0, the
+/// first master) whose editor ID is in [`MAIN_STORY`] for Fallout: New Vegas (including
+/// TTW, where `FalloutNV.esm` is index 0) or [`FO3_MAIN_STORY`] for native Fallout 3.
+/// Every DLC quest, main line included, is claimable [design].
 pub fn is_main_story(g: &Game, q: FormId) -> bool {
-    q.0 >> 24 == 0 && g.data.quests.get(&q).and_then(|d| d.edid.as_deref()).is_some_and(|e| MAIN_STORY.iter().any(|m| m.eq_ignore_ascii_case(e)))
+    let list = main_story_for(g.game_kind());
+    q.0 >> 24 == 0 && g.data.quests.get(&q).and_then(|d| d.edid.as_deref()).is_some_and(|e| list.iter().any(|m| m.eq_ignore_ascii_case(e)))
 }
 
 /// Quests whose stages are each player's own, never shared or replayed: Old World Blues'

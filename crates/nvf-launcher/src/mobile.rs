@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 
 use nvf_settings_layout::MOBILE_TAB;
 const TABS: [&str; 5] = ["Gameplay", "Display", MOBILE_TAB, "Graphics", nvf_settings_layout::TWEAKS_TAB];
-const IMPORT_FIRST: &str = "Import a complete Fallout: New Vegas folder before starting.";
+const IMPORT_FIRST: &str = "Import a complete Fallout: New Vegas or Fallout 3 folder before starting.";
 
 #[derive(Deserialize)]
 #[serde(tag = "action", rename_all = "snake_case")]

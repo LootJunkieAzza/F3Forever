@@ -856,11 +856,14 @@ pub(crate) fn run(args: &crate::Args, line: &[String]) -> Result<(), String> {
     // A stock scene: never the scene folder (#5088).
     let path::Selection { scenes, builtin, .. } = path::Suite::select(first, None)?;
     let preset = args.graphics.unwrap_or(crate::graphics::Preset::Vanilla);
-    let out = if measure {
+    let (out, base_master) = if measure {
         let install = crate::setup::game_install(args.data.as_deref(), true)?;
-        Some(super::output_dir(args, &install)?)
+        (
+            Some(super::output_dir(args, &install)?),
+            Some(install.kind.base_master().to_owned()),
+        )
     } else {
-        None
+        (None, None)
     };
     eprintln!(
         "benchmark sweep{}: {} run, baseline {}, scenes {}",
@@ -888,6 +891,7 @@ pub(crate) fn run(args: &crate::Args, line: &[String]) -> Result<(), String> {
         overlay: true,
         quality: None,
         skip_data_errors: false,
+        base_master,
         sweep: Some(request),
     };
     let mut child = line[1..].to_vec();

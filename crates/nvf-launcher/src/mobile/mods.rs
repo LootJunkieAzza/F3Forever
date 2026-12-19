@@ -570,7 +570,7 @@ pub(super) fn import_mod_with_hooks(
     }
     mod_archive::surface_hidden_plugins(&stage_out)?;
     if !mod_archive::has_game_files(&stage_out) {
-        return Err("The selected folder or archive contains no Fallout: New Vegas plugins or mod files.".into());
+        return Err("The selected folder or archive contains no Fallout: New Vegas or Fallout 3 plugins or mod files.".into());
     }
 
     let mod_order_snap = FileSnapshot::capture(home.root.join("mod-order.txt"))?;

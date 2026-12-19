@@ -555,3 +555,85 @@ fn a_claims_replay_leaves_the_order_empty_and_the_stages_done() {
     assert!(home.quests.get(&FormId(SIDE)).is_some_and(|q| q.stages_done.contains(&1)));
     assert!(home.quests.get(&FormId(MAIN)).is_some_and(|q| q.stages_done.contains(&10)));
 }
+
+#[test]
+fn main_story_splits_fo3_fnv_and_ttw() {
+    use fnv_game::coop_joint::{is_main_story, main_story_for, FO3_MAIN_STORY, MAIN_STORY};
+    use fnv_install::GameKind;
+
+    assert_eq!(main_story_for(GameKind::FalloutNV), MAIN_STORY);
+    assert_eq!(main_story_for(GameKind::Fallout3), FO3_MAIN_STORY);
+
+    let make_esm = |name: &str, quests: &[(u32, &str)]| {
+        let mut qusts = Vec::new();
+        for (fid, edid) in quests {
+            qusts.extend(quest(*fid, edid, &[0, 10]));
+        }
+        let mut bytes = [
+            &b"TES4"[..],
+            &0u32.to_le_bytes(),
+            &0x81u32.to_le_bytes(),
+            &0u32.to_le_bytes(),
+            &[0; 4],
+            &15u16.to_le_bytes(),
+            &[0; 2],
+        ]
+        .concat();
+        let hedr = sub(b"HEDR", [&0.94f32.to_le_bytes()[..], &0u32.to_le_bytes(), &0x800u32.to_le_bytes()].concat());
+        let hdr_payload = write_subrecords(&[hedr]);
+        bytes[4..8].copy_from_slice(&(hdr_payload.len() as u32).to_le_bytes());
+        bytes.extend(hdr_payload);
+        bytes.extend(top(b"QUST", &qusts));
+        Plugin::parse(&bytes, name.to_owned()).unwrap()
+    };
+
+    let s = schema();
+    let (table, json) = catalogue();
+
+    // Native Fallout 3 (Fallout3.esm at load-order index 0).
+    let fo3_quests: &[(u32, &str)] = &[
+        (0x0001_F388, "CG00"),
+        (0x0001_4E86, "CG04"),
+        (0x0001_4E87, "MQ01"),
+        (0x0001_4E91, "MQ11"),
+        (0x0001_4E93, "MQA"),
+        (0x0006_023F, "MQ11LD"),
+        (0x0001_4E92, "MQ12"),
+        (0x0010_2037, "VCG00"),
+    ];
+    let fo3_plugins = [make_esm("Fallout3.esm", fo3_quests), make_esm("BrokenSteel.esm", &[(0x0000_1001, "CG00")])];
+    let lo = LoadOrder::new(&fo3_plugins).unwrap();
+    let refs = RefTable::build(&lo, &s);
+    let forms = FormStore::build(&lo, &s);
+    let data = GameData::build(&lo, &s, table.clone(), &json, &refs);
+    let g = Game::new(&data, World::new(&forms, &refs, SimConfig::default()), GameConfig::default());
+    assert!(g.is_fallout3());
+    for fid in [0x0001_F388, 0x0001_4E86, 0x0001_4E87, 0x0001_4E91, 0x0001_4E93, 0x0006_023F] {
+        assert!(is_main_story(&g, FormId(fid)), "FO3 main story quest 0x{fid:08X} should match");
+    }
+    assert!(!is_main_story(&g, FormId(0x0001_4E92)), "empty MQ12 should be excluded");
+    assert!(!is_main_story(&g, FormId(0x0010_2037)), "FNV VCG00 must not match in native FO3");
+    assert!(!is_main_story(&g, FormId(0x0100_1001)), "DLC quest at index 1 must stay claimable");
+
+    // Native Fallout: New Vegas (FalloutNV.esm at index 0).
+    let fnv_plugins = [make_esm("FalloutNV.esm", &[(0x0010_2037, "VCG00"), (0x0001_F388, "CG00")])];
+    let lo = LoadOrder::new(&fnv_plugins).unwrap();
+    let refs = RefTable::build(&lo, &s);
+    let forms = FormStore::build(&lo, &s);
+    let data = GameData::build(&lo, &s, table.clone(), &json, &refs);
+    let g = Game::new(&data, World::new(&forms, &refs, SimConfig::default()), GameConfig::default());
+    assert!(!g.is_fallout3());
+    assert!(is_main_story(&g, FormId(0x0010_2037)));
+    assert!(!is_main_story(&g, FormId(0x0001_F388)));
+
+    // TTW (FalloutNV.esm at index 0, Fallout3.esm at index 1): keeps FNV main story rules.
+    let ttw_plugins = [make_esm("FalloutNV.esm", &[(0x0010_2037, "VCG00")]), make_esm("Fallout3.esm", &[(0x0001_F388, "CG00")])];
+    let lo = LoadOrder::new(&ttw_plugins).unwrap();
+    let refs = RefTable::build(&lo, &s);
+    let forms = FormStore::build(&lo, &s);
+    let data = GameData::build(&lo, &s, table, &json, &refs);
+    let g = Game::new(&data, World::new(&forms, &refs, SimConfig::default()), GameConfig::default());
+    assert!(!g.is_fallout3());
+    assert!(is_main_story(&g, FormId(0x0010_2037)));
+    assert!(!is_main_story(&g, FormId(0x0101_F388)), "TTW index-1 Fallout3.esm quest must stay claimable");
+}
