@@ -254,7 +254,7 @@ pub fn sourced(kind: &str, detail: &Value, sources: Option<&super::asset_sources
     // "<path>: <why>" (nvf-assets guard.rs).
     let (path, why) = file.split_once(": ").unwrap_or((file, ""));
     match sources.plugin_of(path) {
-        Some(plugin) if super::asset_sources::official(plugin) && why == "not in any archive" => Sourced::GamesOwn(plugin.to_string()),
+        Some(plugin) if sources.is_official(plugin) && why == "not in any archive" => Sourced::GamesOwn(plugin.to_string()),
         Some(plugin) => Sourced::Plugin(plugin.to_string()),
         None => Sourced::Plain,
     }

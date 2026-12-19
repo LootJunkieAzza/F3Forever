@@ -46,19 +46,12 @@ fn key(texture: &str) -> String {
 }
 
 /// Whether an archive (by its name or path, whatever its case) is one of the base game's
-/// own: the ones the game's ini lists (`fnv_vfs::DEFAULT_ARCHIVE_LIST`), `Update.bsa`, and
-/// the add-ons' archives, which carry their plugin's name (`DeadMoney - Main.bsa`; the
-/// plugins are `fnv_vfs::DEFAULT_PLUGINS`).
+/// own: the ones the game's ini lists (`fnv_vfs::DEFAULT_ARCHIVE_LIST`,
+/// `fnv_vfs::FO3_DEFAULT_ARCHIVE_LIST`), `Update.bsa`, and the add-ons' archives, which
+/// carry their plugin's name (`DeadMoney - Main.bsa`, `Anchorage - Main.bsa`; the plugins
+/// are `fnv_vfs::DEFAULT_PLUGINS` and `fnv_vfs::FO3_DEFAULT_PLUGINS`).
 pub fn base_archive(name: &str) -> bool {
-    let file = name.rsplit(['\\', '/']).next().unwrap_or(name).to_ascii_lowercase();
-    if fnv_vfs::DEFAULT_ARCHIVE_LIST.iter().any(|a| a.eq_ignore_ascii_case(&file)) || file == "update.bsa" {
-        return true;
-    }
-    file.ends_with(".bsa")
-        && fnv_vfs::DEFAULT_PLUGINS.iter().filter_map(|p| p.strip_suffix(".esm")).any(|stem| {
-            let stem = stem.to_ascii_lowercase();
-            file == format!("{stem}.bsa") || file.starts_with(&format!("{stem} - "))
-        })
+    fnv_vfs::is_game_archive(name)
 }
 
 /// Note that a mesh named `textures` (NIF texture names, as stored): `base` when a base
@@ -113,7 +106,22 @@ mod tests {
 
     #[test]
     fn the_base_games_archives_are_known_by_name() {
-        for a in ["Fallout - Meshes.bsa", "fallout - textures2.BSA", "Update.bsa", "DeadMoney - Main.bsa", "HonestHearts - Sounds.bsa", "CaravanPack - Main.bsa", "C:\\Games\\FNV\\Data\\OldWorldBlues - Main.bsa"] {
+        for a in [
+            "Fallout - Meshes.bsa",
+            "fallout - textures2.BSA",
+            "Fallout - Voices.bsa",
+            "Fallout - MenuVoices.bsa",
+            "Update.bsa",
+            "DeadMoney - Main.bsa",
+            "HonestHearts - Sounds.bsa",
+            "CaravanPack - Main.bsa",
+            "C:\\Games\\FNV\\Data\\OldWorldBlues - Main.bsa",
+            "Anchorage - Main.bsa",
+            "ThePitt - Sounds.bsa",
+            "BrokenSteel - Main.bsa",
+            "PointLookout - Main.bsa",
+            "Zeta - Main.bsa",
+        ] {
             assert!(base_archive(a), "{a}");
         }
         for a in ["loose", "TaleOfTwoWastelands - Main.bsa", "Mod.bsa", "DeadMoneyFixes.bsa", "Fallout - Meshes.bsa.bak"] {

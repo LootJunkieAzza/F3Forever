@@ -20,6 +20,7 @@ use std::collections::HashMap;
 #[derive(Debug, Default)]
 pub struct Sources {
     by_path: HashMap<String, String>,
+    game_kind: Option<fnv_install::GameKind>,
 }
 
 /// Whether a plugin is the base game or one of its add-ons, by file name whatever its case.
@@ -38,15 +39,31 @@ pub fn normal(path: &str) -> String {
 }
 
 impl Sources {
+    /// Whether `plugin` is official for the load order this table was built from
+    /// (falling back to [`official`] when built with [`Sources::default`]).
+    pub fn is_official(&self, plugin: &str) -> bool {
+        match self.game_kind {
+            Some(kind) => official_for(plugin, kind),
+            None => official(plugin),
+        }
+    }
+
     /// `plugin`'s record names `path`. When several records name one file, a mod's is
     /// kept over the game's own: the file is then missing from that mod as well.
+    #[cfg(test)]
     pub fn note(&mut self, path: &str, plugin: &str) {
+        let kind = self.game_kind.unwrap_or_else(nvf_play::interface::default_game_kind);
+        self.note_for(path, plugin, kind);
+    }
+
+    /// Like [`Sources::note`], using `kind` to tell official plugins from mods.
+    pub fn note_for(&mut self, path: &str, plugin: &str, kind: fnv_install::GameKind) {
         match self.by_path.entry(normal(path)) {
             Entry::Vacant(e) => {
                 e.insert(plugin.to_string());
             }
             Entry::Occupied(mut e) => {
-                if official(e.get()) && !official(plugin) {
+                if official_for(e.get(), kind) && !official_for(plugin, kind) {
                     e.insert(plugin.to_string());
                 }
             }
@@ -64,7 +81,8 @@ impl Sources {
 
     /// From a load order: every form's winning record, deleted ones left out.
     pub fn of(lo: &fnv_esm::LoadOrder) -> Sources {
-        let mut out = Sources::default();
+        let kind = nvf_play::game_files::game_kind_of_order(lo);
+        let mut out = Sources { by_path: HashMap::new(), game_kind: Some(kind) };
         for defs in lo.index.values() {
             let Some(d) = defs.last() else { continue };
             let r = &lo.records[d.plugin as usize][d.ordinal as usize];
@@ -80,7 +98,7 @@ impl Sources {
                 }
             });
             for path in named_models(&r.header.sig, &subs) {
-                out.note(&path, &plugin.name);
+                out.note_for(&path, &plugin.name, kind);
             }
         }
         out
@@ -169,6 +187,19 @@ mod tests {
         assert_eq!(s.len(), 2);
         assert!(official("falloutnv.ESM") && official("CaravanPack.esm"));
         assert!(!official("TaleOfTwoWastelands.esm") && !official("FalloutNV.esm.bak"));
+    }
+
+    #[test]
+    fn note_for_uses_the_active_game_kind_for_official_precedence() {
+        let mut s = Sources { by_path: HashMap::new(), game_kind: Some(fnv_install::GameKind::Fallout3) };
+        s.note_for("meshes\\a.nif", "Fallout3.esm", fnv_install::GameKind::Fallout3);
+        s.note_for("meshes\\a.nif", "CustomFO3.esp", fnv_install::GameKind::Fallout3);
+        s.note_for("meshes\\a.nif", "Anchorage.esm", fnv_install::GameKind::Fallout3);
+        assert_eq!(s.plugin_of("meshes\\a.nif"), Some("CustomFO3.esp"));
+        assert!(s.is_official("Fallout3.esm"));
+        assert!(s.is_official("PointLookout.esm"));
+        assert!(!s.is_official("FalloutNV.esm"));
+        assert!(!s.is_official("CustomFO3.esp"));
     }
 
     /// With the game's data (`NVF_DATA=<Data>`): FalloutNV.esm's creatures name the ghoul

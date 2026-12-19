@@ -387,9 +387,13 @@ pub fn load(game: &mut Game<'_>, files: Box<dyn Source + Send + Sync>, paths: im
     let mut report = LoadReport::default();
     let menu_search = crate::ui_search_bar::menu_search_enabled(game);
     let ysi_present = game.ysi_xml_enabled() && crate::ui_ysi::is_present(files.as_ref());
+    let is_fo3 = game.is_fallout3();
     for name in ALWAYS_LOADED {
         let Some(path) = index.path(name) else {
-            ui.warnings.push(format!("{name}: menu not found"));
+            // Fallout 3 has no weapon-modding menu (ItemModMenu was added in New Vegas).
+            if !(is_fo3 && name.eq_ignore_ascii_case("ItemModMenu")) {
+                ui.warnings.push(format!("{name}: menu not found"));
+            }
             continue;
         };
         match ui.load_menu(files.as_ref(), path) {

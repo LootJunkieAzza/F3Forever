@@ -4124,8 +4124,10 @@ pub fn update_clouds(
     mut clouds: Query<(&mut CloudLayer, &MeshMaterial3d<SkyMaterial>, &mut Transform, &mut Visibility), Without<FlyCam>>,
     mut logged: Local<Option<u32>>,
     photo: Option<Res<nvf_play::photo_mode::PhotoMode>>,
+    play_world: Option<Res<nvf_play::PlayWorld>>,
 ) {
     let Ok(cam_t) = cam.single() else { return };
+    let game_kind = cloud_game_kind(play_world.as_deref());
     // Photo mode holding the view (co-op): the clouds follow the camera and stand still.
     if photo.is_some_and(|p| p.holds_view()) {
         for (_, _, mut t, _) in &mut clouds {
@@ -4182,7 +4184,7 @@ pub fn update_clouds(
                 mat.base.base_color_texture = w.cloud_textures[cl.layer].as_deref().and_then(|p| {
                     // A texture the base game's own weather names and no archive has is
                     // no fault to report (#2408): the layer stays without a texture.
-                    let absent = official_plugin(w.plugin.as_deref()) && !data.vfs.exists(&nvf_assets::texture::resolved_path(p, |q| data.vfs.exists(q)));
+                    let absent = official_plugin_for(w.plugin.as_deref(), game_kind) && !data.vfs.exists(&nvf_assets::texture::resolved_path(p, |q| data.vfs.exists(q)));
                     if absent {
                         debug!("clouds: layer {} of {}: {p} is in no archive (named by {}): no texture", cl.layer, w.edid.as_deref().unwrap_or("?"), w.plugin.as_deref().unwrap_or("?"));
                         return None;
@@ -4922,6 +4924,11 @@ pub fn interior_light_from(xy: i32, z: i32) -> Vec3 {
 /// `sky\NVWastelandStarfieldSky.dds` for its first cloud layer and no base archive has
 /// it [observed: world.md, "Stars and moon"; `missing_asset` from 25 of 43 installs,
 /// issue #2408], so a file such a record names and nobody has is not reported as missing.
+fn cloud_game_kind(play_world: Option<&nvf_play::PlayWorld>) -> fnv_install::GameKind {
+    play_world.map_or_else(nvf_play::interface::default_game_kind, |pw| nvf_play::game_files::game_kind_of_order(pw.0.lo))
+}
+
+#[cfg(test)]
 fn official_plugin(name: Option<&str>) -> bool {
     official_plugin_for(name, nvf_play::interface::default_game_kind())
 }

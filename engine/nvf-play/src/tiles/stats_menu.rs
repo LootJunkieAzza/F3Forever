@@ -2053,6 +2053,27 @@ pub(crate) fn write(mut p: StatsPage) {
     let _ = pass(&mut p, false);
 }
 
+/// Whether `reason` reports a New Vegas-only tile absent from Fallout 3's `stats_menu.xml`.
+fn fo3_missing_fnv_tile(reason: &str) -> bool {
+    const FNV_ONLY: &[&str] = &[
+        "stats_H20_button",
+        "stats_FOD_button",
+        "stats_SLP_button",
+        "stats_player_h20",
+        "stats_h20_mid",
+        "stats_h20_max",
+        "stats_player_hunger",
+        "stats_hunger_mid",
+        "stats_hunger_max",
+        "stats_player_sleep",
+        "stats_sleep_mid",
+        "stats_sleep_max",
+        "stats_healing_mode",
+        "stats_icon_badge",
+    ];
+    reason.strip_suffix(" missing").is_some_and(|tile| FNV_ONLY.iter().any(|n| n.eq_ignore_ascii_case(tile)))
+}
+
 /// Before the drawing, after the model's keys: what they changed, the tree worked out, and the
 /// one decision every reader of this frame shares.
 pub(crate) fn settle(mut p: StatsPage) {
@@ -2066,7 +2087,12 @@ pub(crate) fn settle(mut p: StatsPage) {
         Some(Err(reason)) => {
             let line = format!("{STATS_MENU} drawn by hand: {reason}");
             if p.tiles.written.fallbacks.insert(line.clone()) {
-                warn!("{line}");
+                let is_fo3 = p.script.as_deref().and_then(|s| s.rt.as_ref()).is_some_and(|rt| rt.game.is_fallout3());
+                if is_fo3 && fo3_missing_fnv_tile(&reason) {
+                    debug!("{line}");
+                } else {
+                    warn!("{line}");
+                }
             }
             None
         }
@@ -4410,5 +4436,15 @@ mod tests {
         assert_eq!(modifier_at(0), 1.0, "positive mark seeds _Modifier = 1");
         assert_eq!(modifier_at(1), 0.0, "negative mark seeds _Modifier = 0");
         assert_eq!(modifier_at(2), 0.0, "unmarked row keeps _Modifier = 0");
+    }
+
+    #[test]
+    fn fo3_missing_fnv_tile_matches_only_fnv_only_stats_tiles() {
+        assert!(fo3_missing_fnv_tile("stats_H20_button missing"));
+        assert!(fo3_missing_fnv_tile("stats_player_hunger missing"));
+        assert!(fo3_missing_fnv_tile("stats_sleep_max missing"));
+        assert!(!fo3_missing_fnv_tile("stats_CND_button missing"));
+        assert!(!fo3_missing_fnv_tile("stats_status_container missing"));
+        assert!(!fo3_missing_fnv_tile("nothing to show yet"));
     }
 }

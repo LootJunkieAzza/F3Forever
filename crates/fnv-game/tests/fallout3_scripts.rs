@@ -310,3 +310,53 @@ end
     assert!(g.player.toddler, "SetPCToddler 1 must set player.toddler");
     assert_eq!(g.ui.quest_updates_killed, 1, "KillQuestUpdates must increment counter");
 }
+
+#[test]
+fn which_service_menu_ctda_evaluates_zero_without_unhandled_opcode() {
+    use fnv_game::cond::{self, Cmp, Condition, Operand, ParamTypes, RunOn, WHICH_SERVICE_MENU};
+    use serde_json::json;
+
+    let (schema, table, fjson) = load_schema_and_table();
+    let types = ParamTypes::from_catalogue(&fjson);
+    let raw = json!({
+        "type": 0x00,
+        "comparison_value_raw": 1.0f32.to_bits(),
+        "function": WHICH_SERVICE_MENU,
+        "parameter1_raw": 0,
+        "parameter2_raw": 0,
+        "run_on": 0,
+        "reference_raw": 0,
+    });
+    let parsed = cond::parse(&raw, &types, &|l| Some(l)).expect("parse WhichServiceMenu CTDA");
+    assert_eq!(parsed.function, 0x0143);
+    assert_eq!(parsed.opcode(), 0x1143);
+    assert!(parsed.params.is_empty(), "WhichServiceMenu takes 0 params");
+    assert_eq!(parsed.cmp, Cmp::Eq);
+    assert_eq!(parsed.rhs, Operand::Value(1.0));
+    assert_eq!(parsed.run_on, RunOn::Subject);
+
+    let bytes = tes4();
+    let plugin = Plugin::parse(&bytes, "Fallout3.esm".into()).expect("parse plugin");
+    let plugins = [plugin];
+    let lo = LoadOrder::new(&plugins).expect("load order");
+    let refs = RefTable::build(&lo, &schema);
+    let forms = FormStore::build(&lo, &schema);
+    let data = GameData::build(&lo, &schema, table, &fjson, &refs);
+    let mut g = Game::new(&data, World::new(&forms, &refs, SimConfig::default()), GameConfig::default());
+
+    let eq1 = g.eval_conditions(&[parsed], Some(FormId::PLAYER_REF), None, "INFO 0x000200F4");
+    assert_eq!(eq1.len(), 1);
+    assert_eq!(eq1[0].value, 0.0);
+    assert!(!eq1[0].passed);
+
+    let eq0 = Condition { cmp: Cmp::Eq, or: false, run_on: RunOn::Subject, function: WHICH_SERVICE_MENU, params: Vec::new(), rhs: Operand::Value(0.0) };
+    let r0 = g.eval_conditions(&[eq0], Some(FormId::PLAYER_REF), None, "INFO 0x000200F4");
+    assert_eq!(r0[0].value, 0.0);
+    assert!(r0[0].passed);
+    let unhandled: Vec<_> = g
+        .events
+        .iter()
+        .filter(|e| format!("{e:?}").contains("Unhandled") || format!("{e:?}").contains("0x1143"))
+        .collect();
+    assert!(unhandled.is_empty(), "unexpected unhandled events: {unhandled:?}");
+}

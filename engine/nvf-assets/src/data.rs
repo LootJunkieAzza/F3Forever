@@ -81,9 +81,21 @@ impl GameData {
         crate::authored::scalars_cached(&self.pbr.scalars, path, || self.read(path))
     }
 
+    /// The default plugin list for `data_dir`: [`fnv_vfs::FO3_DEFAULT_PLUGINS`] when
+    /// `data_dir` holds `Fallout3.esm` and not `FalloutNV.esm`, else
+    /// [`fnv_vfs::DEFAULT_PLUGINS`]. `Vfs::open_for_plugins_in` then picks the matching
+    /// [`fnv_vfs::FO3_DEFAULT_ARCHIVE_LIST`] or [`fnv_vfs::DEFAULT_ARCHIVE_LIST`].
+    pub fn default_plugins_for(data_dir: &Path) -> &'static [&'static str] {
+        if data_dir.join("Fallout3.esm").is_file() && !data_dir.join("FalloutNV.esm").is_file() {
+            &fnv_vfs::FO3_DEFAULT_PLUGINS
+        } else {
+            &fnv_vfs::DEFAULT_PLUGINS
+        }
+    }
+
     /// Open the default archive set of `data_dir` (read-only) and load the schemas.
     pub fn open(data_dir: &Path, schema_dir: &Path) -> Result<GameData, String> {
-        GameData::open_for_plugins(data_dir, &fnv_vfs::DEFAULT_PLUGINS, schema_dir)
+        GameData::open_for_plugins(data_dir, GameData::default_plugins_for(data_dir), schema_dir)
     }
 
     /// [`GameData::open`] with the archives of `plugins` (load order): mods' archives
@@ -279,6 +291,28 @@ impl Plugin for ArchivePlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn default_plugins_for_picks_fo3_when_only_fallout3_esm_is_present() {
+        let base = std::env::temp_dir().join(format!("nvf-assets-default-plugins-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let fo3 = base.join("fo3");
+        let fnv = base.join("fnv");
+        let both = base.join("both");
+        let empty = base.join("empty");
+        for d in [&fo3, &fnv, &both, &empty] {
+            std::fs::create_dir_all(d).unwrap();
+        }
+        std::fs::write(fo3.join("Fallout3.esm"), b"").unwrap();
+        std::fs::write(fnv.join("FalloutNV.esm"), b"").unwrap();
+        std::fs::write(both.join("Fallout3.esm"), b"").unwrap();
+        std::fs::write(both.join("FalloutNV.esm"), b"").unwrap();
+        assert_eq!(GameData::default_plugins_for(&fo3), &fnv_vfs::FO3_DEFAULT_PLUGINS[..]);
+        assert_eq!(GameData::default_plugins_for(&fnv), &fnv_vfs::DEFAULT_PLUGINS[..]);
+        assert_eq!(GameData::default_plugins_for(&both), &fnv_vfs::DEFAULT_PLUGINS[..]);
+        assert_eq!(GameData::default_plugins_for(&empty), &fnv_vfs::DEFAULT_PLUGINS[..]);
+        std::fs::remove_dir_all(&base).unwrap();
+    }
 
     #[test]
     fn broken_file_list() {

@@ -741,7 +741,7 @@ mod tests {
         let fixture = |step| repair::PipRepair(Some(repair::Session {
             offer: repair::Offer { item: fnv_sim::FormId(42), extra: Default::default(), name: "Synthetic item".into(),
                 gear: fnv_game::repair::Gear::Weapon, condition: if step >= 3 { 0.9 } else { 0.5 }, icon: None, parts: vec![] },
-            skill: 50.0, settings: Default::default(), first: usize::from(step >= 1), selected: usize::from(step >= 2), preview: false,
+            skill: 50.0, settings: Default::default(), first: usize::from(step >= 1), selected: usize::from(step >= 2), preview: false, is_fallout3: false,
         }));
         for step in 1..=3 {
             navigation_resets_detection(fixture(step - 1), fixture(step), fixture(step), |w| pip_page(w, Page::Items, 0), "RepairMenu");

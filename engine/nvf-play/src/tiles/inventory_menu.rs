@@ -1302,6 +1302,15 @@ pub(crate) fn write(mut p: ItemsPage) {
     tell_counts(&p, before, false, up);
 }
 
+/// Whether `reason` reports a New Vegas-only tile absent from Fallout 3's `inventory_menu.xml`.
+fn fo3_missing_fnv_tile(reason: &str) -> bool {
+    const FNV_ONLY: &[&str] = &["IM_ItemIconBadge", "IM_StrReq", "IM_ModButton", "IM_Headline_PlayerDTInfo"];
+    reason
+        .strip_suffix(" missing")
+        .and_then(|path| path.rsplit('/').next())
+        .is_some_and(|tile| FNV_ONLY.iter().any(|n| n.eq_ignore_ascii_case(tile)))
+}
+
 /// Before the drawing, after the model's keys and commands: what they changed, the tree worked
 /// out, and the one decision every reader of this frame shares.
 pub(crate) fn settle(mut p: ItemsPage) {
@@ -1332,7 +1341,12 @@ pub(crate) fn settle(mut p: ItemsPage) {
             w.failed(tried, tree);
             let line = format!("{INVENTORY_MENU} drawn by hand: {reason}");
             if w.failing >= FAILING_PASSES && w.fallbacks.insert(told_once(&line)) {
-                warn!("{line}");
+                let is_fo3 = p.script.as_deref().and_then(|s| s.rt.as_ref()).is_some_and(|rt| rt.game.is_fallout3());
+                if is_fo3 && fo3_missing_fnv_tile(&reason) {
+                    debug!("{line}");
+                } else {
+                    warn!("{line}");
+                }
             }
             w.reason = reason;
             None
@@ -3664,5 +3678,14 @@ End
         let row2 = t.view.row_tile(Side::Player, 2).expect("row 2").tile;
         assert_eq!(ui.tile(list_id).get("_highlight_y").map(Value::num), ui.tile(row2).get("y").map(Value::num));
         assert_eq!(ui.tile(list_id).get("_selected_height").map(Value::num), Some(ROW_H));
+    }
+
+    #[test]
+    fn fo3_missing_fnv_tile_matches_only_fnv_only_inventory_tiles() {
+        assert!(fo3_missing_fnv_tile("InventoryMenu/GLOW_BRANCH/IM_MainRect/IM_ItemIconBadge missing"));
+        assert!(fo3_missing_fnv_tile("InventoryMenu/GLOW_BRANCH/IM_MainRect/IM_StrReq missing"));
+        assert!(fo3_missing_fnv_tile("InventoryMenu/GLOW_BRANCH/IM_MainRect/IM_HeadlineRect/IM_Headline_PlayerDTInfo missing"));
+        assert!(!fo3_missing_fnv_tile("InventoryMenu/GLOW_BRANCH/IM_MainRect/IM_InventoryList missing"));
+        assert!(!fo3_missing_fnv_tile("InventoryMenu/GLOW_BRANCH/IM_MainRect/IM_ItemIcon missing"));
     }
 }

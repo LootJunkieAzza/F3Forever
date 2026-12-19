@@ -190,14 +190,24 @@ pub const GET_USED_ITEM_LEVEL: u16 = 258;
 /// `0x111A` (#3617).
 pub const IS_HORSE_STOLEN: u16 = 282;
 
+/// WhichServiceMenu's condition index, without parameters [documented: xEdit
+/// wbCTDAFunctions (Core/wbDefinitionsFNV.pas), "Index: 323; Name: 'WhichServiceMenu'";
+/// GECK wiki classifies it as unused]. Its sole use across all six Fallout 3 GOTY masters
+/// is `Fallout3.esm` INFO `0x000200F4` (`MegMercNoWeapons`, `== 1`).
+pub const WHICH_SERVICE_MENU: u16 = 323;
+
 /// Whether condition index `function` is answered without a registered script function
 /// (`Game::condition_value`): IsLastIdlePlayed, the VATS area functions, the three
-/// extender aliases below, IsGreetingPlayer and GetUsedItemLevel. `fnvtool script stubs`
-/// counts every other index a CTDA uses that the registry does not know.
+/// extender aliases below, IsGreetingPlayer, GetUsedItemLevel, IsHorseStolen and
+/// WhichServiceMenu. `fnvtool script stubs` counts every other index a CTDA uses that
+/// the registry does not know.
 pub fn answered_without_opcode(function: u16) -> bool {
     function == crate::idles::IS_LAST_IDLE_PLAYED
         || crate::vats::is_area_function(function)
-        || matches!(function, IS_GREETING_PLAYER | GET_USED_ITEM_LEVEL | IS_HORSE_STOLEN | IS_PLAYER_SWIMMING | GET_PERK_RANK | GET_PC_USING_IRON_SIGHTS)
+        || matches!(
+            function,
+            IS_GREETING_PLAYER | GET_USED_ITEM_LEVEL | IS_HORSE_STOLEN | WHICH_SERVICE_MENU | IS_PLAYER_SWIMMING | GET_PERK_RANK | GET_PC_USING_IRON_SIGHTS
+        )
 }
 
 /// Condition indices are the existing observed command opcodes minus 0x1000.
@@ -210,6 +220,7 @@ pub(crate) const GET_PC_USING_IRON_SIGHTS: u16 = 0x177A;
 /// area functions (`crate::vats::is_area_function`), a reference [documented: xEdit
 /// wbCTDAFunctions].
 const XEDIT_ONLY: &[(u16, &[&str])] = &[
+    (WHICH_SERVICE_MENU, &[]),
     (451, &["ptIdleForm"]),
     (518, &["ptReference"]),
     (519, &["ptReference"]),
@@ -385,6 +396,9 @@ mod condition_only_tests {
         assert_eq!(0x1000 + GET_USED_ITEM_LEVEL, 0x1102);
         assert!(answered_without_opcode(IS_HORSE_STOLEN));
         assert_eq!(0x1000 + IS_HORSE_STOLEN, 0x111A);
+        assert!(answered_without_opcode(WHICH_SERVICE_MENU));
+        assert_eq!(0x1000 + WHICH_SERVICE_MENU, 0x1143);
+        assert!(crate::functions::lookup(0x1000 + WHICH_SERVICE_MENU).is_none());
         assert!(crate::functions::lookup(0x1000 + IS_GREETING_PLAYER).is_none());
         // GetDisposition (0x104C) is a registered function, not one of these.
         assert!(!answered_without_opcode(0x4C));

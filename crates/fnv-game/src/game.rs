@@ -10843,6 +10843,13 @@ impl<'a> Game<'a> {
         if c.function == cond::IS_HORSE_STOLEN {
             return 0.0;
         }
+        // WhichServiceMenu (condition index 323, 0x1143) is an unused Oblivion leftover
+        // [documented: GECK wiki WhichServiceMenu; xEdit wbCTDAFunctions]. Return 0 so
+        // Fallout3.esm INFO 0x000200F4 evaluates cleanly without an unhandled-opcode event
+        // [design: avoids inventing unverified Oblivion service-menu codes].
+        if c.function == cond::WHICH_SERVICE_MENU {
+            return 0.0;
+        }
         if c.function == cond::GET_USED_ITEM_LEVEL {
             return 0.0;
         }

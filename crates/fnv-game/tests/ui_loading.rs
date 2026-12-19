@@ -453,6 +453,26 @@ fn missing_menu_and_globals_warn() {
 }
 
 #[test]
+fn fallout3_skips_missing_item_mod_menu_warning() {
+    let gmst = record(b"GMST", 0, 0x800, &[sub(b"EDID", z("sProbe")), sub(b"DATA", z("plugin text"))]);
+    let plugins = vec![Plugin::parse(&[tes4(), top(b"GMST", &gmst)].concat(), "Fallout3.esm".into()).unwrap()];
+    let lo = LoadOrder::new(&plugins).unwrap();
+    let schema = Schema::load_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../../schemas/fnv")).unwrap();
+    let p = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../schemas/script/functions.json");
+    let json = serde_json::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap();
+    let forms = FormStore::build(&lo, &schema);
+    let refs = RefTable::build(&lo, &schema);
+    let data = GameData::build(&lo, &schema, FunctionTable::load(&p).unwrap(), &json, &refs);
+    let mut g = Game::new(&data, World::new(&forms, &refs, SimConfig::default()), GameConfig::default());
+    assert!(g.is_fallout3());
+    let src = MemSource::default().with("menus/renamed.xml", r#"<menu name="HUDMainMenu"><depth>4</depth></menu>"#);
+    let report = ui_loading::load(&mut g, Box::new(src), ["menus/renamed.xml".into()]);
+    assert!(!report.warnings.contains_key("ItemModMenu"), "FO3 should not warn about missing ItemModMenu: {:?}", report.warnings);
+    assert_eq!(report.warnings["InventoryMenu"], ["menu not found"]);
+    assert_eq!(report.warning_count(), 5);
+}
+
+#[test]
 fn vfs_source_owns_strings_and_reads_files() {
     fn is_static_source<T: Source + Send + Sync + 'static>(_: &T) {}
     let f = fixture();
