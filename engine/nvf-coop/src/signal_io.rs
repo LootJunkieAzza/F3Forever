@@ -581,7 +581,7 @@ mod tests {
             };
             let mut ok = Vec::new();
             for who in ["host", "guest"] {
-                let r = tungstenite::connect(ws_url(svc, &made.code));
+                let r = tungstenite::connect(ws_url(&svc, &made.code));
                 ok.push(match r {
                     Ok((mut ws, _)) => {
                         let first = if who == "host" { format!(r#"{{"type":"host","wire":1,"host_secret":"{}"}}"#, made.host_secret) } else { format!(r#"{{"type":"join","wire":1,"name":"g","key":"{}","candidates":[]}}"#, "cd".repeat(32)) };
