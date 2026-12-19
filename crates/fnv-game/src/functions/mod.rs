@@ -563,6 +563,8 @@ pub fn registry() -> &'static [(u16, &'static str, Kind)] {
             (0x11DB, "ResetQuest", Impl(quest::reset_quest)),
             // Time and numbers.
             (0x10AA, "GetDayOfWeek", Impl(misc::get_day_of_week)),
+            (0x121C, "Sin", Impl(misc::sin)),
+            (0x121E, "Tan", Impl(misc::tan)),
             (0x121F, "Sqrt", Impl(misc::sqrt)),
             (0x120C, "IsWin32", Impl(misc::one)),
             // Gore is on, the game's default [decision].

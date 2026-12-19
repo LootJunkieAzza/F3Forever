@@ -258,6 +258,23 @@ pub fn sqrt(_g: &mut Game, _ctx: &Ctx, a: &Args) -> Result<Value, String> {
     Ok(Value::Num(a.num(0)?.max(0.0).sqrt()))
 }
 
+/// `Sin degrees [arc]`: sine of `degrees`, or with nonzero `arc` the arcsine in degrees
+/// [documented: catalogue summary; matches `fnv_script::vm` named dispatch; observed
+/// opcode 0x121C in BrokenSteel.esm `DLC03TeslaChainEffectVTwo01..03Script`].
+pub fn sin(_g: &mut Game, _ctx: &Ctx, a: &Args) -> Result<Value, String> {
+    let x = a.num(0)?;
+    Ok(Value::Num(if a.num_or(1, 0.0) != 0.0 { x.asin().to_degrees() } else { x.to_radians().sin() }))
+}
+
+/// `Tan degrees [arc]`: tangent of `degrees`, or with nonzero `arc` the arctangent in
+/// degrees [documented: catalogue summary; matches `fnv_script::vm` named dispatch;
+/// observed opcode 0x121E in Fallout3.esm `MQ11LDPrimeSCRIPT` and BrokenSteel.esm
+/// `DLC03TeslaChainEffectVTwo01..03Script`].
+pub fn tan(_g: &mut Game, _ctx: &Ctx, a: &Args) -> Result<Value, String> {
+    let x = a.num(0)?;
+    Ok(Value::Num(if a.num_or(1, 0.0) != 0.0 { x.atan().to_degrees() } else { x.to_radians().tan() }))
+}
+
 /// 1: the PC version [decision, as IsXBox and IsPS3 read 0].
 pub fn one(_g: &mut Game, _ctx: &Ctx, _a: &Args) -> Result<Value, String> {
     Ok(Value::Num(1.0))

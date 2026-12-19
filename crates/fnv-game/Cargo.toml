@@ -198,3 +198,11 @@ path = "tests/ui_hud_template_locus.rs"
 [[test]]
 name = "fallout3_rules"
 path = "tests/fallout3_rules.rs"
+
+[[test]]
+name = "fallout3_scripts"
+path = "tests/fallout3_scripts.rs"
+
+[[test]]
+name = "fallout3_save"
+path = "tests/fallout3_save.rs"
