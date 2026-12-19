@@ -1,3 +1,26 @@
+# F3Forever
+
+Native **Fallout 3** support for the [NVForever](https://github.com/LootJunkieAzza/NVForever)
+engine: running Fallout 3 from its own install, without Tale of Two Wastelands. It is a
+sister project of NVForever and starts from NVForever's code, so the rest of this page
+below the credits is still NVForever's own and has not yet been rewritten for Fallout 3.
+
+**Status: early.** No builds are published here yet.
+
+## Credits
+
+The native Fallout 3 work this repository starts from was written by
+**[jojokengly](https://github.com/jojokengly)**, on the
+[`feat/native-fallout3`](https://github.com/jojokengly/NVForever/tree/feat/native-fallout3)
+branch of their NVForever fork: install detection, archive and plugin ordering, launcher
+support, Fallout 3 gameplay rules, `.fos` save reading, script opcodes, the Vault-Tec
+green interface and the design note in
+[docs/design/fallout3-support.md](docs/design/fallout3-support.md). Their commits are kept
+here unchanged, under their name, as is the history of everyone who built NVForever
+before them (`git shortlog -sn` lists them all).
+
+---
+
 # NVForever
 
 An open-source, clean-room reimplementation of the **Fallout: New Vegas** engine, in the
