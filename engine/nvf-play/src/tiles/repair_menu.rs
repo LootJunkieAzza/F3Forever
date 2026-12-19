@@ -45,7 +45,7 @@ use crate::script::ScriptState;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use fnv_game::game::menus as codes;
-use fnv_game::repair::{gain_percent, merged_condition, Gear};
+use fnv_game::repair::{gain_percent, merged_condition_for, Gear};
 use fnv_sim::inventory::Extra;
 use fnv_sim::FormId;
 use fnv_ui::{TileId, Ui, Value};
@@ -187,7 +187,7 @@ impl Shown {
     /// `stat_at`: the figure at a condition, as the hand-built list's (`crate::pipboy::repair::stat`).
     pub(crate) fn of(s: &Session, on_rows: bool, pointer_pick: bool, navigated: u32, stat_at: &dyn Fn(f32) -> Option<(&'static str, i32)>, w: &Words) -> Self {
         let o = &s.offer;
-        let merged = |with: f32| merged_condition(&s.settings, o.condition, with, s.skill);
+        let merged = |with: f32| merged_condition_for(&s.settings, o.condition, with, s.skill, s.is_fallout3);
         let mut rows = vec![RowShown { key: (o.item, o.extra, true), text: o.name.clone(), equipped: o.extra.equipped, condition: o.condition, after: merged(o.condition), ysi: None }];
         rows.extend(o.parts.iter().map(|q| RowShown { key: (q.item, q.extra, false), text: q.name.clone(), equipped: q.extra.equipped, condition: q.condition, after: s.after(q), ysi: None }));
         let part = s.selected.checked_sub(1).and_then(|i| o.parts.get(i));
@@ -964,6 +964,7 @@ mod tests {
             first: 0,
             selected,
             preview: false,
+            is_fallout3: false,
         }
     }
 
@@ -1130,8 +1131,8 @@ mod tests {
         assert_eq!(trait_of(0, "_IsRepairItem"), 1.0);
         assert_eq!(trait_of(1, "_IsRepairItem"), 0.0);
         assert_eq!(trait_of(2, "user1"), 0.0);
-        assert_eq!(trait_of(1, "user0") as f32, merged_condition(&s.settings, 0.25, 0.5, 40.0));
-        assert_eq!(trait_of(0, "user0") as f32, merged_condition(&s.settings, 0.25, 0.25, 40.0), "the item as if merged with itself");
+        assert_eq!(trait_of(1, "user0") as f32, merged_condition_for(&s.settings, 0.25, 0.5, 40.0, false));
+        assert_eq!(trait_of(0, "user0") as f32, merged_condition_for(&s.settings, 0.25, 0.25, 40.0, false), "the item as if merged with itself");
         assert_eq!(trait_of(2, "user0"), trait_of(0, "user0"), "a part alike gives the same");
         assert_ne!(rows[0].tile, rows[2].tile, "a part like the item is a row of its own");
         let child = |i: usize, name| list::child(&ui, rows[i].tile, name).unwrap();
@@ -1180,7 +1181,7 @@ mod tests {
         let (mut ui, mut tiles) = (fixture(|s| s), RepairTiles::default());
         run(&mut ui, shown(1, true), &mut tiles).unwrap();
         let s = session(1);
-        let to = merged_condition(&s.settings, 0.25, 0.5, 40.0);
+        let to = merged_condition_for(&s.settings, 0.25, 0.5, 40.0, false);
         assert_eq!(number(&ui, CHOOSE, "visible"), 0.0);
         assert_eq!(number(&ui, &cards("RM_FixedItemHealth"), "visible"), 1.0);
         assert_eq!(number(&ui, &cards("RM_FixedItemHealth"), "user0") as f32, to.clamp(0.0, 1.0));

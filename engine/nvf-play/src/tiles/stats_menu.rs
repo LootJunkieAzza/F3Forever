@@ -1665,6 +1665,9 @@ pub(crate) fn page(ui: &mut Ui, snap: &Snapshot, view: &mut StatsView, tab: usiz
     if tab == STATUS_TAB {
         view.set_status_pages(if snap.hardcore { SUB_BUTTONS.len() } else { 3 });
     }
+    if snap.hide_reputation {
+        view.reputation = false;
+    }
     let aimed = (tab == STATUS_TAB && view.status == 0).then(|| view.aimed()).flatten();
     let at = At { tab, reputation: view.reputation, status: view.status, highlight: view.highlight, selected: view.selected[tab], device, aimed };
     let rows = rows_of(snap, tab, at.reputation, at.status);

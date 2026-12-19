@@ -130,6 +130,9 @@ fn groups(flags: [bool; 7]) -> Vec<&'static str> {
 /// 83 `controls_locked` events of build 0.9.1 were these locks].
 const OPENING_QUEST: (&str, u32) = ("FalloutNV.esm", 0x0010_4C1C);
 const OPENING_CELL: &str = "GSDocMitchellHouse";
+/// Fallout 3's opening quests (`CG00` 0x0001F388, `CG01` 0x00014E83) in `Vault101d`.
+const FO3_OPENING_QUESTS: [(&str, u32); 2] = [("Fallout3.esm", 0x0001_F388), ("Fallout3.esm", 0x0001_4E83)];
+const FO3_OPENING_CELL: &str = "Vault101d";
 
 /// [design, #6071] Whether a hold is only the opening's own lock, as the data authors it:
 /// the standard lock's caller is the opening quest (`owner`, a load-order FormID), that
@@ -139,13 +142,20 @@ const OPENING_CELL: &str = "GSDocMitchellHouse";
 /// quest (another plugin's FormID) and the same lock elsewhere still report.
 fn opening_lock(load_order: &[String], owner: Option<fnv_sim::FormId>, running: bool, cell: Option<&str>, other_hold: bool) -> bool {
     let Some(owner) = owner else { return false };
-    let plugin = load_order.get((owner.0 >> 24) as usize);
-    let (opening_plugin, opening_form) = OPENING_QUEST;
-    !other_hold
-        && running
-        && plugin.is_some_and(|p| p.eq_ignore_ascii_case(opening_plugin))
-        && owner.0 & 0x00FF_FFFF == opening_form
-        && cell.is_some_and(|c| c.eq_ignore_ascii_case(OPENING_CELL))
+    if other_hold || !running {
+        return false;
+    }
+    let Some(plugin) = load_order.get((owner.0 >> 24) as usize) else { return false };
+    let local = owner.0 & 0x00FF_FFFF;
+    let is_fnv = {
+        let (opening_plugin, opening_form) = OPENING_QUEST;
+        plugin.eq_ignore_ascii_case(opening_plugin) && local == opening_form && cell.is_some_and(|c| c.eq_ignore_ascii_case(OPENING_CELL))
+    };
+    let is_fo3 = FO3_OPENING_QUESTS
+        .iter()
+        .any(|&(opening_plugin, opening_form)| plugin.eq_ignore_ascii_case(opening_plugin) && local == opening_form)
+        && cell.is_some_and(|c| c.eq_ignore_ascii_case(FO3_OPENING_CELL));
+    is_fnv || is_fo3
 }
 
 /// [design / file refs] Standard control flags keep the last DisablePlayerControls call
@@ -1045,6 +1055,11 @@ mod tests {
         assert!(!opening_lock(&order, Some(fnv_sim::FormId(0x0210_4C1C)), true, home, false), "another plugin's form");
         assert!(!opening_lock(&order, Some(fnv_sim::FormId(0x0010_4C1D)), true, home, false), "another quest");
         assert!(!opening_lock(&order, Some(fnv_sim::FormId(0x0910_4C1C)), true, home, false), "outside the load order");
+
+        let fo3_order = ["Fallout3.esm".to_string(), "BrokenSteel.esm".into()];
+        assert!(opening_lock(&fo3_order, Some(fnv_sim::FormId(0x0001_F388)), true, Some("Vault101d"), false));
+        assert!(opening_lock(&fo3_order, Some(fnv_sim::FormId(0x0001_4E83)), true, Some("vault101d"), false));
+        assert!(!opening_lock(&fo3_order, Some(fnv_sim::FormId(0x0001_F388)), true, Some("MegatonCommon"), false));
     }
 
     #[test]

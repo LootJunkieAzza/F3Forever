@@ -110,6 +110,11 @@ impl Forms {
         std::ptr::eq(self.lo, lo) && std::ptr::eq(self.schema, schema)
     }
 
+    /// Whether this load order is native Fallout 3 (`Fallout3.esm` at index 0).
+    pub fn is_fallout3(&self) -> bool {
+        crate::game_files::is_fallout3_order(self.lo)
+    }
+
     /// FULL, DESC, ICON (and ANAM) of a record.
     pub fn text(&mut self, id: u32) -> &Text {
         let (lo, schema) = (self.lo, self.schema);
@@ -293,12 +298,14 @@ pub fn snapshot(forms: &mut Forms, sim: &mut SimState, script: Option<&mut Scrip
             _ => None,
         })
         .collect();
+    let is_fallout3 = forms.is_fallout3();
+    s.hide_reputation = is_fallout3;
     // The lists' words do not need the game.
     s.special = SPECIALS.map(|c| av_row(forms, c)).collect();
     // A weapon skill has its mark, as a weapon has on the ITEMS page (`items::skill_badge`)
     // [observed: private job run07b_stats, these five skills' and no others'].
     let mut skills: Vec<Row> = SKILLS
-        .filter(|&c| c != av::BIG_GUNS)
+        .filter(|&c| av::is_active_skill(c, is_fallout3))
         .map(|c| {
             let row = av_row(forms, c);
             Row { badge: crate::pipboy::items::skill_badge(&row.name).map(str::to_string), ..row }
@@ -356,7 +363,7 @@ pub fn snapshot(forms: &mut Forms, sim: &mut SimState, script: Option<&mut Scrip
         s.rads = value(g, 54).map_or(0.0, |v| v.0.max(0.0));
         s.hardcore = hardcore;
         s.needs = [fnv_game::aid::DEHYDRATION, fnv_game::aid::HUNGER, fnv_game::aid::SLEEP_DEPRIVATION].map(|code| value(g, code).map_or(0.0, |v| v.0.max(0.0)));
-        for (rows, codes) in [(&mut s.special, SPECIALS.collect::<Vec<_>>()), (&mut skills, SKILLS.filter(|&c| c != av::BIG_GUNS).collect())] {
+        for (rows, codes) in [(&mut s.special, SPECIALS.collect::<Vec<_>>()), (&mut skills, SKILLS.filter(|&c| av::is_active_skill(c, is_fallout3)).collect())] {
             for (row, code) in rows.iter_mut().zip(codes) {
                 if let Some((shown, permanent)) = value(g, code) {
                     // The player's tweak: past the cap, and the amount in the mark [design: docs/design/tweaks.md].
@@ -415,7 +422,7 @@ pub fn snapshot(forms: &mut Forms, sim: &mut SimState, script: Option<&mut Scrip
             standings.push(Standing { form: rep, name, title, fame, infamy, icon: t.icon });
         }
         standings.sort_by(|a, b| a.name.cmp(&b.name));
-        s.hide_reputation = g.tweaks.hide_empty_reputation && standings.is_empty();
+        s.hide_reputation = (g.tweaks.hide_empty_reputation || is_fallout3) && standings.is_empty();
         s.standings = standings;
         // Read live runtime Karma* globals via g.world.global(id) [design: consistent
         // with Game::player_karma and crime::Settings::read].

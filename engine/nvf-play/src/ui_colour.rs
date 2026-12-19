@@ -25,9 +25,10 @@
 //! (`crate::cursor`). The Pip-Boy device's background follows its colour by its own owner,
 //! whose nodes are left alone here (`crate::pipboy::device_screen`).
 
-use crate::interface::{hud_rgb, pipboy_rgb, set_hud_rgb, set_pipboy_rgb, AMBER_RGB};
+use crate::interface::{default_rgb_for, hud_rgb, pipboy_rgb, set_default_game_kind, set_hud_rgb, set_pipboy_rgb, AMBER_RGB};
 use crate::settings::{add_choice_list, add_setting, ChoiceList, Setting, Slider};
 use bevy::prelude::*;
+use fnv_install::GameKind;
 
 /// The group these rows register with (shown under Display › Interface,
 /// `crate::settings_layout`).
@@ -59,6 +60,21 @@ fn set_rgb<const W: usize>(rgb: [u8; 3]) {
 /// The preset's name for `rgb`, else [`CUSTOM`].
 pub fn preset_name(rgb: [u8; 3]) -> &'static str {
     PRESETS.iter().find(|(_, c)| *c == rgb).map_or(CUSTOM, |(n, _)| n)
+}
+
+/// The default preset name for `kind` (`"Amber"` for FNV, `"Green"` for Fallout 3).
+pub fn default_preset_for(kind: GameKind) -> &'static str {
+    preset_name(default_rgb_for(kind))
+}
+
+/// Apply `kind`'s default HUD and Pip-Boy colours before `settings::apply_stored` reads
+/// `NVForever.ini`, so absent keys default to Vault-Tec Green on Fallout 3 and Amber on
+/// Fallout: New Vegas while explicit INI choices still win.
+pub fn apply_game_kind_defaults(kind: GameKind) {
+    let rgb = default_rgb_for(kind);
+    set_default_game_kind(kind);
+    set_hud_rgb(rgb);
+    set_pipboy_rgb(rgb);
 }
 
 /// Whether each colour, the HUD's (0) and the Pip-Boy's (1), is Custom by choice (module
@@ -389,5 +405,31 @@ mod tests {
         assert!(retint(Color::BLACK, AMBER_RGB, green).is_none(), "black stays");
         assert!(retint(Color::srgb(0.8, 0.1, 0.1), AMBER_RGB, green).is_none(), "another colour stays");
         assert!(retint(Color::WHITE, AMBER_RGB, green).is_none(), "brighter than the colour: not it");
+    }
+
+    #[test]
+    fn fallout3_defaults_to_vault_tec_green_while_ini_override_wins() {
+        let _kind = crate::interface::game_kind_at(GameKind::FalloutNV);
+        let _colours = crate::interface::colours_at(AMBER_RGB, AMBER_RGB);
+
+        apply_game_kind_defaults(GameKind::Fallout3);
+        assert_eq!(hud_rgb(), [26, 255, 128]);
+        assert_eq!(pipboy_rgb(), [26, 255, 128]);
+        assert_eq!(default_preset_for(GameKind::Fallout3), "Green");
+
+        // Explicit INI override wins over the FO3 default; unset key stays Green.
+        let mut app = App::new();
+        let file = tempfile::NamedTempFile::new().unwrap();
+        std::fs::write(file.path(), "[Settings]\nhud-colour=Blue\n").unwrap();
+        app.insert_resource(crate::settings::SettingsFile(Some(file.path().to_path_buf())));
+        app.add_plugins(UiColourPlugin);
+        crate::settings::apply_stored(app.world_mut());
+        assert_eq!(hud_rgb(), [46, 207, 255], "explicit INI hud-colour wins");
+        assert_eq!(pipboy_rgb(), [26, 255, 128], "unset pipboy-colour keeps Vault-Tec Green");
+
+        apply_game_kind_defaults(GameKind::FalloutNV);
+        assert_eq!(hud_rgb(), AMBER_RGB);
+        assert_eq!(pipboy_rgb(), AMBER_RGB);
+        assert_eq!(default_preset_for(GameKind::FalloutNV), "Amber");
     }
 }

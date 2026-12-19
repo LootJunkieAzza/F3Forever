@@ -184,7 +184,7 @@ pub struct Info {
 /// none.
 pub fn skill_badge(skill: &str) -> Option<&'static str> {
     Some(match skill {
-        "Guns" => "Interface\\Icons\\TypeIcons\\weap_skill_icon_sm_arms.dds",
+        "Guns" | "Small Guns" => "Interface\\Icons\\TypeIcons\\weap_skill_icon_sm_arms.dds",
         "Big Guns" => "Interface\\Icons\\TypeIcons\\weap_skill_icon_big_guns.dds",
         "Energy Weapons" => "Interface\\Icons\\TypeIcons\\weap_skill_icon_energy.dds",
         "Explosives" => "Interface\\Icons\\TypeIcons\\weap_skill_icon_explosives.dds",
@@ -1454,5 +1454,13 @@ mod tests {
         // Armour: effects under the condition row.
         let armour = Info { condition: Some(1.0), beside: Some("Medium".into()), effects: Some("AGL -1".into()), ..Info::default() };
         assert_eq!(info_tiles(&armour).last().map(|t| t.rect.min.y), Some(2.0 * h));
+    }
+
+    #[test]
+    fn skill_badge_handles_fallout3_small_guns_name() {
+        assert_eq!(skill_badge("Small Guns"), skill_badge("Guns"));
+        assert_eq!(skill_badge("Small Guns"), Some("Interface\\Icons\\TypeIcons\\weap_skill_icon_sm_arms.dds"));
+        assert_eq!(skill_badge("Big Guns"), Some("Interface\\Icons\\TypeIcons\\weap_skill_icon_big_guns.dds"));
+        assert_eq!(skill_badge("Barter"), None);
     }
 }

@@ -1895,16 +1895,23 @@ impl Combat {
     /// Shared by [`init_combat`] and unit tests so adding a field to `Combat` updates one
     /// production constructor.
     pub(crate) fn from_forms(forms: CombatForms) -> Self {
+        Self::from_forms_for(forms, false)
+    }
+
+    /// Build a [`Combat`] resource from [`CombatForms`] using Fallout 3 combat tuning
+    /// (`dt_floor: 0.0`) when `is_fallout3` is true, or default FNV tuning otherwise.
+    pub(crate) fn from_forms_for(forms: CombatForms, is_fallout3: bool) -> Self {
         let rules = Rules::from_forms(&forms);
+        let base_tuning = if is_fallout3 { CombatTuning::fallout3() } else { CombatTuning::default() };
         // A thrown grenade's restitution (combat-rules.md §5).
-        let grenade_restitution = forms.setting("fGrenadeRestitution").unwrap_or(CombatTuning::default().grenade_restitution);
+        let grenade_restitution = forms.setting("fGrenadeRestitution").unwrap_or(base_tuning.grenade_restitution);
         let fists = forms.by_edid("Fists");
         Combat {
             forms,
             rules,
             tuning: CombatTuning {
                 grenade_restitution,
-                ..CombatTuning::default()
+                ..base_tuning
             },
             weapon: None,
             equipped: None,
@@ -3801,7 +3808,7 @@ pub fn init_combat(mut commands: Commands, d: Res<PlayWorld>) {
     let tracer_hold = std::env::var("NVF_PLAY_TEST_TRACERS").ok().and_then(|v| v.trim().parse().ok()).filter(|s: &f32| *s > 0.0);
     let forms = CombatForms::build(d.lo, d.schema);
     info!("combat: {} weapons, {} ammo, {} projectiles, {} explosions read in {:.0} ms", forms.weapons.len(), forms.ammo.len(), forms.projectiles.len(), forms.explosions.len(), t.elapsed().as_secs_f64() * 1000.0);
-    let mut combat = Combat::from_forms(forms);
+    let mut combat = Combat::from_forms_for(forms, crate::game_files::is_fallout3_order(d.lo));
     combat.no_spread = std::env::var_os("NVF_PLAY_TEST_NO_SPREAD").is_some_and(|v| v != "0");
     combat.tracer_hold = tracer_hold;
     commands.insert_resource(combat);
@@ -12348,5 +12355,14 @@ mod undrawn_death_drop_tests {
         let evs_melee = bridge.drain_events();
         assert!(evs_melee.iter().any(|e| matches!(e, EventV04::VatsPartHit { .. })));
         assert!(evs_melee.iter().any(|e| matches!(e, EventV04::VatsPartDestroyed { .. })));
+    }
+
+    #[test]
+    fn combat_from_forms_for_selects_fallout3_dt_floor_zero() {
+        let fnv = Combat::from_forms_for(CombatForms::default(), false);
+        let fo3 = Combat::from_forms_for(CombatForms::default(), true);
+        assert_eq!(fnv.tuning.dt_floor, CombatTuning::default().dt_floor);
+        assert_eq!(fo3.tuning.dt_floor, 0.0);
+        assert_eq!(fo3.tuning.grenade_restitution, CombatTuning::fallout3().grenade_restitution);
     }
 }

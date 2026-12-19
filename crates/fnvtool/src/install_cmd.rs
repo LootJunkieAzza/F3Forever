@@ -2,7 +2,7 @@
 
 use crate::HomeArg;
 use anyhow::{bail, Context};
-use fnv_install::{check_separation, original_user_dir, Config, EngineHome, GameInstall};
+use fnv_install::{check_separation, original_user_dir, original_user_dir_for, Config, EngineHome, GameInstall};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 
@@ -29,7 +29,11 @@ fn report(home: &EngineHome, game: Option<&GameInstall>) -> Value {
         "cache": path_str(&home.cache()),
         "mods": path_str(&home.mods()),
         "executable": exe.as_deref().map(path_str),
-        "original_game_user_dir_never_touched": original_user_dir().as_deref().map(path_str),
+        "original_game_user_dir_never_touched": game
+            .and_then(|g| original_user_dir_for(g.kind))
+            .or_else(original_user_dir)
+            .as_deref()
+            .map(path_str),
     });
     match game {
         Some(g) => {

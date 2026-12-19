@@ -31,7 +31,7 @@
 use crate::settings::SettingsFile;
 use bevy::prelude::*;
 use fnv_game::game::Game;
-use fnv_install::ini_get;
+use fnv_install::{ini_get, GameKind};
 use fnv_sim::FormId;
 
 /// The INI section, the original's.
@@ -41,11 +41,31 @@ pub const INTRO_KEY: &str = "sIntroMovie";
 /// The quest New Game starts without `sCharGenQuest` (the original's default names it by
 /// FormID, `00102037`).
 pub const DEFAULT_CHARGEN_QUEST: &str = "VCG00";
+/// The quest New Game starts for native Fallout 3 without `sCharGenQuest` (`CG00`).
+pub const FO3_DEFAULT_CHARGEN_QUEST: &str = "0001F388";
 /// Test aid: `key=value` lines of `[General]`, `;`-separated, read in place of the INI's
 /// in an unattended run (`sCharGenQuest=001FFFF8;sIntroMovie=`).
 pub const TEST_AID_ENV: &str = "NVF_PLAY_TEST_GAME_START";
 /// The intro film without `sIntroMovie` [owner, 2026-10-15].
 pub const DEFAULT_INTRO: &str = "video\\fnvintro.bik";
+/// The intro film for native Fallout 3 without `sIntroMovie`.
+pub const FO3_DEFAULT_INTRO: &str = "video\\fallout intro vsk.bik";
+
+/// The default start quest for `kind`.
+pub fn default_chargen_quest_for(kind: GameKind) -> &'static str {
+    match kind {
+        GameKind::FalloutNV => DEFAULT_CHARGEN_QUEST,
+        GameKind::Fallout3 => FO3_DEFAULT_CHARGEN_QUEST,
+    }
+}
+
+/// The default intro movie for `kind`.
+pub fn default_intro_for(kind: GameKind) -> &'static str {
+    match kind {
+        GameKind::FalloutNV => DEFAULT_INTRO,
+        GameKind::Fallout3 => FO3_DEFAULT_INTRO,
+    }
+}
 
 /// What a new game starts with (module notes).
 #[derive(Resource, Clone, Debug, PartialEq)]
@@ -58,14 +78,22 @@ pub struct GameStart {
 
 impl Default for GameStart {
     fn default() -> GameStart {
-        GameStart { chargen_quest: DEFAULT_CHARGEN_QUEST.into(), intro: Some(DEFAULT_INTRO.into()) }
+        GameStart::default_for(GameKind::FalloutNV)
     }
 }
 
 impl GameStart {
-    /// The keys of an INI's text; a key not there keeps its default.
-    pub fn parse(text: &str) -> GameStart {
-        let mut s = GameStart::default();
+    /// Default start quest and intro film for `kind`.
+    pub fn default_for(kind: GameKind) -> GameStart {
+        GameStart {
+            chargen_quest: default_chargen_quest_for(kind).into(),
+            intro: Some(default_intro_for(kind).into()),
+        }
+    }
+
+    /// The keys of an INI's text; a key not there keeps its default for `kind`.
+    pub fn parse_for(text: &str, kind: GameKind) -> GameStart {
+        let mut s = GameStart::default_for(kind);
         if let Some(q) = ini_get(text, SECTION, CHARGEN_KEY).map(|v| unquote(&v).to_string()).filter(|v| !v.is_empty()) {
             s.chargen_quest = q;
         }
@@ -75,13 +103,18 @@ impl GameStart {
         s
     }
 
-    /// The start-up's: the INI this run reads ([`SettingsFile::for_run`]), else the
-    /// defaults.
-    pub fn for_run(unattended: bool) -> GameStart {
+    /// The keys of an INI's text; a key not there keeps its Fallout: New Vegas default.
+    pub fn parse(text: &str) -> GameStart {
+        GameStart::parse_for(text, GameKind::FalloutNV)
+    }
+
+    /// The start-up's for `kind`: the INI this run reads ([`SettingsFile::for_run`]), else
+    /// the defaults for `kind`.
+    pub fn for_run_for(unattended: bool, kind: GameKind) -> GameStart {
         // A benchmark's play mode reads nothing of the player's INI (#5421).
         let file = if crate::benchmark_run() { None } else { SettingsFile::for_run(unattended).0 };
         let text = file.as_deref().and_then(|p| std::fs::read_to_string(p).ok());
-        let mut s = text.as_deref().map(GameStart::parse).unwrap_or_default();
+        let mut s = text.as_deref().map(|t| GameStart::parse_for(t, kind)).unwrap_or_else(|| GameStart::default_for(kind));
         let mut from = match (&file, &text) {
             (Some(p), Some(_)) => p.display().to_string(),
             (Some(p), None) => format!("defaults, no {}", p.display()),
@@ -92,22 +125,39 @@ impl GameStart {
         // game writes its own rows into the home's INI, so a fixture INI would not stay
         // as committed).
         if let Some(lines) = unattended.then(|| std::env::var(TEST_AID_ENV).ok()).flatten() {
-            s = GameStart::parse(&format!("[{SECTION}]\n{}\n", lines.replace(';', "\n")));
+            s = GameStart::parse_for(&format!("[{SECTION}]\n{}\n", lines.replace(';', "\n")), kind);
             from = format!("test aid {TEST_AID_ENV}");
         }
         info!("game start: {CHARGEN_KEY}={} {INTRO_KEY}={} ({from})", s.chargen_quest, s.intro.as_deref().unwrap_or("(none)"));
         s
     }
 
-    /// The run's, read once: the resource when one is there (a test's), else
-    /// [`GameStart::for_run`], inserted.
-    pub fn of_app(app: &mut App) -> GameStart {
+    /// The start-up's: the INI this run reads ([`SettingsFile::for_run`]), else the
+    /// defaults.
+    pub fn for_run(unattended: bool) -> GameStart {
+        GameStart::for_run_for(unattended, crate::interface::default_game_kind())
+    }
+
+    /// The run's for `kind`, read once: the resource when one is there (a test's), else
+    /// [`GameStart::for_run_for`], inserted.
+    pub fn of_app_for(app: &mut App, kind: GameKind) -> GameStart {
         if let Some(s) = app.world().get_resource::<GameStart>() {
             return s.clone();
         }
-        let s = GameStart::for_run(crate::test_aid::Unattended::from_env().0);
+        let s = GameStart::for_run_for(crate::test_aid::Unattended::from_env().0, kind);
         app.insert_resource(s.clone());
         s
+    }
+
+    /// The run's, read once: the resource when one is there (a test's), else
+    /// [`GameStart::for_run_for`] using the active [`PlayWorld`](crate::PlayWorld) game kind
+    /// (falling back to [`crate::interface::default_game_kind`]), inserted.
+    pub fn of_app(app: &mut App) -> GameStart {
+        let kind = app
+            .world()
+            .get_resource::<crate::PlayWorld>()
+            .map_or_else(crate::interface::default_game_kind, |pw| crate::game_files::game_kind_of_order(pw.0.lo));
+        GameStart::of_app_for(app, kind)
     }
 
     /// The start quest in `g`'s data.
@@ -122,9 +172,25 @@ impl GameStart {
         if g.data.is_quest(q) {
             Ok(q)
         } else {
-            Err(not_a_quest(s, q))
+            Err(not_a_quest_for(s, q, g.game_kind()))
         }
     }
+}
+
+/// The start's warning when `sCharGenQuest` names no quest the load order can start
+/// (issue #1394) for `kind`: New Game then starts the game's own opening instead (#3229),
+/// easy to mistake for the INI line being ignored.
+pub fn not_a_quest_for(value: &str, resolved: FormId, kind: GameKind) -> String {
+    let opening = match kind {
+        GameKind::FalloutNV => "the New Vegas opening (VCG00)",
+        GameKind::Fallout3 => "the Fallout 3 opening (CG00)",
+    };
+    format!(
+        "{value} ({resolved}) is not a quest in the load order; New Game starts {opening} \
+         instead. If {value} names a mod's start quest, \
+         enable that plugin in NVForever's own plugins.txt (NVForever reads only its own \
+         NVForever.ini, never the original's)"
+    )
 }
 
 /// The start's warning when `sCharGenQuest` names no quest the load order can start
@@ -134,12 +200,17 @@ impl GameStart {
 /// [observed: `fnvtool esm decode`, FalloutNV.esm has no `001FFFF8`]; NVForever reads only
 /// its own `NVForever.ini`, never the original's `Fallout.ini` (docs/design/install-layout.md).
 pub fn not_a_quest(value: &str, resolved: FormId) -> String {
-    format!(
-        "{value} ({resolved}) is not a quest in the load order; New Game starts the New \
-         Vegas opening (VCG00) instead. If {value} names a mod's start quest, \
-         enable that plugin in NVForever's own plugins.txt (NVForever reads only its own \
-         NVForever.ini, never the original's)"
-    )
+    not_a_quest_for(value, resolved, GameKind::FalloutNV)
+}
+
+/// The corner message of a New Game that fell back to `kind`'s opening (#3229).
+pub fn fallback_notice_for(value: &str, kind: GameKind) -> String {
+    match kind {
+        GameKind::FalloutNV => fallback_notice(value),
+        GameKind::Fallout3 => format!(
+            "The start quest {value} (sCharGenQuest in NVForever.ini) is not in the load order: the Fallout 3 opening starts instead."
+        ),
+    }
 }
 
 /// The corner message of a New Game that fell back to the New Vegas opening (#3229).
@@ -214,6 +285,31 @@ mod tests {
         assert!(m.contains("NVForever reads only its own NVForever.ini, never the original's"), "{m}");
         let n = fallback_notice("001FFFF8");
         assert!(n.contains("001FFFF8") && n.contains("sCharGenQuest") && n.contains("New Vegas opening starts instead"), "{n}");
+    }
+
+    #[test]
+    fn fallout3_defaults_to_cg00_and_intro_vsk_while_ini_overrides_win() {
+        let fo3 = GameStart::default_for(GameKind::Fallout3);
+        assert_eq!(fo3.chargen_quest, "0001F388");
+        assert_eq!(fo3.intro.as_deref(), Some("video\\fallout intro vsk.bik"));
+        assert_eq!(GameStart::parse_for("", GameKind::Fallout3), fo3);
+
+        let fnv = GameStart::default_for(GameKind::FalloutNV);
+        assert_eq!(fnv.chargen_quest, "VCG00");
+        assert_eq!(fnv.intro.as_deref(), Some("video\\fnvintro.bik"));
+        assert_eq!(GameStart::parse_for("", GameKind::FalloutNV), fnv);
+
+        let overridden = GameStart::parse_for("[General]\nsCharGenQuest=001FFFF8\nsIntroMovie=custom.bik\n", GameKind::Fallout3);
+        assert_eq!(overridden.chargen_quest, "001FFFF8");
+        assert_eq!(overridden.intro.as_deref(), Some("video\\custom.bik"));
+        let silenced = GameStart::parse_for("[General]\nsIntroMovie=\n", GameKind::Fallout3);
+        assert_eq!(silenced.chargen_quest, "0001F388");
+        assert_eq!(silenced.intro, None);
+
+        let m = not_a_quest_for("001FFFF8", FormId(0x001FFFF8), GameKind::Fallout3);
+        assert!(m.contains("Fallout 3 opening (CG00) instead"), "{m}");
+        let n = fallback_notice_for("001FFFF8", GameKind::Fallout3);
+        assert!(n.contains("Fallout 3 opening starts instead"), "{n}");
     }
 }
 

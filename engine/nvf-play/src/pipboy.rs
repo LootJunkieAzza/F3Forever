@@ -1871,6 +1871,7 @@ mod tests {
             first: 0,
             selected: 1,
             preview: false,
+            is_fallout3: false,
         })));
         world.insert_resource(PipBoy { page: Page::Items, phase: Phase::Up, ..default() });
 

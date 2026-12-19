@@ -1494,7 +1494,8 @@ fn forget_missing_mod_models(data: Res<GameData>, world: Option<ResMut<actors::A
 fn report_archives(data: Res<GameData>, world: Res<WorldData>) {
     info!("archives: {}", data.vfs.archives().collect::<Vec<_>>().join(", "));
     // How many files each base archive lists, so a log shows a rewritten one (#7951).
-    let counts: Vec<String> = fnv_vfs::archive_list().iter().filter_map(|n| Some(format!("{n} {}", data.vfs.archive_file_count(n)?))).collect();
+    let plugin_names: Vec<&str> = world.lo.plugins.iter().map(|p| p.name.as_str()).collect();
+    let counts: Vec<String> = fnv_vfs::default_archive_list_for_plugins(&plugin_names).iter().filter_map(|n| Some(format!("{n} {}", data.vfs.archive_file_count(n)?))).collect();
     info!("base archive files: {}", counts.join(", "));
     // Read before the log was up: said now. A broken mod's files are skipped, not fatal.
     for (name, why) in data.vfs.skipped() {
@@ -1807,11 +1808,15 @@ fn run_with_args(line: Vec<String>) -> AppExit {
         }
     };
     args.data = Some(install.data.clone());
+    nvf_play::ui_colour::apply_game_kind_defaults(install.kind);
     setup::install_fonts(&install, cjk_font_path);
     // Every `fnv_install::guard_write` from here on refuses writes into this install,
     // also where the writer has none at hand (saves, test aids; #994).
     fnv_install::remember_game(&install);
     let default_plugins = args.plugins.iter().map(String::as_str).eq(MASTERS);
+    if default_plugins && install.kind == fnv_install::GameKind::Fallout3 {
+        args.plugins = fnv_vfs::FO3_DEFAULT_PLUGINS.map(String::from).to_vec();
+    }
     // A Mod Organizer 2 instance named on the command line (#1526): its selected (or
     // `--profile`) profile's mods layer over Data and its plugins load, with MO2 closed.
     let mo2 = match &args.mo2 {
@@ -1893,8 +1898,10 @@ fn run_with_args(line: Vec<String>) -> AppExit {
     } else if default_plugins {
         // Without --plugins: the DLC masters that are there (all of them are optional).
         let addons = install.addon_masters();
-        args.plugins.retain(|p| p == MASTERS[0] || addons.contains(&p.as_str()));
-        if addons.len() < MASTERS.len() - 1 {
+        let base_master = install.kind.base_master();
+        let expected_addons = install.kind.addon_masters().len();
+        args.plugins.retain(|p| p.eq_ignore_ascii_case(base_master) || addons.contains(&p.as_str()));
+        if addons.len() < expected_addons {
             eprintln!("setup: playing without the add-ons not installed; masters: {}", args.plugins.join(", "));
         }
     }
@@ -1981,7 +1988,7 @@ fn run_with_args(line: Vec<String>) -> AppExit {
     // No setting names the code page: the plugins' own text says it, else the language
     // Steam installed the game in (a translation mod on an English install keeps its
     // Cyrillic text) (#1443).
-    let steam = setup::steam_language(args.data());
+    let steam = setup::steam_language(args.data(), install.kind);
     if !code_page_named && !setup::guess_code_page(&opened.plugins) {
         if let Some((page, _)) = steam {
             setup::use_code_page(page);
@@ -2055,7 +2062,12 @@ fn run_with_args(line: Vec<String>) -> AppExit {
             Some((list, from)) => {
                 if fnv_vfs::set_archive_list(list.clone()).is_ok() {
                     eprintln!("vfs: archive list from the Mod Organizer 2 profile ({})", from.display());
-                    for a in fnv_vfs::DEFAULT_ARCHIVE_LIST.iter().filter(|a| !list.iter().any(|n| n.eq_ignore_ascii_case(a))) {
+                    let expected_archives: &[&str] = if install.kind == fnv_install::GameKind::Fallout3 {
+                        &fnv_vfs::FO3_DEFAULT_ARCHIVE_LIST
+                    } else {
+                        &fnv_vfs::DEFAULT_ARCHIVE_LIST
+                    };
+                    for a in expected_archives.iter().filter(|a| !list.iter().any(|n| n.eq_ignore_ascii_case(a))) {
                         eprintln!("vfs: warning: the profile's archive list leaves out {a}; its files will be missing");
                     }
                 }
@@ -2128,7 +2140,8 @@ fn run_with_args(line: Vec<String>) -> AppExit {
     // (#7951): a base archive replaced by a mod's copy, a linked one, plugins Vortex
     // deployed that NVForever's own load order has off. Read only.
     if !stock_benchmark {
-        let setup = fnv_vfs::data_setup::DataSetup::inspect(args.data(), &fnv_vfs::archive_list(), &args.plugins);
+        let base_archives = fnv_vfs::default_archive_list_for_plugins(&args.plugins);
+        let setup = fnv_vfs::data_setup::DataSetup::inspect(args.data(), &base_archives, &args.plugins);
         for (warning, line) in setup.report() {
             eprintln!("vfs: {}{line}", if warning { "warning: " } else { "" });
         }

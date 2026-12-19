@@ -46,7 +46,7 @@ use crate::script::ScriptState;
 use crate::sim::SimState;
 use crate::ui_sounds::{UiEvent, UiMenu, UiSound};
 use bevy::prelude::*;
-use fnv_game::repair::{gain_percent, hint, kit_condition, merged_condition, repairs_with, Gear, MergeSettings, SHOWN_FULL};
+use fnv_game::repair::{gain_percent, hint, kit_condition, merged_condition_for, repairs_with, Gear, MergeSettings, SHOWN_FULL};
 use fnv_sim::forms::{BaseData, FormStore, ItemKind};
 use fnv_sim::inventory::{Extra, Pick};
 use fnv_sim::{FormId, World};
@@ -166,6 +166,8 @@ pub struct Session {
     /// Opened with Alt held under the player's Repair Items Preview tweak: it shows what
     /// could repair the item, at full condition too, and repairs nothing.
     pub preview: bool,
+    /// Native Fallout 3 repair cap rules (`fnv_game::repair::merged_condition_for`).
+    pub is_fallout3: bool,
 }
 
 impl Session {
@@ -175,7 +177,7 @@ impl Session {
         if part.kit {
             kit_condition(self.offer.condition, self.skill)
         } else {
-            merged_condition(&self.settings, self.offer.condition, part.condition, self.skill)
+            merged_condition_for(&self.settings, self.offer.condition, part.condition, self.skill, self.is_fallout3)
         }
     }
 }
@@ -468,9 +470,10 @@ pub fn keys(
                         continue;
                     }
                     info!("pipboy repair: preview of {} (tweak): {}", o.name, o.parts.iter().map(|p| p.name.clone()).collect::<Vec<_>>().join(", "));
+                    let is_fallout3 = script.as_deref().and_then(|s| s.rt.as_ref()).is_some_and(|rt| rt.game.is_fallout3());
                     let skill = script.as_deref_mut().and_then(|s| s.rt.as_mut()).map_or(0.0, |rt| crate::script::with_world(rt, &mut sim, |rt| fnv_game::functions::actor_value_capped(&mut rt.game, FormId::PLAYER_REF, fnv_game::actor_values::REPAIR)) as f32);
                     let settings = MergeSettings::from_settings(|n| sim.forms.setting_f32(n));
-                    repair.0 = Some(Session { offer: o, skill, settings, first: 0, selected: 0, preview: true });
+                    repair.0 = Some(Session { offer: o, skill, settings, first: 0, selected: 0, preview: true, is_fallout3 });
                     continue;
                 }
                 if !o.usable() {
@@ -494,8 +497,9 @@ pub fn keys(
                     skill,
                     o.parts.iter().map(|p| format!("{} {}%", p.name, fnv_combat::condition::percent(p.condition))).collect::<Vec<_>>().join(", ")
                 );
+                let is_fallout3 = script.as_deref().and_then(|s| s.rt.as_ref()).is_some_and(|rt| rt.game.is_fallout3());
                 let settings = MergeSettings::from_settings(|n| sim.forms.setting_f32(n));
-                repair.0 = Some(Session { offer: o, skill, settings, first: 0, selected: 0, preview: false });
+                repair.0 = Some(Session { offer: o, skill, settings, first: 0, selected: 0, preview: false, is_fallout3 });
             }
             (None, _) => {}
             (Some(s), RepairInput::Up) => {
@@ -735,7 +739,7 @@ mod tests {
             .insert_resource(PipBoy { phase: super::super::Phase::Up, page: Page::Items, ..default() })
             .insert_resource(ActiveMenu(Some(model)))
             .insert_resource(SimState { forms, refs, world })
-            .insert_resource(PipRepair(Some(Session { offer, skill: 0.0, settings: MergeSettings::default(), first: 0, selected: 1, preview: false })))
+            .insert_resource(PipRepair(Some(Session { offer, skill: 0.0, settings: MergeSettings::default(), first: 0, selected: 1, preview: false, is_fallout3: false })))
             .add_message::<RepairInput>()
             .add_message::<super::super::item_mod::ModInput>()
             .add_message::<crate::menu::MenuInput>()
@@ -894,7 +898,7 @@ mod tests {
         let o = with_kits(offer(&groups, &forms, &[], gun, Pick::at(Some(0.4)), false).unwrap(), &groups, &forms, &is_kit);
         assert_eq!(o.parts.iter().map(|p| (p.item, p.kit, p.name.as_str())).collect::<Vec<_>>(), vec![(kit, true, "Item 3 (2)")]);
         assert!(o.usable());
-        let s = Session { offer: o.clone(), skill: 50.0, settings: MergeSettings::default(), first: 0, selected: 1, preview: false };
+        let s = Session { offer: o.clone(), skill: 50.0, settings: MergeSettings::default(), first: 0, selected: 1, preview: false, is_fallout3: false };
         assert!((s.after(&o.parts[0]) - 0.6).abs() < 1e-6);
         // Armour gets none.
         let a = with_kits(offer(&groups, &forms, &[], coat, Pick::at(Some(0.4)), false).unwrap(), &groups, &forms, &is_kit);
@@ -1005,6 +1009,7 @@ mod tests {
             first: 0,
             selected: 1,
             preview: true,
+            is_fallout3: false,
         })));
         app.world_mut().resource_mut::<ButtonInput<KeyCode>>().press(KeyCode::Enter);
         app.update();

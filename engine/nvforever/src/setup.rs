@@ -28,8 +28,8 @@ use std::path::{Path, PathBuf};
 fn validate(dir: &Path, home: &EngineHome) -> Result<GameInstall, String> {
     let game = GameInstall::open(dir).map_err(|e| match e {
         InstallError::NotAGameInstall(p) => format!(
-            "{} is not a Fallout: New Vegas folder: there is no Data\\FalloutNV.esm in it.\n\
-             Choose the folder that holds FalloutNV.exe and the Data folder.",
+            "{} is not a Fallout: New Vegas or Fallout 3 folder: there is no Data\\FalloutNV.esm or Data\\Fallout3.esm in it.\n\
+             Choose the folder that holds FalloutNV.exe (or Fallout3.exe) and the Data folder.",
             p.display()
         ),
         InstallError::Io(p, e) => format!("{}: {e}", p.display()),
@@ -140,8 +140,8 @@ pub fn guess_code_page(plugins: &[fnv_esm::Plugin]) -> bool {
 /// and the language of NVForever's own words, said in the log when it is not English.
 /// `data` is the game's `Data` folder; `None` outside a Steam library or for a language
 /// this build does not know.
-pub fn steam_language(data: &std::path::Path) -> Option<(fnv_util::text::CodePage, Option<&'static str>)> {
-    let name = fnv_install::steam::manifest_language(data.parent()?)?;
+pub fn steam_language(data: &std::path::Path, kind: fnv_install::GameKind) -> Option<(fnv_util::text::CodePage, Option<&'static str>)> {
+    let name = fnv_install::steam::manifest_language_for(data.parent()?, kind)?;
     let found = fnv_util::words::for_steam_language(&name);
     match found {
         Some((page, _)) if name != "english" => eprintln!("setup: Steam installed the game in {name} ({page}), used when no setting and no plugin text names a code page"),
@@ -273,7 +273,7 @@ pub fn plugin_list(game: &GameInstall) -> Result<Vec<String>, String> {
             eprintln!("setup: plugins on in Mod Organizer 2 but not in Data, skipped: {}", s.missing.join(", "));
         }
         if s.base_forced {
-            eprintln!("setup: FalloutNV.esm loads first whatever Mod Organizer 2's order says");
+            eprintln!("setup: {} loads first whatever Mod Organizer 2's order says", game.kind.base_master());
         }
         eprintln!("setup: plugins: {}", s.load.join(", "));
         return Ok(s.load);
@@ -296,7 +296,7 @@ pub fn plugin_list(game: &GameInstall) -> Result<Vec<String>, String> {
         eprintln!("setup: plugins turned on in {} but in neither Data nor {}, skipped: {}", file.display(), home.mods().display(), s.missing.join(", "));
     }
     if s.base_forced {
-        eprintln!("setup: FalloutNV.esm loads first whatever {} says", file.display());
+        eprintln!("setup: {} loads first whatever {} says", game.kind.base_master(), file.display());
     }
     if !s.from_mods.is_empty() {
         eprintln!("setup: plugins from {}: {}", home.mods().display(), s.from_mods.join(", "));

@@ -24,7 +24,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub const ENV: &str = "NVF_PLAY_TEST_MOD_LOG";
 
-use crate::game_files::GAME_PLUGINS;
+use crate::game_files::{game_kind_of_plugins, is_game_plugin_for};
 
 /// How many scripts that do not compile one mod names.
 const FAILED_SHOWN: usize = 10;
@@ -34,8 +34,8 @@ pub fn on() -> bool {
     std::env::var(ENV).is_ok_and(|v| !matches!(v.trim(), "" | "0"))
 }
 
-fn is_mod(plugin: &str) -> bool {
-    !plugin.is_empty() && !GAME_PLUGINS.iter().any(|g| g.eq_ignore_ascii_case(plugin))
+fn is_mod_for(kind: fnv_install::GameKind, plugin: &str) -> bool {
+    !plugin.is_empty() && !is_game_plugin_for(kind, plugin)
 }
 
 /// A unit key's plugin and owner label (`<plugin>|<owner label>`).
@@ -51,7 +51,8 @@ fn plural(n: usize, one: &str, many: &str) -> String {
 /// the decoder could not read; `source`: what the source compile made of the units it
 /// picked (`GameData::source_units`).
 pub fn load_lines<'a>(load_order: &[String], units: impl Iterator<Item = (&'a str, bool)>, source: &[SourceUnit]) -> Vec<String> {
-    let mods: Vec<&String> = load_order.iter().filter(|p| is_mod(p)).collect();
+    let kind = game_kind_of_plugins(load_order);
+    let mods: Vec<&String> = load_order.iter().filter(|p| is_mod_for(kind, p)).collect();
     let listed: Vec<String> = load_order.iter().enumerate().map(|(i, p)| format!("{i:02X} {p}")).collect();
     let mut out = vec![format!("load order, {} ({}): {}", plural(load_order.len(), "plugin", "plugins"), plural(mods.len(), "mod", "mods"), listed.join(", "))];
     let from_source: BTreeSet<&str> = source.iter().map(|u| u.key.as_str()).collect();
@@ -124,8 +125,9 @@ struct Counts {
 }
 
 /// What the run met so far.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct ModLog {
+    kind: fnv_install::GameKind,
     /// (unit, what) said already.
     said: BTreeSet<(String, String)>,
     /// Per mod, as its unit keys spell it.
@@ -137,6 +139,20 @@ pub struct ModLog {
     mcm_list: String,
     /// What was skipped since the last statement the VM named (`SkippedAt`).
     pending: Vec<String>,
+}
+
+impl Default for ModLog {
+    fn default() -> Self {
+        Self {
+            kind: fnv_install::GameKind::FalloutNV,
+            said: BTreeSet::new(),
+            counts: BTreeMap::new(),
+            absent: Vec::new(),
+            asked: 0,
+            mcm_list: String::new(),
+            pending: Vec::new(),
+        }
+    }
 }
 
 impl ModLog {
@@ -160,7 +176,7 @@ impl ModLog {
             let mut whats = std::mem::take(&mut self.pending);
             whats.dedup();
             let (plugin, label) = split(unit);
-            if !is_mod(plugin) {
+            if !is_mod_for(self.kind, plugin) {
                 return None;
             }
             return self.said.insert((unit.clone(), format!("at {line}"))).then(|| format!("{plugin}: {label}: skipped at: {line} ({})", whats.join("; ")));
@@ -176,7 +192,7 @@ impl ModLog {
             _ => return None,
         };
         let (plugin, label) = split(unit);
-        if !is_mod(plugin) {
+        if !is_mod_for(self.kind, plugin) {
             return None;
         }
         let c = self.counts.entry(plugin.to_string()).or_default();
@@ -222,7 +238,7 @@ pub fn start(game: &mut fnv_game::Game<'_>) -> ModLog {
     for line in load_lines(&data.load_order, keys.iter().map(|(k, unread)| (k.as_str(), *unread)), &data.source_units) {
         info!("mods: {line}");
     }
-    ModLog::default()
+    ModLog { kind: game.game_kind(), ..ModLog::default() }
 }
 
 /// A frame's events and the questions asked since the last call.

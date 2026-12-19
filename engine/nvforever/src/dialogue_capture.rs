@@ -64,7 +64,7 @@ fn original_model(data: &nvf_assets::GameData, path: &str) {
 }
 
 fn actor_provider(app: &mut App, game: &fnv_install::GameInstall, args: &Args) {
-    let opened = crate::world::open_plugins(&game.data, &[], &["FalloutNV.esm".into()]);
+    let opened = crate::world::open_plugins(&game.data, &[], &[game.kind.base_master().into()]);
     assert!(
         opened.dropped.is_empty() && opened.plugins.len() == 1,
         "original master required"

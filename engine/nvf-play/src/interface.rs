@@ -12,7 +12,7 @@ use bevy::prelude::*;
 use fnv_font::{Font, Glyph, Line};
 use nvf_assets::GameData;
 use std::collections::{BTreeMap, HashMap};
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::atomic::{AtomicU32, AtomicU8, Ordering};
 
 mod tga;
 
@@ -54,8 +54,72 @@ pub fn top_menu_backing() -> BackgroundColor {
 /// docs/spec-notes/repair.md §3].
 pub const BACKGROUND_FILL_ALPHA: f32 = 32.0 / 255.0;
 
-/// [`AMBER`] as 0 to 255 per channel: the default of both interface colours.
+/// [`AMBER`] as 0 to 255 per channel: the default of both interface colours for Fallout: New Vegas.
 pub const AMBER_RGB: [u8; 3] = [255, 182, 66];
+
+/// Vault-Tec Green as 0 to 255 per channel: the default of both interface colours for Fallout 3.
+pub const GREEN_RGB: [u8; 3] = [26, 255, 128];
+
+/// The default HUD and Pip-Boy RGB for `kind`.
+pub fn default_rgb_for(kind: fnv_install::GameKind) -> [u8; 3] {
+    match kind {
+        fnv_install::GameKind::FalloutNV => AMBER_RGB,
+        fnv_install::GameKind::Fallout3 => GREEN_RGB,
+    }
+}
+
+/// Which base game supplies process-wide defaults (0 = Fallout: New Vegas, 1 = Fallout 3).
+static DEFAULT_GAME_KIND: AtomicU8 = AtomicU8::new(0);
+
+#[cfg(test)]
+std::thread_local! {
+    static TEST_GAME_KIND: std::cell::Cell<Option<fnv_install::GameKind>> =
+        const { std::cell::Cell::new(None) };
+}
+
+/// Isolate [`default_game_kind`] overrides from other test threads.
+#[cfg(test)]
+pub(crate) fn game_kind_at(kind: fnv_install::GameKind) -> impl Drop {
+    struct Restore(Option<fnv_install::GameKind>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            TEST_GAME_KIND.set(self.0);
+        }
+    }
+    Restore(TEST_GAME_KIND.replace(Some(kind)))
+}
+
+/// The active base game for process-wide UI/start defaults.
+pub fn default_game_kind() -> fnv_install::GameKind {
+    #[cfg(test)]
+    if let Some(kind) = TEST_GAME_KIND.get() {
+        return kind;
+    }
+    if DEFAULT_GAME_KIND.load(Ordering::Relaxed) == 1 {
+        fnv_install::GameKind::Fallout3
+    } else {
+        fnv_install::GameKind::FalloutNV
+    }
+}
+
+/// Record the active base game for process-wide UI/start defaults.
+pub fn set_default_game_kind(kind: fnv_install::GameKind) {
+    #[cfg(test)]
+    if TEST_GAME_KIND.get().is_some() {
+        TEST_GAME_KIND.set(Some(kind));
+        return;
+    }
+    let v = match kind {
+        fnv_install::GameKind::FalloutNV => 0,
+        fnv_install::GameKind::Fallout3 => 1,
+    };
+    DEFAULT_GAME_KIND.store(v, Ordering::Relaxed);
+}
+
+/// The default HUD and Pip-Boy RGB for the active base game.
+pub fn default_rgb() -> [u8; 3] {
+    default_rgb_for(default_game_kind())
+}
 
 /// The colour the HUD and the menus are drawn in, and the one of the Pip-Boy's screens
 /// (`crate::ui_colour` sets them from the settings page), packed as `0xRRGGBB`. Global,

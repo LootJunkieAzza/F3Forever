@@ -14,6 +14,7 @@
 //! a sound of the game's answers for the file it names.
 
 use fnv_esm::LoadOrder;
+use fnv_install::GameKind;
 use std::sync::OnceLock;
 
 /// The base game's plugin and its add-ons' [documented: the file names of the game's
@@ -31,9 +32,49 @@ pub const GAME_PLUGINS: [&str; 10] = [
     "CaravanPack.esm",
 ];
 
-/// Whether a plugin is one of the game's own, by file name whatever its case.
+/// Fallout 3's base plugin and its official add-ons.
+pub const FO3_GAME_PLUGINS: [&str; 6] = fnv_vfs::FO3_DEFAULT_PLUGINS;
+
+/// Which base game a plugin name list belongs to (`Fallout3.esm` at index 0 selects
+/// [`GameKind::Fallout3`]; everything else, including TTW, selects [`GameKind::FalloutNV`]).
+pub fn game_kind_of_plugins<S: AsRef<str>>(plugins: &[S]) -> GameKind {
+    if plugins.first().is_some_and(|p| p.as_ref().eq_ignore_ascii_case(GameKind::Fallout3.base_master())) {
+        GameKind::Fallout3
+    } else {
+        GameKind::FalloutNV
+    }
+}
+
+/// Which base game a load order belongs to.
+pub fn game_kind_of_order(lo: &LoadOrder) -> GameKind {
+    if lo.plugins.first().is_some_and(|p| p.name.eq_ignore_ascii_case(GameKind::Fallout3.base_master())) {
+        GameKind::Fallout3
+    } else {
+        GameKind::FalloutNV
+    }
+}
+
+/// Whether `lo` is native Fallout 3 (`Fallout3.esm` at index 0).
+pub fn is_fallout3_order(lo: &LoadOrder) -> bool {
+    game_kind_of_order(lo) == GameKind::Fallout3
+}
+
+/// The official plugins for `kind`.
+pub fn game_plugins_for(kind: GameKind) -> &'static [&'static str] {
+    match kind {
+        GameKind::FalloutNV => &GAME_PLUGINS,
+        GameKind::Fallout3 => &FO3_GAME_PLUGINS,
+    }
+}
+
+/// Whether a plugin is one of `kind`'s own official plugins, by file name whatever its case.
+pub fn is_game_plugin_for(kind: GameKind, plugin: &str) -> bool {
+    game_plugins_for(kind).iter().any(|g| g.eq_ignore_ascii_case(plugin))
+}
+
+/// Whether a plugin is one of Fallout: New Vegas's own, by file name whatever its case.
 pub fn is_game_plugin(plugin: &str) -> bool {
-    GAME_PLUGINS.iter().any(|g| g.eq_ignore_ascii_case(plugin))
+    is_game_plugin_for(GameKind::FalloutNV, plugin)
 }
 
 /// The run's load order, told once by the play plugin.
@@ -50,7 +91,8 @@ pub fn games_own(form: u32) -> bool {
 }
 
 fn winner_is_games(lo: &LoadOrder, form: u32) -> bool {
-    lo.index.get(&form).and_then(|defs| defs.last()).and_then(|d| lo.plugins.get(d.plugin as usize)).is_some_and(|p| is_game_plugin(&p.name))
+    let kind = game_kind_of_order(lo);
+    lo.index.get(&form).and_then(|defs| defs.last()).and_then(|d| lo.plugins.get(d.plugin as usize)).is_some_and(|p| is_game_plugin_for(kind, &p.name))
 }
 
 /// Say that a file a record names is not there: at debug level when the record is the
@@ -79,5 +121,10 @@ mod tests {
         if LOAD_ORDER.get().is_none() {
             assert!(!games_own(0x0001_0000));
         }
+        assert_eq!(game_kind_of_plugins(&["Fallout3.esm", "Anchorage.esm"]), GameKind::Fallout3);
+        assert_eq!(game_kind_of_plugins(&["FalloutNV.esm", "Fallout3.esm"]), GameKind::FalloutNV);
+        assert!(is_game_plugin_for(GameKind::Fallout3, "BrokenSteel.esm"));
+        assert!(!is_game_plugin_for(GameKind::Fallout3, "DeadMoney.esm"));
+        assert!(!is_game_plugin_for(GameKind::FalloutNV, "BrokenSteel.esm"));
     }
 }

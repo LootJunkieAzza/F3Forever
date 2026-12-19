@@ -245,6 +245,12 @@ impl NewGameClock {
 /// `VCG01PlayerStartMarkerREF` [observed in the masters], which the new-game save `nvfnew`
 /// has in Doc Mitchell's house, cell 0x00103DF9 [observed: layer5-captures.md §10.2].
 pub const NEW_GAME_CELL: &str = "GSDocMitchellHouse";
+/// Fallout 3's new-game opening cell (`Vault101d`, 0x00028138) and start marker
+/// (`CG00PlayerStartMarker`, 0x00039562).
+pub const FO3_NEW_GAME_CELL: &str = "Vault101d";
+pub const FO3_NEW_GAME_CELL_ID: u32 = 0x0002_8138;
+pub const FO3_NEW_GAME_START: &str = "CG00PlayerStartMarker";
+pub const FO3_NEW_GAME_START_ID: u32 = 0x0003_9562;
 
 /// Where `--new-game` puts the player.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -255,8 +261,26 @@ pub struct NewGameStart {
 }
 
 /// The new game's start: the marker the opening moves the player to
-/// (`fnv_game::runner::NEW_GAME_START`) in [`NEW_GAME_CELL`].
+/// (`fnv_game::runner::NEW_GAME_START` in [`NEW_GAME_CELL`] for FNV/TTW, or
+/// [`FO3_NEW_GAME_START`] / [`FO3_NEW_GAME_START_ID`] in [`FO3_NEW_GAME_CELL`] for
+/// native Fallout 3).
 pub fn new_game_start(lo: &fnv_esm::LoadOrder, schema: &fnv_esm::Schema, index: &WorldIndex) -> Result<NewGameStart, String> {
+    if crate::game_files::is_fallout3_order(lo) {
+        let cell = index
+            .cell_by_name(FO3_NEW_GAME_CELL)
+            .filter(|c| c.world.is_none())
+            .or_else(|| index.cells.get(&FO3_NEW_GAME_CELL_ID).filter(|c| c.world.is_none()))
+            .ok_or_else(|| format!("no interior cell {FO3_NEW_GAME_CELL} ({FO3_NEW_GAME_CELL_ID:08X})"))?;
+        for &r in &cell.refs {
+            let Some((pi, rec)) = fnv_world::fields::winner(lo, r) else { continue };
+            let Ok(f) = fnv_world::fields::Fields::new(rec, pi, schema) else { continue };
+            if r == FO3_NEW_GAME_START_ID || f.string(b"EDID").is_some_and(|e| e.eq_ignore_ascii_case(FO3_NEW_GAME_START)) {
+                let p = fnv_world::placed::placement(lo, schema, r).ok_or_else(|| format!("{r:08X}: no placement"))?;
+                return Ok(NewGameStart { interior: cell.form_id, feet: p.position, heading_deg: outcome::heading_deg(p.rotation) });
+            }
+        }
+        return Err(format!("no {FO3_NEW_GAME_START} ({FO3_NEW_GAME_START_ID:08X}) in {FO3_NEW_GAME_CELL}"));
+    }
     let cell = index.cell_by_name(NEW_GAME_CELL).filter(|c| c.world.is_none()).ok_or_else(|| format!("no interior cell {NEW_GAME_CELL}"))?;
     for &r in &cell.refs {
         let Some((pi, rec)) = fnv_world::fields::winner(lo, r) else { continue };
@@ -1158,16 +1182,18 @@ impl Runtime {
             }
             Err(e) => {
                 warn!("new game: {}={}: {e}", crate::game_start::CHARGEN_KEY, self.start.chargen_quest);
-                // #3229: never a silent empty start; the New Vegas opening instead, with a
-                // notice naming the setting.
-                let fallback = GameStart { chargen_quest: crate::game_start::DEFAULT_CHARGEN_QUEST.into(), ..self.start.clone() };
+                // #3229: never a silent empty start; fall back to the active game's opening
+                // quest, with a notice naming the setting.
+                let kind = g.game_kind();
+                let default_quest = crate::game_start::default_chargen_quest_for(kind);
+                let fallback = GameStart { chargen_quest: default_quest.into(), ..self.start.clone() };
                 match fallback.quest(g) {
                     Ok(q) if g.start_chargen_quest(q) => {
-                        info!("new game: falling back to {}: the New Vegas opening starts", crate::game_start::DEFAULT_CHARGEN_QUEST);
-                        self.opening_notice = Some(crate::game_start::fallback_notice(&self.start.chargen_quest));
+                        info!("new game: falling back to {default_quest}: the {} opening starts", kind.display_name());
+                        self.opening_notice = Some(crate::game_start::fallback_notice_for(&self.start.chargen_quest, kind));
                     }
-                    Ok(_) => warn!("new game: {} did not start; no opening quest started", crate::game_start::DEFAULT_CHARGEN_QUEST),
-                    Err(e) => warn!("new game: {}: {e}; no opening quest started", crate::game_start::DEFAULT_CHARGEN_QUEST),
+                    Ok(_) => warn!("new game: {default_quest} did not start; no opening quest started"),
+                    Err(e) => warn!("new game: {default_quest}: {e}; no opening quest started"),
                 }
             }
         }
@@ -2457,7 +2483,7 @@ impl Plugin for ScriptPlugin {
         let unattended = crate::test_aid::Unattended::from_env().0;
         let no_messages = app.world().contains_resource::<NoMessages>();
         let mut st = ScriptState::new(d, refs, new_game, unattended, no_messages);
-        st.start = GameStart::of_app(app);
+        st.start = GameStart::of_app_for(app, crate::game_files::game_kind_of_order(d.lo));
         crate::codemods::schedule_frame_begin(app);
         app.insert_resource(st)
             .insert_resource(crate::pause::WorldAidClock::from_env())

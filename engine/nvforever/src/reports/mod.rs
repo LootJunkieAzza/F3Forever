@@ -498,6 +498,17 @@ pub const OFFICIAL_PLUGINS: [&str; 10] = [
     "TribalPack.esm",
 ];
 
+/// Fallout 3's official plugins whose quests make the quest catalogue.
+pub const FO3_OFFICIAL_PLUGINS: [&str; 6] = fnv_vfs::FO3_DEFAULT_PLUGINS;
+
+/// The official plugin list for `kind`.
+pub fn official_plugins_for(kind: fnv_install::GameKind) -> &'static [&'static str] {
+    match kind {
+        fnv_install::GameKind::FalloutNV => &OFFICIAL_PLUGINS,
+        fnv_install::GameKind::Fallout3 => &FO3_OFFICIAL_PLUGINS,
+    }
+}
+
 #[derive(Resource)]
 struct Collector {
     summary: Summary,
@@ -1049,10 +1060,11 @@ fn detect(
 }
 
 /// A quest's plugin and its form ID within that plugin (top byte 00), when the plugin is one
-/// of [`OFFICIAL_PLUGINS`].
+/// of the active game's official plugins ([`OFFICIAL_PLUGINS`] / [`FO3_OFFICIAL_PLUGINS`]).
 fn official_quest(load_order: &[String], form: u32) -> Option<(String, String)> {
     let plugin = load_order.get((form >> 24) as usize)?;
-    let official = OFFICIAL_PLUGINS.iter().find(|p| p.eq_ignore_ascii_case(plugin))?;
+    let kind = nvf_play::game_files::game_kind_of_plugins(load_order);
+    let official = official_plugins_for(kind).iter().find(|p| p.eq_ignore_ascii_case(plugin))?;
     Some((format!("00{:06X}", form & 0x00FF_FFFF), official.to_string()))
 }
 

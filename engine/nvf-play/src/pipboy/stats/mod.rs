@@ -257,11 +257,16 @@ pub struct StatsView {
 
 impl Default for StatsView {
     fn default() -> StatsView {
-        StatsView { status: 0, selected: [0; 5], top: [0; 5], desc: 0, reputation: true, hover: None, limb: None, highlight: false, drawn_at: None, cycled: false, keep_limb: false, lens: [0; 5], desc_max: 0, rows_shown: [VISIBLE; 5], scroll_most: [None; 5], status_pages: 3 }
+        StatsView::default_for(false)
     }
 }
 
 impl StatsView {
+    /// Default view state for the active game (`Fallout 3` starts on General instead of
+    /// the empty Mojave Reputation list).
+    pub fn default_for(is_fallout3: bool) -> StatsView {
+        StatsView { status: 0, selected: [0; 5], top: [0; 5], desc: 0, reputation: !is_fallout3, hover: None, limb: None, highlight: false, drawn_at: None, cycled: false, keep_limb: false, lens: [0; 5], desc_max: 0, rows_shown: [VISIBLE; 5], scroll_most: [None; 5], status_pages: 3 }
+    }
     /// Select a row of a tab's list, keeping it in view.
     pub fn select(&mut self, tab: usize, row: usize) {
         let len = self.lens[tab];
@@ -1776,5 +1781,18 @@ mod tests {
         assert_eq!(v.selected[3], 0);
         v.switch();
         assert!(!v.reputation);
+    }
+
+    #[test]
+    fn fallout3_stats_defaults_off_empty_reputation_and_swaps_big_guns_for_survival() {
+        use fnv_game::actor_values as av;
+        assert!(StatsView::default_for(false).reputation);
+        assert!(!StatsView::default_for(true).reputation);
+        let fo3_skills: Vec<u16> = av::SKILLS.filter(|&c| av::is_active_skill(c, true)).collect();
+        let fnv_skills: Vec<u16> = av::SKILLS.filter(|&c| av::is_active_skill(c, false)).collect();
+        assert!(fo3_skills.contains(&av::BIG_GUNS));
+        assert!(!fo3_skills.contains(&av::SURVIVAL));
+        assert!(!fnv_skills.contains(&av::BIG_GUNS));
+        assert!(fnv_skills.contains(&av::SURVIVAL));
     }
 }

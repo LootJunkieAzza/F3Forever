@@ -52,7 +52,7 @@ use bevy::image::CompressedImageFormatSupport;
 use bevy::input::mouse::AccumulatedMouseScroll;
 use bevy::prelude::*;
 use crate::ui_pointer::{Button, PointerState};
-use fnv_game::repair::{gain_percent, vendor_lists, vendor_quote, Gear, Quote, RepairSettings, CAPS, REPAIR_SERVICES_MENU};
+use fnv_game::repair::{gain_percent, vendor_lists_for, vendor_quote, Gear, Quote, RepairSettings, CAPS, REPAIR_SERVICES_MENU};
 use fnv_sim::forms::{BaseData, ItemKind};
 use fnv_sim::inventory::Extra;
 use fnv_sim::FormId;
@@ -334,7 +334,7 @@ fn view(rt: &mut crate::script::Runtime, sim: &mut SimState, combat: Option<&cra
             let condition = extra.condition_or_whole();
             // The player's tweak lists armour with no DT too [design: docs/design/tweaks.md].
             let dt = if rt.game.tweaks.repair_any_armor { Some(it.armor_dt.unwrap_or(1.0).max(1.0)) } else { it.armor_dt };
-            if !vendor_lists(gear, it.health, dt, condition) {
+            if !vendor_lists_for(gear, it.health, dt, condition, rt.game.is_fallout3()) {
                 continue;
             }
             let quote = vendor_quote(&settings, it.value.unwrap_or(0), condition, skill);
