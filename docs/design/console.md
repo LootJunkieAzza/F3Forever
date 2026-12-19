@@ -219,6 +219,8 @@ The two independent #5258 registrations, GetWindSpeed and GetIsPlayableRace, eac
 lower the other-functions count by one, as do GetArmorRatingUpperBody (#5444),
 GetWalkSpeed (#6306), ChallengeLocked (#5605), and IsContinuingPackagePCNear (#7376).
 IsActorEvil (#6397) and SameFactionAsPC (#8788) lower it by one too.
+Sin and Tan (registered with their observed Fallout 3 opcodes 0x121C and 0x121E, `functions::misc`)
+lower it by one each; `Cos` is still on the list.
 Earlier partial results remain recorded in PR #2772. Native
 encoding remains unmeasured: [player source commands](../spec-notes/player-source-commands.md). Thirteen that Fallout 3's scripts call came
 off the list on 2026-11-03 (`functions::fo3`, Tale of Two Wastelands), and fourteen more
