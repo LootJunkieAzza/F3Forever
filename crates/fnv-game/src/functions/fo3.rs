@@ -283,7 +283,8 @@ pub fn remap_water_type(g: &mut Game, _ctx: &Ctx, a: &Args) -> Result<Value, Str
 /// destruction, calls it between disabling the town and its map marker [observed:
 /// Fallout3.esm QUST 0x06014E9E, the stage's source text against its compiled order]):
 /// the distant view shows the destroyed town from now on [hypothesis: from the name and
-/// the stage]. Kept (`FormChanges::lod_apocalypse`, saved); no LOD is drawn by it yet.
+/// the stage]. Kept (`FormChanges::lod_apocalypse`, saved) and mirrored by
+/// `nvforever::lod::LodState::apocalypse`.
 pub fn trigger_lod_apocalypse(g: &mut Game, _ctx: &Ctx, _a: &Args) -> Result<Value, String> {
     g.forms.lod_apocalypse = true;
     none()
@@ -294,7 +295,7 @@ pub fn trigger_lod_apocalypse(g: &mut Game, _ctx: &Ctx, _a: &Args) -> Result<Val
 /// `TriggerHitShader [strength]`: the screen blurs as when the player is staggered, at
 /// `strength` [documented: GECK wiki TriggerHitShader]. Without an argument (The Pitt
 /// calls it so, observed: ThePitt.esm SCPT 0x0800A740) the strength is 1 [hypothesis].
-/// Kept for the engine (`UiRequests::hit_shaders`); nothing draws it yet.
+/// Drained by `nvforever::imagespace` into a decaying radial-blur pulse.
 pub fn trigger_hit_shader(g: &mut Game, _ctx: &Ctx, a: &Args) -> Result<Value, String> {
     let s = Some(a.num_or(0, 1.0)).filter(|v| v.is_finite()).unwrap_or(1.0);
     g.ui.hit_shaders.push(s.max(0.0) as f32);
@@ -314,7 +315,7 @@ pub fn trigger_screen_blood(g: &mut Game, _ctx: &Ctx, a: &Args) -> Result<Value,
 
 /// `FadeSFX seconds`: every sound but music fades out over `seconds` [documented:
 /// catalogue summary and notes; "it seems to come back only after a video plays"].
-/// Kept for the engine (`UiRequests::sfx_fades`); nothing plays by it yet.
+/// Drained by `nvf_play::sfx::SfxFade` and restored when a scripted video finishes.
 pub fn fade_sfx(g: &mut Game, _ctx: &Ctx, a: &Args) -> Result<Value, String> {
     let s = Some(a.num_or(0, 0.0)).filter(|v| v.is_finite()).unwrap_or(0.0);
     g.ui.sfx_fades.push(s.max(0.0) as f32);

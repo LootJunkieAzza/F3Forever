@@ -521,9 +521,13 @@ fn open(
 }
 
 /// The game goes on after a scripted film.
-fn resume_game(paused: &mut Paused, next: &mut NextState<PlayState>) {
+fn resume_game(paused: &mut Paused, next: &mut NextState<PlayState>, sfx_fade: Option<&mut crate::sfx::SfxFade>) {
     paused.0 = false;
     next.set(PlayState::Playing);
+    // `FadeSFX` restores after a video plays [documented: catalogue notes].
+    if let Some(fade) = sfx_fade {
+        fade.restore();
+    }
     info!("film: the game goes on");
 }
 
@@ -717,6 +721,7 @@ fn play(
     mut commands: Commands,
     mut paused: ResMut<Paused>,
     mut next: ResMut<NextState<PlayState>>,
+    mut sfx_fade: Option<ResMut<crate::sfx::SfxFade>>,
 ) {
     let keys = keys.snapshot();
     let mouse = mouse.snapshot();
@@ -813,7 +818,7 @@ fn play(
     commands.entity(p.root).despawn();
     let film = intro.playing.take().map(|p| p.film);
     match film {
-        Some(Film::Script(_)) => resume_game(&mut paused, &mut next),
+        Some(Film::Script(_)) => resume_game(&mut paused, &mut next, sfx_fade.as_deref_mut()),
         _ => hold_opening(&mut intro, &mut commands, now),
     }
 }

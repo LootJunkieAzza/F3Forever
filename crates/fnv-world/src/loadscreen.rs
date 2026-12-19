@@ -208,6 +208,14 @@ pub fn choose_with<'a>(screens: &'a [LoadScreen], to: &Destination, roll: u64, p
     Some(pool[((roll >> 1) % pool.len() as u64) as usize])
 }
 
+/// Strict location-only selection for `SetLocationSpecificLoadScreensOnly 1`
+/// [documented: GECK wiki SetLocationSpecificLoadScreensOnly]: returns a screen tied
+/// to `to`, or `None` when none matches (never falling back to generic screens).
+pub fn choose_location_only<'a>(screens: &'a [LoadScreen], to: &Destination, roll: u64) -> Option<&'a LoadScreen> {
+    let own: Vec<&LoadScreen> = screens.iter().filter(|s| s.belongs_to(to)).collect();
+    (!own.is_empty()).then(|| own[(roll % own.len() as u64) as usize])
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -275,6 +283,12 @@ mod tests {
             (0..64).filter_map(|r| choose_with(&multi, &saloon, r, true)).map(|s| s.form_id).collect::<BTreeSet<_>>(),
             BTreeSet::from([2, 5])
         );
+        // Strict location-only selection returns matching screens and None without one.
+        assert_eq!(
+            (0..64).filter_map(|r| choose_location_only(&multi, &saloon, r)).map(|s| s.form_id).collect::<BTreeSet<_>>(),
+            BTreeSet::from([2, 5])
+        );
+        assert_eq!(choose_location_only(&multi, &outdoors(0, 0), 0), None);
     }
 
     #[test]

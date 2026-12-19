@@ -331,7 +331,7 @@ fn play(
     mut sources: MessageReader<SoundSource>,
     // Not the loops fading out after a stop: they play their fade out (audio_out).
     sinks: Query<&AudioSink, (With<AmbientSound>, Without<Retiring>)>,
-    (mut cover, mut occlusion, mut pipeline): (Option<ResMut<SoundCover>>, Option<ResMut<crate::occlusion::Occlusion>>, Option<ResMut<crate::audio_decide::AudioPipeline>>),
+    (mut cover, mut occlusion, mut pipeline, sfx_fade): (Option<ResMut<SoundCover>>, Option<ResMut<crate::occlusion::Occlusion>>, Option<ResMut<crate::audio_decide::AudioPipeline>>, Option<Res<crate::sfx::SfxFade>>),
     mut scratch: Local<PlayScratch>,
 ) {
     let cover_now = std::time::Instant::now();
@@ -487,7 +487,7 @@ fn play(
         } else if s.has("Play At Random") && roll && amb.busy_until.get(&m.key).is_none_or(|&t| now >= t) {
             let chance = s.random_chance_percent / 100.0;
             if sfx.rng.next_f32() < chance {
-                let mut out = Out { commands: &mut commands, assets: &mut pcm, settings: &settings, player: Some(&*player), second: second.as_deref(), pipeline: pipeline.as_deref_mut() };
+                let mut out = Out { commands: &mut commands, assets: &mut pcm, settings: &settings, player: Some(&*player), second: second.as_deref(), pipeline: pipeline.as_deref_mut(), script_fade: sfx_fade.as_deref().map_or(1.0, crate::sfx::SfxFade::multiplier) };
                 let mut pick = amb.picks.remove(&m.key);
                 let now_heard = one_shot_heard(&mut out, sfx, &data.vfs, FormId(m.sound), Some(m.at), &mut pick);
                 if let Some(p) = pick {

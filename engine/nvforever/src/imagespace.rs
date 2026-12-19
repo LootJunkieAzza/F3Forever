@@ -222,6 +222,42 @@ pub struct ScreenModifiers {
     /// The modifiers whose intro sound was played and that are still on the screen
     /// ([`modifier_sounds`]).
     sounded: Vec<u32>,
+    /// Active `TriggerHitShader` radial-blur pulse (strength and start time).
+    hit_pulse: HitShaderPulse,
+}
+
+/// Decaying radial-blur pulse triggered by `TriggerHitShader [strength]` (`fnv_game::functions::fo3`).
+/// Uses the same `ImageSpaceGrade::radial` blur path as stagger/IMOD radial blur.
+/// Duration and clamp bounds are `[design]` until calibrated against original-game captures.
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+pub struct HitShaderPulse {
+    pub peak_strength: f32,
+    pub started_at: f32,
+}
+
+pub const HIT_SHADER_DURATION: f32 = 0.5;
+pub const HIT_SHADER_MAX_STRENGTH: f32 = 5.0;
+
+impl HitShaderPulse {
+    pub fn trigger(&mut self, strength: f32, now: f32) {
+        let clamped = if strength.is_finite() { strength.clamp(0.0, HIT_SHADER_MAX_STRENGTH) } else { 0.0 };
+        if clamped > 0.0 {
+            let active = self.current(now);
+            self.peak_strength = active.max(clamped);
+            self.started_at = now;
+        }
+    }
+
+    pub fn current(&self, now: f32) -> f32 {
+        if self.peak_strength <= 0.0 {
+            return 0.0;
+        }
+        let elapsed = now - self.started_at;
+        if !(0.0..HIT_SHADER_DURATION).contains(&elapsed) {
+            return 0.0;
+        }
+        self.peak_strength * (1.0 - elapsed / HIT_SHADER_DURATION)
+    }
 }
 
 impl ScreenModifiers {
@@ -768,7 +804,7 @@ pub(crate) fn update_grade(
     time: Res<Time>,
     sky: Res<SkyState>,
     world: Option<Res<WorldData>>,
-    script: Option<Res<nvf_play::script::ScriptState>>,
+    mut script: Option<ResMut<nvf_play::script::ScriptState>>,
     new_game: Option<Res<nvf_play::script::NewGame>>,
     wait: Option<Res<nvf_play::wait::WaitMenu>>,
     sleep: Option<Res<nvf_play::wait::SleepFade>>,
@@ -793,6 +829,12 @@ pub(crate) fn update_grade(
     sounds: Option<ResMut<Messages<nvf_play::sfx::PlaySound>>>,
 ) {
     let now = time.elapsed_secs();
+    if let Some(rt) = script.as_deref_mut().and_then(|s| s.rt.as_mut()) {
+        for strength in std::mem::take(&mut rt.game.ui.hit_shaders) {
+            mods.hit_pulse.trigger(strength, now);
+            debug!("imagespace: TriggerHitShader strength {strength:.2}");
+        }
+    }
     let (mut effect, forms, dof_source, motion_source) = match &world {
         Some(w) => screen_effect(&mut mods, w, script.as_deref(), now),
         None => (ScreenEffect::default(), Vec::new(), String::new(), String::new()),
@@ -891,6 +933,10 @@ pub(crate) fn update_grade(
         modifier_sounds(&mut mods, w, &forms, sounds);
     }
     let r = &effect.radial;
+    let hit_radial = mods.hit_pulse.current(now);
+    let radial_strength = r.strength.max(hit_radial);
+    let radial_ramp_up = if hit_radial > r.strength && r.ramp_up == 0.0 { 0.5 } else { r.ramp_up };
+    let radial_start = if hit_radial > r.strength && r.start == 0.0 { 0.25 } else { r.start };
     // Photo mode's sliders on top of the grade (`nvf_play::photo_mode`), and no motion blur
     // while its camera moves for the shot [design].
     let (photo_b, photo_s, photo_c) = photo.as_deref().and_then(|p| p.look()).unwrap_or((1.0, 1.0, 1.0));
@@ -901,7 +947,7 @@ pub(crate) fn update_grade(
     let g = ImageSpaceGrade {
         tint: Vec4::new(c.tint[0], c.tint[1], c.tint[2], c.tint_amount),
         fade: Vec4::from_array(effect.fade),
-        radial: Vec4::new(r.strength, r.ramp_up, r.start, r.ramp_down),
+        radial: Vec4::new(radial_strength, radial_ramp_up, radial_start, r.ramp_down),
         radial2: Vec4::new(r.down_start, r.center[0], r.center[1], effect.double_vision),
         saturation: c.saturation * photo_s,
         contrast: final_contrast,
@@ -987,7 +1033,7 @@ pub(crate) fn update_grade(
             let r = &e.radial;
             ImageSpaceGrade {
                 tint: Vec4::new(c.tint[0], c.tint[1], c.tint[2], c.tint_amount),
-                radial: Vec4::new(r.strength, r.ramp_up, r.start, r.ramp_down),
+                radial: Vec4::new(radial_strength, radial_ramp_up, radial_start, r.ramp_down),
                 radial2: Vec4::new(r.down_start, r.center[0], r.center[1], e.double_vision),
                 saturation: c.saturation,
                 contrast: c.contrast,
@@ -1796,6 +1842,23 @@ mod tests {
         let vanilla = effective_grade_base(base, false, false);
         assert_eq!(vanilla.tint_amount, 0.35);
         assert_eq!(vanilla.brightness, 1.12);
+    }
+
+    #[test]
+    fn hit_shader_pulse_clamps_decays_and_keeps_stronger_active_pulse() {
+        let mut p = super::HitShaderPulse::default();
+        assert_eq!(p.current(1.0), 0.0);
+        p.trigger(2.0, 1.0);
+        assert!((p.current(1.0) - 2.0).abs() < 1e-6);
+        assert!((p.current(1.25) - 1.0).abs() < 1e-6);
+        assert_eq!(p.current(1.5), 0.0);
+        // Stronger re-trigger replaces; weaker active pulse does not drop current peak.
+        p.trigger(99.0, 2.0);
+        assert_eq!(p.current(2.0), super::HIT_SHADER_MAX_STRENGTH);
+        p.trigger(0.5, 2.1);
+        assert!((p.current(2.1) - 4.0).abs() < 1e-5);
+        p.trigger(f32::NAN, 3.0);
+        assert_eq!(p.current(3.0), 0.0);
     }
 
     #[test]

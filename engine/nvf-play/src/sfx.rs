@@ -275,6 +275,121 @@ fn script_fades(mut commands: Commands, time: Res<Time>, mut fading: Query<(Enti
     }
 }
 
+/// Global script-driven SFX fade (`FadeSFX seconds`, `fnv_game::functions::fo3`) for all
+/// non-music sound effects [documented: GECK wiki FadeSFX: "every sound but music fades
+/// out over seconds; it seems to come back only after a video plays"]. Restored to `1.0`
+/// when a scripted film finishes (`crate::intro`). Exact no-op (`multiplier == 1.0`) when
+/// `FadeSFX` has never been called.
+#[derive(Resource, Debug, Clone, Copy, PartialEq)]
+pub struct SfxFade {
+    multiplier: f32,
+    from: f32,
+    elapsed: f32,
+    duration: f32,
+    fading: bool,
+}
+
+impl Default for SfxFade {
+    fn default() -> Self {
+        Self { multiplier: 1.0, from: 1.0, elapsed: 0.0, duration: 0.0, fading: false }
+    }
+}
+
+impl SfxFade {
+    /// Start fading all non-music SFX to silence over `seconds` (immediately if `<= 0`).
+    pub fn trigger(&mut self, seconds: f32) {
+        let s = if seconds.is_finite() { seconds.max(0.0) } else { 0.0 };
+        if s == 0.0 {
+            self.multiplier = 0.0;
+            self.from = 0.0;
+            self.elapsed = 0.0;
+            self.duration = 0.0;
+            self.fading = false;
+        } else {
+            self.from = self.multiplier;
+            self.elapsed = 0.0;
+            self.duration = s;
+            self.fading = true;
+        }
+    }
+
+    /// Restore SFX volume multiplier back to `1.0` (called when a scripted video ends).
+    pub fn restore(&mut self) {
+        *self = Self::default();
+    }
+
+    /// Advance the active fade by `dt` seconds.
+    pub fn tick(&mut self, dt: f32) {
+        if !self.fading || !dt.is_finite() || dt <= 0.0 {
+            return;
+        }
+        self.elapsed += dt;
+        let t = (self.elapsed / self.duration.max(f32::EPSILON)).clamp(0.0, 1.0);
+        self.multiplier = self.from * (1.0 - t);
+        if t >= 1.0 {
+            self.multiplier = 0.0;
+            self.fading = false;
+        }
+    }
+
+    pub fn multiplier(&self) -> f32 {
+        self.multiplier
+    }
+}
+
+/// Drain `UiRequests::sfx_fades` (`FadeSFX`) from scripts and advance [`SfxFade`].
+pub(crate) fn sync_sfx_fade(
+    time: Res<Time>,
+    mut script: Option<ResMut<crate::script::ScriptState>>,
+    mut fade: ResMut<SfxFade>,
+) {
+    if let Some(rt) = script.as_deref_mut().and_then(|s| s.rt.as_mut()) {
+        for secs in std::mem::take(&mut rt.game.ui.sfx_fades) {
+            fade.trigger(secs);
+            info!("sfx: FadeSFX {secs:.2} s (multiplier now {:.2})", fade.multiplier());
+        }
+    }
+    fade.tick(time.delta_secs());
+}
+
+/// Stored full volume of an active SFX sink while [`SfxFade`] scales it down.
+#[derive(Component)]
+struct SfxFadeBase(f32);
+
+/// Scale live SFX sinks by [`SfxFade`] when a script fade is active. Music uses its own
+/// mixer and is never tagged with [`Looping`], [`ScriptPlayed`], or [`OneShot`].
+type SfxFadeFilter = (Or<(With<Looping>, With<ScriptPlayed>, With<OneShot>)>, Without<Retiring>);
+
+fn apply_sfx_fade(
+    mut commands: Commands,
+    fade: Res<SfxFade>,
+    mut sinks: Query<(Entity, &mut AudioSink, Option<&SfxFadeBase>), SfxFadeFilter>,
+) {
+    let m = fade.multiplier();
+    if m >= 1.0 && !fade.is_changed() {
+        return;
+    }
+    for (e, mut sink, base) in &mut sinks {
+        let full = match base {
+            Some(b) => b.0,
+            None => {
+                let v = sink.volume().to_linear();
+                if m < 1.0 {
+                    commands.entity(e).insert(SfxFadeBase(v));
+                }
+                v
+            }
+        };
+        let want = full * m.clamp(0.0, 1.0);
+        if (sink.volume().to_linear() - want).abs() > 1e-4 {
+            sink.set_volume(Volume::Linear(want));
+        }
+        if m >= 1.0 && base.is_some() {
+            commands.entity(e).remove::<SfxFadeBase>();
+        }
+    }
+}
+
 /// Shares of their full volume for [`LoopSound`] loops, by SOUN (1 when not named): a
 /// module fading a loop it started sets its share here (`crate::heartbeat`).
 #[derive(Resource, Default, Debug)]
@@ -2135,6 +2250,8 @@ pub(crate) struct Out<'a, 'w, 's> {
     pub second: Option<&'a SecondListener>,
     /// Optional unified audio pipeline resource (for Code Mods 0.3.1 `decide()` + tracking).
     pub pipeline: Option<&'a mut crate::audio_decide::AudioPipeline>,
+    /// Active `FadeSFX` multiplier (`1.0` when idle).
+    pub script_fade: f32,
 }
 
 /// A request: started or played silent at once when its file is ready, a script
@@ -2268,7 +2385,7 @@ fn fade_in(out: &mut Out, sfx: &mut Sfx, wanted: Wanted, begun: Begun) {
 /// Start a SOUN going round at the listener: for [`LoopSound`], or for a script
 /// (StopSound stops it).
 fn start_looping(out: &mut Out, sfx: &mut Sfx, r: &Resolved, handle: Handle<PcmSound>, sound: FormId, script: bool) -> Option<Entity> {
-    let gain = static_gain(&r.s) * out.settings.volume.max(0.0);
+    let gain = static_gain(&r.s) * out.settings.volume.max(0.0) * out.script_fade.clamp(0.0, 1.0);
     debug!("sfx: {} {} looping{}, gain {gain:.3}", r.name, r.path, if script { " for a script" } else { "" });
     if !out.settings.play {
         sfx.silent += 1;
@@ -2404,6 +2521,7 @@ fn play(
     data: Option<Res<nvf_assets::GameData>>,
     mut assets: ResMut<Assets<PcmSound>>,
     loop_scale: Option<Res<LoopScale>>,
+    sfx_fade: Option<Res<SfxFade>>,
     mut pipeline: Option<ResMut<crate::audio_decide::AudioPipeline>>,
 ) {
     let (Some(mut sfx), Some(data)) = (sfx, data) else {
@@ -2421,7 +2539,7 @@ fn play(
     }
     let vfs = &data.vfs;
     let ss = &mut *script_sounds;
-    let mut out = Out { commands: &mut commands, assets: &mut assets, settings: &settings, player: player.as_deref(), second: second.as_deref(), pipeline: pipeline.as_deref_mut() };
+    let mut out = Out { commands: &mut commands, assets: &mut assets, settings: &settings, player: player.as_deref(), second: second.as_deref(), pipeline: pipeline.as_deref_mut(), script_fade: sfx_fade.as_deref().map_or(1.0, SfxFade::multiplier) };
     // LoopSound: any word on a SOUN stops it going round, also one started earlier in
     // this frame, and drops a start of it still waiting for its file; on starts it anew.
     // So on then off in one frame leaves nothing playing [engineering choice; hypothesis:
@@ -2605,6 +2723,7 @@ pub(crate) fn late_start(
     data: Option<Res<nvf_assets::GameData>>,
     mut assets: ResMut<Assets<PcmSound>>,
     playing: Voices,
+    sfx_fade: Option<Res<SfxFade>>,
     mut pipeline: Option<ResMut<crate::audio_decide::AudioPipeline>>,
 ) {
     let (Some(mut sfx), Some(data)) = (sfx, data) else { return };
@@ -2623,7 +2742,7 @@ pub(crate) fn late_start(
         sfx.cancel_replacements(|p| matches!(p.wanted, Wanted::Script { id, .. } if stopped_before(stops, p.sound, id)));
     }
     reconcile(sfx, &playing);
-    let mut out = Out { commands: &mut commands, assets: &mut assets, settings: &settings, player: player.as_deref(), second: second.as_deref(), pipeline: pipeline.as_deref_mut() };
+    let mut out = Out { commands: &mut commands, assets: &mut assets, settings: &settings, player: player.as_deref(), second: second.as_deref(), pipeline: pipeline.as_deref_mut(), script_fade: sfx_fade.as_deref().map_or(1.0, SfxFade::multiplier) };
     start_replacements(&mut out, sfx, &mut ss.heard);
     start_decided(&mut out, sfx, &data.vfs, &mut ss.heard, true);
 }
@@ -2849,7 +2968,7 @@ fn one_shot_ready(out: &mut Out, sfx: &mut Sfx, r: &Resolved, handle: Handle<Pcm
     // but at full gain where the sound is 2D at its own place.
     let own_place = sfx.placed_2d.contains(&sound);
     let heard = at.zip(eye).filter(|_| !own_place).map_or(1.0, |(at, e)| heard_by(e, out.second, at, at_distance));
-    let gain = static_gain(s) * heard * settings.volume.max(0.0) * scale;
+    let gain = static_gain(s) * heard * settings.volume.max(0.0) * scale * out.script_fade.clamp(0.0, 1.0);
     // The pitch: a replacement's was chosen when it was asked for; only what hangs on the
     // listener (gain, pan, place) is worked out again.
     let speed = match kept {
@@ -3167,9 +3286,10 @@ impl Plugin for SfxPlugin {
             .add_systems(Startup, init)
             .configure_sets(Update, SfxSet.after(crate::PlaySet::Sync))
             .configure_sets(Update, (SfxStep::Prepare, SfxStep::Ambient, SfxStep::Play).chain().in_set(SfxSet))
-            .add_systems(Update, (listener_submerged, prepare).chain().in_set(SfxStep::Prepare))
             .init_resource::<LoopScale>()
-            .add_systems(Update, (play, pan_sounds, script_fades, loop_scales).chain().in_set(SfxStep::Play))
+            .init_resource::<SfxFade>()
+            .add_systems(Update, (listener_submerged, sync_sfx_fade, prepare).chain().in_set(SfxStep::Prepare))
+            .add_systems(Update, (play, pan_sounds, script_fades, loop_scales, apply_sfx_fade).chain().in_set(SfxStep::Play))
             .add_systems(Last, (release_files, report));
         add_late_start(app);
         crate::reverb::build(app);
@@ -3181,6 +3301,24 @@ impl Plugin for SfxPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sfx_fade_ramps_to_zero_and_restores() {
+        let mut f = SfxFade::default();
+        assert_eq!(f.multiplier(), 1.0);
+        f.trigger(2.0);
+        f.tick(0.5);
+        assert!((f.multiplier() - 0.75).abs() < 1e-6);
+        f.tick(1.5);
+        assert_eq!(f.multiplier(), 0.0);
+        f.tick(1.0);
+        assert_eq!(f.multiplier(), 0.0);
+        f.restore();
+        assert_eq!(f.multiplier(), 1.0);
+        // Zero/negative duration snaps immediately.
+        f.trigger(0.0);
+        assert_eq!(f.multiplier(), 0.0);
+    }
 
     #[test]
     fn the_voice_limit_holds_back_a_crowd() {
@@ -4643,7 +4781,7 @@ mod tests {
             app.world_mut()
                 .run_system_once(|mut commands: Commands, mut sfx: ResMut<Sfx>, mut assets: ResMut<Assets<PcmSound>>, data: Res<nvf_assets::GameData>, settings: Res<SfxSettings>| {
                     collect_files(&mut sfx, &mut assets);
-                    let mut out = Out { commands: &mut commands, assets: &mut assets, settings: &settings, player: None, second: None, pipeline: None };
+                    let mut out = Out { commands: &mut commands, assets: &mut assets, settings: &settings, player: None, second: None, pipeline: None, script_fade: 1.0 };
                     one_shot_heard(&mut out, &mut sfx, &data.vfs, BEEP, None, &mut None)
                 })
                 .unwrap()
@@ -4673,7 +4811,7 @@ mod tests {
             let given = before.clone();
             let now = app.world_mut().run_system_once(move |mut commands: Commands, mut sfx: ResMut<Sfx>, mut assets: ResMut<Assets<PcmSound>>, data: Res<nvf_assets::GameData>, settings: Res<SfxSettings>| {
                 collect_files(&mut sfx, &mut assets);
-                let mut out = Out { commands: &mut commands, assets: &mut assets, settings: &settings, player: None, second: None, pipeline: None };
+                let mut out = Out { commands: &mut commands, assets: &mut assets, settings: &settings, player: None, second: None, pipeline: None, script_fade: 1.0 };
                 let mut pick = given.clone();
                 (one_shot_heard(&mut out, &mut sfx, &data.vfs, takes, None, &mut pick), pick)
             });

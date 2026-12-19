@@ -61,7 +61,7 @@ use crate::{Location, PlaySet, PlayState, PlayWorld, Travel};
 use bevy::image::CompressedImageFormatSupport;
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{save_to_disk, Screenshot};
-use fnv_world::loadscreen::{choose_with, load_screens, Destination, LoadScreen, TipStyle};
+use fnv_world::loadscreen::{choose_location_only, choose_with, load_screens, Destination, LoadScreen, TipStyle};
 use nvf_assets::{GameData, TextureCache};
 
 /// Frames the screen is up before the travel is applied [engineering choice: the frame
@@ -168,6 +168,10 @@ pub struct Loading {
     /// [`LocationLoadScreens`] [documented: JIP LN NVSE v57.30 / Settings INI v56.24
     /// `jip_nvse.ini` `bLoadScreenFix`; design: `docs/spec-notes/location-load-screens.md`].
     pub prefer_location: bool,
+    /// `SetLocationSpecificLoadScreensOnly 1` mirrored from scripts: show a load screen
+    /// only when one is tied to the destination (never generic fallback) [documented:
+    /// GECK wiki SetLocationSpecificLoadScreensOnly].
+    pub location_only: bool,
     /// The next screen is the plain one (set for one [`spawn_screen`]).
     plain_once: bool,
     waiting_click: bool,
@@ -448,11 +452,21 @@ struct LoadingRoot;
 pub struct LocationLoadScreens(pub bool);
 
 /// Keep [`Loading::prefer_location`] aligned with the live [`LocationLoadScreens`] setting
-/// so toggling it from the pause menu takes effect immediately.
-pub(crate) fn sync_location_load_screens(setting: Option<Res<LocationLoadScreens>>, mut loading: ResMut<Loading>) {
+/// and [`Loading::location_only`] aligned with `SetLocationSpecificLoadScreensOnly` from
+/// scripts so both take effect immediately.
+pub(crate) fn sync_location_load_screens(
+    setting: Option<Res<LocationLoadScreens>>,
+    script: Option<Res<crate::script::ScriptState>>,
+    mut loading: ResMut<Loading>,
+) {
     let want = setting.as_deref().is_some_and(|s| s.0);
     if loading.prefer_location != want {
         loading.prefer_location = want;
+    }
+    let only = script.as_deref().and_then(|s| s.rt.as_ref()).is_some_and(|rt| rt.game.player.location_load_screens_only);
+    if loading.location_only != only {
+        loading.location_only = only;
+        info!("loading screen: SetLocationSpecificLoadScreensOnly {}", if only { "on" } else { "off" });
     }
 }
 
@@ -731,7 +745,14 @@ fn spawn_screen(commands: &mut Commands, loading: &mut Loading, art: &mut Art, t
     loading.shown += 1;
     let plain = std::mem::take(&mut loading.plain_once);
     let prefer_location = loading.prefer_location || art.prefer_location.as_deref().is_some_and(|s| s.0);
-    let screen = art.screens.as_deref().filter(|_| !plain).and_then(|s| choose_with(&s.0, to, roll(loading.shown), prefer_location));
+    let location_only = loading.location_only;
+    let screen = art.screens.as_deref().filter(|_| !plain).and_then(|s| {
+        if location_only {
+            choose_location_only(&s.0, to, roll(loading.shown))
+        } else {
+            choose_with(&s.0, to, roll(loading.shown), prefer_location)
+        }
+    });
     if plain {
         info!("loading screen: out of an interior, no picture (tweak)");
     }
@@ -1799,6 +1820,9 @@ mod tests {
         assert!(app.world().resource::<Loading>().prefer_location);
         let ini = std::fs::read_to_string(&path).unwrap();
         assert!(ini.contains("location-load-screens=1"), "persisted to NVForever.ini: {ini}");
+        // Scripted SetLocationSpecificLoadScreensOnly is mirrored independently of the INI row.
+        assert!(!app.world().resource::<Loading>().location_only);
+        assert_eq!(choose_location_only(&[], &Destination { interior: Some(1), exterior: None }, 0), None);
 
         // 2. Next start loads ON from NVForever.ini.
         let mut reloaded = make_app(&path);

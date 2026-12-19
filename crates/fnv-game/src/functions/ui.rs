@@ -62,11 +62,11 @@ pub struct UiRequests {
     /// EnableLoadingMenu 1 this frame ([`enable_loading_menu`]): the engine takes it
     /// after the frame's scripts (`nvf_play::script`).
     pub loading_menu: bool,
-    /// TriggerHitShader calls not taken yet: each one's strength (`super::fo3`). Nothing
-    /// draws them yet.
+    /// TriggerHitShader calls not taken yet: each one's strength (`super::fo3`). Drained
+    /// by `nvforever::imagespace`.
     pub hit_shaders: Vec<f32>,
-    /// FadeSFX calls not taken yet: each one's seconds (`super::fo3`). Nothing plays by
-    /// them yet.
+    /// FadeSFX calls not taken yet: each one's seconds (`super::fo3`). Drained by
+    /// `nvf_play::sfx::SfxFade`.
     pub sfx_fades: Vec<f32>,
     /// DisableAllMines calls so far: the engine disables the mines of the player's cell
     /// on each new count (`nvf_play::mines`).

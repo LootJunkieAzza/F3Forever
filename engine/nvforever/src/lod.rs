@@ -259,6 +259,14 @@ pub(crate) fn block_path(world_name: &str, x: i32, y: i32) -> String {
     format!("meshes\\landscape\\lod\\{world_name}\\blocks\\{world_name}.level{LEVEL}.x{x}.y{y}.nif")
 }
 
+/// Optional post-apocalypse object LOD block variant checked after `TriggerLODApocalypse`
+/// (`<world>_pa.level4.x<X>.y<Y>.nif`) [hypothesis: Fallout 3 ships `*_lod_pa.nif` static
+/// meshes for Megaton, not a separate `wasteland_pa` block atlas, so absent `_pa` blocks
+/// fall back to [`block_path`]].
+pub(crate) fn apocalypse_block_path(world_name: &str, x: i32, y: i32) -> String {
+    format!("meshes\\landscape\\lod\\{world_name}\\blocks\\{world_name}_pa.level{LEVEL}.x{x}.y{y}.nif")
+}
+
 /// The south-west cell a `.dlodsettings` file names.
 pub(crate) fn settings_origin(b: &[u8]) -> Option<Grid> {
     let i = |k: usize| b.get(k..k + 2).map(|s| i16::from_le_bytes([s[0], s[1]]) as i32);
@@ -319,6 +327,10 @@ fn despawn_all(commands: &mut Commands, entities: impl IntoIterator<Item = Entit
 pub struct LodState {
     pub settings: LodSettings,
     pub enabled: bool,
+    /// `TriggerLODApocalypse` state mirrored from `FormChanges::lod_apocalypse` (MS11
+    /// Megaton post-detonation LOD state) [hypothesis: falls back to standard blocks when
+    /// no `_pa` block NIF exists].
+    apocalypse: bool,
     world_name: String,
     /// The south-west cell of the world's LOD grid ([`grid_origin`]).
     origin: Grid,
@@ -608,6 +620,7 @@ impl LodState {
         LodState {
             settings,
             enabled,
+            apocalypse: false,
             world_name: name,
             origin: (0, 0),
             centre: None,
@@ -674,9 +687,27 @@ impl LodState {
         format!("meshes\\landscape\\lod\\{0}\\{0}.level{l}.x{x}.y{y}.nif", self.world_name)
     }
 
-    fn block_path(&self, x: i32, y: i32) -> String {
-        block_path(&self.world_name, x, y)
+    /// Whether `TriggerLODApocalypse` is active for this session.
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub fn apocalypse(&self) -> bool {
+        self.apocalypse
     }
+
+    pub(crate) fn block_path_in(&self, x: i32, y: i32, exists: impl Fn(&str) -> bool) -> String {
+        resolve_block_path(&self.world_name, x, y, self.apocalypse, exists)
+    }
+}
+
+/// Resolve the object LOD block path for `(x, y)`, preferring [`apocalypse_block_path`]
+/// when `apocalypse` (`TriggerLODApocalypse`) is true and that file exists.
+pub(crate) fn resolve_block_path(world_name: &str, x: i32, y: i32, apocalypse: bool, exists: impl Fn(&str) -> bool) -> String {
+    if apocalypse {
+        let pa = apocalypse_block_path(world_name, x, y);
+        if exists(&pa) {
+            return pa;
+        }
+    }
+    block_path(world_name, x, y)
 }
 
 /// Strictly inside the cells of `full` (game x/y): every cell whose closed square holds
@@ -960,9 +991,16 @@ pub fn update_lod(
     mut models: ModelCtx,
     pace: Res<crate::stream_pace::StreamPace>,
     mut contents: ResMut<BlockContents>,
+    script: Option<Res<nvf_play::script::ScriptState>>,
 ) {
     if !lod.enabled {
         return;
+    }
+    let apocalypse = script.as_deref().and_then(|s| s.rt.as_ref()).is_some_and(|rt| rt.game.forms.lod_apocalypse);
+    if apocalypse != lod.apocalypse {
+        lod.apocalypse = apocalypse;
+        lod.centre = None; // Re-evaluate blocks once when apocalypse state toggles.
+        info!("lod: TriggerLODApocalypse {}", if apocalypse { "on (checking post-detonation LOD variants)" } else { "off" });
     }
     contents.follow(&lod.world_name, lod.origin);
     let (Ok(root), Ok(cam)) = (root.single(), camera.single()) else { return };
@@ -1108,7 +1146,7 @@ pub fn update_lod(
                 // frame, as nothing marks it done). Loading it here took up to a second
                 // for a row of squares coming into range (#1038), and one cold block
                 // could still overrun the budget below (#1048).
-                let bp = lod.block_path(sq.0, sq.1);
+                let bp = lod.block_path_in(sq.0, sq.1, |p| models.data.vfs.exists(p));
                 // Over the budget: only ask for the model (taking a finished one in costs
                 // main-thread time too), and wait for a later frame. New squares used to
                 // skip the budget (#1038); waiting costs a little more pop-in at the
@@ -1786,6 +1824,16 @@ mod tests {
         assert_eq!((align(-3, -10, 4), align(-6, -8, 4)), (-6, -8));
         assert_eq!((align(-11, -10, 4), align(0, 0, 32)), (-14, 0));
         assert_eq!(block_path("freesideworld", -2, -4), "meshes\\landscape\\lod\\freesideworld\\blocks\\freesideworld.level4.x-2.y-4.nif");
+        assert_eq!(apocalypse_block_path("wasteland", -4, -8), "meshes\\landscape\\lod\\wasteland\\blocks\\wasteland_pa.level4.x-4.y-8.nif");
+    }
+
+    #[test]
+    fn apocalypse_block_path_prefers_pa_variant_only_when_active_and_present() {
+        let std_path = block_path("wasteland", -4, -8);
+        let pa_path = apocalypse_block_path("wasteland", -4, -8);
+        assert_eq!(resolve_block_path("wasteland", -4, -8, false, |_| true), std_path);
+        assert_eq!(resolve_block_path("wasteland", -4, -8, true, |_| false), std_path);
+        assert_eq!(resolve_block_path("wasteland", -4, -8, true, |p| p == pa_path), pa_path);
     }
 
     #[test]
