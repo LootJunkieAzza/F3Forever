@@ -253,6 +253,10 @@ impl Game<'_> {
     /// Whether the player activating `actor` opens the wheel: a teammate, alive
     /// [documented: SetPlayerTeammate enables the Companion Wheel].
     pub fn has_companion_wheel(&self, actor: FormId) -> bool {
+        // Fallout 3 has no Companion Wheel: followers are commanded through dialogue.
+        if self.is_fallout3() {
+            return false;
+        }
         // SetWheelDisabled switches it off [documented: GetWheelDisabled, "whether the
         // companion command wheel is disabled"; hypothesis: activating such a teammate
         // talks to it] (`crate::nvse_jip12`).

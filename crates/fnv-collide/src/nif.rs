@@ -304,7 +304,7 @@ impl Walk<'_> {
                 Some(Shape::Compound { children })
             }
             "bhkConvexVerticesShape" => Some(Shape::ConvexHull { points: vec3s(s.floats("vertices")?, 4) }),
-            "bhkListShape" => {
+            "bhkListShape" | "bhkConvexListShape" => {
                 let subs: Vec<i32> = s.refs("sub_shapes").unwrap_or_default().to_vec();
                 let children = subs.into_iter().filter_map(|c| self.shape(c)).map(|sh| (Iso::IDENTITY, sh)).collect();
                 Some(Shape::Compound { children })

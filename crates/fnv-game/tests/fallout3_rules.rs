@@ -270,3 +270,23 @@ fn empty_repu_list_in_fo3_is_handled_gracefully() {
     assert!(g.shown_reputation().is_empty());
     assert_eq!(fnv_game::functions::reputation_level(0.0, 0.0), 0);
 }
+
+#[test]
+fn fo3_disables_companion_wheel_and_companion_nerve() {
+    let fo3 = build_fixture(&[("Fallout3.esm", fo3_master(&[]))]);
+    let mut g = Game::new(&fo3.data, World::new(&fo3.forms, &fo3.refs, SimConfig::default()), GameConfig::default());
+    let companion = fnv_sim::FormId(0x0001_0001);
+    g.set_mod_companion(companion, true);
+    assert!(g.is_teammate(companion));
+    assert!(!g.has_companion_wheel(companion));
+    assert!(!g.open_companion_wheel(companion));
+    assert_eq!(g.companion_nerve(companion), 0.0);
+
+    // Control: New Vegas keeps both Companion Wheel and Companion Nerve.
+    let fnv = build_fixture(&[("FalloutNV.esm", fo3_master(&[]))]);
+    let mut g_nv = Game::new(&fnv.data, World::new(&fnv.forms, &fnv.refs, SimConfig::default()), GameConfig::default());
+    g_nv.set_mod_companion(companion, true);
+    assert!(g_nv.is_teammate(companion));
+    assert!(g_nv.has_companion_wheel(companion));
+    assert!(g_nv.companion_nerve(companion) > 0.0);
+}

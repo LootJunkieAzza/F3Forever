@@ -74,7 +74,7 @@ impl Game<'_> {
         if actor == FormId::PLAYER_REF {
             return self.coop_from_others.nerve;
         }
-        if !self.is_teammate(actor) {
+        if self.is_fallout3() || !self.is_teammate(actor) {
             return 0.0;
         }
         COMPANION_NERVE_PER_CHARISMA * crate::functions::actor_value_capped(self, FormId::PLAYER_REF, crate::actor_values::CHARISMA)

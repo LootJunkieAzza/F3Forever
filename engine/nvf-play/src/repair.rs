@@ -349,8 +349,14 @@ fn view(rt: &mut crate::script::Runtime, sim: &mut SimState, combat: Option<&cra
                     ("DAM", at(condition), at(to))
                 }),
                 Gear::Armor => c.forms.armor.get(&item).map(|a| {
-                    let at = |k: f32| (a.dt * fnv_combat::condition::armor_mult(k)).round() as i32;
-                    ("DT", at(condition), at(to))
+                    if rt.game.is_fallout3() {
+                        let dr = a.dr_raw as f32 / 100.0;
+                        let at = |k: f32| (dr * fnv_combat::condition::armor_mult(k)).round() as i32;
+                        ("DR", at(condition), at(to))
+                    } else {
+                        let at = |k: f32| (a.dt * fnv_combat::condition::armor_mult(k)).round() as i32;
+                        ("DT", at(condition), at(to))
+                    }
                 }),
             });
             // The world is the game's here (`with_world`): names a script set show (#7305).

@@ -609,6 +609,21 @@
         {"name": "filters", "type": "HavokFilter", "length": "num_filters"}
       ]
     },
+    "bhkConvexListShape": {
+      "inherit": "bhkShape",
+      "note": "nif.xml <niobject name=\"bhkConvexListShape\"> (33 trailing bytes observed across all 71 Fallout 3 GOTY instances).",
+      "fields": [
+        {"name": "num_sub_shapes", "type": "u32"},
+        {"name": "sub_shapes", "type": "ref", "length": "num_sub_shapes"},
+        {"name": "material", "type": "HavokMaterial"},
+        {"name": "radius", "type": "f32"},
+        {"name": "unknown_int_1", "type": "u32"},
+        {"name": "unknown_float_1", "type": "f32"},
+        {"name": "child_shape_property", "type": "bhkWorldObjCInfoProperty"},
+        {"name": "use_cached_aabb", "type": "u8"},
+        {"name": "unknown_bytes", "type": "bytes", "length": 8}
+      ]
+    },
     "bhkPackedNiTriStripsShape": {
       "inherit": "bhkShapeCollection",
       "note": "nif.xml <niobject name=\"bhkPackedNiTriStripsShape\">; the sub-shape list lives here up to 20.0.0.5 and in hkPackedNiTriStripsData from 20.2.0.7.",

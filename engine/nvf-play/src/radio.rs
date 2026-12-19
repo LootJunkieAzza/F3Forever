@@ -560,13 +560,15 @@ impl Radio {
     }
 }
 
-/// The file a song plays from a receiver: the `_mono.ogg` beside the named file when the
-/// archives have it, else the named file (see the module notes).
+/// The file a song plays from a receiver: the `_mono.ogg` or `_mono.mp3` beside the named
+/// file when the archives have it, else the named file (see the module notes).
 pub fn receiver_file(named: &str, exists: impl Fn(&str) -> bool) -> String {
     if let Some(stem) = named.strip_suffix(".mp3").or_else(|| named.strip_suffix(".wav")) {
-        let mono = format!("{stem}_mono.ogg");
-        if exists(&mono) {
-            return mono;
+        for ext in ["_mono.ogg", "_mono.mp3"] {
+            let mono = format!("{stem}{ext}");
+            if exists(&mono) {
+                return mono;
+            }
         }
     }
     named.to_string()
@@ -1734,8 +1736,10 @@ mod tests {
 
     #[test]
     fn a_song_plays_its_mono_file() {
-        let have = |p: &str| p == "sound\\songs\\radionv\\mus_big_iron_mono.ogg";
+        let have = |p: &str| p == "sound\\songs\\radionv\\mus_big_iron_mono.ogg" || p == "sound\\songs\\radio\\licensed\\mus_easy_mono.mp3";
         assert_eq!(receiver_file("sound\\songs\\radionv\\mus_big_iron.mp3", have), "sound\\songs\\radionv\\mus_big_iron_mono.ogg");
+        // Fallout 3 ships *_mono.mp3 beside stereo .mp3 songs.
+        assert_eq!(receiver_file("sound\\songs\\radio\\licensed\\mus_easy.mp3", have), "sound\\songs\\radio\\licensed\\mus_easy_mono.mp3");
         // Without a mono file, the named file.
         assert_eq!(receiver_file("sound\\songs\\radio\\x.mp3", have), "sound\\songs\\radio\\x.mp3");
         assert_eq!(receiver_file("sound\\voice\\a.ogg", have), "sound\\voice\\a.ogg");

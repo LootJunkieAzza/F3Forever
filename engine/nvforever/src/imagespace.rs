@@ -692,6 +692,23 @@ fn black_text(fade: [f32; 4], brightness: f32, modifiers: impl FnOnce() -> Vec<S
 /// NVWastelandClear, the parity lab's frame `goodsprings_noon`: the ground's saturation
 /// 0.24 against the original's 0.53, 0.54 with them]. Its HDR values stay; gameplay
 /// modifiers (`effect`) compose on top as before.
+/// Cap the Fallout 3 post-tonemap contrast black-point shift `contrast_avg_lum * (contrast - 1.0)`
+/// so stacked `IMAD` grades (`CG00BirthBaseISFX` + `CG00BirthISFX` on `VaultImageSpace01`: -31.2/255)
+/// and `WastelandImageSpace01` (-15.4/255) do not crush ambient-lit actor faces to pure black
+/// silhouettes under NVForever's linear grade curve [hypothesis: original-game grade calibration].
+/// Leaves New Vegas untouched (`is_fallout3 == false`).
+const FO3_MAX_CONTRAST_BLACK_SHIFT: f32 = 0.03;
+
+fn clamp_contrast_avg_lum(contrast: f32, avg_lum: f32, is_fallout3: bool) -> f32 {
+    if is_fallout3 && contrast > 1.0 && avg_lum > 0.0 {
+        let shift = avg_lum * (contrast - 1.0);
+        if shift > FO3_MAX_CONTRAST_BLACK_SHIFT {
+            return FO3_MAX_CONTRAST_BLACK_SHIFT / (contrast - 1.0);
+        }
+    }
+    avg_lum
+}
+
 fn effective_grade_base(base: fnv_world::imagespace::Cinematic, physical: bool, indoors: bool) -> fnv_world::imagespace::Cinematic {
     if physical && !indoors {
         fnv_world::imagespace::Cinematic { brightness: fnv_world::imagespace::Cinematic::default().brightness, ..base }
@@ -879,14 +896,16 @@ pub(crate) fn update_grade(
     let (photo_b, photo_s, photo_c) = photo.as_deref().and_then(|p| p.look()).unwrap_or((1.0, 1.0, 1.0));
     let motion = if photo.as_deref().is_some_and(|p| p.on) { 0.0 } else { motion };
     let (split_shadows, split_highlights, split_params) = split_tone_uniforms(preset_vals.split_tone);
+    let is_fo3 = script.as_deref().and_then(|s| s.rt.as_ref()).is_some_and(|rt| rt.game.is_fallout3());
+    let final_contrast = c.contrast * photo_c;
     let g = ImageSpaceGrade {
         tint: Vec4::new(c.tint[0], c.tint[1], c.tint[2], c.tint_amount),
         fade: Vec4::from_array(effect.fade),
         radial: Vec4::new(r.strength, r.ramp_up, r.start, r.ramp_down),
         radial2: Vec4::new(r.down_start, r.center[0], r.center[1], effect.double_vision),
         saturation: c.saturation * photo_s,
-        contrast: c.contrast * photo_c,
-        contrast_avg_lum: c.contrast_avg_lum,
+        contrast: final_contrast,
+        contrast_avg_lum: clamp_contrast_avg_lum(final_contrast, c.contrast_avg_lum, is_fo3),
         brightness: c.brightness * photo_b,
         // The world behind the wait menu is blurred (docs/spec-notes/wait-menu.md §2).
         // The dying player's view blurs (`death_cam.rs`), and the world behind the weapon
@@ -1777,6 +1796,23 @@ mod tests {
         let vanilla = effective_grade_base(base, false, false);
         assert_eq!(vanilla.tint_amount, 0.35);
         assert_eq!(vanilla.brightness, 1.12);
+    }
+
+    #[test]
+    fn clamp_contrast_avg_lum_caps_only_fo3_black_point_shift() {
+        use super::{clamp_contrast_avg_lum, FO3_MAX_CONTRAST_BLACK_SHIFT};
+        // CG00 stacked grade: contrast 1.80, avg_lum 0.153 -> shift 0.1224 -> clamped to 0.03.
+        let clamped = clamp_contrast_avg_lum(1.80, 0.153, true);
+        assert!((clamped * 0.80 - FO3_MAX_CONTRAST_BLACK_SHIFT).abs() < 1e-6);
+        // WastelandImageSpace01: contrast 1.55, avg_lum 0.11 -> shift 0.0605 -> clamped to 0.03.
+        let wasteland = clamp_contrast_avg_lum(1.55, 0.11, true);
+        assert!((wasteland * 0.55 - FO3_MAX_CONTRAST_BLACK_SHIFT).abs() < 1e-6);
+        // Mild shift below cap stays exact.
+        assert_eq!(clamp_contrast_avg_lum(1.20, 0.14, true), 0.14);
+        // Contrast <= 1.0 stays exact.
+        assert_eq!(clamp_contrast_avg_lum(0.85, 0.48, true), 0.48);
+        // New Vegas is completely untouched.
+        assert_eq!(clamp_contrast_avg_lum(1.80, 0.153, false), 0.153);
     }
 
     #[test]
