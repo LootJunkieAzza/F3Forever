@@ -1538,6 +1538,19 @@ mod aid_value_tests {
         // No ENIT: nothing auto-calculated.
         assert_eq!(aid_auto_worth(&effects()), None);
     }
+
+    #[test]
+    fn fo3_four_byte_armo_dnam_sets_dr_zero_dt_and_modulates_voice() {
+        let schema = Schema::load_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../../schemas/fnv")).unwrap();
+        let dnam = fnv_esm::raw::Subrecord { sig: *b"DNAM", data: [800i16.to_le_bytes(), 1u16.to_le_bytes()].concat(), extended: false };
+        let mut ctx = fnv_esm::decode::DecodeCtx { schema: &schema, on_formid: None };
+        let dec = fnv_esm::decode::decode_sub(b"ARMO", &dnam, &mut ctx);
+        assert_eq!(dec.status, SubStatus::Ok);
+        let armor = item(ItemKind::Armor, &[Decoded { sig: *b"DNAM", status: dec.status, value: dec.value }]).unwrap();
+        assert_eq!(armor.armor_dr, Some(8.0));
+        assert_eq!(armor.armor_dt, Some(0.0));
+        assert!(armor.modulates_voice);
+    }
 }
 
 #[cfg(test)]

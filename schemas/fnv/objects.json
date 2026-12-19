@@ -1434,45 +1434,71 @@
     "DNAM": {
      "name": "Armor Data",
      "type": {
-      "struct": [
+      "union": [
        {
-        "name": "dr",
-        "type": "i16"
-       },
-       {
-        "name": "unused",
+        "size": 4,
         "type": {
-         "array": "u8",
-         "count": 2
+         "struct": [
+          {
+           "name": "dr",
+           "type": "i16"
+          },
+          {
+           "name": "flags",
+           "type": {
+            "flags": "u16",
+            "bits": {
+             "0": "Modulates Voice"
+            }
+           }
+          }
+         ]
         }
        },
        {
-        "name": "dt",
-        "type": "f32",
-        "optional": true
-       },
-       {
-        "name": "flags",
         "type": {
-         "flags": "u16",
-         "bits": {
-          "0": "Modulates Voice"
-         }
-        },
-        "optional": true
-       },
-       {
-        "name": "unused2",
-        "type": {
-         "array": "u8",
-         "count": 2
-        },
-        "optional": true
+         "struct": [
+          {
+           "name": "dr",
+           "type": "i16"
+          },
+          {
+           "name": "unused",
+           "type": {
+            "array": "u8",
+            "count": 2
+           }
+          },
+          {
+           "name": "dt",
+           "type": "f32",
+           "optional": true
+          },
+          {
+           "name": "flags",
+           "type": {
+            "flags": "u16",
+            "bits": {
+             "0": "Modulates Voice"
+            }
+           },
+           "optional": true
+          },
+          {
+           "name": "unused2",
+           "type": {
+            "array": "u8",
+            "count": 2
+           },
+           "optional": true
+          }
+         ]
+        }
        }
       ]
      },
      "confidence": "documented",
-     "note": "xEdit wbDefinitionsFNV.pas ARMO record; SetOptionalFrom(2); DR is stored x100 (wbDiv(100))"
+     "note": "xEdit wbDefinitionsFNV.pas ARMO record; SetOptionalFrom(2); DR is stored x100 (wbDiv(100)). 4-byte Fallout 3 layout (observed across all 316 FO3 GOTY ARMO records: 16 power/eyebot helmets set bit 0 at bytes 2..4) stores flags directly after dr with no dt; 12-byte FNV layout is unchanged."
     },
     "BNAM": {
      "name": "Overrides Animation Sounds",

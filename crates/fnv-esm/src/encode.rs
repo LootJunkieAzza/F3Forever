@@ -128,8 +128,15 @@ pub fn encode_type_mapped(t: &TypeDef, v: &Value, schema: &Schema, out: &mut Vec
         TypeDef::Union(variants) => {
             // Decoding chose by the bytes left: the first variant whose size matched,
             // else the first without a size. Encoding tries the sized variants in order
-            // and keeps the first that comes out at its own size, else the fallback.
+            // and keeps the first that comes out at its own size (without silently
+            // dropping extra struct fields that belong to another variant), else the
+            // fallback.
             for (size, vt) in variants.iter().filter(|(n, _)| n.is_some()) {
+                if let (TypeDef::Struct(fields), Some(obj)) = (schema.resolve(vt), v.as_object()) {
+                    if obj.keys().any(|k| !fields.iter().any(|f| f.name == *k)) {
+                        continue;
+                    }
+                }
                 let mut tmp = Vec::new();
                 if encode_type_mapped(vt, v, schema, &mut tmp, map).is_ok() && Some(tmp.len()) == *size {
                     out.extend(tmp);
@@ -338,5 +345,67 @@ mod tests {
         nan.extend([0; 17]);
         let sub = Subrecord { sig: *b"DATA", data: nan, extended: false };
         assert!(matches!(round_trip(b"TEST", &sub, &s), RoundTrip::Refused(_)));
+    }
+
+    #[test]
+    fn fo3_armo_dnam_and_weap_layouts_round_trip() {
+        let s = Schema::load_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../../schemas/fnv")).unwrap();
+        // FO3 4-byte ARMO.DNAM: dr=800 (8.0 DR), flags=0x0001 ("Modulates Voice"), no dt.
+        let fo3_armo = Subrecord { sig: *b"DNAM", data: [800i16.to_le_bytes(), 1u16.to_le_bytes()].concat(), extended: false };
+        assert_eq!(round_trip(b"ARMO", &fo3_armo, &s), RoundTrip::Same);
+        let mut ctx = DecodeCtx { schema: &s, on_formid: None };
+        let dec = crate::decode::decode_sub(b"ARMO", &fo3_armo, &mut ctx);
+        assert_eq!(dec.status, SubStatus::Ok);
+        let v = dec.value.unwrap();
+        assert_eq!(v["dr"], 800);
+        assert!(v.get("dt").is_none());
+        assert_eq!(v["flags"]["set"], serde_json::json!(["Modulates Voice"]));
+
+        // FNV 12-byte ARMO.DNAM: must NOT collapse into the 4-byte union variant on encode.
+        let mut fnv_bytes = 0i16.to_le_bytes().to_vec();
+        fnv_bytes.extend_from_slice(&[0u8, 0]);
+        fnv_bytes.extend_from_slice(&4.0f32.to_le_bytes());
+        fnv_bytes.extend_from_slice(&1u16.to_le_bytes());
+        fnv_bytes.extend_from_slice(&[0u8, 0]);
+        let fnv_armo = Subrecord { sig: *b"DNAM", data: fnv_bytes, extended: false };
+        assert_eq!(round_trip(b"ARMO", &fnv_armo, &s), RoundTrip::Same);
+        let mut ctx = DecodeCtx { schema: &s, on_formid: None };
+        let dec = crate::decode::decode_sub(b"ARMO", &fnv_armo, &mut ctx);
+        assert_eq!(dec.status, SubStatus::Ok);
+        let v = dec.value.unwrap();
+        assert_eq!(v["dt"], 4.0);
+        assert_eq!(v["flags"]["set"], serde_json::json!(["Modulates Voice"]));
+
+        // FO3 WEAP.DNAM short layouts: 120B (ends after limb_dmg_mult), 124B (+resist_type), 136B (+sight_usage, semi-auto delays).
+        for (len, has_resist, has_semi) in [(120usize, false, false), (124, true, false), (136, true, true)] {
+            let mut dnam = vec![0u8; len];
+            dnam[104..108].copy_from_slice(&33i32.to_le_bytes()); // Big Guns
+            dnam[116..120].copy_from_slice(&1.0f32.to_le_bytes()); // limb_dmg_mult
+            if has_resist {
+                dnam[120..124].copy_from_slice(&(-1i32).to_le_bytes());
+            }
+            if has_semi {
+                dnam[124..128].copy_from_slice(&10.0f32.to_le_bytes());
+                dnam[128..132].copy_from_slice(&0.1f32.to_le_bytes());
+                dnam[132..136].copy_from_slice(&0.5f32.to_le_bytes());
+            }
+            let sub = Subrecord { sig: *b"DNAM", data: dnam, extended: false };
+            assert_eq!(round_trip(b"WEAP", &sub, &s), RoundTrip::Same);
+            let mut ctx = DecodeCtx { schema: &s, on_formid: None };
+            let dec = crate::decode::decode_sub(b"WEAP", &sub, &mut ctx);
+            assert_eq!(dec.status, SubStatus::Ok);
+            let v = dec.value.unwrap();
+            assert_eq!(v["skill"], "Big Guns");
+            assert_eq!(v.get("resist_type").is_some(), has_resist);
+            assert_eq!(v.get("semi_automatic_fire_delay_max").is_some(), has_semi);
+        }
+
+        // FO3 WEAP.CRDT: 16 bytes (identical to FNV).
+        let mut crdt = vec![0u8; 16];
+        crdt[0..2].copy_from_slice(&15u16.to_le_bytes());
+        crdt[4..8].copy_from_slice(&1.0f32.to_le_bytes());
+        crdt[8] = 1; // On Death
+        let sub = Subrecord { sig: *b"CRDT", data: crdt, extended: false };
+        assert_eq!(round_trip(b"WEAP", &sub, &s), RoundTrip::Same);
     }
 }
