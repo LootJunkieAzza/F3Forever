@@ -65,11 +65,15 @@ pub fn match_race(g: &mut Game, ctx: &Ctx, a: &Args) -> Result<Value, String> {
     none()
 }
 
-/// `ClearActorsFactionsPlayerEnemyFlag actor`: the player is no longer an enemy of any
-/// crime-tracking faction `actor` belongs to [documented: catalogue summary], as
-/// ClearFactionPlayerEnemyFlag on each.
-pub fn clear_actors_factions_player_enemy_flag(g: &mut Game, _ctx: &Ctx, a: &Args) -> Result<Value, String> {
-    let r = a.form(0)?;
+/// `ClearActorsFactionsPlayerEnemyFlag [actor]` or `actor.ClearActorsFactionsPlayerEnemyFlag`:
+/// the player is no longer an enemy of any crime-tracking faction `actor` belongs to
+/// [documented: catalogue summary; observed: Fallout3.esm `MS01` stage 45 calls
+/// `ShortyREF.ClearActorsFactionsPlayerEnemyFlag` with 0 arguments, and Anchorage.esm
+/// `DLC02ElevSwitchAboveSCRIPT` calls `DLC02DefenderSibleyRef.ClearActorsFactionsPlayerEnemyFlag`
+/// with 0 arguments], as ClearFactionPlayerEnemyFlag on each. When no explicit argument is
+/// passed, defaults to the calling reference.
+pub fn clear_actors_factions_player_enemy_flag(g: &mut Game, ctx: &Ctx, a: &Args) -> Result<Value, String> {
+    let r = if a.0.is_empty() { ctx.subject()? } else { a.form(0)? };
     let tracks = |g: &Game, f: FormId| g.faction_flags(f) & crate::crime::faction_flags::TRACK_CRIME != 0;
     for f in actor::factions_of(g, r) {
         if tracks(g, f) {

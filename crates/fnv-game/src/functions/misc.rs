@@ -90,10 +90,23 @@ pub fn show_message(g: &mut Game, ctx: &Ctx, a: &Args) -> Result<Value, String> 
 
 /// The DLC start quests' messages: Dead Money's (NVDLC01LoadedMsg, NVDLC01DownloadMessage),
 /// and NVDLC02-05's LoadMessage01/02 (Honest Hearts, Old World Blues, Lonesome Road, Gun
-/// Runners' Arsenal) [observed: `fnvtool esm inventory` of the five DLC masters].
+/// Runners' Arsenal) [observed: `fnvtool esm inventory` of the five DLC masters], plus
+/// Fallout 3's five DLC start messages (DLC01DownloadMessage, DLC02StartMessage,
+/// DLC03StartMessage, DLC04StartMessage, DLC05StartMessage) [observed: the five Fallout 3
+/// DLC masters].
 pub fn dlc_start_message(edid: &str) -> bool {
     let e = edid.to_ascii_lowercase();
-    e == "nvdlc01loadedmsg" || e == "nvdlc01downloadmessage" || (e.starts_with("nvdlc0") && !e.contains("reload") && (e.ends_with("loadmessage01") || e.ends_with("loadmessage02")))
+    e == "nvdlc01loadedmsg"
+        || e == "nvdlc01downloadmessage"
+        || (e.starts_with("nvdlc0") && !e.contains("reload") && (e.ends_with("loadmessage01") || e.ends_with("loadmessage02")))
+        || matches!(
+            e.as_str(),
+            "dlc01downloadmessage"
+                | "dlc02startmessage"
+                | "dlc03startmessage"
+                | "dlc04startmessage"
+                | "dlc05startmessage"
+        )
 }
 
 #[cfg(test)]
@@ -102,10 +115,23 @@ mod dlc_start_tests {
 
     #[test]
     fn the_dlc_load_messages_are_known_and_others_are_not() {
-        for e in ["NVDLC01LoadedMsg", "NVDLC01DownloadMessage", "NVDLC02LoadMessage01", "NVDLC02LoadMessage02", "NVDLC03LoadMessage01", "NVDLC04LoadMessage02", "NVDLC05LoadMessage01"] {
+        for e in [
+            "NVDLC01LoadedMsg",
+            "NVDLC01DownloadMessage",
+            "NVDLC02LoadMessage01",
+            "NVDLC02LoadMessage02",
+            "NVDLC03LoadMessage01",
+            "NVDLC04LoadMessage02",
+            "NVDLC05LoadMessage01",
+            "DLC01DownloadMessage",
+            "DLC02StartMessage",
+            "DLC03StartMessage",
+            "DLC04StartMessage",
+            "DLC05StartMessage",
+        ] {
             assert!(dlc_start_message(e), "{e}");
         }
-        for e in ["NVDLC04ReloadMessage", "NVDLC01ToxicCloudStartMsg", "NVDLC01Gala02ElevatorStartMsg", "VMS21LoadMessage01"] {
+        for e in ["NVDLC04ReloadMessage", "NVDLC01ToxicCloudStartMsg", "NVDLC01Gala02ElevatorStartMsg", "VMS21LoadMessage01", "DLC04DuchessNoTravel"] {
             assert!(!dlc_start_message(e), "{e}");
         }
     }
