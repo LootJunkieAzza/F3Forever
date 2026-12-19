@@ -100,8 +100,8 @@ pub fn kind_name(kind: u8) -> &'static str {
 /// The player's reference and base form.
 pub const PLAYER_REF: u32 = 0x14;
 pub const PLAYER_BASE: u32 = 0x7;
-/// The player's class, whose record holds the tag skills (FalloutNV.esm PlayerClass; the
-/// one CLAS the saves change, save-files.md §6.1) [observed].
+/// The player's class, whose record holds the tag skills (`FalloutNV.esm` and `Fallout3.esm`
+/// `PlayerClass`; the one `CLAS` the saves change, save-files.md §6.1) [observed].
 pub const PLAYER_CLASS: u32 = 0x0005_7E6A;
 
 /// A cursor over the file's bytes.
@@ -6214,5 +6214,213 @@ mod tests {
         let pl = f.player().unwrap();
         assert!(!pl.av_parsed);
         assert_eq!(pl.power_armor_training, Some(true));
+    }
+
+    /// Build a minimal synthetic Fallout 3 `.fos` save with `Fallout3.esm` + 5 DLCs,
+    /// `CG00` (`0x0001_F388`), `Vault101d` (`0x0002_8138`), `PLAYER_CLASS` (`0x0005_7E6A`)
+    /// tagging `BIG_GUNS` (33), `GUNS`/Small Guns (41), and `REPAIR` (39), a `bit 22`
+    /// spent-skill list containing `BIG_GUNS` (33), zero `REPU` and zero `CHAL` records.
+    fn fo3_save(av_entries: usize) -> Vec<u8> {
+        let fids = [
+            0x0001_F388u32, // [1] CG00 quest
+            0x0002_8138,    // [2] Vault101d interior cell
+            PLAYER_REF,     // [3] player ref 0x14
+            PLAYER_BASE,    // [4] player base 0x7
+            PLAYER_CLASS,   // [5] PlayerClass 0x0005_7E6A
+            0x0300_1234,    // [6] BrokenSteel.esm quest
+        ];
+        let mut h = Build { b: Vec::new() };
+        h.u32(0x28).bar(); // non-FNV header version word must parse cleanly
+        h.b.extend([0u8; 64]);
+        h.bar()
+            .u32(2)
+            .bar()
+            .u32(1)
+            .bar()
+            .u32(4)
+            .bar()
+            .s("Lone Wanderer")
+            .bar()
+            .s("Vault Dweller")
+            .bar()
+            .u32(2)
+            .bar()
+            .s("Vault 101")
+            .bar()
+            .s("001.02.03");
+        let mut b = MAGIC.to_vec();
+        b.extend((h.b.len() as u32).to_le_bytes());
+        b.extend(&h.b);
+        b.extend([0u8; 6]); // 2 x 1 RGB screenshot
+
+        let mut pl = Build { b: Vec::new() };
+        let plugins = [
+            "Fallout3.esm",
+            "Anchorage.esm",
+            "ThePitt.esm",
+            "BrokenSteel.esm",
+            "PointLookout.esm",
+            "Zeta.esm",
+        ];
+        pl.u8(plugins.len() as u8).bar();
+        for name in plugins {
+            pl.s(name).bar();
+        }
+        b.push(15); // FO3 form version (vs FNV's 27)
+        b.extend((pl.b.len() as u32).to_le_bytes());
+        b.extend(&pl.b);
+        let table_at = b.len();
+        b.extend([0u8; 32 + 78]);
+
+        // Global table 1: type 1 (location + active quest CG00)
+        let g1 = b.len();
+        let mut t1 = Build { b: Vec::new() };
+        t1.u32(0xFF00_0001)
+            .bar()
+            .r(0)
+            .bar()
+            .u32(0)
+            .bar()
+            .u32(0)
+            .bar()
+            .r(2)
+            .bar()
+            .f32(-5275.89)
+            .f32(-7148.17)
+            .f32(7542.54)
+            .bar()
+            .r(1)
+            .bar();
+        b.extend(1u32.to_le_bytes());
+        b.extend((t1.b.len() as u32).to_le_bytes());
+        b.extend(&t1.b);
+
+        // Changed forms: CG00, BrokenSteel quest, Player base, PlayerClass, Player ref.
+        // Zero REPU and zero CHAL records.
+        let cf = b.len();
+        let mut q = Build { b: Vec::new() };
+        q.u8(0x31).bar();
+        q.vs(1)
+            .bar()
+            .u8(100)
+            .bar()
+            .u8(1)
+            .bar()
+            .vs(0)
+            .bar();
+        q.vs(1).bar().u32(10).bar().u32(3).bar();
+        record(&mut b, 1, 1 << 1 | 1 << 31 | 1 << 29, TYPE_QUST, &q.b);
+
+        let mut bs_q = Build { b: Vec::new() };
+        bs_q.u8(0x01).bar();
+        record(&mut b, 6, 1 << 1, TYPE_QUST, &bs_q.b);
+
+        let mut npc = Build { b: Vec::new() };
+        npc.b.extend([5, 6, 5, 5, 7, 5, 6]);
+        npc.bar();
+        record(&mut b, 4, 1 << 2, TYPE_NPC, &npc.b);
+
+        let mut clas = Build { b: Vec::new() };
+        // Tag skills: BIG_GUNS (33), GUNS/Small Guns (41), REPAIR (39)
+        clas.u32(33).bar().u32(41).bar().u32(39).bar().u32(u32::MAX).bar();
+        record(&mut b, 5, 1 << 1, TYPE_CLAS, &clas.b);
+
+        let mut p = Build { b: Vec::new() };
+        p.r(2);
+        for v in [-5275.89f32, -7148.17, 7542.54, 0.0, 0.0, 1.5] {
+            p.f32(v);
+        }
+        p.bar();
+        for i in 0..av_entries {
+            let v = match i {
+                33 => 5.0,               // AV1 BIG_GUNS modifier
+                i if i == AV_COUNT + 33 => 10.0, // AV2 BIG_GUNS permanent
+                i if i == 2 * AV_COUNT + 33 => -2.0, // AV3 BIG_GUNS damage
+                _ => 0.0,
+            };
+            p.f32(v).bar();
+        }
+        // Post-AV header + scale + empty actor extras + empty inventory + bit-22 skill points
+        p.u8(0).bar().f32(1.0).bar().vs(0).bar().vs(0).bar();
+        p.vs(2).bar();
+        p.u8(33).bar().f32(25.0).bar(); // BIG_GUNS
+        p.u8(41).bar().f32(15.0).bar(); // GUNS (Small Guns)
+        p.b.extend_from_slice(b"\xFF\xFF\x7C\xFF\xFF\x7C\x00\x7C\x01\x01\x00\x00\x7C");
+        record(&mut b, 3, (1 << 4) | (1 << 5) | (1 << 22), TYPE_ACHR, &p.b);
+
+        let g2 = b.len();
+        b.extend(1000u32.to_le_bytes());
+        b.extend(0u32.to_le_bytes());
+        let fid = b.len();
+        b.extend((fids.len() as u32).to_le_bytes());
+        for f in fids {
+            b.extend(f.to_le_bytes());
+        }
+        b.extend(0u32.to_le_bytes()); // 0 worldspaces (interior Vault101d)
+        let tail = b.len();
+        b.extend([5, 0, 0, 0, 0, 0, 0, 0, BAR]);
+        let table = [fid, tail, g1, cf, g2, 1, 1, 5];
+        for (i, v) in table.iter().enumerate() {
+            b[table_at + i * 4..table_at + i * 4 + 4].copy_from_slice(&(*v as u32).to_le_bytes());
+        }
+        b
+    }
+
+    #[test]
+    fn parses_synthetic_fallout3_fos_with_dlcs_big_guns_and_no_repu_or_chal() {
+        let f = Fos::parse(&fo3_save(AV_ENTRIES)).expect("FO3 .fos parses");
+        assert_eq!(f.header.player_name, "Lone Wanderer");
+        assert_eq!(f.header.karma_title, "Vault Dweller");
+        assert_eq!(f.header.location, "Vault 101");
+        assert_eq!(f.header.level, 2);
+        assert_eq!(f.header.play_seconds(), Some(3723.0));
+        assert_eq!(
+            f.plugins,
+            [
+                "Fallout3.esm",
+                "Anchorage.esm",
+                "ThePitt.esm",
+                "BrokenSteel.esm",
+                "PointLookout.esm",
+                "Zeta.esm",
+            ]
+        );
+        assert!(f.reputations().is_empty(), "FO3 has zero REPU records");
+        assert!(f.challenges().is_empty(), "FO3 has zero CHAL records");
+
+        let loc = f.player_location_global().expect("location global");
+        assert_eq!(loc.cell_or_world, Some(0x0002_8138));
+        assert_eq!(loc.active_quest, Some(0x0001_F388));
+
+        let quests: Vec<FosQuest> = f.quests().into_iter().map(Result::unwrap).collect();
+        assert_eq!(quests.len(), 2);
+        let cg00 = quests.iter().find(|q| q.form == 0x0001_F388).expect("CG00");
+        assert_eq!(cg00.running(), Some(true));
+        assert_eq!(cg00.stages, [(100, true)]);
+        assert_eq!(cg00.objectives, [(10, 3)]);
+        let bs = quests.iter().find(|q| q.form == 0x0300_1234).expect("BrokenSteel quest");
+        assert_eq!(bs.running(), Some(true));
+
+        let p = f.player().expect("player");
+        assert_eq!(p.special, Some([5, 6, 5, 5, 7, 5, 6]));
+        assert_eq!(p.tag_skills, [33, 41, 39]);
+        assert!(p.av_parsed);
+        assert_eq!(p.av_modifiers, [(33, 5.0)]);
+        assert_eq!(p.av_base, [(33, 10.0)]);
+        assert_eq!(p.av_damage, [(33, -2.0)]);
+        assert_eq!(p.skill_points, [(33, 25.0), (41, 15.0)]);
+        assert_eq!(p.place.map(|(at, _, _)| at), Some(0x0002_8138));
+    }
+
+    #[test]
+    fn fallout3_fos_with_shorter_av_array_fails_soft_keeping_tags_and_place() {
+        let f = Fos::parse(&fo3_save(217)).expect("shorter FO3 AV array still parses container");
+        let p = f.player().expect("player fails soft on shorter AV array");
+        assert!(!p.av_parsed);
+        assert_eq!(p.place.map(|(at, _, _)| at), Some(0x0002_8138));
+        assert_eq!(p.special, Some([5, 6, 5, 5, 7, 5, 6]));
+        assert_eq!(p.tag_skills, [33, 41, 39]);
+        assert!(f.reputations().is_empty());
+        assert!(f.challenges().is_empty());
     }
 }

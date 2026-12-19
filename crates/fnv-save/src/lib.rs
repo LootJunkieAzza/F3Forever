@@ -1965,6 +1965,58 @@ mod tests {
             PluginCheck::Differs { missing: vec![], added: vec!["New.esm".into()], reordered: false }
         );
     }
+
+    #[test]
+    fn fallout3_plugin_check_and_remap_handles_dlcs_and_missing_repu() {
+        let e = |n: &str| PluginEntry { name: n.into(), size: 0 };
+        let saved = vec![
+            e("Fallout3.esm"),
+            e("Anchorage.esm"),
+            e("ThePitt.esm"),
+            e("BrokenSteel.esm"),
+            e("PointLookout.esm"),
+            e("Zeta.esm"),
+        ];
+        let reordered = vec![
+            e("fallout3.esm"),
+            e("BrokenSteel.esm"),
+            e("Anchorage.esm"),
+            e("PointLookout.esm"),
+            e("Zeta.esm"),
+        ];
+        assert_eq!(
+            check_plugins(&saved, &reordered),
+            PluginCheck::Differs {
+                missing: vec!["ThePitt.esm".into()],
+                added: vec![],
+                reordered: true,
+            }
+        );
+        let remap = PluginRemap::new(&saved, &reordered);
+        assert_eq!(remap.map(0x0001_F388), Some(0x0001_F388)); // CG00 stays at index 0
+        assert_eq!(remap.map(0x0002_8138), Some(0x0002_8138)); // Vault101d stays at index 0
+        assert_eq!(remap.map(0x0005_7E6A), Some(0x0005_7E6A)); // PlayerClass stays at index 0
+        assert_eq!(remap.map(0x0300_1234), Some(0x0100_1234)); // BrokenSteel 3 -> 1
+        assert_eq!(remap.map(0x0200_0042), None);              // ThePitt removed
+
+        let mut body = serde_json::json!({
+            "quests": {
+                "0x0001F388": { "stages_done": [100] },
+                "0x03001234": { "running": true },
+                "0x02000042": { "running": true }
+            },
+            "reputation": {},
+            "challenges": {}
+        });
+        let report = remap_json(&mut body, &remap);
+        assert_eq!(report.moved, 1);
+        assert_eq!(report.dropped, [("ThePitt.esm".to_string(), 1)].into());
+        assert_eq!(body["quests"]["0x0001F388"]["stages_done"], serde_json::json!([100]));
+        assert_eq!(body["quests"]["0x01001234"]["running"], serde_json::json!(true));
+        assert!(body["quests"].get("0x02000042").is_none());
+        assert_eq!(body["reputation"], serde_json::json!({}));
+        assert_eq!(body["challenges"], serde_json::json!({}));
+    }
     fn plugins(names: &[&str]) -> Vec<PluginEntry> {
         names.iter().map(|n| PluginEntry { name: n.to_string(), size: 0 }).collect()
     }
