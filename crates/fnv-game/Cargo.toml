@@ -61,6 +61,10 @@ path = "tests/extender_registry.rs"
 # Change process-wide state (mod_files' roots, nvse_jg7's combat-music flag,
 # source_compile's mode).
 [[test]]
+name = "fallout3_quests"
+path = "tests/fallout3_quests.rs"
+
+[[test]]
 name = "anim_folders"
 path = "tests/anim_folders.rs"
 
