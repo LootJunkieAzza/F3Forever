@@ -94,7 +94,7 @@ impl std::fmt::Display for PresetError {
             PresetError::UnknownPluginForm(id) => write!(f, "form {id} does not belong to a loaded plugin"),
             PresetError::MissingRace { plugin } => write!(f, "race from \"{plugin}\" is missing or unplayable"),
             PresetError::WriteDenied(e) => write!(f, "{e}"),
-            PresetError::OutsideHome => write!(f, "preset path escapes NVForever home"),
+            PresetError::OutsideHome => write!(f, "preset path escapes F3Forever home"),
             PresetError::SymlinkRejected => write!(f, "symlinks are not permitted in preset storage"),
             PresetError::PresetMismatch => write!(f, "preset file changed on disk"),
         }

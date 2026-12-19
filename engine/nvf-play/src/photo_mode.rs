@@ -584,7 +584,7 @@ pub fn file_safe_place(place: &str) -> String {
 /// second) and a place: "NVForever 2026-11-10 01-23-45 Goodsprings.png".
 pub fn photo_file_name(when: (i32, u32, u32, u32, u32, u32), place: &str) -> String {
     let (y, mo, d, h, mi, s) = when;
-    format!("NVForever {y:04}-{mo:02}-{d:02} {h:02}-{mi:02}-{s:02} {}.png", file_safe_place(place))
+    format!("F3Forever {y:04}-{mo:02}-{d:02} {h:02}-{mi:02}-{s:02} {}.png", file_safe_place(place))
 }
 
 /// `name` in `dir`, or with " (2)", " (3)" … before the extension when `taken` says a file
@@ -2350,7 +2350,7 @@ fn folder_work(mut photo: ResMut<PhotoMode>, window: PickerWindow, mut typed: Me
     typed.clear();
     let Some(row) = f.folder_ask.take() else { return };
     let Some(default) = default else {
-        f.say(tr("No NVForever home folder").to_string());
+        f.say(tr("No F3Forever home folder").to_string());
         return;
     };
     let current = f.folder.clone().unwrap_or_else(|| default.clone());
@@ -2436,7 +2436,7 @@ fn developed(
     };
     let send = room.send.clone();
     let Some(home) = fnv_install::EngineHome::default_root() else {
-        let _ = send.send(Err("no NVForever home folder (set NVFOREVER_HOME)".into()));
+        let _ = send.send(Err("no F3Forever home folder (set NVFOREVER_HOME)".into()));
         return;
     };
     // The computer's local time; UTC when its zone can't be read.
@@ -2853,7 +2853,7 @@ fn folder_list_row(f: &PhotoMode, r: FolderRow) -> ListRow {
             let line = match (&f.typing, &f.folder) {
                 (Some(t), _) => format!("{}_", t.text),
                 (None, Some(dir)) => dir.display().to_string(),
-                (None, None) => fnv_install::EngineHome::user().map_or_else(|| tr("No NVForever home folder").to_string(), |h| photos_dir(&h.root).display().to_string()),
+                (None, None) => fnv_install::EngineHome::user().map_or_else(|| tr("No F3Forever home folder").to_string(), |h| photos_dir(&h.root).display().to_string()),
             };
             let text = if f.typing.is_some() { tr("Typing") } else if f.folder.is_some() { tr("Chosen") } else { tr("Default") };
             (text.to_string(), true, Some(line))
@@ -3437,9 +3437,9 @@ mod tests {
 
     #[test]
     fn a_photo_is_named_by_date_time_and_place() {
-        assert_eq!(photo_file_name((2026, 11, 10, 1, 2, 3), "Goodsprings"), "NVForever 2026-11-10 01-02-03 Goodsprings.png");
-        assert_eq!(photo_file_name((2026, 1, 9, 23, 59, 0), "The Strip: Lucky 38?"), "NVForever 2026-01-09 23-59-00 The Strip Lucky 38.png");
-        assert_eq!(photo_file_name((2026, 1, 9, 0, 0, 0), ""), "NVForever 2026-01-09 00-00-00 Unknown.png");
+        assert_eq!(photo_file_name((2026, 11, 10, 1, 2, 3), "Goodsprings"), "F3Forever 2026-11-10 01-02-03 Goodsprings.png");
+        assert_eq!(photo_file_name((2026, 1, 9, 23, 59, 0), "The Strip: Lucky 38?"), "F3Forever 2026-01-09 23-59-00 The Strip Lucky 38.png");
+        assert_eq!(photo_file_name((2026, 1, 9, 0, 0, 0), ""), "F3Forever 2026-01-09 00-00-00 Unknown.png");
     }
 
     #[test]

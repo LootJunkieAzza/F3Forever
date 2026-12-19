@@ -157,7 +157,7 @@ impl SaveConfig {
         if p.components().count() > 1 || name.ends_with(&format!(".{}", fnv_save::EXTENSION)) {
             return Ok(p);
         }
-        let dir = self.dir.as_ref().ok_or("no NVForever home folder (set NVFOREVER_HOME)")?;
+        let dir = self.dir.as_ref().ok_or("no F3Forever home folder (set NVFOREVER_HOME)")?;
         fnv_save::path_of(dir, name).map_err(|e| e.to_string())
     }
 }
@@ -197,10 +197,10 @@ pub type SaveBody = fnv_save::SaveBody<fnv_game::game::GameSnapshot>;
 /// Check every format the runtime needs before handing the save to the game.
 fn check_body(body: &SaveBody) -> Result<(), String> {
     if body.format != BODY_FORMAT {
-        return Err(format!("body format {:?}, this NVForever reads {BODY_FORMAT}", body.format));
+        return Err(format!("body format {:?}, this F3Forever reads {BODY_FORMAT}", body.format));
     }
     if body.engine.format != ENGINE_FORMAT {
-        return Err(format!("engine format {:?}, this NVForever reads {ENGINE_FORMAT}", body.engine.format));
+        return Err(format!("engine format {:?}, this F3Forever reads {ENGINE_FORMAT}", body.engine.format));
     }
     body.game.check()
 }

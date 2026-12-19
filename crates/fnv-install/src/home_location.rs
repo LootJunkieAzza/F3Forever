@@ -259,7 +259,7 @@ mod tests {
     fn the_location_file_round_trips() {
         let d = tmp("file");
         let file = d.join("local").join(LOCATION_FILE);
-        let home = d.join("D drive").join("NVForever");
+        let home = d.join("D drive").join("F3Forever");
         store_choice(&file, Some(&home), Some(&d.join("default"))).unwrap();
         let text = std::fs::read_to_string(&file).unwrap();
         assert_eq!(parse_location(&text), Some(home.clone()));
@@ -287,10 +287,10 @@ mod tests {
     fn overlapping_homes_are_refused() {
         let d = tmp("refuse");
         let game = fake_game(&d.join("Fallout New Vegas"));
-        let current = d.join("My Games").join("NVForever");
+        let current = d.join("My Games").join("F3Forever");
         std::fs::create_dir_all(&current).unwrap();
         let bad = [
-            d.join("Fallout New Vegas").join("NVForever"),
+            d.join("Fallout New Vegas").join("F3Forever"),
             d.join("Fallout New Vegas"),
             d.clone(),
             current.join("saves"),
@@ -300,7 +300,7 @@ mod tests {
         for b in &bad {
             assert!(!check_new_home(b, &current, Some(&game)).is_empty(), "{} was allowed", b.display());
         }
-        assert!(check_new_home(&d.join("Games").join("NVForever Home"), &current, Some(&game)).is_empty());
+        assert!(check_new_home(&d.join("Games").join("F3Forever Home"), &current, Some(&game)).is_empty());
         // Unchanged is no overlap of its own.
         assert!(check_new_home(&current, &current, Some(&game)).is_empty());
     }
@@ -311,7 +311,7 @@ mod tests {
         let d = tmp("original");
         for u in crate::original_dirs() {
             assert!(!check_new_home(&u, &d, None).is_empty());
-            assert!(!check_new_home(&u.join("NVForever"), &d, None).is_empty());
+            assert!(!check_new_home(&u.join("F3Forever"), &d, None).is_empty());
         }
     }
 

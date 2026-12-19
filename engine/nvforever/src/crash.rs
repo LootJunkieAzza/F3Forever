@@ -205,7 +205,7 @@ pub(crate) fn redact_folder<'a>(text: &'a str, folder: &str, shown: &str) -> std
 /// The logs folder in NVForever's home, created; `None` (with the reason) when there is
 /// no home or it may not be written there.
 pub(crate) fn logs_dir(data: &Path) -> Result<PathBuf, String> {
-    let root = fnv_install::EngineHome::default_root().ok_or("no NVForever home folder (set NVFOREVER_HOME)")?;
+    let root = fnv_install::EngineHome::default_root().ok_or("no F3Forever home folder (set NVFOREVER_HOME)")?;
     let dir = fnv_install::EngineHome::new(root).logs();
     let game = fnv_install::GameInstall::open(data).ok();
     fnv_install::guard_write(&dir, game.as_ref()).map_err(|e| e.to_string())?;
@@ -499,7 +499,7 @@ const LOST_LINE: &str = "Caught DeviceLost error:";
 
 /// What the player is told when the graphics device is lost (#2934), as for running out
 /// of GPU memory (#2754).
-pub const DEVICE_LOST_TEXT: &str = "The graphics driver stopped responding, so NVForever has to close. Update the graphics driver; if it happens again, lower the graphics settings (resolution, shadows, draw distances) and close other programs that use the graphics card.";
+pub const DEVICE_LOST_TEXT: &str = "The graphics driver stopped responding, so F3Forever has to close. Update the graphics driver; if it happens again, lower the graphics settings (resolution, shadows, draw distances) and close other programs that use the graphics card.";
 
 /// The lost device's reason and text, once Bevy has logged it.
 static DEVICE_LOST: Mutex<Option<String>> = Mutex::new(None);
@@ -864,7 +864,7 @@ pub fn tell_player_at_start(text: &str, handoff: bool) {
     }
     // rfd is a Windows-only dependency; elsewhere the error line carries the reason.
     #[cfg(windows)]
-    rfd::MessageDialog::new().set_title("NVForever").set_level(rfd::MessageLevel::Error).set_description(text).show();
+    rfd::MessageDialog::new().set_title("F3Forever").set_level(rfd::MessageLevel::Error).set_description(text).show();
     #[cfg(not(windows))]
     let _ = text;
 }
@@ -882,7 +882,7 @@ pub fn run_log_path() -> Option<&'static Path> {
 /// The text of a crash report.
 fn report_text(thread: &str, message: &str, location: &str, place: &str, command: &str, run_log: Option<&Path>, backtrace: &str) -> String {
     format!(
-        "NVForever {} crashed (panic)\ntime (UTC): {}\nthread: {thread}\nmessage: {message}\nat: {location}\nwhere: {}\ncommand line: {command}\nrun log: {}\n\nbacktrace:\n{backtrace}\n",
+        "F3Forever {} crashed (panic)\ntime (UTC): {}\nthread: {thread}\nmessage: {message}\nat: {location}\nwhere: {}\ncommand line: {command}\nrun log: {}\n\nbacktrace:\n{backtrace}\n",
         nvf_build::describe(),
         stamp(now_secs()),
         if place.is_empty() { "not known yet (before the first frame)" } else { place },
@@ -1081,7 +1081,7 @@ fn stop_android_gpu(reason: &str) -> ! {
     fallback()
 }
 
-const GPU_MEMORY_TEXT: &str = "The graphics card ran out of memory, so NVForever has to close. Lower the graphics settings (resolution, shadows, draw distances) and close other programs that use the graphics card.";
+const GPU_MEMORY_TEXT: &str = "The graphics card ran out of memory, so F3Forever has to close. Lower the graphics settings (resolution, shadows, draw distances) and close other programs that use the graphics card.";
 
 fn report_device_loss(description: &str) {
     let what = device_lost().unwrap_or_else(|| description.to_owned());

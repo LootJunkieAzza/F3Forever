@@ -3787,7 +3787,7 @@ fn window_bar(root: &mut ChildSpawnerCommands, look: &PauseLook, rows: usize, fi
 /// at the bottom left, observed].
 fn version(root: &mut ChildSpawnerCommands, f: &Faces, top: f32) {
     // A nightly says so: "NVForever Nightly 10 Dec 2026 (after 0.9.2)" (docs/design/nightly-channel.md §3).
-    let words = format!("NVForever {}", nvf_build::display());
+    let words = format!("F3Forever {}", nvf_build::display());
     let words = words.as_str();
     let w = COLUMN - 5.0;
     root.spawn(from_right(RIGHT, top, w, ITEM)).with_children(|t| {
@@ -8170,7 +8170,7 @@ mod tests {
             app.update();
             let world = app.world_mut();
             let buttons: Vec<PauseButton> = world.query::<&PauseButton>().iter(world).copied().collect();
-            let version = world.query::<&Text>().iter(world).any(|t| t.0.starts_with("NVForever"));
+            let version = world.query::<&Text>().iter(world).any(|t| t.0.starts_with("F3Forever"));
             let rail: Vec<RailItem> = buttons.iter().filter_map(|b| if let PauseButton::Rail(r) = b { Some(*r) } else { None }).collect();
             let rows: Vec<RowId> = buttons.iter().filter_map(|b| if let PauseButton::Row(RowId::Setting(i)) = b { Some(RowId::Setting(*i)) } else { None }).collect();
             (buttons.contains(&PauseButton::Report), version, rail, rows)
@@ -8226,7 +8226,7 @@ mod tests {
             app.update();
             let world = app.world_mut();
             let reports: Vec<PauseButton> = world.query::<&PauseButton>().iter(world).copied().filter(|b| *b == PauseButton::Report).collect();
-            let version = world.query::<&Text>().iter(world).any(|t| t.0.starts_with("NVForever"));
+            let version = world.query::<&Text>().iter(world).any(|t| t.0.starts_with("F3Forever"));
             (reports, version)
         };
         // Without the form (a viewer or menu-only run): no entry; the version under the column.

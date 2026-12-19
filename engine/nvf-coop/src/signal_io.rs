@@ -175,12 +175,12 @@ fn answer<T: serde::de::DeserializeOwned>(resp: Result<ureq::http::Response<ureq
 #[cfg(not(target_os = "android"))]
 fn refusal(status: u16, error: &str) -> String {
     match error {
-        "protocol" => "The matchmaking service has turned this game version off: update NVForever.".into(),
-        "wire_version" => "This game's matchmaking is too old for the service: update NVForever.".into(),
+        "protocol" => "The matchmaking service has turned this game version off: update F3Forever.".into(),
+        "wire_version" => "This game's matchmaking is too old for the service: update F3Forever.".into(),
         // A moderator blocked this player (its address or its game's key) for a while
         // [documented: docs/design/coop-signal-wire.md, Moderation]. Not tried again.
         "blocked" => BLOCKED.into(),
-        "origin_blocked" => "The matchmaking service does not take this build of NVForever: use an official download.".into(),
+        "origin_blocked" => "The matchmaking service does not take this build of F3Forever: use an official download.".into(),
         _ => format!("The matchmaking service said no ({status} {error})."),
     }
 }

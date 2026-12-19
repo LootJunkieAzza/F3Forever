@@ -176,13 +176,13 @@ pub enum InstallError {
     Io(PathBuf, std::io::Error),
     #[error("{} is not a Fallout: New Vegas or Fallout 3 install (expected Data\\FalloutNV.esm or Data\\Fallout3.esm inside it)", .0.display())]
     NotAGameInstall(PathBuf),
-    #[error("NVForever and the original game overlap:{}", .0.iter().map(|x| format!("\n  - {x}")).collect::<String>())]
+    #[error("F3Forever and the original game overlap:{}", .0.iter().map(|x| format!("\n  - {x}")).collect::<String>())]
     Overlap(Vec<Violation>),
     #[error("refusing to write {}: {reason}", path.display())]
     WriteDenied { path: PathBuf, reason: String },
     #[error("config error: {0}")]
     Config(String),
-    #[error("{} is missing game files NVForever needs:{}", .0.display(), .1.iter().map(|x| format!("\n  - Data\\{x}")).collect::<String>())]
+    #[error("{} is missing game files F3Forever needs:{}", .0.display(), .1.iter().map(|x| format!("\n  - Data\\{x}")).collect::<String>())]
     MissingFiles(PathBuf, Vec<String>),
 }
 
@@ -507,14 +507,14 @@ pub fn check_separation(home: &EngineHome, game: &GameInstall, exe: Option<&Path
     let mut v = Vec::new();
     if is_within(&home.root, &game.root) {
         v.push(Violation(format!(
-            "NVForever home {} is inside the game install {}",
+            "F3Forever home {} is inside the game install {}",
             home.root.display(),
             game.root.display()
         )));
     }
     if is_within(&game.root, &home.root) {
         v.push(Violation(format!(
-            "the game install {} is inside the NVForever home {}",
+            "the game install {} is inside the F3Forever home {}",
             game.root.display(),
             home.root.display()
         )));
@@ -522,7 +522,7 @@ pub fn check_separation(home: &EngineHome, game: &GameInstall, exe: Option<&Path
     if let Some(e) = exe {
         if is_within(e, &game.root) {
             v.push(Violation(format!(
-                "the NVForever executable {} is inside the game install; install it in its own folder",
+                "the F3Forever executable {} is inside the game install; install it in its own folder",
                 e.display()
             )));
         }
@@ -535,7 +535,7 @@ pub fn check_separation(home: &EngineHome, game: &GameInstall, exe: Option<&Path
 pub(crate) fn original_overlaps(home: &Path) -> Vec<Violation> {
     original_dirs()
         .filter(|u| is_within(home, u) || is_within(u, home))
-        .map(|u| Violation(format!("NVForever home {} overlaps the original game's user folder {}", home.display(), u.display())))
+        .map(|u| Violation(format!("F3Forever home {} overlaps the original game's user folder {}", home.display(), u.display())))
         .collect()
 }
 
@@ -633,7 +633,7 @@ struct LegacyConfig {
     game_dir: Option<PathBuf>,
 }
 
-const INI_HEADER: &str = "; NVForever settings. Path is your Fallout: New Vegas folder (the one holding Data);\n; change it here, or delete this file to be asked again at the next start.\n; [design, #2215] Pip-Boy pages use their menu files by default.\n; To use hand-built Pip-Boy pages, add a [UI] section with an empty TileMenus= line.\n";
+const INI_HEADER: &str = "; F3Forever settings. Path is your Fallout: New Vegas folder (the one holding Data);\n; change it here, or delete this file to be asked again at the next start.\n; [design, #2215] Pip-Boy pages use their menu files by default.\n; To use hand-built Pip-Boy pages, add a [UI] section with an empty TileMenus= line.\n";
 
 impl Config {
     /// The INI, else the `nvforever.json` of an earlier build in the same folder, else
@@ -985,9 +985,9 @@ mod tests {
         let root = tmp("loadorder");
         let g = fake_game(&root.join("game"));
         assert_eq!(check_separation(&EngineHome::new(lo.clone()), &g, None).len(), 1);
-        assert_eq!(check_separation(&EngineHome::new(lo.join("NVForever")), &g, None).len(), 1);
+        assert_eq!(check_separation(&EngineHome::new(lo.join("F3Forever")), &g, None).len(), 1);
         // NVForever's own folder beside it is fine.
-        let own = lo.parent().unwrap().join("NVForever-guard-test");
+        let own = lo.parent().unwrap().join("F3Forever-guard-test");
         assert!(guard_write(&own.join("plugins.txt"), None).is_ok());
     }
 
@@ -1068,9 +1068,9 @@ mod tests {
     fn separation_rules() {
         let t = tmp("sep");
         let g = fake_game(&t.join("FNV"));
-        let ok = EngineHome::new(t.join("NVForever"));
-        assert!(check_separation(&ok, &g, Some(&t.join("NVForever-bin/nvforever.exe"))).is_empty());
-        let inside = EngineHome::new(t.join("FNV").join("NVForever"));
+        let ok = EngineHome::new(t.join("F3Forever"));
+        assert!(check_separation(&ok, &g, Some(&t.join("F3Forever-bin/nvforever.exe"))).is_empty());
+        let inside = EngineHome::new(t.join("FNV").join("F3Forever"));
         assert_eq!(check_separation(&inside, &g, None).len(), 1);
         let around = EngineHome::new(t.clone());
         assert_eq!(check_separation(&around, &g, None).len(), 1);
@@ -1098,7 +1098,7 @@ mod tests {
         c.save(&home, None).unwrap();
         assert_eq!(Config::load(&home).unwrap(), c);
         let text = std::fs::read_to_string(home.config_file()).unwrap();
-        assert!(text.starts_with("; NVForever settings") && text.contains("\n[Game]\nPath="), "{text}");
+        assert!(text.starts_with("; F3Forever settings") && text.contains("\n[Game]\nPath="), "{text}");
         // #3909: a new INI is marked as not started with yet; a save keeps the mark's value.
         assert!(first_start_pending(&text), "{text}");
         let again = Config { game_dir: Some(t.join("Other")), ..Config::default() }.to_ini(&after_first_start(&text));

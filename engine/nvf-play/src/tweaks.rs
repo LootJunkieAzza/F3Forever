@@ -2193,8 +2193,8 @@ impl Plugin for TweaksPlugin {
             ),
         );
         switch!(app, "vats-shift-ignores-friends", "Shift Ignores Friends in V.A.T.S.", "Holding Shift, V.A.T.S. marks no one who would not fight the player. (Stewie's Tweaks bShiftIgnoresFriendlyVATS)", game.vats_shift_ignores_friends);
-        switch!(app, "remember-console-history", "Remember Console History", "The console's entered lines are kept between runs, in ConsoleHistory.txt in NVForever's folder. (Stewie's Tweaks bRememberConsoleHistory)", remember_console_history);
-        switch!(app, "console-output-file", "Console Output File", "Console lines are added to ConsoleOutput.txt in NVForever's folder from the start. (Stewie's Tweaks bUseConsoleOutputFile)", console_output_file);
+        switch!(app, "remember-console-history", "Remember Console History", "The console's entered lines are kept between runs, in ConsoleHistory.txt in F3Forever's folder. (Stewie's Tweaks bRememberConsoleHistory)", remember_console_history);
+        switch!(app, "console-output-file", "Console Output File", "Console lines are added to ConsoleOutput.txt in F3Forever's folder from the start. (Stewie's Tweaks bUseConsoleOutputFile)", console_output_file);
         switch!(app, "console-text-shadow", "Console Text Shadow", "The console's lines are a darker green over a faint shadow, easier to read on a bright view. (Stewie's Tweaks bConsoleTextShadow)", console_text_shadow);
         switch!(app, "click-to-exit-loading", "Press to Leave Loading Screens", "A loading screen stays up once everything is in until a key or a button is pressed. (Stewie's Tweaks bClickToExitLoadScreens)", click_to_exit_loading);
         switch!(app, "select-unavailable-radios", "Keep Stations Out of Range", "Received stations stay on the Pip-Boy's list out of range; tuned to one, it plays once received again. (Stewie's Tweaks bSelectUnavailableRadios)", game.select_unavailable_radios);
@@ -2366,7 +2366,7 @@ impl Plugin for TweaksPlugin {
         switch!(app, "grabbed-weighs", "Held Items Weigh", "An item you are holding up with the grab counts toward what you carry, so it can leave you overencumbered. (Stewie's Tweaks bEncumbranceIncludesGrabbedItems)", grabbed_weighs);
         switch!(app, "usable-ammo-first", "Usable Ammo First", "In the Pip-Boy's ammo list, ammo that a weapon you carry can fire comes first. (Stewie's Tweaks bSortEquipableAmmo)", usable_ammo_first);
         switch!(app, "better-flycam", "Better Free Camera", "Free camera (tfc): Space rises, Ctrl sinks, Q flies on (S stops), Z and C turn; the wheel sets speed. (Stewie's Tweaks bBetterFlycam)", better_flycam);
-        switch!(app, "recent-markers-red", "New Places Red on the Map", "Places you found since starting NVForever are drawn red on the world map. (Stewie's Tweaks bColorRecentlyAddedMapMarkers)", game.recent_markers_red);
+        switch!(app, "recent-markers-red", "New Places Red on the Map", "Places you found since starting F3Forever are drawn red on the world map. (Stewie's Tweaks bColorRecentlyAddedMapMarkers)", game.recent_markers_red);
         switch!(app, "compass-quest-height", "Quest Marker Height", "A quest marker on the compass more than a storey above or below you has a short bar over or under it. (Stewie's Tweaks bCompassQuestHeightIndicator)", compass_quest_height);
         switch!(app, "compass-marker-height", "Your Marker's Height", "Your own map marker on the compass, more than a storey above or below you, has a short bar over or under it. (Stewie's Tweaks bPlacedMarkerHeightIndicator)", compass_marker_height);
         switch!(app, "hud-marker-name", "Place Name on the HUD", "The name of the map marker the player faces is shown over the compass. (Stewie's Tweaks bHUDMarkerNameIndicator)", hud_marker_name);
@@ -3878,7 +3878,7 @@ mod tests {
         assert_eq!(files_on, 1);
 
         // Unmentioned in NVForever.ini: modular bRememberWeaponAmmos=1 stays enabled.
-        let nvf_unmentioned = root.join("NVForever-unmentioned.ini");
+        let nvf_unmentioned = root.join("F3Forever-unmentioned.ini");
         std::fs::write(&nvf_unmentioned, "[Settings]\n").unwrap();
         let mut app_on = App::new();
         app_on.add_plugins(TweaksPlugin);
@@ -3892,7 +3892,7 @@ mod tests {
         assert!(app_on.world().resource::<TweakSettings>().keep_chosen_ammo);
 
         // Explicit NVForever.ini off wins over modular bRememberWeaponAmmos=1.
-        let nvf_off = root.join("NVForever-off.ini");
+        let nvf_off = root.join("F3Forever-off.ini");
         std::fs::write(&nvf_off, "[Settings]\ntweak-keep-chosen-ammo=0\n").unwrap();
         let mut app_user_off = App::new();
         app_user_off.add_plugins(TweaksPlugin);
@@ -3917,7 +3917,7 @@ mod tests {
         assert!(mod_files.write_bytes("NVSE/Plugins/Tweaks/INIs/20_disable.INI", b"[tweaks]\nbRememberWeaponAmmos = 0\n"));
         assert_eq!(fnv_game::stewie_inis::query_value(&mod_files, "bRememberWeaponAmmos", "Tweaks").as_deref(), Some("0"));
 
-        let nvf_on = root.join("NVForever-on.ini");
+        let nvf_on = root.join("F3Forever-on.ini");
         std::fs::write(&nvf_on, "[Settings]\ntweak-keep-chosen-ammo=1\n").unwrap();
         let mut app_user_on = App::new();
         app_user_on.add_plugins(TweaksPlugin);

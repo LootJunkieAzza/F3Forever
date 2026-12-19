@@ -124,7 +124,7 @@ pub(crate) fn folders_to_hide(data: &Path, exe_dir: Option<&Path>, mo2: &[(PathB
         add(game, "<game>");
     }
     if let Some(exe) = exe_dir {
-        add(exe, "<NVForever>");
+        add(exe, "<F3Forever>");
     }
     for (folder, shown) in mo2 {
         add(&std::path::absolute(folder).unwrap_or_else(|_| folder.clone()), shown);
@@ -384,7 +384,7 @@ fn production_allowed() -> bool {
     std::env::var("NVF_REPORTS_PRODUCTION").is_ok_and(|v| v.trim() == "1")
 }
 
-const ASK_TITLE: &str = "Help fix NVForever?";
+const ASK_TITLE: &str = "Help fix F3Forever?";
 /// The popup's words (player-reports.md §2.1; our own words).
 const ASK_TEXT: &str = "NVForever can send a report after each session: the build, your PC's hardware and settings, \
     your mod list, how the game ran, the game's log and any problems it noticed. No personal details and no saves.\n\n\
@@ -563,7 +563,7 @@ impl Plugin for ReportsPlugin {
             nvf_play::settings::Setting {
                 key: SETTING_KEY,
                 group: "Reports",
-                label: "Send reports to help fix NVForever",
+                label: "Send reports to help fix F3Forever",
                 note: "After each session: build, hardware, settings, mod list, how it ran and the log; no personal details, no saves. From the next start",
                 switches: "",
                 get: |_| EngineHome::user().is_some_and(|h| Reports::load(&h).send == Some(true)),
@@ -1399,13 +1399,13 @@ mod tests {
         let (root, s) = if cfg!(windows) { (r"D:\", r"\") } else { ("/", "/") };
         let p = |parts: &[&str]| format!("{root}{}", parts.join(s));
         let data = p(&["Games", "Alex Smith", "Fallout New Vegas", "Data"]);
-        let f = super::folders_to_hide(std::path::Path::new(&data), Some(std::path::Path::new(&p(&["Tools", "NVForever"]))), &[]);
+        let f = super::folders_to_hide(std::path::Path::new(&data), Some(std::path::Path::new(&p(&["Tools", "F3Forever"]))), &[]);
         let r = |t: &str| super::redact_with(t, &f);
         assert_eq!(r(&format!("loaded {data}{s}FalloutNV.esm")), format!("loaded <Data>{s}FalloutNV.esm"));
         // Any case, either separator.
         let game_lower = p(&["games", "alex smith", "fallout new vegas"]).replace('\\', "/");
         assert_eq!(r(&format!("ini at {game_lower}/Fallout.ini")), "ini at <game>/Fallout.ini");
-        assert_eq!(r(&format!("exe {}{s}nvforever.exe", p(&["Tools", "NVForever"]))), format!("exe <NVForever>{s}nvforever.exe"));
+        assert_eq!(r(&format!("exe {}{s}nvforever.exe", p(&["Tools", "F3Forever"]))), format!("exe <F3Forever>{s}nvforever.exe"));
         assert_eq!(r("nothing here"), "nothing here");
         // A root or a drive is never hidden whole.
         assert!(super::folders_to_hide(std::path::Path::new(&p(&["Data"])), None, &[]).iter().all(|(p, _)| p.len() > 3));

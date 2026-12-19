@@ -834,7 +834,7 @@ pub(crate) const FPS_COUNTER_SWITCHES: &str = "--fps";
 
 /// The upscaling row's note (#2242), NVForever's own words [design].
 /// The version row's note (#5092).
-pub(crate) const FPS_VERSION_NOTE: &str = "The NVForever version and whether it is an official release or a local or fork build: last in the frame rate counter, first in the text overlay.";
+pub(crate) const FPS_VERSION_NOTE: &str = "The F3Forever version and whether it is an official release or a local or fork build: last in the frame rate counter, first in the text overlay.";
 pub(crate) const FPS_UPSCALING_NOTE: &str = "The upscaler drawing now: its name and mode, and the sizes the world is drawn at and rebuilt to. Off and the window's size while nothing upscales.";
 
 /// The frame split row's note.
@@ -1576,7 +1576,7 @@ fn register_graphics_rows(app: &mut App, frame_generation: bool) {
             key: "fsr-library",
             group: GROUP_GRAPHICS,
             label: "FSR library",
-            note: "What FSR upscales with: NVForever's built-in FSR 3.1, or a FidelityFX library in the game's folder (for tools that replace the upscaler).",
+            note: "What FSR upscales with: F3Forever's built-in FSR 3.1, or a FidelityFX library in the game's folder (for tools that replace the upscaler).",
             switches: "",
             get: |_| false,
             set: |_, _| {},
@@ -2158,7 +2158,7 @@ pub(crate) const VOLUMETRIC_LIGHT_STRENGTH_KEY: &str = "volumetric-light-strengt
 
 /// The Volumetric light row's note: what it does and what it looks best with (its rays are
 /// cut by the Cloud shadows image and the Terrain shadows map, medium_air_grid.rs) [design].
-pub(crate) const VOLUMETRIC_LIGHT_NOTE: &str = "On: sunlight and moonlight show in the air as rays and a glow toward a low sun. An addition of NVForever's.";
+pub(crate) const VOLUMETRIC_LIGHT_NOTE: &str = "On: sunlight and moonlight show in the air as rays and a glow toward a low sun. An addition of F3Forever's.";
 
 /// The strength slider's note [design].
 pub(crate) const VOLUMETRIC_LIGHT_STRENGTH_NOTE: &str = "How strongly the light in the air brightens lit air and darkens shaded air: 100% is the look as tuned, 0% none.";

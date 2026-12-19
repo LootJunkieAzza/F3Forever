@@ -44,7 +44,7 @@ impl Refusal {
     pub fn message(&self) -> String {
         match self {
             Refusal::NotFull(p) => trf("Not a full path: {path}", &[("path", &p.display())]),
-            Refusal::Protected { protected, .. } => trf("NVForever never writes inside {folder}; choose another folder", &[("folder", &protected.display())]),
+            Refusal::Protected { protected, .. } => trf("F3Forever never writes inside {folder}; choose another folder", &[("folder", &protected.display())]),
         }
     }
 }

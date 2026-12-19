@@ -1639,10 +1639,10 @@ mod tests {
 
     #[test]
     fn switches_are_kept_beside_the_game_folder_and_read_back() {
-        let ini = "; NVForever settings.\n[Game]\nPath=F:\\FNV\n";
+        let ini = "; F3Forever settings.\n[Game]\nPath=F:\\FNV\n";
         let st = |a: &[(&'static str, &str)]| a.iter().map(|(k, v)| (*k, v.to_string())).collect::<Vec<_>>();
         let text = with_switches(ini, &st(&[("grass", "0"), ("god-mode", "1")]));
-        assert_eq!(text, "; NVForever settings.\n[Game]\nPath=F:\\FNV\n\n[Settings]\ngrass=0\ngod-mode=1\n");
+        assert_eq!(text, "; F3Forever settings.\n[Game]\nPath=F:\\FNV\n\n[Settings]\ngrass=0\ngod-mode=1\n");
         let text = with_switches(&text, &st(&[("grass", "1"), ("god-mode", "1")]));
         assert_eq!(ini_get(&text, SECTION, "grass").as_deref(), Some("1"));
         assert_eq!(ini_get(&text, "Game", "Path").as_deref(), Some("F:\\FNV"));

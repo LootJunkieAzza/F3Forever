@@ -1463,12 +1463,12 @@ fn damaged_archives(broken: &[(String, String)]) -> Option<(String, String)> {
     if broken.is_empty() {
         return None;
     }
-    const ADVICE: &str = "Reinstall or remove the mod the archive came with (for the game's own archives, verify the game files in Steam), then start NVForever again.";
+    const ADVICE: &str = "Reinstall or remove the mod the archive came with (for the game's own archives, verify the game files in Steam), then start F3Forever again.";
     let list: Vec<String> = broken.iter().map(|(name, why)| format!("{name}: {why}")).collect();
     let why = format!("damaged archive, the game will not start: {}. {ADVICE}", list.join("; "));
     let (what, are) = if broken.len() == 1 { ("an archive", "is") } else { ("archives", "are") };
     let items: Vec<String> = list.iter().map(|l| format!("\u{2022} {l}")).collect();
-    let text = format!("NVForever cannot start: {what} it would load {are} damaged.\n\n{}\n\n{ADVICE}", items.join("\n"));
+    let text = format!("F3Forever cannot start: {what} it would load {are} damaged.\n\n{}\n\n{ADVICE}", items.join("\n"));
     Some((why, text))
 }
 
@@ -1658,7 +1658,7 @@ pub fn run_android() {
     match android::prepare() {
         Ok(args) => {
             let exit = run_with_args(args);
-            android::stopped(if exit == AppExit::Success { "" } else { "The engine stopped. Check the NVForever log for details." });
+            android::stopped(if exit == AppExit::Success { "" } else { "The engine stopped. Check the F3Forever log for details." });
         }
         Err(e) => { eprintln!("Android startup failed: {e}"); android::stopped(&e); }
     }
@@ -2795,7 +2795,7 @@ fn run_with_args(line: Vec<String>) -> AppExit {
             // Desktop screenshots use exact pixels; Android and iPad UI follow the display
             // density (iPad: its native Retina scale for the full drawable).
             primary_window: Some(Window {
-                title: "NVForever".into(),
+                title: "F3Forever".into(),
                 mode: if cfg!(uikit) {
                     bevy::window::WindowMode::BorderlessFullscreen(bevy::window::MonitorSelection::Primary)
                 } else {
@@ -4620,7 +4620,7 @@ mod tests {
     #[test]
     fn the_text_overlay_names_the_build_while_the_version_row_is_on() {
         assert_eq!(super::overlay_build_line(true), format!("{}\n", nvf_build::tag()));
-        assert!(super::overlay_build_line(true).starts_with(&format!("NVForever {} (", nvf_build::describe())));
+        assert!(super::overlay_build_line(true).starts_with(&format!("F3Forever {} (", nvf_build::describe())));
         assert_eq!(super::overlay_build_line(false), "");
     }
 

@@ -904,11 +904,11 @@ mod tests {
     #[test]
     fn layout_defaults_and_settings() {
         let inst = Path::new(r"F:\Modlists\VNV");
-        let ini = "[General]\r\nselected_profile=@ByteArray(NVForever)\r\n[Settings]\r\nlanguage=en\r\n";
+        let ini = "[General]\r\nselected_profile=@ByteArray(F3Forever)\r\n[Settings]\r\nlanguage=en\r\n";
         let l = Layout::from_ini(inst, ini).unwrap();
         assert_eq!(l.mods, inst.join("mods"));
         assert_eq!(l.overwrite, inst.join("overwrite"));
-        assert_eq!(l.profile, inst.join("profiles").join("NVForever"));
+        assert_eq!(l.profile, inst.join("profiles").join("F3Forever"));
         // Folders set in the INI, %BASE_DIR% read from base_directory.
         let ini = "[General]\nselected_profile=P\n[Settings]\nbase_directory=D:\\\\MO\nmod_directory=%BASE_DIR%/m2\noverwrite_directory=E:\\\\ow\n";
         let l = Layout::from_ini(inst, ini).unwrap();

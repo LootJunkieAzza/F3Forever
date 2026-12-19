@@ -84,7 +84,7 @@ pub fn line(names: &[String]) -> String {
     let shown = names.iter().take(LIST_AT_MOST).cloned().collect::<Vec<_>>().join(", ");
     let more = names.len().saturating_sub(LIST_AT_MOST);
     let more = if more > 0 { format!(" and {more} more") } else { String::new() };
-    format!("foreign modules: {} loaded from the program folder that NVForever does not ship: {shown}{more}", names.len())
+    format!("foreign modules: {} loaded from the program folder that F3Forever does not ship: {shown}{more}", names.len())
 }
 
 fn watch(time: Res<Time<Real>>, mut next: Local<f32>, mut seen: Local<HashSet<String>>) {

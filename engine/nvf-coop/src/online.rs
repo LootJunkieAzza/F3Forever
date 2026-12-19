@@ -397,7 +397,7 @@ impl Online {
             return;
         }
         let list: Vec<(SocketAddr, stun::TxId)> = servers.iter().map(|s| (*s, txid())).collect();
-        self.gather = Some(Gather::new(&list, now).with_software(concat!("NVForever ", env!("CARGO_PKG_VERSION"))));
+        self.gather = Some(Gather::new(&list, now).with_software(concat!("F3Forever ", env!("CARGO_PKG_VERSION"))));
     }
 
     /// A candidate this game found: kept, and given to the service.
@@ -1379,7 +1379,7 @@ fn route_addrs(v4_port: Option<u16>, v6_port: Option<u16>) -> Vec<SocketAddr> {
 fn host_refusal(host_build: &str, protocol: u32, mine: &nvf_build::Build) -> Option<String> {
     let host = nvf_build::Build::parse(host_build);
     if !mine.plays_with(&host) {
-        return Some(format!("The host runs NVForever {}, this game NVForever {}: both need the same build.", host.display(), mine.display()));
+        return Some(format!("The host runs F3Forever {}, this game F3Forever {}: both need the same build.", host.display(), mine.display()));
     }
     (protocol != crate::net::FAMILY).then(|| format!("The host's build ({host_build}) uses an incompatible co-op protocol."))
 }
@@ -1400,7 +1400,7 @@ mod tests {
         assert!(host_refusal("0.9.2", p + 1, &stable).unwrap().contains("incompatible co-op protocol"));
         assert_eq!(host_refusal("0.9.2+nightly.20261210.1", p, &nightly), None);
         let why = host_refusal("0.9.2", p, &nightly).unwrap();
-        assert_eq!(why, "The host runs NVForever 0.9.2, this game NVForever Nightly 10 Dec 2026 (after 0.9.2): both need the same build.");
+        assert_eq!(why, "The host runs F3Forever 0.9.2, this game F3Forever Nightly 10 Dec 2026 (after 0.9.2): both need the same build.");
         assert!(host_refusal("0.9.2+nightly.20261211.1", p, &nightly).is_some());
         assert!(host_refusal("0.9.2+nightly.20261210.1", p, &stable).is_some());
     }
