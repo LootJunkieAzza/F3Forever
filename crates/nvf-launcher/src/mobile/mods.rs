@@ -134,10 +134,11 @@ pub(super) fn deactivate_disabled_folder_plugins(home: &EngineHome, game: Option
     let mut active_elsewhere = plugins_in_folders(&mods, rows.iter().filter(|r| !r.separator && r.on).map(|r| r.name.as_str()));
     active_elsewhere.extend(loose_mod_plugins(&mods));
 
+    let base = game.map_or("FalloutNV.esm", |g| g.kind.base_master());
     let mut list = plugins::PluginList::parse(&text);
     let mut changed = false;
     for entry in &mut list.entries {
-        if !entry.active || entry.name.eq_ignore_ascii_case("FalloutNV.esm") {
+        if !entry.active || entry.name.eq_ignore_ascii_case(base) {
             continue;
         }
         let key = entry.name.to_ascii_lowercase();
@@ -181,7 +182,8 @@ pub(super) fn activate_folder_plugins(home: &EngineHome, game: Option<&GameInsta
 }
 
 pub(super) fn plugin_only_in_disabled_folder(home: &EngineHome, game: Option<&GameInstall>, rows: &[ModLine], plugin_name: &str) -> bool {
-    if plugin_name.eq_ignore_ascii_case("FalloutNV.esm") {
+    let base = game.map_or("FalloutNV.esm", |g| g.kind.base_master());
+    if plugin_name.eq_ignore_ascii_case(base) {
         return false;
     }
     if game.is_some_and(|g| g.data_file(plugin_name).is_some()) {

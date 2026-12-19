@@ -1370,6 +1370,10 @@ impl App {
         launch::game_from_ini(&self.ini_text)
     }
 
+    fn base_master(&self) -> &'static str {
+        self.game().map_or("FalloutNV.esm", |g| g.kind.base_master())
+    }
+
     /// Whether the game would find its folder when started now ([`launch::folder_known`]).
     fn folder_known(&self) -> bool {
         launch::folder_known(self.game().is_some(), fnv_install::mo2::usvfs_loaded(), std::env::var_os("NVFOREVER_DATA").as_deref())
@@ -3464,27 +3468,41 @@ impl App {
     }
 
     /// The card's first row, the new game's start (src/start.rs, #2945, moved here from the
-    /// Mods page by #4313): the TTW on/off switch (on is TTW's start, off the base game's,
-    /// quest `00102037` and `FNVIntro.bik`), a "custom" tag for another mod's start, and
+    /// Mods page by #4313): for New Vegas, the TTW on/off switch (on is TTW's start, off the
+    /// base game's, quest `00102037` and `FNVIntro.bik`); for Fallout 3, the Vault 101 preset
+    /// (`0001F388` and `Fallout INTRO Vsk.bik`); a "custom" tag for another mod's start, and
     /// Custom…; #3229's warning under it while it applies. The card's Save writes it.
     fn start_row(&mut self, ui: &mut egui::Ui, ttw: Option<bool>) {
         use crate::start;
+        let kind = self.game().map_or(fnv_install::GameKind::FalloutNV, |g| g.kind);
         ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new("New game start").strong()).on_hover_text("For mods that start somewhere else (their install guide gives the values). TTW off is the New Vegas opening and its film. Saved to NVForever.ini's [General].");
-            let mut ttw_on = self.ini.start.is_ttw();
-            let label = if ttw_on { "TTW on" } else { "TTW off" };
-            if ui.checkbox(&mut ttw_on, label).on_hover_text("On: quest 001FFFF8 and no intro film. Off: the base game, quest 00102037 and FNVIntro.bik. Save to keep it.").changed() {
-                self.ini.start = if ttw_on { start::Fields::ttw() } else { start::Fields::original() };
-            }
-            if self.ini.start.is_custom() {
-                ui.label(RichText::new("custom").small().color(theme::p().accent_text)).on_hover_text("Another mod's start quest or intro film, set with Custom…");
+            ui.label(RichText::new("New game start").strong()).on_hover_text("For mods that start somewhere else (their install guide gives the values). Saved to NVForever.ini's [General].");
+            if kind == fnv_install::GameKind::Fallout3 {
+                let is_fo3_default = self.ini.start == start::Fields::fallout3();
+                if ui.small_button("Fallout 3 default").on_hover_text("Quest 0001F388 (Vault 101) and Fallout INTRO Vsk.bik. Save to keep it.").clicked() {
+                    self.ini.start = start::Fields::fallout3();
+                }
+                if !is_fo3_default && self.ini.start.is_custom_for(kind) {
+                    ui.label(RichText::new("custom").small().color(theme::p().accent_text)).on_hover_text("Another mod's start quest or intro film, set with Custom…");
+                }
+            } else {
+                let mut ttw_on = self.ini.start.is_ttw();
+                let label = if ttw_on { "TTW on" } else { "TTW off" };
+                if ui.checkbox(&mut ttw_on, label).on_hover_text("On: quest 001FFFF8 and no intro film. Off: the base game, quest 00102037 and FNVIntro.bik. Save to keep it.").changed() {
+                    self.ini.start = if ttw_on { start::Fields::ttw() } else { start::Fields::original() };
+                }
+                if self.ini.start.is_custom() {
+                    ui.label(RichText::new("custom").small().color(theme::p().accent_text)).on_hover_text("Another mod's start quest or intro film, set with Custom…");
+                }
             }
             if ui.small_button("Custom…").on_hover_text("Another mod's start quest or intro film (.bik)").clicked() {
                 self.start_custom = Some(self.ini.start.clone());
             }
         });
-        if let Some(why) = start::ttw_missing(&self.ini.start, ttw) {
-            ui.label(RichText::new(why).small().color(theme::p().bad));
+        if kind == fnv_install::GameKind::FalloutNV {
+            if let Some(why) = start::ttw_missing(&self.ini.start, ttw) {
+                ui.label(RichText::new(why).small().color(theme::p().bad));
+            }
         }
         self.start_custom_window(ui.ctx());
     }
@@ -4178,9 +4196,10 @@ impl App {
             mods.as_ref().and_then(|m| fnv_install::child_ci(m, plugin)).is_some_and(|p| p.is_file()) || game.as_ref().is_some_and(|g| g.data_file(plugin).is_some())
         };
         let owned = only_in_off_folders(&self.plugin_home, &off, &self.plugin_folders, elsewhere);
+        let base_master = game.as_ref().map_or("FalloutNV.esm", |g| g.kind.base_master());
         let Some(list) = self.mods.as_mut() else { return };
         for entry in &mut list.entries {
-            if entry.name.eq_ignore_ascii_case("FalloutNV.esm") {
+            if entry.name.eq_ignore_ascii_case(base_master) {
                 continue;
             }
             if owned.contains(&entry.name.to_ascii_lowercase()) {
@@ -4216,17 +4235,18 @@ impl App {
     }
 
     /// A plugin whose file is not in Data and not under the mods folder is taken off
-    /// the list. FalloutNV.esm stays. An empty scan removes nothing.
+    /// the list. The active game's base master stays. An empty scan removes nothing.
     fn drop_gone_plugins(&mut self) {
         let unread = self.home.as_ref().is_some_and(|home| home.mods().exists() && crate::modlist::mod_folders(&home.mods()).is_none());
         if self.mods_present.is_empty() || unread {
             return;
         }
+        let base_master = self.base_master();
         let Some(list) = self.mods.as_mut() else { return };
         let before = list.entries.len();
         list.entries.retain(|e| {
             let key = e.name.to_ascii_lowercase();
-            key == "falloutnv.esm" || self.mods_present.contains(&key) || self.kept_plugins.contains(&key) || self.plugin_home.contains_key(&key)
+            key.eq_ignore_ascii_case(base_master) || self.mods_present.contains(&key) || self.kept_plugins.contains(&key) || self.plugin_home.contains_key(&key)
         });
         let gone = before - list.entries.len();
         if gone > 0 {
@@ -5923,6 +5943,7 @@ impl App {
         let sorted = self.plugin_sort != PluginSort::Load;
         let view = plugin_view_order(&origins_now, self.plugin_sort);
         let origin_w = (ui.available_width() * 0.28).clamp(64.0, 200.0);
+        let base_master = self.base_master();
         let mut open_at: Option<Origin> = None;
         let Some(list) = &mut self.mods else {
             ui.label("No plugin list yet: set the game folder first, or start the game once.");
@@ -5972,7 +5993,7 @@ impl App {
         let active: Vec<bool> = list.entries.iter().map(|e| e.active).collect();
         let load_index = crate::modlist::load_indices(&active, &left_out);
         let n = list.entries.len();
-        let is_base: Vec<bool> = list.entries.iter().map(|e| e.name.eq_ignore_ascii_case("FalloutNV.esm")).collect();
+        let is_base: Vec<bool> = list.entries.iter().map(|e| e.name.eq_ignore_ascii_case(base_master)).collect();
         let fixed = is_base.iter().take_while(|b| **b).count();
         let mut moved: Option<(usize, usize)> = None;
         let mut menu: Option<PluginAct> = None;
@@ -6088,10 +6109,9 @@ impl App {
                 });
                 let resp = row.response;
                 let plugin_name = e.name.clone();
-                let plugin_on = e.active;
                 let has_origin = origins_now[i].is_some();
                 resp.container_context_menu(|ui| {
-                    Self::plugin_row_menu(ui, &plugin_name, plugin_on, base, i, has_origin, &mut menu);
+                    Self::plugin_row_menu(ui, &plugin_name, base, i, has_origin, base_master, &mut menu);
                 });
                 if resp.secondary_clicked() && !base {
                     let key = plugin_name.to_ascii_lowercase();
@@ -6144,7 +6164,7 @@ impl App {
                     PluginAct::Selected(on) => {
                         let names = self.plugin_selected.clone();
                         for entry in &mut list.entries {
-                            if names.contains(&entry.name.to_ascii_lowercase()) && !entry.name.eq_ignore_ascii_case("FalloutNV.esm") && entry.active != on {
+                            if names.contains(&entry.name.to_ascii_lowercase()) && !entry.name.eq_ignore_ascii_case(base_master) && entry.active != on {
                                 entry.active = on;
                                 self.mods_dirty = true;
                                 toggled = true;
@@ -6153,7 +6173,7 @@ impl App {
                     }
                     PluginAct::All(on) => {
                         for entry in &mut list.entries {
-                            if !entry.name.eq_ignore_ascii_case("FalloutNV.esm") && entry.active != on {
+                            if !entry.name.eq_ignore_ascii_case(base_master) && entry.active != on {
                                 entry.active = on;
                                 self.mods_dirty = true;
                                 toggled = true;
@@ -6414,9 +6434,10 @@ impl App {
             let text = std::fs::read_to_string(home.plugins_file()).unwrap_or_default();
             self.mods = Some(plugins::PluginList::parse(&text));
         }
+        let game_kind = self.game().map_or(fnv_install::GameKind::FalloutNV, |g| g.kind);
         if let Some(list) = &mut self.mods {
             let names: Vec<String> = found.iter().map(|(n, _)| n.clone()).collect();
-            let added = list.add_new(&names);
+            let added = list.add_new_for(game_kind, &names);
             for (plugin, on) in &found {
                 if *on && added.iter().any(|n| n.eq_ignore_ascii_case(plugin)) {
                     if let Some(e) = list.entries.iter_mut().find(|e| e.name.eq_ignore_ascii_case(plugin)) {
@@ -7045,7 +7066,10 @@ impl App {
         self.mod_rows[index].on = on;
         let keys: HashSet<String> = self.plugin_home.iter().filter(|(_, owned)| *owned == &folder).map(|(key, _)| key.clone()).collect();
         // A plugin already in the game Data folder stays on when this folder is turned off.
-        let in_data: HashSet<String> = self.game().map(|g| keys.iter().filter(|name| g.data_file(name).is_some()).cloned().collect()).unwrap_or_default();
+        let game = self.game();
+        let game_kind = game.as_ref().map_or(fnv_install::GameKind::FalloutNV, |g| g.kind);
+        let base_master = game_kind.base_master();
+        let in_data: HashSet<String> = game.map(|g| keys.iter().filter(|name| g.data_file(name).is_some()).cloned().collect()).unwrap_or_default();
         if on {
             let remembered = self.plugin_ticks.get(&folder).cloned();
             if let Some(home) = self.home.clone() {
@@ -7057,7 +7081,7 @@ impl App {
                 if let Some(list) = &mut self.mods {
                     // A missing mod's plugins have no file: only lines already there are ticked.
                     if !gone {
-                        list.add_new(&names);
+                        list.add_new_for(game_kind, &names);
                     }
                     for entry in &mut list.entries {
                         let key = entry.name.to_ascii_lowercase();
@@ -7073,7 +7097,7 @@ impl App {
             // Unticking a mod unticks its plugins and leaves them in the load order.
             let mut remembered = HashSet::new();
             for entry in &mut list.entries {
-                if entry.name.eq_ignore_ascii_case("FalloutNV.esm") {
+                if entry.name.eq_ignore_ascii_case(base_master) {
                     continue;
                 }
                 let key = entry.name.to_ascii_lowercase();
@@ -7615,8 +7639,7 @@ impl App {
         }
     }
 
-    fn plugin_row_menu(ui: &mut egui::Ui, name: &str, on: bool, base: bool, index: usize, has_origin: bool, act: &mut Option<PluginAct>) {
-        let _ = on;
+    fn plugin_row_menu(ui: &mut egui::Ui, name: &str, base: bool, index: usize, has_origin: bool, base_master: &str, act: &mut Option<PluginAct>) {
         if ui.add_enabled(!base, egui::Button::new("Enable selected")).clicked() {
             *act = Some(PluginAct::Selected(true));
             ui.close();
@@ -7625,11 +7648,11 @@ impl App {
             *act = Some(PluginAct::Selected(false));
             ui.close();
         }
-        if ui.add_enabled(!base, egui::Button::new("Enable all")).on_hover_text("Turns on every plugin except FalloutNV.esm.").clicked() {
+        if ui.add_enabled(!base, egui::Button::new("Enable all")).on_hover_text(format!("Turns on every plugin except {base_master}.")).clicked() {
             *act = Some(PluginAct::All(true));
             ui.close();
         }
-        if ui.add_enabled(!base, egui::Button::new("Disable all")).on_hover_text("Turns off every plugin except FalloutNV.esm.").clicked() {
+        if ui.add_enabled(!base, egui::Button::new("Disable all")).on_hover_text(format!("Turns off every plugin except {base_master}.")).clicked() {
             *act = Some(PluginAct::All(false));
             ui.close();
         }
@@ -8030,10 +8053,11 @@ impl App {
         dir_is_under(path, root)
     }
 
-    /// True when `path` is the original game's documents folder, or inside it.
+    /// True when `path` is the original game's documents folder (FalloutNV or Fallout3),
+    /// or inside it.
     fn under_original_documents(path: &Path) -> bool {
         let parts: Vec<String> = path.components().map(|c| c.as_os_str().to_string_lossy().to_ascii_lowercase()).collect();
-        parts.windows(2).any(|pair| pair[0] == "my games" && pair[1] == "falloutnv")
+        parts.windows(2).any(|pair| pair[0] == "my games" && (pair[1] == "falloutnv" || pair[1] == "fallout3"))
     }
 
     fn load_chosen_profile(&mut self) {
@@ -8086,18 +8110,20 @@ impl App {
         }
         let active_keys: HashSet<String> = active.iter().map(|n| n.to_ascii_lowercase()).collect();
         if !order.is_empty() || !active.is_empty() {
+            let base_master = self.base_master();
+            let base_key = base_master.to_ascii_lowercase();
             let mut entries = Vec::new();
             let mut seen = HashSet::new();
-            if !order.iter().any(|n| n.eq_ignore_ascii_case("FalloutNV.esm")) {
-                entries.push(plugins::PluginEntry { name: "FalloutNV.esm".into(), active: true });
-                seen.insert("falloutnv.esm".to_string());
+            if !order.iter().any(|n| n.eq_ignore_ascii_case(base_master)) {
+                entries.push(plugins::PluginEntry { name: base_master.into(), active: true });
+                seen.insert(base_key);
             }
             for plugin in &order {
                 let key = plugin.to_ascii_lowercase();
                 if !seen.insert(key.clone()) {
                     continue;
                 }
-                let on = plugin.eq_ignore_ascii_case("FalloutNV.esm") || active_keys.contains(&key);
+                let on = plugin.eq_ignore_ascii_case(base_master) || active_keys.contains(&key);
                 entries.push(plugins::PluginEntry { name: plugin.clone(), active: on });
             }
             if let Some(list) = &self.mods {
@@ -8754,9 +8780,10 @@ impl App {
     /// Unused from the page. The load-order button was removed. The rule stays for a later pass.
     #[allow(dead_code)]
     fn masters_first_plugins(&mut self) {
+        let base_master = self.base_master();
         let Some(list) = self.mods.clone() else { return };
         let names: Vec<String> = list.entries.iter().map(|e| e.name.clone()).collect();
-        let locked: Vec<bool> = names.iter().map(|n| n.eq_ignore_ascii_case("FalloutNV.esm")).collect();
+        let locked: Vec<bool> = names.iter().map(|n| n.eq_ignore_ascii_case(base_master)).collect();
         let esm: Vec<bool> = names.iter().map(|n| n.to_ascii_lowercase().ends_with(".esm")).collect();
         let readable = names.iter().all(|name| self.plugin_file(name).is_some_and(|path| header_ok(&path)));
         match crate::modlist::masters_first(&names, &locked, &esm, readable) {
@@ -9287,6 +9314,11 @@ impl App {
     /// that is neither TTW's nor the base game's. OK puts them on the NVForever.ini card, whose
     /// Save writes them (#4313); Cancel, Escape or a click outside leaves the card as it was.
     fn start_custom_window(&mut self, ctx: &egui::Context) {
+        let kind = self.game().map_or(fnv_install::GameKind::FalloutNV, |g| g.kind);
+        let hint = match kind {
+            fnv_install::GameKind::FalloutNV => "FormID or editor ID; 00102037 is New Vegas",
+            fnv_install::GameKind::Fallout3 => "FormID or editor ID; 0001F388 is Fallout 3",
+        };
         let Some(draft) = self.start_custom.as_mut() else { return };
         let mut done = None;
         let modal = egui::Modal::new(egui::Id::unique("start-custom")).frame(Frame::window(&ctx.global_style()).inner_margin(Margin::symmetric(24, 20))).show(ctx, |ui| {
@@ -9296,7 +9328,7 @@ impl App {
             ui.add_space(8.0);
             egui::Grid::new("start_custom_fields").num_columns(2).spacing([8.0, 6.0]).show(ui, |ui| {
                 ui.label("Start quest");
-                ui.add(egui::TextEdit::singleline(&mut draft.quest).hint_text("FormID or editor ID; 00102037 is New Vegas").desired_width(300.0));
+                ui.add(egui::TextEdit::singleline(&mut draft.quest).hint_text(hint).desired_width(300.0));
                 ui.end_row();
                 ui.label("Intro film");
                 ui.add_enabled(!draft.no_film, egui::TextEdit::singleline(&mut draft.film).hint_text(r"a .bik file in Data\Video").desired_width(300.0));
@@ -11100,6 +11132,7 @@ mod tests {
         assert!(super::App::profile_folder_name("a/b").is_err());
         assert_eq!(super::App::profile_folder_name(" Road ").unwrap(), "Road");
         assert!(super::App::under_original_documents(std::path::Path::new("/home/me/Documents/My Games/FalloutNV/saves")));
+        assert!(super::App::under_original_documents(std::path::Path::new("/home/me/Documents/My Games/Fallout3/saves")));
         let _ = std::fs::remove_dir_all(&dir);
     }
 

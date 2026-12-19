@@ -14,6 +14,7 @@ fn a_given_archive_list_replaces_the_shipped_one_once() {
     }
     assert!(!archive_list_overridden());
     assert_eq!(archive_list(), DEFAULT_ARCHIVE_LIST.map(String::from).to_vec());
+    assert_eq!(fnv_vfs::default_archive_list_for_plugins(&["Fallout3.esm"]), fnv_vfs::FO3_DEFAULT_ARCHIVE_LIST.map(String::from).to_vec());
     let (default, _) = Vfs::order_for_plugins(&dir, &["FalloutNV.esm", "MyMod.esp"]);
     assert_eq!(default, ["Fallout - Textures.bsa", "Fallout - Meshes.bsa", "Update.bsa", "MyMod - Main.bsa"]);
     // An empty list is refused and changes nothing.
@@ -26,6 +27,8 @@ fn a_given_archive_list_replaces_the_shipped_one_once() {
     let (order, from_env) = Vfs::order_for_plugins(&dir, &["FalloutNV.esm", "MyMod.esp"]);
     assert!(!from_env);
     assert_eq!(order, ["Fallout - Textures.bsa", "Fallout - Meshes.bsa", "MyBase.bsa", "Update.bsa", "MyMod - Main.bsa"]);
+    // An explicit override wins over Fallout 3 auto-selection too.
+    assert_eq!(fnv_vfs::default_archive_list_for_plugins(&["Fallout3.esm"]), given);
     // Once per run.
     assert!(set_archive_list(vec!["Other.bsa".into()]).is_err());
     assert_eq!(archive_list(), given);

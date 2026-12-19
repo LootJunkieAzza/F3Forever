@@ -148,6 +148,18 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
     }
 
+    #[test]
+    fn a_stock_fallout3_folder_reports_nothing() {
+        let d = dir("fo3-stock");
+        for n in ["Fallout3.esm", "Fallout - Textures.bsa", "Fallout - Meshes.bsa", "Fallout - Voices.bsa", "Fallout - Sound.bsa", "Fallout - MenuVoices.bsa", "Fallout - Misc.bsa"] {
+            std::fs::write(d.join(n), b"x").unwrap();
+        }
+        let s = DataSetup::inspect(&d, &crate::FO3_DEFAULT_ARCHIVE_LIST, &["Fallout3.esm"]);
+        assert!(!s.by_vortex());
+        assert!(s.report().is_empty(), "{:?}", s.report());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
     /// A base archive Vortex replaced (its backup beside it), its redirection archive and
     /// a deployed plugin that NVForever's load order has off are each said once.
     #[test]

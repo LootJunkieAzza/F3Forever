@@ -42,7 +42,7 @@
 //! mods listed later still win; in a new list they follow the masters in the masters'
 //! order [design].
 
-use crate::{child_ci, guard_write, write_whole, EngineHome, GameInstall, InstallError, ADDON_MASTERS};
+use crate::{child_ci, guard_write, write_whole, EngineHome, GameInstall, GameKind, InstallError};
 use std::path::{Path, PathBuf};
 
 /// The list's file in the home.
@@ -174,36 +174,47 @@ fn is_esm(name: &str) -> bool {
 }
 
 /// The game's own masters, which a new line turns on.
-fn is_game_master(name: &str) -> bool {
-    name.eq_ignore_ascii_case("FalloutNV.esm") || ADDON_MASTERS.iter().any(|m| m.eq_ignore_ascii_case(name))
+fn is_game_master_for(kind: GameKind, name: &str) -> bool {
+    name.eq_ignore_ascii_case(kind.base_master()) || kind.addon_masters().iter().any(|m| m.eq_ignore_ascii_case(name))
+}
+
+/// A file the base game ships in `Data` for `kind`: its base master, an official add-on
+/// master, or that master's language plugin. Any other plugin is a mod.
+pub fn is_base_game_plugin_for(kind: GameKind, name: &str) -> bool {
+    is_game_master_for(kind, name) || is_language_plugin_for(kind, name)
 }
 
 /// A file the base game ships in `Data`: a master, an add-on master, or that master's
 /// language plugin. Any other plugin is a mod. A mod plugin is opened from the enabled
 /// mod layers, then the top of the mods folder, then `Data` ([`layered_plugin_files`]).
 pub fn is_base_game_plugin(name: &str) -> bool {
-    is_game_master(name) || is_language_plugin(name)
+    is_base_game_plugin_for(GameKind::FalloutNV, name)
+}
+
+/// The language plugin of one of `kind`'s masters: `<master>_lang.esp`.
+pub fn is_language_plugin_for(kind: GameKind, name: &str) -> bool {
+    language_master_rank_for(kind, name).is_some()
 }
 
 /// The language plugin of one of the game's masters: `<master>_lang.esp`, e.g.
 /// `FalloutNV_lang.esp`, `DeadMoney_lang.esp` (module notes).
 pub fn is_language_plugin(name: &str) -> bool {
-    language_master_rank(name).is_some()
+    is_language_plugin_for(GameKind::FalloutNV, name)
 }
 
-/// The rank ([`master_rank`]) of the master a language plugin belongs to.
-fn language_master_rank(name: &str) -> Option<usize> {
+/// The rank ([`master_rank_for`]) of the master a language plugin belongs to.
+fn language_master_rank_for(kind: GameKind, name: &str) -> Option<usize> {
     let l = name.to_ascii_lowercase();
     let stem = l.strip_suffix("_lang.esp")?;
-    let rank = master_rank(&format!("{stem}.esm"));
+    let rank = master_rank_for(kind, &format!("{stem}.esm"));
     (rank != usize::MAX).then_some(rank)
 }
 
-/// Where a plugin sorts in a new list: the game's masters in their order, the other
-/// `.esm` files, the language plugins in their masters' order, the other `.esp` files.
-fn sort_key(name: &str) -> (u8, usize, String) {
+/// Where a plugin sorts in a new list for `kind`: the game's masters in their order, the
+/// other `.esm` files, the language plugins in their masters' order, the other `.esp` files.
+fn sort_key_for(kind: GameKind, name: &str) -> (u8, usize, String) {
     let lower = name.to_ascii_lowercase();
-    match (master_rank(name), language_master_rank(name)) {
+    match (master_rank_for(kind, name), language_master_rank_for(kind, name)) {
         (r, _) if r != usize::MAX => (0, r, lower),
         (_, Some(r)) => (2, r, lower),
         _ if is_esm(name) => (1, 0, lower),
@@ -211,12 +222,17 @@ fn sort_key(name: &str) -> (u8, usize, String) {
     }
 }
 
-/// Where a game master sorts among the others: `FalloutNV.esm`, then [`ADDON_MASTERS`].
-fn master_rank(name: &str) -> usize {
-    if name.eq_ignore_ascii_case("FalloutNV.esm") {
+#[cfg(test)]
+fn sort_key(name: &str) -> (u8, usize, String) {
+    sort_key_for(GameKind::FalloutNV, name)
+}
+
+/// Where a game master sorts among the others for `kind`: base master, then official add-ons.
+fn master_rank_for(kind: GameKind, name: &str) -> usize {
+    if name.eq_ignore_ascii_case(kind.base_master()) {
         return 0;
     }
-    ADDON_MASTERS.iter().position(|m| m.eq_ignore_ascii_case(name)).map_or(usize::MAX, |i| i + 1)
+    kind.addon_masters().iter().position(|m| m.eq_ignore_ascii_case(name)).map_or(usize::MAX, |i| i + 1)
 }
 
 /// The `.esm` and `.esp` files in `dir`, as named there.
@@ -229,16 +245,16 @@ fn plugins_in(dir: &Path) -> std::io::Result<Vec<String>> {
         .collect())
 }
 
-/// The game's masters in their order, then the other `.esm` files, then the language
-/// plugins in their masters' order, then the other `.esp` files by name.
-fn sort_plugins(names: &mut [String]) {
-    names.sort_by_key(|n| sort_key(n));
+/// The game's masters in their order for `kind`, then the other `.esm` files, then the
+/// language plugins in their masters' order, then the other `.esp` files by name.
+pub fn sort_plugins_for(kind: GameKind, names: &mut [String]) {
+    names.sort_by_key(|n| sort_key_for(kind, n));
 }
 
-/// The `.esm` and `.esp` files in the game's `Data`, as named there, in [`sort_plugins`]' order.
+/// The `.esm` and `.esp` files in the game's `Data`, as named there, in [`sort_plugins_for`]' order.
 pub fn data_plugins(game: &GameInstall) -> Result<Vec<String>, InstallError> {
     let mut names = plugins_in(&game.data).map_err(|e| InstallError::Io(game.data.clone(), e))?;
-    sort_plugins(&mut names);
+    sort_plugins_for(game.kind, &mut names);
     Ok(names)
 }
 
@@ -536,7 +552,7 @@ pub fn present_plugins(game: &GameInstall, mods: &Path) -> Result<Vec<String>, I
             names.push(d);
         }
     }
-    sort_plugins(&mut names);
+    sort_plugins_for(game.kind, &mut names);
     Ok(names)
 }
 
@@ -640,23 +656,23 @@ impl PluginList {
         self.entries.iter().any(|e| e.name.eq_ignore_ascii_case(name))
     }
 
-    /// Gives each of `present` (in [`data_plugins`]' order) without a line one: a game
-    /// master or a language plugin on, anything else off; an `.esm` after the last `.esm`
-    /// line, a language plugin after the last `.esm` or language plugin line, another
+    /// Gives each of `present` (in [`data_plugins`]' order) without a line one for `kind`:
+    /// a game master or a language plugin on, anything else off; an `.esm` after the last
+    /// `.esm` line, a language plugin after the last `.esm` or language plugin line, another
     /// `.esp` at the end. Returns the names added.
-    pub fn add_new(&mut self, present: &[String]) -> Vec<String> {
+    pub fn add_new_for(&mut self, kind: GameKind, present: &[String]) -> Vec<String> {
         let mut added = Vec::new();
         for name in present {
             if self.contains(name) {
                 continue;
             }
-            let language = is_language_plugin(name);
-            let entry = PluginEntry { name: name.clone(), active: is_game_master(name) || language };
+            let language = is_language_plugin_for(kind, name);
+            let entry = PluginEntry { name: name.clone(), active: is_game_master_for(kind, name) || language };
             if is_esm(name) {
                 let at = self.entries.iter().rposition(|e| is_esm(&e.name)).map_or(0, |i| i + 1);
                 self.entries.insert(at, entry);
             } else if language {
-                let at = self.entries.iter().rposition(|e| is_esm(&e.name) || is_language_plugin(&e.name)).map_or(0, |i| i + 1);
+                let at = self.entries.iter().rposition(|e| is_esm(&e.name) || is_language_plugin_for(kind, &e.name)).map_or(0, |i| i + 1);
                 self.entries.insert(at, entry);
             } else {
                 self.entries.push(entry);
@@ -666,10 +682,18 @@ impl PluginList {
         added
     }
 
-    /// The active plugins of `present`, in the list's order, named as in `Data`;
-    /// `FalloutNV.esm` first whatever the list says. Also the active names not present, and
-    /// whether `FalloutNV.esm` had to be put first.
-    pub fn load_order(&self, present: &[String]) -> (Vec<String>, Vec<String>, bool) {
+    /// Gives each of `present` (in [`data_plugins`]' order) without a line one: a game
+    /// master or a language plugin on, anything else off; an `.esm` after the last `.esm`
+    /// line, a language plugin after the last `.esm` or language plugin line, another
+    /// `.esp` at the end. Returns the names added.
+    pub fn add_new(&mut self, present: &[String]) -> Vec<String> {
+        self.add_new_for(GameKind::FalloutNV, present)
+    }
+
+    /// The active plugins of `present`, in the list's order, named as in `Data`; the base
+    /// master for `kind` first whatever the list says. Also the active names not present,
+    /// and whether the base master had to be put first.
+    pub fn load_order_for(&self, kind: GameKind, present: &[String]) -> (Vec<String>, Vec<String>, bool) {
         let mut load = Vec::new();
         let mut missing = Vec::new();
         for e in self.entries.iter().filter(|e| e.active) {
@@ -678,13 +702,21 @@ impl PluginList {
                 None => missing.push(e.name.clone()),
             }
         }
-        let base = present.iter().find(|p| p.eq_ignore_ascii_case("FalloutNV.esm")).cloned().unwrap_or_else(|| "FalloutNV.esm".into());
+        let base_name = kind.base_master();
+        let base = present.iter().find(|p| p.eq_ignore_ascii_case(base_name)).cloned().unwrap_or_else(|| base_name.into());
         let forced = load.first() != Some(&base);
         if forced {
             load.retain(|p| p != &base);
             load.insert(0, base);
         }
         (load, missing, forced)
+    }
+
+    /// The active plugins of `present`, in the list's order, named as in `Data`;
+    /// `FalloutNV.esm` first whatever the list says. Also the active names not present, and
+    /// whether `FalloutNV.esm` had to be put first.
+    pub fn load_order(&self, present: &[String]) -> (Vec<String>, Vec<String>, bool) {
+        self.load_order_for(GameKind::FalloutNV, present)
     }
 }
 
@@ -727,14 +759,14 @@ pub fn sync(home: &EngineHome, game: &GameInstall) -> Result<PluginSync, Install
     };
     let mods = home.mods();
     let present = present_plugins(game, &mods)?;
-    let added = list.add_new(&present);
+    let added = list.add_new_for(game.kind, &present);
     let written = !added.is_empty() || !path.exists();
     if written {
         guard_write(&path, Some(game))?;
         std::fs::create_dir_all(&home.root).map_err(|e| InstallError::Io(home.root.clone(), e))?;
         crate::write_whole(&path, list.to_text().as_bytes())?;
     }
-    let (load, missing, base_forced) = list.load_order(&present);
+    let (load, missing, base_forced) = list.load_order_for(game.kind, &present);
     let found = mod_plugin_map(&mods);
     let from_mods = load.iter().filter(|n| found.contains_key(&n.to_ascii_lowercase())).cloned().collect();
     Ok(PluginSync { load, from_mods, added, missing, base_forced, written, present })
@@ -911,6 +943,85 @@ Edits.esp
         assert_eq!(p.parent(), Some(data.as_path()));
         assert_eq!(plugin_path(&data, Some(&home.mods()), "FalloutNV.esm"), data.join("FalloutNV.esm"));
         assert_eq!(plugin_path(&data, None, "Mod.esp"), data.join("Mod.esp"));
+        std::fs::remove_dir_all(&t).ok();
+    }
+
+    #[test]
+    fn fallout3_masters_sort_pin_and_sync() {
+        let mut present = names(&[
+            "ZMod.esp",
+            "Zeta.esm",
+            "BrokenSteel.esm",
+            "ModMaster.esm",
+            "PointLookout.esm",
+            "ThePitt.esm",
+            "Anchorage_lang.esp",
+            "Fallout3_lang.esp",
+            "Anchorage.esm",
+            "Fallout3.esm",
+        ]);
+        sort_plugins_for(GameKind::Fallout3, &mut present);
+        assert_eq!(
+            present,
+            names(&[
+                "Fallout3.esm",
+                "Anchorage.esm",
+                "ThePitt.esm",
+                "BrokenSteel.esm",
+                "PointLookout.esm",
+                "Zeta.esm",
+                "ModMaster.esm",
+                "Fallout3_lang.esp",
+                "Anchorage_lang.esp",
+                "ZMod.esp",
+            ])
+        );
+        assert!(is_base_game_plugin_for(GameKind::Fallout3, "Fallout3.esm"));
+        assert!(is_base_game_plugin_for(GameKind::Fallout3, "BrokenSteel.esm"));
+        assert!(is_language_plugin_for(GameKind::Fallout3, "Fallout3_lang.esp"));
+        assert!(is_language_plugin_for(GameKind::Fallout3, "zeta_LANG.esp"));
+        assert!(!is_language_plugin_for(GameKind::Fallout3, "FalloutNV_lang.esp"));
+        assert!(!is_base_game_plugin_for(GameKind::Fallout3, "DeadMoney.esm"));
+
+        let mut list = PluginList::default();
+        list.add_new_for(GameKind::Fallout3, &present);
+        let body: Vec<String> = list.to_text().lines().filter(|s| !s.starts_with(';')).map(str::to_string).collect();
+        assert_eq!(
+            body,
+            [
+                "*Fallout3.esm",
+                "*Anchorage.esm",
+                "*ThePitt.esm",
+                "*BrokenSteel.esm",
+                "*PointLookout.esm",
+                "*Zeta.esm",
+                "ModMaster.esm",
+                "*Fallout3_lang.esp",
+                "*Anchorage_lang.esp",
+                "ZMod.esp",
+            ]
+        );
+
+        let reordered = PluginList::parse("*ZMod.esp\n*Anchorage.esm\nFallout3.esm\n");
+        let (load, missing, forced) = reordered.load_order_for(GameKind::Fallout3, &names(&["Fallout3.esm", "Anchorage.esm", "ZMod.esp"]));
+        assert_eq!(load, names(&["Fallout3.esm", "ZMod.esp", "Anchorage.esm"]));
+        assert!(missing.is_empty());
+        assert!(forced);
+
+        let t = std::env::temp_dir().join(format!("nvf-plugins-fo3-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&t);
+        let data = t.join("FO3").join("Data");
+        std::fs::create_dir_all(&data).unwrap();
+        for f in ["Zeta.esm", "Fallout3.esm", "Anchorage.esm", "FO3Mod.esp"] {
+            std::fs::write(data.join(f), b"TES4").unwrap();
+        }
+        let game = GameInstall::open(t.join("FO3")).unwrap();
+        assert_eq!(game.kind, GameKind::Fallout3);
+        let home = EngineHome::new(t.join("home"));
+        let s = sync(&home, &game).unwrap();
+        assert!(s.written);
+        assert_eq!(s.load, names(&["Fallout3.esm", "Anchorage.esm", "Zeta.esm"]));
+        assert_eq!(s.added, names(&["Fallout3.esm", "Anchorage.esm", "Zeta.esm", "FO3Mod.esp"]));
         std::fs::remove_dir_all(&t).ok();
     }
 }

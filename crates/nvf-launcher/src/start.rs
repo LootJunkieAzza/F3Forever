@@ -41,6 +41,11 @@ pub const DEFAULT_QUEST: &str = "00102037";
 /// `engine/nvf-play/src/game_start.rs`).
 pub const DEFAULT_FILM: &str = "FNVIntro.bik";
 
+/// Fallout 3's default new-game quest (`CG00`, FormID `0001F388`) and intro film from
+/// Fallout 3 GOTY's `Fallout_default.ini`.
+pub const FO3_DEFAULT_QUEST: &str = "0001F388";
+pub const FO3_DEFAULT_FILM: &str = "Fallout INTRO Vsk.bik";
+
 /// Tale of Two Wastelands' master. The card's TTW switch is always shown; while the start
 /// quest is TTW's and this plugin is off or not in the load order, the card warns
 /// ([`ttw_missing`]).
@@ -67,20 +72,40 @@ fn value(text: &str, key: &str) -> Option<String> {
 }
 
 impl Fields {
-    /// The opening a fresh game uses: quest `00102037` and `FNVIntro.bik`.
+    /// The opening a fresh Fallout: New Vegas game uses: quest `00102037` and `FNVIntro.bik`.
     pub fn original() -> Fields {
         Fields { quest: DEFAULT_QUEST.into(), film: DEFAULT_FILM.into(), no_film: false }
     }
 
-    /// The fields as the INI's text has them.
-    pub fn read(text: &str) -> Fields {
+    /// The opening a fresh Fallout 3 game uses: quest `0001F388` (`CG00`) and
+    /// `Fallout INTRO Vsk.bik`.
+    pub fn fallout3() -> Fields {
+        Fields { quest: FO3_DEFAULT_QUEST.into(), film: FO3_DEFAULT_FILM.into(), no_film: false }
+    }
+
+    /// The opening a fresh game uses for `kind`.
+    pub fn original_for(kind: fnv_install::GameKind) -> Fields {
+        match kind {
+            fnv_install::GameKind::FalloutNV => Self::original(),
+            fnv_install::GameKind::Fallout3 => Self::fallout3(),
+        }
+    }
+
+    /// The fields as the INI's text has them for `kind`.
+    pub fn read_for(text: &str, kind: fnv_install::GameKind) -> Fields {
+        let defaults = Self::original_for(kind);
         let film = value(text, INTRO_KEY);
-        let quest = value(text, QUEST_KEY).filter(|s| !s.is_empty()).unwrap_or_else(|| DEFAULT_QUEST.into());
+        let quest = value(text, QUEST_KEY).filter(|s| !s.is_empty()).unwrap_or(defaults.quest);
         match film {
-            None => Fields { quest, film: DEFAULT_FILM.into(), no_film: false },
-            Some(f) if f.is_empty() => Fields { quest, film: DEFAULT_FILM.into(), no_film: true },
+            None => Fields { quest, film: defaults.film, no_film: false },
+            Some(f) if f.is_empty() => Fields { quest, film: defaults.film, no_film: true },
             Some(f) => Fields { quest, film: f, no_film: false },
         }
+    }
+
+    /// The fields as the INI's text has them.
+    pub fn read(text: &str) -> Fields {
+        Self::read_for(text, fnv_install::GameKind::FalloutNV)
     }
 
     /// `text` with these fields written: an empty field takes its line out (the game's
@@ -98,10 +123,16 @@ impl Fields {
         }
     }
 
+    /// Whether these are neither TTW's start nor the base game's for `kind`: another mod's,
+    /// set through the card's Custom… window (#4288).
+    pub fn is_custom_for(&self, kind: fnv_install::GameKind) -> bool {
+        !self.is_ttw() && *self != Fields::original_for(kind)
+    }
+
     /// Whether these are neither TTW's start nor the base game's: another mod's, set through
     /// the card's Custom… window (#4288).
     pub fn is_custom(&self) -> bool {
-        !self.is_ttw() && *self != Fields::original()
+        self.is_custom_for(fnv_install::GameKind::FalloutNV)
     }
 
     /// Whether these are Tale of Two Wastelands' start: its quest and no film.
@@ -235,5 +266,20 @@ mod tests {
         assert!(Fields { quest: "MyStart".into(), ..Fields::original() }.is_custom());
         assert!(Fields { film: "Mine.bik".into(), ..Fields::original() }.is_custom());
         assert!(Fields { no_film: true, ..Fields::original() }.is_custom());
+    }
+
+    #[test]
+    fn fallout3_start_preset_reads_and_writes_cleanly() {
+        let fo3 = Fields::fallout3();
+        assert_eq!(fo3.quest, FO3_DEFAULT_QUEST);
+        assert_eq!(fo3.film, FO3_DEFAULT_FILM);
+        assert!(!fo3.no_film);
+        assert_eq!(Fields::read_for("", fnv_install::GameKind::Fallout3), fo3);
+        assert!(!fo3.is_custom_for(fnv_install::GameKind::Fallout3));
+        assert!(fo3.is_custom_for(fnv_install::GameKind::FalloutNV));
+        let written = fo3.write("[Game]\nPath=C:\\FO3\n");
+        assert_eq!(ini_get(&written, "General", "sCharGenQuest").as_deref(), Some("0001F388"));
+        assert_eq!(ini_get(&written, "General", "sIntroMovie").as_deref(), Some("Fallout INTRO Vsk.bik"));
+        assert_eq!(Fields::read_for(&written, fnv_install::GameKind::Fallout3), fo3);
     }
 }

@@ -929,3 +929,24 @@ fn import_mod_surfaces_metadata_rollback_errors_and_still_attempts_both_files() 
         assert_eq!(fs::read(home.mods().join("RollMod2/Old.esp")).unwrap(), b"TES4_V1");
     }
 }
+
+#[test]
+fn fallout3_mobile_pins_base_master_and_reads_fo3_start() {
+    let fixture = Fixture::new();
+    let root = fixture.0.join("fo3 copy");
+    let data = root.join("Data");
+    fs::create_dir_all(&data).unwrap();
+    for name in fnv_install::FO3_REQUIRED_DATA_FILES {
+        fs::write(data.join(name), b"TES4").unwrap();
+    }
+    fs::write(data.join("FO3Mod.esp"), b"TES4").unwrap();
+    fixture.select(&root);
+
+    let mods_resp = fixture.call(json!({"action": "mods"}));
+    let data_obj = &mods_resp["data"];
+    let fields: start::Fields = serde_json::from_value(data_obj["fields"].clone()).unwrap();
+    assert_eq!(fields, start::Fields::fallout3());
+
+    let pin = fixture.call(json!({"action": "plugin", "name": "Fallout3.esm", "change": "toggle"}));
+    assert_eq!(pin["error"], "Fallout3.esm always loads first.");
+}

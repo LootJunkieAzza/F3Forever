@@ -666,10 +666,17 @@ pub fn game_dir() -> Option<PathBuf> {
     ini_game_path(&ini)
 }
 
+/// Where MO2 puts its profile's `plugins.txt` for `kind`: the Local AppData known
+/// folder (`directories` reads the same known folder MO2 does),
+/// `<user_dir_name>\plugins.txt`.
+pub fn plugins_file_for(kind: crate::GameKind) -> Option<PathBuf> {
+    directories::BaseDirs::new().map(|d| d.data_local_dir().join(kind.user_dir_name()).join("plugins.txt"))
+}
+
 /// Where MO2 puts its profile's `plugins.txt` for New Vegas: the Local AppData known
 /// folder (`directories` reads the same known folder MO2 does), `FalloutNV\plugins.txt`.
 pub fn plugins_file() -> Option<PathBuf> {
-    directories::BaseDirs::new().map(|d| d.data_local_dir().join("FalloutNV").join("plugins.txt"))
+    plugins_file_for(crate::GameKind::FalloutNV)
 }
 
 /// The plugins of an MO2 `plugins.txt` in order, or `None` when the file is not MO2's (no
@@ -703,27 +710,33 @@ pub fn parse(bytes: &[u8]) -> Option<Vec<String>> {
 }
 
 /// What to load from MO2's list: its plugins present in `Data` (MO2's merged one), in its
-/// order, `FalloutNV.esm` first. `None` when this start is not from MO2 or the file there
-/// is not MO2's. NVForever's own list is neither read nor written.
+/// order, with `game.kind`'s base master first. `None` when this start is not from MO2 or
+/// the file there is not MO2's. NVForever's own list is neither read nor written.
 pub fn sync(game: &GameInstall) -> Result<Option<(PathBuf, PluginSync)>, InstallError> {
     if !usvfs_loaded() {
         return Ok(None);
     }
-    let Some(path) = plugins_file() else { return Ok(None) };
+    let Some(path) = plugins_file_for(game.kind) else { return Ok(None) };
     let bytes = match std::fs::read(&path) {
         Ok(b) => b,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(InstallError::Io(path, e)),
     };
     let Some(names) = parse(&bytes) else { return Ok(None) };
-    Ok(Some((path, load(&names, &data_plugins(game)?))))
+    Ok(Some((path, load_for(game.kind, &names, &data_plugins(game)?))))
+}
+
+/// MO2's active `names` against the plugins `present` in `Data` for `kind`.
+fn load_for(kind: crate::GameKind, names: &[String], present: &[String]) -> PluginSync {
+    let list = PluginList { entries: names.iter().map(|n| PluginEntry { name: n.clone(), active: true }).collect() };
+    let (load, missing, base_forced) = list.load_order_for(kind, present);
+    PluginSync { load, from_mods: Vec::new(), added: Vec::new(), missing, base_forced, written: false, present: present.to_vec() }
 }
 
 /// MO2's active `names` against the plugins `present` in `Data`.
+#[cfg(test)]
 fn load(names: &[String], present: &[String]) -> PluginSync {
-    let list = PluginList { entries: names.iter().map(|n| PluginEntry { name: n.clone(), active: true }).collect() };
-    let (load, missing, base_forced) = list.load_order(present);
-    PluginSync { load, from_mods: Vec::new(), added: Vec::new(), missing, base_forced, written: false, present: present.to_vec() }
+    load_for(crate::GameKind::FalloutNV, names, present)
 }
 
 /// A profile's plugins resolved to their files without MO2 running, for tools that read a
@@ -837,6 +850,18 @@ mod tests {
         let s = load(&parse(text.as_bytes()).unwrap(), &names(&["FalloutNV.esm", "Mod.esp"]));
         assert_eq!(s.load, names(&["FalloutNV.esm", "Mod.esp"]));
         assert_eq!(s.missing, names(&["Gone.esp"]));
+        assert!(s.base_forced);
+    }
+
+    #[test]
+    fn fallout3_plugins_file_and_load_pinning() {
+        if let Some(p) = plugins_file_for(crate::GameKind::Fallout3) {
+            assert!(p.ends_with(std::path::Path::new("Fallout3").join("plugins.txt")));
+        }
+        let text = format!("{HEADER}\r\nFO3Mod.esp\r\nFallout3.esm\r\nAnchorage.esm\r\n");
+        let s = load_for(crate::GameKind::Fallout3, &parse(text.as_bytes()).unwrap(), &names(&["Fallout3.esm", "Anchorage.esm", "FO3Mod.esp"]));
+        assert_eq!(s.load, names(&["Fallout3.esm", "FO3Mod.esp", "Anchorage.esm"]));
+        assert!(s.missing.is_empty());
         assert!(s.base_forced);
     }
 

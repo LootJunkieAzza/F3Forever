@@ -70,6 +70,91 @@ pub const REQUIRED_DATA_FILES: [&str; 8] = [
     "Update.bsa",
 ];
 
+/// Which base game an install holds.
+///
+/// When both `FalloutNV.esm` and `Fallout3.esm` exist (Tale of Two Wastelands),
+/// [`GameInstall::open`] selects [`GameKind::FalloutNV`] so every TTW install keeps
+/// Fallout: New Vegas behavior unchanged.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum GameKind {
+    #[default]
+    FalloutNV,
+    Fallout3,
+}
+
+impl GameKind {
+    /// The base master file name (`FalloutNV.esm` or `Fallout3.esm`).
+    pub fn base_master(&self) -> &'static str {
+        match self {
+            GameKind::FalloutNV => "FalloutNV.esm",
+            GameKind::Fallout3 => "Fallout3.esm",
+        }
+    }
+
+    /// Files in `Data` that NVForever cannot run without.
+    pub fn required_data_files(&self) -> &'static [&'static str] {
+        match self {
+            GameKind::FalloutNV => &REQUIRED_DATA_FILES,
+            GameKind::Fallout3 => &FO3_REQUIRED_DATA_FILES,
+        }
+    }
+
+    /// Official add-on master file names in canonical load order.
+    pub fn addon_masters(&self) -> &'static [&'static str] {
+        match self {
+            GameKind::FalloutNV => &ADDON_MASTERS,
+            GameKind::Fallout3 => &FO3_ADDON_MASTERS,
+        }
+    }
+
+    /// Per-user folder name used by the original game under `My Games` and Local AppData.
+    pub fn user_dir_name(&self) -> &'static str {
+        match self {
+            GameKind::FalloutNV => "FalloutNV",
+            GameKind::Fallout3 => "Fallout3",
+        }
+    }
+
+    /// Human-readable name of the game.
+    pub fn display_name(&self) -> &'static str {
+        match self {
+            GameKind::FalloutNV => "Fallout: New Vegas",
+            GameKind::Fallout3 => "Fallout 3",
+        }
+    }
+
+    /// Steam app IDs used to locate `appmanifest_<id>.acf`.
+    pub fn steam_app_ids(&self) -> &'static [u32] {
+        match self {
+            GameKind::FalloutNV => &[steam::APP_ID],
+            GameKind::Fallout3 => &steam::FO3_APP_IDS,
+        }
+    }
+}
+
+/// Files in a Fallout 3 `Data` folder NVForever cannot run without: the base master and
+/// the archives of Fallout 3 GOTY's `Fallout_default.ini` `[Archive] SArchiveList`.
+/// There is no `Update.bsa` or `Textures2.bsa`. The add-on masters are optional
+/// ([`FO3_ADDON_MASTERS`]).
+pub const FO3_REQUIRED_DATA_FILES: [&str; 7] = [
+    "Fallout3.esm",
+    "Fallout - Textures.bsa",
+    "Fallout - Meshes.bsa",
+    "Fallout - Voices.bsa",
+    "Fallout - Sound.bsa",
+    "Fallout - MenuVoices.bsa",
+    "Fallout - Misc.bsa",
+];
+
+/// Fallout 3 GOTY's official add-on masters in canonical `DLCList.txt` order.
+pub const FO3_ADDON_MASTERS: [&str; 5] = [
+    "Anchorage.esm",
+    "ThePitt.esm",
+    "BrokenSteel.esm",
+    "PointLookout.esm",
+    "Zeta.esm",
+];
+
 /// The add-on masters NVForever loads when they are present (`fnv_vfs::DEFAULT_PLUGINS`
 /// after `FalloutNV.esm`).
 pub const ADDON_MASTERS: [&str; 9] = [
@@ -89,7 +174,7 @@ pub enum InstallError {
     /// The message embeds the io::Error, so it is not declared as #[source].
     #[error("{}: {}", .0.display(), .1)]
     Io(PathBuf, std::io::Error),
-    #[error("{} is not a Fallout: New Vegas install (expected Data\\FalloutNV.esm inside it)", .0.display())]
+    #[error("{} is not a Fallout: New Vegas or Fallout 3 install (expected Data\\FalloutNV.esm or Data\\Fallout3.esm inside it)", .0.display())]
     NotAGameInstall(PathBuf),
     #[error("NVForever and the original game overlap:{}", .0.iter().map(|x| format!("\n  - {x}")).collect::<String>())]
     Overlap(Vec<Violation>),
@@ -106,21 +191,35 @@ pub enum InstallError {
 pub struct GameInstall {
     pub root: PathBuf,
     pub data: PathBuf,
+    pub kind: GameKind,
+}
+
+fn detect_game_kind(data: &Path) -> Option<GameKind> {
+    if child_ci(data, "FalloutNV.esm").is_some_and(|f| f.is_file()) {
+        Some(GameKind::FalloutNV)
+    } else if child_ci(data, "Fallout3.esm").is_some_and(|f| f.is_file()) {
+        Some(GameKind::Fallout3)
+    } else {
+        None
+    }
 }
 
 impl GameInstall {
     /// Accepts either the install root or its `Data` folder.
-    /// `Data` and `FalloutNV.esm` are found whatever their case, as a copy on a
+    /// `Data` and the base master are found whatever their case, as a copy on a
     /// case-sensitive file system may name them (`data/falloutnv.esm`; #995).
+    /// When both `FalloutNV.esm` and `Fallout3.esm` are present (TTW), selects
+    /// [`GameKind::FalloutNV`].
     pub fn open(path: impl AsRef<Path>) -> Result<GameInstall, InstallError> {
         let p = canonical(path.as_ref())?;
-        let has_master = |d: &Path| child_ci(d, "FalloutNV.esm").is_some_and(|f| f.is_file());
-        let (root, data) = match child_ci(&p, "Data").filter(|d| d.is_dir() && has_master(d)) {
-            Some(d) => (p.clone(), d),
-            None if has_master(&p) => (p.parent().map(Path::to_path_buf).unwrap_or_else(|| p.clone()), p.clone()),
-            None => return Err(InstallError::NotAGameInstall(p)),
+        let (root, data, kind) = match child_ci(&p, "Data").filter(|d| d.is_dir()).and_then(|d| detect_game_kind(&d).map(|k| (d, k))) {
+            Some((d, kind)) => (p.clone(), d, kind),
+            None => match detect_game_kind(&p) {
+                Some(kind) => (p.parent().map(Path::to_path_buf).unwrap_or_else(|| p.clone()), p.clone(), kind),
+                None => return Err(InstallError::NotAGameInstall(p)),
+            },
         };
-        Ok(GameInstall { root, data })
+        Ok(GameInstall { root, data, kind })
     }
 
     pub fn contains(&self, path: &Path) -> bool {
@@ -133,9 +232,11 @@ impl GameInstall {
         child_ci(&self.data, name).filter(|p| p.is_file())
     }
 
-    /// The [`REQUIRED_DATA_FILES`] that are absent or empty, in that list's order.
+    /// The required data files for [`GameInstall::kind`] that are absent or empty, in
+    /// that list's order.
     pub fn missing_files(&self) -> Vec<String> {
-        REQUIRED_DATA_FILES
+        self.kind
+            .required_data_files()
             .iter()
             .filter(|n| self.data_file(n).and_then(|p| p.metadata().ok()).is_none_or(|m| m.len() == 0))
             .map(|n| n.to_string())
@@ -152,9 +253,9 @@ impl GameInstall {
         }
     }
 
-    /// The [`ADDON_MASTERS`] present in `Data`.
+    /// The official add-on masters for [`GameInstall::kind`] present in `Data`.
     pub fn addon_masters(&self) -> Vec<&'static str> {
-        ADDON_MASTERS.into_iter().filter(|n| self.data_file(n).is_some()).collect()
+        self.kind.addon_masters().iter().copied().filter(|n| self.data_file(n).is_some()).collect()
     }
 }
 
@@ -329,17 +430,22 @@ impl EngineHome {
 }
 
 /// The original game's per-user folder (INIs, saves; its plugins.txt is in
-/// `%LOCALAPPDATA%\FalloutNV` [observed]). Original saves here are read on explicit import only, never
-/// written (owner decision 2026-12-01, #4984). Windows: `Documents\My Games\FalloutNV` [documented: community/xEdit
+/// `%LOCALAPPDATA%\<game>` [observed]). Original saves here are read on explicit import only, never
+/// written (owner decision 2026-12-01, #4984). Windows: `Documents\My Games\<game>` [documented: community/xEdit
 /// docs; verify on the user's PC], where Documents is the Documents known folder, so a
 /// Documents folder redirected (e.g. to OneDrive or another drive) is followed.
-pub fn original_user_dir() -> Option<PathBuf> {
+pub fn original_user_dir_for(kind: GameKind) -> Option<PathBuf> {
     if cfg!(windows) {
         directories::UserDirs::new()
-            .and_then(|u| u.document_dir().map(|d| d.join("My Games").join("FalloutNV")))
+            .and_then(|u| u.document_dir().map(|d| d.join("My Games").join(kind.user_dir_name())))
     } else {
         None
     }
+}
+
+/// The original Fallout: New Vegas per-user folder (`Documents\My Games\FalloutNV`).
+pub fn original_user_dir() -> Option<PathBuf> {
+    original_user_dir_for(GameKind::FalloutNV)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -351,21 +457,34 @@ impl fmt::Display for Violation {
     }
 }
 
-/// The original game's load-order folder, `%LOCALAPPDATA%\FalloutNV` (its `plugins.txt`
+/// The original game's load-order folder, `%LOCALAPPDATA%\<game>` (its `plugins.txt`
 /// [observed]). NVForever's own list has the same file name, so a home pointed here
 /// would write over the original's [#1987]. NVForever reads MO2's copy there
-/// (`mo2::plugins_file`) and never writes it.
-pub fn original_load_order_dir() -> Option<PathBuf> {
+/// (`mo2::plugins_file_for`) and never writes it.
+pub fn original_load_order_dir_for(kind: GameKind) -> Option<PathBuf> {
     if cfg!(windows) {
-        directories::BaseDirs::new().map(|d| d.data_local_dir().join("FalloutNV"))
+        directories::BaseDirs::new().map(|d| d.data_local_dir().join(kind.user_dir_name()))
     } else {
         None
     }
 }
 
-/// The original game's folders outside its install: its user folder and its load order's.
+/// The original Fallout: New Vegas load-order folder (`%LOCALAPPDATA%\FalloutNV`).
+pub fn original_load_order_dir() -> Option<PathBuf> {
+    original_load_order_dir_for(GameKind::FalloutNV)
+}
+
+/// The original games' folders outside their installs: both Fallout: New Vegas and
+/// Fallout 3 user and load-order folders, so NVForever never writes into either.
 pub(crate) fn original_dirs() -> impl Iterator<Item = PathBuf> {
-    [original_user_dir(), original_load_order_dir()].into_iter().flatten()
+    [
+        original_user_dir_for(GameKind::FalloutNV),
+        original_load_order_dir_for(GameKind::FalloutNV),
+        original_user_dir_for(GameKind::Fallout3),
+        original_load_order_dir_for(GameKind::Fallout3),
+    ]
+    .into_iter()
+    .flatten()
 }
 
 /// The first `<dir>\<stem>NNN.<ext>` (from 001) that does not exist yet: a screenshot that
@@ -1156,6 +1275,60 @@ c=2
         assert!(g.addon_masters().is_empty());
         std::fs::write(g.data.join("honesthearts.esm"), b"TES4").unwrap();
         assert_eq!(g.addon_masters(), ["HonestHearts.esm"]);
+        std::fs::remove_dir_all(&t).ok();
+    }
+
+    #[test]
+    fn fallout3_and_ttw_detection_and_required_files() {
+        let t = tmp("fo3-detect");
+        let fo3 = t.join("FO3");
+        let fo3_data = fo3.join("Data");
+        std::fs::create_dir_all(&fo3_data).unwrap();
+        std::fs::write(fo3_data.join("Fallout3.esm"), b"TES4").unwrap();
+        let g = GameInstall::open(&fo3).unwrap();
+        assert_eq!(g.kind, GameKind::Fallout3);
+        assert_eq!(g.kind.base_master(), "Fallout3.esm");
+        assert_eq!(g.kind.user_dir_name(), "Fallout3");
+        assert_eq!(g.kind.display_name(), "Fallout 3");
+        assert_eq!(g.kind.steam_app_ids(), &[22300, 22370]);
+        assert_eq!(g.missing_files(), FO3_REQUIRED_DATA_FILES[1..].to_vec());
+        for n in &FO3_REQUIRED_DATA_FILES[1..] {
+            std::fs::write(fo3_data.join(n.to_lowercase()), b"BSA").unwrap();
+        }
+        assert!(g.missing_files().is_empty());
+        assert!(g.check_files().is_ok());
+        assert!(g.addon_masters().is_empty());
+        for n in ["zeta.esm", "anchorage.esm"] {
+            std::fs::write(fo3_data.join(n), b"TES4").unwrap();
+        }
+        assert_eq!(g.addon_masters(), ["Anchorage.esm", "Zeta.esm"]);
+
+        // Accepting the Data directory directly also detects Fallout 3.
+        let g_data = GameInstall::open(&fo3_data).unwrap();
+        assert_eq!(g_data.kind, GameKind::Fallout3);
+        assert_eq!(g_data.root, g.root);
+
+        // TTW: both FalloutNV.esm and Fallout3.esm present -> MUST remain FalloutNV.
+        let ttw = t.join("TTW");
+        let ttw_data = ttw.join("Data");
+        std::fs::create_dir_all(&ttw_data).unwrap();
+        std::fs::write(ttw_data.join("FalloutNV.esm"), b"TES4").unwrap();
+        std::fs::write(ttw_data.join("Fallout3.esm"), b"TES4").unwrap();
+        let g_ttw = GameInstall::open(&ttw).unwrap();
+        assert_eq!(g_ttw.kind, GameKind::FalloutNV);
+        assert_eq!(g_ttw.missing_files(), REQUIRED_DATA_FILES[1..].to_vec());
+
+        // Original Fallout 3 user and load-order directories are also guarded when known.
+        if let Some(lo3) = original_load_order_dir_for(GameKind::Fallout3) {
+            assert!(lo3.ends_with("Fallout3"));
+            assert!(matches!(guard_write(&lo3.join("plugins.txt"), None), Err(InstallError::WriteDenied { .. })));
+            assert!(protected_folders().iter().any(|p| is_within(&lo3, p)));
+        }
+        if let Some(u3) = original_user_dir_for(GameKind::Fallout3) {
+            assert!(u3.ends_with("Fallout3"));
+            assert!(matches!(guard_write(&u3.join("Fallout.ini"), None), Err(InstallError::WriteDenied { .. })));
+        }
+
         std::fs::remove_dir_all(&t).ok();
     }
 }

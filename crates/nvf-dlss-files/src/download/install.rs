@@ -364,7 +364,7 @@ pub(super) mod tests {
         // [design] An artificial remembered install also covers a forbidden staging folder
         // beside an otherwise allowed target. No real game install or environment changes.
         let guarded = root.join(format!("{STAGING_PREFIX}{}", std::process::id()));
-        fnv_install::remember_game(&fnv_install::GameInstall { root: guarded.clone(), data: guarded.join("Data") });
+        fnv_install::remember_game(&fnv_install::GameInstall { root: guarded.clone(), data: guarded.join("Data"), kind: fnv_install::GameKind::FalloutNV });
         let target = guarded.join("missing-parent/dlss");
         assert!(matches!(Staging::create(&target), Err(Failure::Write(_))));
         assert!(listing(&root).is_empty(), "neither the parent nor staging was created");

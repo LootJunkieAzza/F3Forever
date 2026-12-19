@@ -147,8 +147,9 @@ fn handle(home: &EngineHome, req: Request, get: &mut impl FnMut(&str) -> Result<
                     })
                 })
                 .collect();
+            let kind = game.as_ref().map_or(fnv_install::GameKind::FalloutNV, |g| g.kind);
             Ok(json!({
-                "fields": start::Fields::read(&ini),
+                "fields": start::Fields::read_for(&ini, kind),
                 "ttw": ttw,
                 "ttwDefaults": start::Fields::ttw(),
                 "entries": entries,
@@ -208,10 +209,11 @@ fn handle(home: &EngineHome, req: Request, get: &mut impl FnMut(&str) -> Result<
         }
         Request::Plugin { name, change } => {
             let game = ready().ok_or(IMPORT_FIRST)?;
+            let base = game.kind.base_master();
             let mut list = plugin_list(home)?;
             let i = list.entries.iter().position(|p| p.name == name).ok_or("The plugin list has changed.")?;
-            if name.eq_ignore_ascii_case("FalloutNV.esm") {
-                return Err("FalloutNV.esm always loads first.".into());
+            if name.eq_ignore_ascii_case(base) {
+                return Err(format!("{base} always loads first."));
             }
             match change {
                 PluginChange::Toggle => {
@@ -221,8 +223,8 @@ fn handle(home: &EngineHome, req: Request, get: &mut impl FnMut(&str) -> Result<
                     }
                     list.entries[i].active = !list.entries[i].active;
                 }
-                PluginChange::Up if i > 0 && !list.entries[i - 1].name.eq_ignore_ascii_case("FalloutNV.esm") => list.entries.swap(i - 1, i),
-                PluginChange::Down if i + 1 < list.entries.len() && !list.entries[i + 1].name.eq_ignore_ascii_case("FalloutNV.esm") => list.entries.swap(i, i + 1),
+                PluginChange::Up if i > 0 && !list.entries[i - 1].name.eq_ignore_ascii_case(base) => list.entries.swap(i - 1, i),
+                PluginChange::Down if i + 1 < list.entries.len() && !list.entries[i + 1].name.eq_ignore_ascii_case(base) => list.entries.swap(i, i + 1),
                 _ => return Ok(Value::Null),
             }
             let path = home.plugins_file();

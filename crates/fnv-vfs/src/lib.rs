@@ -88,6 +88,28 @@ pub const DEFAULT_PLUGINS: [&str; 10] = [
     "CaravanPack.esm",
 ];
 
+/// `SArchiveList` of Fallout 3 GOTY's shipped `Fallout_default.ini`.
+/// Note: Fallout 3 has no `Fallout - Textures2.bsa` or `Update.bsa`, and uses
+/// `Fallout - Voices.bsa` + `Fallout - MenuVoices.bsa` instead of `Fallout - Voices1.bsa`.
+pub const FO3_DEFAULT_ARCHIVE_LIST: [&str; 6] = [
+    "Fallout - Textures.bsa",
+    "Fallout - Meshes.bsa",
+    "Fallout - Voices.bsa",
+    "Fallout - Sound.bsa",
+    "Fallout - MenuVoices.bsa",
+    "Fallout - Misc.bsa",
+];
+
+/// Fallout 3 base game and GOTY DLC masters in canonical `DLCList.txt` load order.
+pub const FO3_DEFAULT_PLUGINS: [&str; 6] = [
+    "Fallout3.esm",
+    "Anchorage.esm",
+    "ThePitt.esm",
+    "BrokenSteel.esm",
+    "PointLookout.esm",
+    "Zeta.esm",
+];
+
 #[derive(Debug, thiserror::Error)]
 pub enum VfsError {
     #[error("{0}: {1}")]
@@ -128,19 +150,36 @@ pub fn archive_list_overridden() -> bool {
     ARCHIVE_LIST.get().is_some()
 }
 
+/// The run's base archive list for `plugins`, lowest precedence first: an explicit list
+/// set with [`set_archive_list`] if any, else [`FO3_DEFAULT_ARCHIVE_LIST`] when the first
+/// active plugin is `Fallout3.esm`, else [`DEFAULT_ARCHIVE_LIST`].
+pub fn default_archive_list_for_plugins<S: AsRef<str>>(plugins: &[S]) -> Vec<String> {
+    if let Some(l) = ARCHIVE_LIST.get() {
+        return l.clone();
+    }
+    let is_fo3 = plugins.first().is_some_and(|p| p.as_ref().eq_ignore_ascii_case("Fallout3.esm"));
+    let base: &[&str] = if is_fo3 { &FO3_DEFAULT_ARCHIVE_LIST } else { &DEFAULT_ARCHIVE_LIST };
+    base.iter().map(|s| s.to_string()).collect()
+}
+
 /// Whether the archive `name` (a file name, or a path whose last part is one) is one the game
-/// itself ships: an archive of [`DEFAULT_ARCHIVE_LIST`], `Update.bsa`, or one a master of
-/// [`DEFAULT_PLUGINS`] owns by the plugin-archive naming rule (`DeadMoney - Main.bsa`). Any other
-/// archive is a mod's. The base list set by [`set_archive_list`] is not consulted: a mod setup
-/// can add its own archives there (#1142). An archive a mod names after a base master
-/// (`FalloutNV - MyHud.bsa`) counts as the game's [design, #7903: the masters' own stems are
-/// all that is known without the run's load order].
+/// itself ships: an archive of [`DEFAULT_ARCHIVE_LIST`], [`FO3_DEFAULT_ARCHIVE_LIST`],
+/// `Update.bsa`, or one a master of [`DEFAULT_PLUGINS`] or [`FO3_DEFAULT_PLUGINS`] owns by
+/// the plugin-archive naming rule (`DeadMoney - Main.bsa`, `Anchorage - Main.bsa`). Any
+/// other archive is a mod's. The base list set by [`set_archive_list`] is not consulted: a
+/// mod setup can add its own archives there (#1142). An archive a mod names after a base
+/// master (`FalloutNV - MyHud.bsa`) counts as the game's [design, #7903: the masters' own
+/// stems are all that is known without the run's load order].
 pub fn is_game_archive(name: &str) -> bool {
     let file = name.rsplit(['/', '\\']).next().unwrap_or(name);
-    if file.eq_ignore_ascii_case("Update.bsa") || DEFAULT_ARCHIVE_LIST.iter().any(|a| a.eq_ignore_ascii_case(file)) {
+    if file.eq_ignore_ascii_case("Update.bsa")
+        || DEFAULT_ARCHIVE_LIST.iter().any(|a| a.eq_ignore_ascii_case(file))
+        || FO3_DEFAULT_ARCHIVE_LIST.iter().any(|a| a.eq_ignore_ascii_case(file))
+    {
         return true;
     }
     plugin_stems(&DEFAULT_PLUGINS).iter().any(|stem| plugin_archive_piece(stem, file).is_some())
+        || plugin_stems(&FO3_DEFAULT_PLUGINS).iter().any(|stem| plugin_archive_piece(stem, file).is_some())
 }
 
 /// Archive names of a comma-separated list (`SArchiveList` style), trimmed, empty items
@@ -507,9 +546,27 @@ impl Vfs {
     }
 
     /// Base-game archives for repeatable stock-data runs. No loose files, mod archives
-    /// or archive-order overrides are mounted.
+    /// or archive-order overrides are mounted. Selects [`FO3_DEFAULT_ARCHIVE_LIST`] when
+    /// `data_dir` contains `Fallout3.esm` without `FalloutNV.esm` (TTW-safe).
     pub fn open_base_archives(data_dir: &Path) -> Vfs {
-        let archives = Self::archive_order(data_dir, &DEFAULT_ARCHIVE_LIST, &[])
+        let has_file_ci = |name: &str| {
+            let exact = data_dir.join(name);
+            if exact.is_file() {
+                return true;
+            }
+            std::fs::read_dir(data_dir)
+                .ok()
+                .into_iter()
+                .flatten()
+                .flatten()
+                .any(|e| e.file_name().to_string_lossy().eq_ignore_ascii_case(name) && e.path().is_file())
+        };
+        let list: &[&str] = if !has_file_ci("FalloutNV.esm") && has_file_ci("Fallout3.esm") {
+            &FO3_DEFAULT_ARCHIVE_LIST
+        } else {
+            &DEFAULT_ARCHIVE_LIST
+        };
+        let archives = Self::archive_order(data_dir, list, &[])
             .into_iter()
             .map(|name| (name.clone(), data_dir.join(name)))
             .collect::<Vec<_>>();
@@ -750,8 +807,8 @@ impl Vfs {
         match std::env::var(ARCHIVE_ORDER_ENV) {
             Ok(list) if !list.trim().is_empty() => (parse_archive_list(&list), true),
             _ => {
+                let list = default_archive_list_for_plugins(plugins);
                 let plugins: Vec<&str> = plugins.iter().map(AsRef::as_ref).collect();
-                let list = archive_list();
                 let list: Vec<&str> = list.iter().map(String::as_str).collect();
                 (Vfs::archive_order_in(data_dir, mods, &list, &plugins), false)
             }
@@ -774,8 +831,8 @@ impl Vfs {
                 (files, true)
             }
             _ => {
+                let list = default_archive_list_for_plugins(plugins);
                 let plugins: Vec<&str> = plugins.iter().map(AsRef::as_ref).collect();
-                let list = archive_list();
                 let list: Vec<&str> = list.iter().map(String::as_str).collect();
                 (Vfs::archive_files_layered(data_dir, roots, &list, &plugins), false)
             }
@@ -799,8 +856,8 @@ impl Vfs {
                 (files, true)
             }
             _ => {
+                let list = default_archive_list_for_plugins(plugins);
                 let plugins: Vec<&str> = plugins.iter().map(AsRef::as_ref).collect();
-                let list = archive_list();
                 let list: Vec<&str> = list.iter().map(String::as_str).collect();
                 (Vfs::archive_files_nested(data_dir, top_only, roots, &list, &plugins), false)
             }
@@ -1541,6 +1598,64 @@ mod tests {
         }
         assert_eq!(fnv_install::REQUIRED_DATA_FILES[0], DEFAULT_PLUGINS[0]);
         assert_eq!(fnv_install::ADDON_MASTERS[..], DEFAULT_PLUGINS[1..]);
+        for a in FO3_DEFAULT_ARCHIVE_LIST {
+            assert!(fnv_install::FO3_REQUIRED_DATA_FILES.contains(&a), "{a}");
+        }
+        assert_eq!(fnv_install::FO3_REQUIRED_DATA_FILES[0], FO3_DEFAULT_PLUGINS[0]);
+        assert_eq!(fnv_install::FO3_ADDON_MASTERS[..], FO3_DEFAULT_PLUGINS[1..]);
+    }
+
+    #[test]
+    fn fallout3_archives_are_recognized_and_auto_selected() {
+        for n in [
+            "Fallout - Voices.bsa",
+            "Fallout - MenuVoices.bsa",
+            "Anchorage - Main.bsa",
+            "Anchorage - Sounds.bsa",
+            "ThePitt - Main.bsa",
+            "BrokenSteel - Main.bsa",
+            "PointLookout - Main.bsa",
+            "Zeta - Main.bsa",
+        ] {
+            assert!(is_game_archive(n), "{n}");
+        }
+        assert!(!is_game_archive("MyFO3Mod - Main.bsa"));
+        assert_eq!(default_archive_list_for_plugins(&["Fallout3.esm"]), FO3_DEFAULT_ARCHIVE_LIST.map(String::from).to_vec());
+        assert_eq!(default_archive_list_for_plugins(&["fallout3.esm", "Anchorage.esm"]), FO3_DEFAULT_ARCHIVE_LIST.map(String::from).to_vec());
+        // TTW keeps FNV's base archive list.
+        assert_eq!(default_archive_list_for_plugins(&["FalloutNV.esm", "Fallout3.esm"]), DEFAULT_ARCHIVE_LIST.map(String::from).to_vec());
+        assert_eq!(default_archive_list_for_plugins(&["FalloutNV.esm"]), DEFAULT_ARCHIVE_LIST.map(String::from).to_vec());
+
+        let dir = std::env::temp_dir().join(format!("nvf-vfs-fo3-order-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        for n in FO3_DEFAULT_ARCHIVE_LIST {
+            std::fs::write(dir.join(n), b"").unwrap();
+        }
+        for n in ["Fallout - Voices1.bsa", "Fallout - Textures2.bsa", "Anchorage - Main.bsa", "Anchorage - Sounds.bsa", "FO3Mod - Main.bsa"] {
+            std::fs::write(dir.join(n), b"").unwrap();
+        }
+        let (order, from_env) = Vfs::order_for_plugins(&dir, &["Fallout3.esm", "Anchorage.esm", "FO3Mod.esp"]);
+        assert!(!from_env);
+        assert_eq!(
+            order,
+            [
+                "Fallout - Textures.bsa",
+                "Fallout - Meshes.bsa",
+                "Fallout - Voices.bsa",
+                "Fallout - Sound.bsa",
+                "Fallout - MenuVoices.bsa",
+                "Fallout - Misc.bsa",
+                "Anchorage - Main.bsa",
+                "Anchorage - Sounds.bsa",
+                "FO3Mod - Main.bsa",
+            ]
+        );
+        // Same directory with FNV first (TTW) picks FNV's list.
+        let (ttw_order, _) = Vfs::order_for_plugins(&dir, &["FalloutNV.esm", "Fallout3.esm", "Anchorage.esm"]);
+        assert!(ttw_order.contains(&"Fallout - Voices1.bsa".to_string()));
+        assert!(!ttw_order.contains(&"Fallout - MenuVoices.bsa".to_string()));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
