@@ -218,7 +218,19 @@ const PHOSPHOR: Palette = Palette {
     scanlines: true,
 };
 
-/// Every theme, Classic first (the default).
+/// The theme shown when `[Launcher] Theme=` names none, or one that is not there: Phosphor
+/// green, the look of Fallout 3's own interface, which the game's interface also defaults to
+/// on Fallout 3 (nvf-play's ui_colour.rs) [design: owner, 2026-12-19].
+#[cfg(feature = "desktop")]
+pub const DEFAULT_ID: &str = "phosphor";
+
+/// The theme [`DEFAULT_ID`] names.
+#[cfg(feature = "desktop")]
+pub fn default_theme() -> &'static Theme {
+    THEMES.iter().find(|t| t.id == DEFAULT_ID).unwrap_or(&THEMES[0])
+}
+
+/// Every theme, Classic first in the list (the default is [`DEFAULT_ID`]).
 #[cfg(feature = "desktop")]
 pub const THEMES: &[Theme] = &[
     Theme { id: "classic", name: "Classic", inspired_by: None, author: "NVForever", palette: CLASSIC },
@@ -411,13 +423,13 @@ impl Palette {
 /// The built-in theme with this id; an unknown id (the INI's spelling is exact) means Classic.
 #[cfg(feature = "desktop")]
 pub fn builtin(id: &str) -> &'static Theme {
-    THEMES.iter().find(|t| t.id == id).unwrap_or(&THEMES[0])
+    THEMES.iter().find(|t| t.id == id).unwrap_or_else(default_theme)
 }
 
 #[cfg(feature = "desktop")]
 thread_local! {
     /// The palette in use (the UI thread's; no other thread draws).
-    static ACTIVE: Cell<Palette> = const { Cell::new(CLASSIC) };
+    static ACTIVE: Cell<Palette> = const { Cell::new(PHOSPHOR) };
     /// The theme editor's Show: drawn above the palette in use until it is cleared.
     static PREVIEW: Cell<Option<Palette>> = const { Cell::new(None) };
     /// [`scoped`]'s palette: drawn above the others while it runs.
@@ -912,8 +924,10 @@ mod tests {
     }
 
     #[test]
-    fn unknown_is_classic() {
-        for (id, want) in [("phosphor", "phosphor"), ("Mojave", "classic"), ("x", "classic"), ("", "classic"), ("mojave", "mojave")] {
+    fn unknown_is_the_default_phosphor_green() {
+        assert_eq!(default_theme().id, DEFAULT_ID);
+        assert_eq!(default_theme().name, "Phosphor green");
+        for (id, want) in [("phosphor", "phosphor"), ("Mojave", "phosphor"), ("x", "phosphor"), ("", "phosphor"), ("mojave", "mojave"), ("classic", "classic")] {
             assert_eq!(builtin(id).id, want, "{id}");
         }
     }
