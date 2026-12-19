@@ -260,12 +260,12 @@ impl Provenance {
     }
 }
 
-/// The overlays' build tag of `build` made as `provenance` from `commit`: `NVForever 0.9.2
-/// (official release)`, `NVForever 0.9.2+nightly.20261210.1 (official nightly, 3aa1dff)`,
-/// `NVForever 0.9.2 (fork build: someone/nvforever)`, `NVForever 0.9.2 (local build)`. The
+/// The overlays' build tag of `build` made as `provenance` from `commit`: `F3Forever 0.9.2
+/// (official release)`, `F3Forever 0.9.2+nightly.20261210.1 (official nightly, 3aa1dff)`,
+/// `F3Forever 0.9.2 (fork build: someone/nvforever)`, `F3Forever 0.9.2 (local build)`. The
 /// commit, when the build says it, as its first 7 digits [design: #5092].
 pub fn tag_of(build: &Build, provenance: &Provenance, commit: Option<&str>) -> String {
-    let mut s = format!("NVForever {} ({}", build.describe(), provenance.label());
+    let mut s = format!("F3Forever {} ({}", build.describe(), provenance.label());
     if let Provenance::Fork(o) = provenance {
         if !o.is_empty() {
             s += &format!(": {o}");
@@ -284,7 +284,7 @@ pub fn provenance() -> &'static Provenance {
     P.get_or_init(|| Provenance::of(OFFICIAL, option_env!("NVF_BUILD_ORIGIN"), channel()))
 }
 
-/// [`tag_of`] this build: `NVForever 0.9.2 (local build)` for a build made here.
+/// [`tag_of`] this build: `F3Forever 0.9.2 (local build)` for a build made here.
 pub fn tag() -> &'static str {
     static S: OnceLock<String> = OnceLock::new();
     S.get_or_init(|| tag_of(this(), provenance(), commit()))
@@ -359,11 +359,11 @@ mod tests {
     fn the_tag_says_version_provenance_and_commit() {
         let stable = Build::from_vars("0.9.2", None, None);
         let nightly = Build::from_vars("0.9.2", Some("nightly"), Some("20261210.1"));
-        assert_eq!(tag_of(&stable, &Provenance::Release, None), "NVForever 0.9.2 (official release)");
-        assert_eq!(tag_of(&stable, &Provenance::Local, None), "NVForever 0.9.2 (local build)");
-        assert_eq!(tag_of(&nightly, &Provenance::Nightly, Some("3aa1dff56abcdef")), "NVForever 0.9.2+nightly.20261210.1 (official nightly, 3aa1dff)");
-        assert_eq!(tag_of(&stable, &Provenance::Fork("someone/nvforever".into()), Some("abc")), "NVForever 0.9.2 (fork build: someone/nvforever, abc)");
-        assert_eq!(tag_of(&stable, &Provenance::Fork(String::new()), None), "NVForever 0.9.2 (fork build)");
+        assert_eq!(tag_of(&stable, &Provenance::Release, None), "F3Forever 0.9.2 (official release)");
+        assert_eq!(tag_of(&stable, &Provenance::Local, None), "F3Forever 0.9.2 (local build)");
+        assert_eq!(tag_of(&nightly, &Provenance::Nightly, Some("3aa1dff56abcdef")), "F3Forever 0.9.2+nightly.20261210.1 (official nightly, 3aa1dff)");
+        assert_eq!(tag_of(&stable, &Provenance::Fork("someone/nvforever".into()), Some("abc")), "F3Forever 0.9.2 (fork build: someone/nvforever, abc)");
+        assert_eq!(tag_of(&stable, &Provenance::Fork(String::new()), None), "F3Forever 0.9.2 (fork build)");
     }
 
     #[test]
@@ -389,7 +389,7 @@ mod tests {
         }
         if option_env!("NVF_OFFICIAL_BUILD").is_none() {
             assert_eq!((provenance(), ORIGIN), (&Provenance::Local, "source"));
-            assert!(tag().starts_with(&format!("NVForever {} (local build", describe())), "{}", tag());
+            assert!(tag().starts_with(&format!("F3Forever {} (local build", describe())), "{}", tag());
         }
     }
 }
