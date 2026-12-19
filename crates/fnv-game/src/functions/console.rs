@@ -1157,7 +1157,8 @@ mod tests {
         let (console, other) = unhandled_unused(&j);
         eprintln!("unhandled console functions: {console:?}
 unhandled other vanilla functions: {other:?}");
-        // #5258, #5444, #6306, #5605, #7376 and #8788 land as independent registrations. Account for whichever are present.
+        // #5258, #5444, #6306, #5605, #7376 and #8788 land as independent registrations, as do
+        // the Fallout 3 math functions Sin and Tan (ba9eeb76c). Account for whichever are present.
         let implemented = [
             "GetWindSpeed",
             "GetIsPlayableRace",
@@ -1168,6 +1169,8 @@ unhandled other vanilla functions: {other:?}");
             "GetTalkedToPCParam",
             "IsActorEvil",
             "SameFactionAsPC",
+            "Sin",
+            "Tan",
         ]
             .into_iter()
             .filter(|name| super::super::lookup_name(name).is_some())
