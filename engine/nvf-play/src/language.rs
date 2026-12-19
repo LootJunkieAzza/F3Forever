@@ -21,7 +21,7 @@ impl Plugin for LanguagePlugin {
                 key: "language",
                 group: "Interface",
                 label: "Language",
-                note: "The language of NVForever's own words (menus, messages). The game's own text is the install's.",
+                note: "The language of F3Forever's own words (menus, messages). The game's own text is the install's.",
                 switches: "",
                 get: |_| false,
                 set: |_, _| {},

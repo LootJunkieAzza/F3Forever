@@ -327,7 +327,7 @@ impl Report {
             .suite_version()
             .map_or_else(String::new, |v| format!(" · stock suite {v}"));
         let mut out = format!(
-            "# NVForever benchmark\n\nEngine {} ({}) · actors {}{suite}\n\n",
+            "# F3Forever benchmark\n\nEngine {} ({}) · actors {}{suite}\n\n",
             escape(&self.engine_version),
             escape(
                 self.engine_revision

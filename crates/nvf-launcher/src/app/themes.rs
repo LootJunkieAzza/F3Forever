@@ -110,8 +110,8 @@ impl App {
         self.themes.scanned = true;
     }
 
-    /// Uses the theme `NVForever.ini` names: a built-in, a custom theme, or Classic with a
-    /// lasting note when the named custom theme is not there (the INI is left as it is).
+    /// Uses the theme `NVForever.ini` names: a built-in, a custom theme, or the default
+    /// (`theme::DEFAULT_ID`, Phosphor green) with a lasting note when the named custom theme is not there (the INI is left as it is).
     pub(super) fn resolve_theme(&mut self) {
         if !self.themes.scanned {
             self.rescan_themes(true);
@@ -122,8 +122,9 @@ impl App {
             custom::Lookup::Custom(c) => (c.id(), c.palette),
             custom::Lookup::Builtin(t) => (t.id.to_string(), t.palette),
             custom::Lookup::Missing(folder) => {
-                self.themes.note = Some(format!("The theme \"{folder}\" named in NVForever.ini was not found, so Classic is shown."));
-                ("classic".to_string(), THEMES[0].palette)
+                let shown = theme::default_theme();
+                self.themes.note = Some(format!("The theme \"{folder}\" named in NVForever.ini was not found, so {} is shown.", shown.name));
+                (shown.id.to_string(), shown.palette)
             }
         };
         theme::set_palette(palette);
@@ -427,7 +428,7 @@ impl App {
     /// A failed INI write gives the folder its old name back.
     fn save_draft(&mut self, anyway: bool) -> bool {
         let Some(dir) = self.themes_dir() else {
-            self.editor_said("There is no NVForever folder to save the theme in.", true);
+            self.editor_said("There is no F3Forever folder to save the theme in.", true);
             return false;
         };
         let game = self.game();

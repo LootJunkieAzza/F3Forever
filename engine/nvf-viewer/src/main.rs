@@ -170,7 +170,7 @@ fn main() -> AppExit {
             })
             .set(WindowPlugin {
                 primary_window: Some(Window {
-                    title: "NVForever viewer".into(),
+                    title: "F3Forever viewer".into(),
                     resolution: (1280, 800).into(),
                     ..default()
                 }),

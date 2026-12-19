@@ -59,7 +59,7 @@ pub(super) fn add_repo(home: &EngineHome, repo: Repo) -> Result<(), String> {
 pub(super) fn remove_repo(home: &EngineHome, repo: &Repo) -> Result<(), String> {
     edit_sources(home, |repos| {
         if repo.verified() {
-            return Err("The stock source is part of NVForever.".into());
+            return Err("The stock source is part of F3Forever.".into());
         }
         repos.retain(|r| !r.matches(repo));
         Ok(())
@@ -699,7 +699,7 @@ pub(crate) fn lock(home: &EngineHome) -> Result<HomeLock, String> {
         .open(path)
         .map_err(string)?;
     lock.try_lock().map_err(|e| {
-        format!("NVForever settings or the Code Mods browser are busy. Try again: {e}")
+        format!("F3Forever settings or the Code Mods browser are busy. Try again: {e}")
     })?;
     Ok(HomeLock(lock))
 }

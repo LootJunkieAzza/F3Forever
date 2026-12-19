@@ -16,5 +16,6 @@ pub mod standin;
 pub mod wire;
 
 /// The matchmaking service, unless `NVF_COOP_SIGNAL` or `[Coop] SignalUrl` names another
-/// [design: #3795 section 6].
-pub const DEFAULT_SERVICE: &str = "https://coop.nv-forever.com";
+/// [design: #3795 section 6]: F3Forever's own, never NVForever's (F3Forever #3). `None`
+/// would leave online lobbies to a service the player names; LAN and direct play need none.
+pub const DEFAULT_SERVICE: Option<&str> = Some("https://coop.f3-forever.com");

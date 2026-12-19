@@ -188,7 +188,7 @@ pub fn not_a_quest_for(value: &str, resolved: FormId, kind: GameKind) -> String 
     format!(
         "{value} ({resolved}) is not a quest in the load order; New Game starts {opening} \
          instead. If {value} names a mod's start quest, \
-         enable that plugin in NVForever's own plugins.txt (NVForever reads only its own \
+         enable that plugin in F3Forever's own plugins.txt (F3Forever reads only its own \
          NVForever.ini, never the original's)"
     )
 }
@@ -281,8 +281,8 @@ mod tests {
         let m = not_a_quest("001FFFF8", FormId(0x001FFFF8));
         assert!(m.contains("001FFFF8 (0x001FFFF8) is not a quest in the load order"), "{m}");
         assert!(m.contains("New Game starts the New Vegas opening (VCG00) instead"), "{m}");
-        assert!(m.contains("enable that plugin in NVForever's own plugins.txt"), "{m}");
-        assert!(m.contains("NVForever reads only its own NVForever.ini, never the original's"), "{m}");
+        assert!(m.contains("enable that plugin in F3Forever's own plugins.txt"), "{m}");
+        assert!(m.contains("F3Forever reads only its own NVForever.ini, never the original's"), "{m}");
         let n = fallback_notice("001FFFF8");
         assert!(n.contains("001FFFF8") && n.contains("sCharGenQuest") && n.contains("New Vegas opening starts instead"), "{n}");
     }

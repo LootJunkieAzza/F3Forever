@@ -1729,7 +1729,7 @@ impl TonePreset {
         let name = toml::Value::String(self.name.clone());
         let d = Self::default_preset();
         let mut out = format!(
-            "# NVForever visual preset (docs/design/tonemapping-presets.md)\nformat = {FORMAT}\nname = {name}\n"
+            "# F3Forever visual preset (docs/design/tonemapping-presets.md)\nformat = {FORMAT}\nname = {name}\n"
         );
         if let Some(author) = &self.author {
             let v = toml::Value::String(author.clone());
@@ -2610,7 +2610,7 @@ mod tests {
     fn extended_grading_bloom_and_post_round_trip_and_clamp() {
         // A file as 0.9.0 wrote it: three flat keys, nothing else.
         let released = TonePreset::from_toml(
-            "# NVForever tonemapping preset (docs/design/tonemapping-presets.md)\nformat = 1\nname = \"Legacy Dusk\"\nexposure = 0.5\ncontrast = 1.1\nhighlights = 0.3\n",
+            "# F3Forever tonemapping preset (docs/design/tonemapping-presets.md)\nformat = 1\nname = \"Legacy Dusk\"\nexposure = 0.5\ncontrast = 1.1\nhighlights = 0.3\n",
             "legacy",
         )
         .unwrap();

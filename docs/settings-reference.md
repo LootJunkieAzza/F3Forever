@@ -11,7 +11,7 @@ heading by heading, as the menu overhaul placed them
 (`crates/nvf-settings-layout/src/lib.rs`, `SECTIONS`; a test in
 `engine/nvf-play/src/settings_layout.rs` fails while a row is missing here or under another
 tab or category). The launcher shows these labels and notes until the game has written its
-own menu (docs/design/launcher.md). The words are NVForever's own; the
+own menu (docs/design/launcher.md). The words are F3Forever's own; the
 facts are the rows' (each row's module, named under its key).
 
 The labels here are as the rows register them. The page shows them in Title Case in English
@@ -151,7 +151,7 @@ Android-specific rows and HUD compatibility are documented in [the Android setti
 
 - On the page: On: NPCs' main weapons can spawn with random mods, a level-scaled chance (10%-60%, +2%/level).
   Off: none, as in the original.
-- In full: Off by default. When on, each non-player NPC (`NPC_`, including leveled `LVLN` picks) rolls once when its main weapon is outfitted for a `Min(60, Max(10, Level * 2))`% chance to attach 1-3 random weapon mods from the weapon's valid `WMI1`-`WMI3` slots, without overwriting already-modded weapons or re-rolling across ticks. Never reads `jip_nvse.ini` (`docs/design/extender-compat.md` §8.4). Follows JIP LN NVSE Plugin `57.30` (`https://www.nexusmods.com/newvegas/mods/58277`) `jip_nvse.ini` `[GamePatches]` `bNPCWeaponMods` (`uWMChancePerLevel=2`, `uWMChanceMin=10`, `uWMChanceMax=60`; no DLL or source consulted): "When enabled, all NPCs will have a chance for their main weapon to include weapon mods. The chance is based on each NPC's level - the higher the level, the greater the chance. The type of mod(s) is selected randomly from the ones available for the particular weapon. Weapons have a chance to include multiple mods, though 2 mods is rare, and a fully-modded weapon is uncommon." NVForever's deterministic per-NPC seed, multi-mod probability curve, and single-roll tracking are NVForever's own (`[design]`, `docs/spec-notes/npc-weapon-mods.md`, #3876).
+- In full: Off by default. When on, each non-player NPC (`NPC_`, including leveled `LVLN` picks) rolls once when its main weapon is outfitted for a `Min(60, Max(10, Level * 2))`% chance to attach 1-3 random weapon mods from the weapon's valid `WMI1`-`WMI3` slots, without overwriting already-modded weapons or re-rolling across ticks. Never reads `jip_nvse.ini` (`docs/design/extender-compat.md` §8.4). Follows JIP LN NVSE Plugin `57.30` (`https://www.nexusmods.com/newvegas/mods/58277`) `jip_nvse.ini` `[GamePatches]` `bNPCWeaponMods` (`uWMChancePerLevel=2`, `uWMChanceMin=10`, `uWMChanceMax=60`; no DLL or source consulted): "When enabled, all NPCs will have a chance for their main weapon to include weapon mods. The chance is based on each NPC's level - the higher the level, the greater the chance. The type of mod(s) is selected randomly from the ones available for the particular weapon. Weapons have a chance to include multiple mods, though 2 mods is rare, and a fully-modded weapon is uncommon." F3Forever's deterministic per-NPC seed, multi-mod probability curve, and single-roll tracking are F3Forever's own (`[design]`, `docs/spec-notes/npc-weapon-mods.md`, #3876).
 - Registered in `engine/nvf-play/src/tweaks.rs`
 
 ### `sneak-bounding-box`: Crouch height collision
@@ -161,7 +161,7 @@ Android-specific rows and HUD compatibility are documented in [the Android setti
 - In full: Default Off (vanilla keeps the standing character collider height while sneaking).
   When On, crouching scales the collision capsule height for the player and crouching human
   companions so they can move under low clearances, and keeps sneak active if overhead
-  geometry blocks standing back up. Optional NVForever setting following the public
+  geometry blocks standing back up. Optional F3Forever setting following the public
   `bSneakBoundingBoxFix` behaviour in JIP LN NVSE Plugin v57.30
   (`docs/spec-notes/sneak-bounding-box.md`, #3845).
 - Registered in `engine/nvf-play/src/player.rs`
@@ -625,7 +625,7 @@ Android-specific rows and HUD compatibility are documented in [the Android setti
 - In full: Default Off (vanilla sums all worn armor DT/DR across head and body slots on
   every hit). When On, head hits benefit only from worn head-slot armor DT/DR and body hits
   benefit only from worn body-slot armor DT/DR, while explosions still apply full worn armor
-  and actor innate DT/DR (AV 76/18) still applies everywhere. Optional NVForever setting
+  and actor innate DT/DR (AV 76/18) still applies everywhere. Optional F3Forever setting
   following the public `bLocalizedDTDR` behaviour in JIP LN NVSE Plugin v57.30
   (`docs/spec-notes/localized-dt-dr.md`, #3843).
 - Registered in `engine/nvf-play/src/combat.rs`
@@ -641,7 +641,7 @@ Android-specific rows and HUD compatibility are documented in [the Android setti
   transfers or drops a single item without opening the quantity prompt (Shift takes
   precedence if both are held); picking up a stack of more than one weightless item (such
   as ammo outside Hardcore mode) from a container opens the quantity prompt instead of
-  taking without asking. Optional NVForever setting following the public `bQttSelectShortKeys`
+  taking without asking. Optional F3Forever setting following the public `bQttSelectShortKeys`
   behaviour in JIP LN NVSE Plugin v57.30 (`docs/spec-notes/quantity-select-short-keys.md`,
   #3799).
 - Registered in `engine/nvf-play/src/menu.rs`
@@ -649,13 +649,13 @@ Android-specific rows and HUD compatibility are documented in [the Android setti
 ### `restart-prompt`: Offer a restart after changes
 
 - On the page: On leaving Settings after changing a row that takes effect at the next start,
-  asks to restart NVForever now, in a game saving to a new slot first.
+  asks to restart F3Forever now, in a game saving to a new slot first.
 - In full: Off by default (as the original, which has no such question: it keeps its
   start-time options in its launcher). On: leaving the settings page after changing a row
   read at the start (texture size, the UI and menu scale and the renderer's start-time rows,
   those whose note says so) asks once whether to restart. In a game that can be saved,
   Save to a new slot and restart writes a new manual save (`Save <n>`, never over an
-  existing one) and loads it in the restarted NVForever; Restart without saving (Restart
+  existing one) and loads it in the restarted F3Forever; Restart without saving (Restart
   now at the main menu) starts again at the main menu; Later (Esc) does nothing and the same
   changes do not ask again. The restart keeps the run's command line (`--data` and the
   rest), as loading a save does (docs/design/settings-page.md §11, #5091).
@@ -663,7 +663,7 @@ Android-specific rows and HUD compatibility are documented in [the Android setti
 
 ## Gameplay › Bug Reports
 
-### `send-reports`: Send reports to help fix NVForever
+### `send-reports`: Send reports to help fix F3Forever
 
 - On the page: After each session: build, hardware, settings, mod list, how it ran and the
   log; no personal details, no saves. From the next start
@@ -946,7 +946,7 @@ Gameplay, Progression and Social tabs (the pause menu's Lobby entry, between Co-
   Off is the default. Upscaling replaces MSAA, FXAA, SMAA and TAA. Menus draw at display
   resolution. SGSR 2 uses built-in WGSL compute shaders. FSR and DLSS require Vulkan.
   Unsupported devices keep native rendering. DLSS needs an NVIDIA RTX
-  graphics card and NVIDIA's DLSS files in the dlss folder beside nvforever.exe (NVForever
+  graphics card and NVIDIA's DLSS files in the dlss folder beside nvforever.exe (F3Forever
   ships none). With the files there when the game starts, every choice takes effect at once;
   files put there later are found at the next start, so DLSS chosen until then reads DLSS
   (restart) (loading a save starts the game again). Sharpening controls FSR and SGSR 2 sharpening.
@@ -994,11 +994,11 @@ Gameplay, Progression and Social tabs (the pause menu's Lobby entry, between Co-
 
 ### `fsr-library`: FSR library
 
-- On the page: What FSR upscales with: NVForever's built-in FSR 3.1, or a FidelityFX library
+- On the page: What FSR upscales with: F3Forever's built-in FSR 3.1, or a FidelityFX library
   in the game's folder (for tools that replace the upscaler).
-- In full: What FSR upscales with: NVForever's built-in FSR 3.1, or a FidelityFX library in
+- In full: What FSR upscales with: F3Forever's built-in FSR 3.1, or a FidelityFX library in
   the game's folder (amd_fidelityfx_loader_vk.dll or amd_fidelityfx_vk.dll; not part of
-  NVForever), which tools that replace the upscaler use. The choice names the library found;
+  F3Forever), which tools that replace the upscaler use. The choice names the library found;
   with none there the built-in FSR runs.
 - More: docs/design/fsr-upscaling.md
 - Registered in `engine/nvforever/src/settings.rs`
@@ -1119,7 +1119,7 @@ Gameplay, Progression and Social tabs (the pause menu's Lobby entry, between Co-
 
 ### `language`: Language
 
-- On the page: The language of NVForever's own words (menus, messages). The game's own text
+- On the page: The language of F3Forever's own words (menus, messages). The game's own text
   is the install's.
 - Registered in `engine/nvf-play/src/language.rs`
 
@@ -1224,7 +1224,7 @@ Gameplay, Progression and Social tabs (the pause menu's Lobby entry, between Co-
 - In full: Default Off (vanilla mixes generic loading screens into the same pool as
   location-specific `LSCR` records). When On, destination-matching location-specific `LSCR`
   records are always preferred over generic loading screens, falling back to generic screens
-  only when no location-specific screen matches. Optional NVForever setting following the
+  only when no location-specific screen matches. Optional F3Forever setting following the
   public `bLoadScreenFix` behaviour in JIP LN NVSE Plugin v57.30
   (`docs/spec-notes/location-load-screens.md`, #3844).
 - Registered in `engine/nvf-play/src/loading.rs`
@@ -1316,7 +1316,7 @@ crosshair's own rows the Cross, Dot or Cross and dot style.
 ### `crosshair-own-opacity`: Own opacity
 
 - On the page: On: the crosshair takes the Opacity row below. Off: it follows the HUD's opacity, as the rest of the HUD does.
-- In full: Off by default. NVForever has no HUD opacity setting yet (docs/spec-notes/hud.md §7), so off draws the crosshair solid; when the HUD gets one, the crosshair follows it unless this is on.
+- In full: Off by default. F3Forever has no HUD opacity setting yet (docs/spec-notes/hud.md §7), so off draws the crosshair solid; when the HUD gets one, the crosshair follows it unless this is on.
 - Registered in `engine/nvf-play/src/reticle/look.rs`
 
 ### `crosshair-opacity`: Opacity
@@ -1574,13 +1574,13 @@ crosshair's own rows the Cross, Dot or Cross and dot style.
 
 ### `fps-counter-version`: Counter: version
 
-- On the page: The NVForever version and whether it is an official release or a local or
+- On the page: The F3Forever version and whether it is an official release or a local or
   fork build: last in the frame rate counter, first in the text overlay.
 - In full: The build's version (with a nightly's build id) and who made it, on by default:
   official release or official nightly (the project's own release or nightly workflow made
   it), fork build (another repository's copy of those workflows, named in the text overlay),
   or local build (built anywhere else, so it may hold changes of its own). The counter's last
-  row reads `NVF 0.9.2 official release`; the text overlay's first line `NVForever 0.9.2
+  row reads `NVF 0.9.2 official release`; the text overlay's first line `F3Forever 0.9.2
   (official release)`, with the commit when the build knows it. It is the check the player
   reports and the benchmark results read (`nvf_build::provenance`, #5092). Not greyed while
   the counter is off: the text overlay follows it too. A benchmark's own overlay leaves it
@@ -1819,12 +1819,12 @@ below cover them all.
 - On the page: Enter or a click: bind a new key or mouse button to the control (a control
   that had it gets the old one). Delete clears its key.
 - In full: a key replaces the control's key, a mouse button its mouse button. Kept under the
-  control's name in [Controls] of NVForever.ini. Sprint (NVForever's own, at the end of
+  control's name in [Controls] of NVForever.ini. Sprint (F3Forever's own, at the end of
   Movement) is greyed and cannot be rebound while its NVF Features › Advanced Movement switch
   is off; its note says so. It has no key until the player binds one, and Run keeps Left
   Shift whether Sprint is on or off; a key bound to Sprint that another control has is
   swapped as for any two controls (`sprint` under NVF Features › Gameplay below; #3000, the
-  maintainer's decision on #3002). Vanity Camera (NVForever's own, under Actions after Toggle
+  maintainer's decision on #3002). Vanity Camera (F3Forever's own, under Actions after Toggle
   POV) acts on a double tap of its key and is greyed the same way while Gameplay › Camera ›
   Vanity camera on a key is off. Its key is Grab's, Z, until it is bound elsewhere: binding
   Grab elsewhere takes it along, the two never swap with each other, and binding Vanity Camera
@@ -1863,7 +1863,7 @@ The movement controls are the tab's own rows (above); after Sprint's stands its 
 - In full: Sets the rows the original's quality presets cover to the values of the game
   folder's low.ini, medium.ini, high.ini or VeryHigh.ini: Sun shadows, Shadow filtering,
   Light glow, Mirrored reflections and the object, actor, item, shadow and grass
-  distances. It also sets Smooth terrain, a row of NVForever's own that no preset file
+  distances. It also sets Smooth terrain, a row of F3Forever's own that no preset file
   names [design, #2864]: Off at Low and Medium (on an integrated GPU 4 x 4 costs about 9 ms
   of a 73 ms frame), 4 x 4, the default, at High and Very High; like the row itself the
   change applies at the next start. Steam Deck [design, #3909], offered whenever high.ini
@@ -2163,7 +2163,7 @@ The movement controls are the tab's own rows (above); after Sprint's stands its 
 ### `volumetric-light`: Volumetric light (experimental)
 
 - On the page: On: sunlight and moonlight show in the air as rays and a glow toward a low
-  sun. An addition of NVForever's.
+  sun. An addition of F3Forever's.
 - While it is on at a strength above 0, Sun shafts are greyed on the game's page (they give way to it where
   it draws). A prototype. Outdoors only, by the sun by day and by
   the moon at night (nothing at night in a climate without one), in the main view only. Best
@@ -2318,7 +2318,7 @@ The movement controls are the tab's own rows (above); after Sprint's stands its 
   atmosphere. Default is the shipped look. Presets live in the Tonemapping folder. Not in
   the original.
 - In full: Default, built-in opt-in looks (AgX Neutral, Mojave Filmic, Mojave Clarity,
-  Desert Noir), and user TOML presets found in `<NVForever home>\Tonemapping\` at the start
+  Desert Noir), and user TOML presets found in `<F3Forever home>\Tonemapping\` at the start
   (docs/design/tonemapping-presets.md has the format). Applies tonemapping curve (under
   Physical lighting), colour grading, bloom/halation scaling, post effects (sharpening,
   warmth, vignette, film grain), time-of-day and interior/exterior lighting multipliers,
@@ -3163,7 +3163,7 @@ graphics preset leaves the switch off. Enhanced turns it on.
 
 The rows of the player's flashlight (`engine/nvforever/src/flashlight.rs`), in the Tweaks
 tab's Quality of Life group. None is in the original, whose Pip-Boy light is no such light
-[design]: the flashlight itself is NVForever's, and these rows are those flashlight mods of
+[design]: the flashlight itself is F3Forever's, and these rows are those flashlight mods of
 other games commonly offer. They apply at once: the light is made again each time one of
 them changes. At their defaults it is the light the flashlight had before them: warm white,
 about 40 m of reach, a cone 60 degrees across that casts shadows.

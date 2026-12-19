@@ -34,3 +34,9 @@ are taken; no xEdit code is copied or generated (LEGAL.md, owner decision #3006)
 Rules: no wiki prose is copied (paraphrase, link the page); no opcode is guessed (only
 `observed` or `xedit_index` evidence); no game content is written (names, opcodes and
 counts only).
+
+`opcode_games`: the games whose data the row's opcodes were observed in (`Fallout3`,
+`FalloutNV`). A row whose list leaves out `FalloutNV` (Sin, Tan: seen in Fallout 3's
+bytecode only) compiles to its opcode in the classic grammar, but the extender grammar
+(`let`, `eval`, `Begin _GameMode` blocks) still calls the function by name, as it did
+before the row had an opcode (#8; `FunctionTable::foreign_numbered`).

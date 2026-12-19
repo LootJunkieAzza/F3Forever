@@ -73,10 +73,10 @@ pub fn pages() -> Vec<Page> {
     let code_mods = "Code mods are small programs that run inside the engine itself. They live in the home's codemods folder; the CODE MODS page lists them, and their options are on the Code Mods tab of Settings.";
     vec![
         Page {
-            title: "Welcome to NVForever",
+            title: "Welcome to F3Forever",
             body: vec![
-                "NVForever plays Fallout: New Vegas or Fallout 3 from your own copy of the game on a new engine. It only reads the game folder: its settings, load order, saves, mods, logs and photos are kept in a home folder of its own.",
-                "These few pages show what NVForever adds and where to find it. Skip whenever you like; INTRODUCTION in the left column opens them again.",
+                "F3Forever plays Fallout: New Vegas or Fallout 3 from your own copy of the game on a new engine. It only reads the game folder: its settings, load order, saves, mods, logs and photos are kept in a home folder of its own.",
+                "These few pages show what F3Forever adds and where to find it. Skip whenever you like; INTRODUCTION in the left column opens them again.",
             ],
             goto: vec![],
             folders: vec![],
@@ -84,7 +84,7 @@ pub fn pages() -> Vec<Page> {
         Page {
             title: "Two looks: Vanilla and Enhanced",
             body: vec![
-                "Vanilla, the default, keeps the original game's picture. Enhanced adds NVForever's own effects on top, such as ambient occlusion, bloom, sharpening and sun shafts.",
+                "Vanilla, the default, keeps the original game's picture. Enhanced adds F3Forever's own effects on top, such as ambient occlusion, bloom, sharpening and sun shafts.",
                 "Turn effects on one at a time on the Graphics tab of Settings, or start the game with --graphics enhanced to take the whole set. The Benchmark page runs either look, so you can compare them on your PC.",
             ],
             goto: vec![(Goto::Settings, "Open Settings"), (Goto::Benchmark, "Open Benchmark")],
@@ -103,7 +103,7 @@ pub fn pages() -> Vec<Page> {
         Page {
             title: "Mods and code mods",
             body: vec![
-                "MODS installs mods into NVForever's own mods folder and sets their order; the game's Data folder is never changed. Plugins, conflicts, profiles and saves each have a tab there.",
+                "MODS installs mods into F3Forever's own mods folder and sets their order; the game's Data folder is never changed. Plugins, conflicts, profiles and saves each have a tab there.",
                 code_mods,
             ],
             goto: vec![(Goto::Mods, "Open Mods")],
@@ -112,7 +112,7 @@ pub fn pages() -> Vec<Page> {
         Page {
             title: "Logs, screenshots and photos",
             body: vec![
-                "Everything NVForever writes stays in its home folder: run logs and crash reports in logs, F12 screenshots in screenshots, and Photo Mode's pictures (Photo Mode is on the pause menu) in Photos.",
+                "Everything F3Forever writes stays in its home folder: run logs and crash reports in logs, F12 screenshots in screenshots, and Photo Mode's pictures (Photo Mode is on the pause menu) in Photos.",
                 "The GAME FOLDER page opens these folders too, and its Home folder card can move the home elsewhere.",
             ],
             goto: vec![(Goto::GameFolder, "Open Game folder")],

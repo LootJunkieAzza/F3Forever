@@ -12,7 +12,7 @@
 //! NVForever's home and executable (`fnv_install::check_separation`); otherwise the game
 //! does not start and says what is wrong.
 //!
-//! The home (`Documents\My Games\NVForever` on Windows) is made here, and on its first
+//! The home (`Documents\My Games\F3Forever` on Windows) is made here, and on its first
 //! start the settings and saves of an earlier build's home (`%LOCALAPPDATA%\NVForever`)
 //! are copied into it (`fnv_install::EngineHome::adopt_legacy`).
 //!
@@ -54,7 +54,7 @@ pub fn game_install(cli: Option<&Path>, benchmark: bool) -> Result<GameInstall, 
             gone.display()
         );
     }
-    let home = EngineHome::user().ok_or("no folder for NVForever's settings and saves could be found (set NVFOREVER_HOME)")?;
+    let home = EngineHome::user().ok_or("no folder for F3Forever's settings and saves could be found (set NVFOREVER_HOME)")?;
     if benchmark {
         // A benchmark process makes only what it writes into: the home, its run log's and
         // cache's folders. No saves or mods folder, and nothing brought over from an earlier
@@ -195,10 +195,10 @@ pub fn install_fonts(game: &GameInstall, cjk_font_path: Option<PathBuf>) {
 }
 
 #[cfg(windows)]
-const INTRO: &str = "Welcome to NVForever.\n\n\
-    NVForever runs on your own copy of Fallout: New Vegas and only reads its files; it never \
-    changes the game's folder.\n\n\
-    Choose the game's folder next: the one that holds FalloutNV.exe and the Data folder, \
+const INTRO: &str = "Welcome to F3Forever.\n\n\
+    F3Forever runs on your own copy of Fallout 3 or Fallout: New Vegas and only reads its files; \
+    it never changes the game's folder.\n\n\
+    Choose the game's folder next: the one that holds Fallout3.exe or FalloutNV.exe and the Data folder, \
     for example\nF:\\SteamLibrary\\steamapps\\common\\Fallout New Vegas\n\n\
     It is remembered for later starts.";
 
@@ -222,10 +222,10 @@ fn likely_start() -> Option<std::path::PathBuf> {
 fn ask(home: &EngineHome, problem: Option<String>) -> Result<GameInstall, String> {
     use rfd::{FileDialog, MessageButtons, MessageDialog, MessageDialogResult, MessageLevel};
     let confirm = |level: MessageLevel, text: &str| {
-        let r = MessageDialog::new().set_title("NVForever").set_level(level).set_description(text).set_buttons(MessageButtons::OkCancel).show();
+        let r = MessageDialog::new().set_title("F3Forever").set_level(level).set_description(text).set_buttons(MessageButtons::OkCancel).show();
         matches!(r, MessageDialogResult::Ok)
     };
-    let cancelled = || format!("no Fallout: New Vegas folder was chosen; NVForever needs one (it is stored in {})", home.config_file().display());
+    let cancelled = || format!("no Fallout: New Vegas folder was chosen; F3Forever needs one (it is stored in {})", home.config_file().display());
     let (level, text) = match &problem {
         Some(p) => (MessageLevel::Warning, format!("{p}\n\nChoose the game's folder again.")),
         None => (MessageLevel::Info, INTRO.to_string()),
@@ -278,7 +278,7 @@ pub fn plugin_list(game: &GameInstall) -> Result<Vec<String>, String> {
         eprintln!("setup: plugins: {}", s.load.join(", "));
         return Ok(s.load);
     }
-    let home = EngineHome::user().ok_or("no folder for NVForever's settings and saves could be found (set NVFOREVER_HOME)")?;
+    let home = EngineHome::user().ok_or("no folder for F3Forever's settings and saves could be found (set NVFOREVER_HOME)")?;
     let file = home.plugins_file();
     let s = fnv_install::plugins::sync(&home, game).map_err(|e| e.to_string())?;
     if s.written {

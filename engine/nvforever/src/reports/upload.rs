@@ -41,8 +41,9 @@ pub const MAX_DUMP_BYTES: usize = 4 * 1024 * 1024;
 /// One request's limit (§8).
 #[cfg_attr(target_os = "android", allow(dead_code))]
 pub const TIMEOUT: Duration = Duration::from_secs(10);
-/// The project's server, used when `[Reports] Endpoint` is empty.
-pub const DEFAULT_ENDPOINT: &str = "https://reports-api.nv-forever.com";
+/// The project's server, used when `[Reports] Endpoint` is empty: F3Forever's own, never
+/// NVForever's (F3Forever #3). `None` would turn sending off unless a server is named.
+pub const PROJECT_SERVER: Option<&str> = Some("https://reports-api.f3-forever.com");
 
 /// What to do with a pending file after one attempt.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -1270,7 +1270,7 @@ impl App {
             match a.to_str().unwrap_or_default() {
                 home_folder::MOVED_ARG => {
                     if let Some(h) = &app.home {
-                        app.message = Some((format!("NVForever's home folder is now {}.", h.root.display()), false));
+                        app.message = Some((format!("F3Forever's home folder is now {}.", h.root.display()), false));
                     }
                 }
                 "--updated" | "--rolled-back" => {
@@ -1286,7 +1286,7 @@ impl App {
                     app.message = Some((
                         match Channel::this() {
                             Channel::Nightly => format!("This is {}, the experimental build. Its saves are kept apart from Stable's; the Game folder page switches back.", shown_version(version())),
-                            Channel::Stable => format!("This is NVForever {} (Stable).", shown_version(version())),
+                            Channel::Stable => format!("This is F3Forever {} (Stable).", shown_version(version())),
                         },
                         false,
                     ));
@@ -1994,8 +1994,8 @@ impl eframe::App for App {
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let title = match &self.profile_pick {
-            Some(name) if self.page == Page::Mods => format!("NVForever Launcher — {name}"),
-            _ => "NVForever Launcher".into(),
+            Some(name) if self.page == Page::Mods => format!("F3Forever Launcher — {name}"),
+            _ => "F3Forever Launcher".into(),
         };
         ui.ctx().send_viewport_cmd(egui::ViewportCommand::Title(title));
         let ctx = &ui.ctx().clone();
@@ -2197,7 +2197,7 @@ impl App {
                 ui.add(egui::Image::from_bytes("bytes://nvf-logo.png", LOGO).fit_to_exact_size(Vec2::splat(44.0)));
                 ui.vertical(|ui| {
                     ui.add_space(2.0);
-                    ui.label(RichText::new("NVForever").font(crate::fonts::title(22.0)).color(theme::p().accent_text));
+                    ui.label(RichText::new("F3Forever").font(crate::fonts::title(22.0)).color(theme::p().accent_text));
                     ui.horizontal(|ui| {
                         ui.label(RichText::new("Launcher").small().color(theme::p().weak));
                         self.theme_picker(ui);
@@ -2206,7 +2206,7 @@ impl App {
                 self.countdown(ui);
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if let Some(h) = &self.home {
-                        if ui.small_button("Open folder").on_hover_text("Open NVForever's folder (settings, saves, logs)").clicked() {
+                        if ui.small_button("Open folder").on_hover_text("Open F3Forever's folder (settings, saves, logs)").clicked() {
                             launch::open_folder(&h.root);
                         }
                     }
@@ -2335,9 +2335,9 @@ impl App {
         let Some(n) = &self.next else { return };
         let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
         let (lead, time) = match n.at {
-            Some(at) if at > now => (format!("NVForever {} releases in", n.version), Some(news::countdown_text(at - now))),
+            Some(at) if at > now => (format!("F3Forever {} releases in", n.version), Some(news::countdown_text(at - now))),
             Some(_) => return,
-            None => (format!("NVForever {} is coming soon", n.version), None),
+            None => (format!("F3Forever {} is coming soon", n.version), None),
         };
         // The middle of the whole bar, not of what the row has left after the logo.
         let rect = ui.clip_rect();
@@ -2382,13 +2382,13 @@ impl App {
             ui.add_space(6.0);
             ui.separator();
             ui.add_space(6.0);
-            if nav_button(ui, "WEBSITE", false).on_hover_text(news::SITE).clicked() {
+            if news::HAS_SITE && nav_button(ui, "WEBSITE", false).on_hover_text(news::SITE).clicked() {
                 launch::open_url(news::SITE);
             }
             if nav_button(ui, "GITHUB", false).on_hover_text(REPO).clicked() {
                 launch::open_url(REPO);
             }
-            if nav_button(ui, "INTRODUCTION", self.intro.is_some()).on_hover_text("What NVForever adds and where to find it").clicked() {
+            if nav_button(ui, "INTRODUCTION", self.intro.is_some()).on_hover_text("What F3Forever adds and where to find it").clicked() {
                 self.open_intro();
             }
             });
@@ -2483,7 +2483,7 @@ impl App {
     }
 }
 
-const REPO: &str = "https://github.com/LootJunkieAzza/NVForever";
+const REPO: &str = "https://github.com/LootJunkieAzza/F3Forever";
 
 /// A drop that did not come with a real path (the name only). The bytes are written
 /// aside and installed from there, so a name alone never becomes an empty mod folder.
@@ -2504,7 +2504,7 @@ const COOP_START: Start = Start::MainMenu;
 const COOP_ABOUT: &str = "Play the Mojave with friends: one player hosts a lobby and the others join it with its code. Co-op is off until you turn it on in the game's Settings, under Gameplay, with the Co-op row. The host then loads a game, opens the pause menu's Co-op and picks Create Lobby; friends (they turn Co-op on too) pick Join Lobby on their main menu and type the code.";
 
 /// The Benchmark page's words (#5085): our own, in English as the rest of the launcher.
-const BENCH_ABOUT: &str = "Measures how smoothly NVForever runs on this PC: a camera flies the same route through each scene while every frame's time is recorded. Close other programs first.";
+const BENCH_ABOUT: &str = "Measures how smoothly F3Forever runs on this PC: a camera flies the same route through each scene while every frame's time is recorded. Close other programs first.";
 /// The fixed look: the benchmark's own window (engine `--size`'s default, checked by a test).
 const BENCH_FIXED: &str = "The same on every PC, in the benchmark's 1280×800 window: compare results between PCs and builds.";
 /// The fixed look's Quality choice (engine `--benchmark-quality`): the game folder's quality
@@ -2523,7 +2523,7 @@ const BENCH_STARTED: &str = "The benchmark is starting…";
 /// Sending a result (#5090, engine `reports::bench_upload`): the checkbox, its note, and the
 /// line instead of them while reports are off (the launcher's Settings page has the game's
 /// Bug Reports rows under Gameplay; nvf-settings-layout).
-const BENCH_UPLOAD: &str = "Send the result to NVForever's results";
+const BENCH_UPLOAD: &str = "Send the result to F3Forever's results";
 const BENCH_UPLOAD_NOTE: &str = "For each run of the press, sent with your reports' install ID. A result from a build that is not an official release is stored as a modified build and kept out of the shared figures. The game decides at the end whether it can send, and what it says is shown with the result.";
 const BENCH_UPLOAD_OFF: &str = "Sending a result needs reports turned on (Settings › Gameplay › Bug Reports).";
 const BENCH_NO_CLOSE: &str = "A benchmark is running: close its window to stop it, then close the launcher.";
@@ -3239,7 +3239,7 @@ impl App {
                     self.fetch_news(ui.ctx());
                 }
                 let mut fetch = on;
-                if ui.checkbox(&mut fetch, RichText::new("Fetch news").small()).on_hover_text("Ask nv-forever.com (and GitHub) for the news when the launcher opens").changed() {
+                if ui.checkbox(&mut fetch, RichText::new("Fetch news").small()).on_hover_text("Ask GitHub for F3Forever's release notes when the launcher opens").changed() {
                     self.set_launcher_key("News", if fetch { "1" } else { "0" });
                     if fetch {
                         self.fetch_news(ui.ctx());
@@ -3267,7 +3267,7 @@ impl App {
                 card(ui, |ui| {
                     ui.set_width(ui.available_width());
                     ui.label(RichText::new("No news yet").size(20.0).color(theme::p().accent_text));
-                    ui.label("Posts from nv-forever.com and the release notes show here once the launcher has fetched them.");
+                    ui.label("F3Forever's release notes show here once the launcher has fetched them.");
                 });
             }
             for i in 0..self.news.len() {
@@ -3454,13 +3454,13 @@ impl App {
         card(ui, |ui| {
             ui.set_width(ui.available_width());
             self.start_row(ui, ttw);
-            ui.checkbox(&mut self.ini.news, "Fetch news").on_hover_text("[Launcher] News. Ask nv-forever.com (and GitHub) for the news when the launcher opens.");
+            ui.checkbox(&mut self.ini.news, "Fetch news").on_hover_text("[Launcher] News. Ask GitHub for F3Forever's release notes when the launcher opens.");
             ui.checkbox(&mut self.ini.close, "Close the launcher when the game starts").on_hover_text("[Launcher] CloseOnPlay.");
             self.exe_row(ui);
             let device = ini_get(&self.ini_text, "Controls", "Input Device").filter(|s| !s.is_empty()).unwrap_or_else(|| "not set".into());
             ui.label(RichText::new(format!("Input device: {device}")).small().color(theme::p().weak)).on_hover_text("[Controls] Input Device. The game writes this. It is not changed here.");
             if let Some(path) = self.ini_path() {
-                ui.label(RichText::new(path.display().to_string()).small().color(theme::p().weak)).on_hover_text("The file these values are saved in. Its folder is NVFOREVER_HOME when that is set, else Documents\\My Games\\NVForever on Windows, ~/Library/Application Support/NVForever on macOS, and ~/.local/share/nvforever (or $XDG_DATA_HOME/nvforever) on Linux.");
+                ui.label(RichText::new(path.display().to_string()).small().color(theme::p().weak)).on_hover_text("The file these values are saved in. Its folder is NVFOREVER_HOME when that is set, else Documents\\My Games\\F3Forever on Windows, ~/Library/Application Support/F3Forever on macOS, and ~/.local/share/f3forever (or $XDG_DATA_HOME/f3forever) on Linux.");
             }
             let dirty = self.ini_form_dirty();
             ui.horizontal(|ui| {
@@ -3756,7 +3756,7 @@ impl App {
             ui.set_width(460.0);
             ui.label(RichText::new("Delete your reports?").size(20.0).strong().color(theme::p().accent_text));
             ui.add_space(8.0);
-            ui.label("NVForever's report server is asked to delete every report this PC sent; it removes them within 7 days. Reports not sent yet are deleted here. Later reports get a new ID, not linked to these.");
+            ui.label("F3Forever's report server is asked to delete every report this PC sent; it removes them within 7 days. Reports not sent yet are deleted here. Later reports get a new ID, not linked to these.");
             ui.add_space(4.0);
             ui.label(RichText::new("This cannot be undone.").color(theme::p().bad));
             if running {
@@ -3809,7 +3809,7 @@ impl App {
         card(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.label(RichText::new("NVIDIA DLSS").strong().size(17.0));
-            ui.label(RichText::new("An optional upscaler beside FSR 3.1 (and DLSS frame generation on RTX 40 or newer). NVForever ships no NVIDIA file: the four upscaling and four frame generation files come from NVIDIA's own Streamline release, under NVIDIA's licence.").small().color(theme::p().weak));
+            ui.label(RichText::new("An optional upscaler beside FSR 3.1 (and DLSS frame generation on RTX 40 or newer). F3Forever ships no NVIDIA file: the four upscaling and four frame generation files come from NVIDIA's own Streamline release, under NVIDIA's licence.").small().color(theme::p().weak));
             ui.add_space(6.0);
             let os_words = if s.windows { "Windows".to_string() } else { "Windows. The DLSS files are the Windows build, so this stays off here.".to_string() };
             need(ui, s.windows, os_words);
@@ -3925,7 +3925,7 @@ impl App {
                 let hint = if !self.default_network {
                     "Disabled by --no-default-network."
                 } else if self.exe.is_none() {
-                    "Choose the NVForever executable in the Game tab first."
+                    "Choose the F3Forever executable in the Game tab first."
                 } else {
                     "Review AMD's licence and confirm the download."
                 };
@@ -3947,7 +3947,7 @@ impl App {
             ui.set_width(640.0);
             ui.label(RichText::new("AMD FSR SDK 2.4.0").size(20.0).strong().color(theme::p().accent_text));
             ui.add_space(6.0);
-            ui.label("Download two Vulkan upscaling DLLs (about 35 MiB) from AMD's official GitHub repository. NVForever checks their SHA-256 hashes and AMD signatures before installing them in the ffx folder beside the selected NVForever executable.");
+            ui.label("Download two Vulkan upscaling DLLs (about 35 MiB) from AMD's official GitHub repository. F3Forever checks their SHA-256 hashes and AMD signatures before installing them in the ffx folder beside the selected F3Forever executable.");
             ui.add_space(6.0);
             Frame::new().fill(theme::p().bg).corner_radius(theme::p().radius(4)).inner_margin(Margin::same(10)).show(ui, |ui| {
                 egui::ScrollArea::vertical().max_height(320.0).auto_shrink([false, false]).show(ui, |ui| {
@@ -3958,7 +3958,7 @@ impl App {
             ui.horizontal(|ui| {
                 if ui.add(gold_button("Accept and download", true)).clicked_by(egui::PointerButton::Primary) {
                     self.ffx_licence = false;
-                    let result = self.exe.as_ref().ok_or_else(|| "Choose the NVForever executable first.".to_string()).and_then(|exe| {
+                    let result = self.exe.as_ref().ok_or_else(|| "Choose the F3Forever executable first.".to_string()).and_then(|exe| {
                         let exe = std::path::absolute(exe).map_err(|e| e.to_string())?;
                         let dir = exe.parent().ok_or("The executable has no program folder.")?;
                         guard_write(&dir.join(ffx::FOLDER_NAME), self.game().as_ref()).map_err(|e| e.to_string())?;
@@ -3996,7 +3996,7 @@ impl App {
             Err(TryRecvError::Empty) => return,
             Err(TryRecvError::Disconnected) => ("The AMD FSR SDK download stopped.".into(), true),
             Ok(Err(why)) => (format!("The AMD FSR SDK download failed. {why}"), true),
-            Ok(Ok(())) => ("AMD FSR SDK verified and installed. Restart NVForever if it is already running.".into(), false),
+            Ok(Ok(())) => ("AMD FSR SDK verified and installed. Restart F3Forever if it is already running.".into(), false),
         });
         self.ffx_rx = None;
     }
@@ -5099,7 +5099,7 @@ impl App {
             .show(ctx, |ui| {
                 ui.set_min_width(380.0);
                 ui.label(format!("{} may change files in the game's Data folder.", tool.name));
-                ui.label(RichText::new("That is up to the program you picked: NVForever itself writes nothing there, and it cannot undo what the program changes. Keep a copy of Data if you want to go back.").small().color(theme::p().weak));
+                ui.label(RichText::new("That is up to the program you picked: F3Forever itself writes nothing there, and it cannot undo what the program changes. Keep a copy of Data if you want to go back.").small().color(theme::p().weak));
                 ui.label(RichText::new("Asked once for each program. A tool moved to another path asks again.").small().color(theme::p().weak));
                 ui.horizontal(|ui| {
                     if ui.button("Run it").clicked() {
@@ -9496,7 +9496,7 @@ impl App {
 
     fn game_page(&mut self, ui: &mut egui::Ui) {
         ui.heading(theme::heading_text("Game folder"));
-        ui.label(RichText::new("Your Fallout: New Vegas or Fallout 3 folder, the one holding Data. NVForever only reads it.").small().color(theme::p().weak));
+        ui.label(RichText::new("Your Fallout: New Vegas or Fallout 3 folder, the one holding Data. F3Forever only reads it.").small().color(theme::p().weak));
         ui.add_space(8.0);
         card(ui, |ui| {
             ui.set_width(ui.available_width());
@@ -9540,7 +9540,7 @@ impl App {
                 Ok(g) => {
                     let missing = g.missing_files();
                     if missing.is_empty() {
-                        ui.label(RichText::new(format!("Detected {}: every game file NVForever needs is there.", g.kind.display_name())).color(theme::p().good));
+                        ui.label(RichText::new(format!("Detected {}: every game file F3Forever needs is there.", g.kind.display_name())).color(theme::p().good));
                     } else {
                         ui.label(RichText::new(format!("Detected {}. Missing from Data: {}", g.kind.display_name(), missing.join(", "))).color(theme::p().bad));
                     }
@@ -9580,7 +9580,7 @@ impl App {
         card(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
-                ui.label(format!("NVForever {}", shown_version(version())));
+                ui.label(format!("F3Forever {}", shown_version(version())));
                 if Channel::this() == Channel::Nightly {
                     nightly_badge(ui, 12.0);
                 }
@@ -9643,7 +9643,7 @@ impl App {
         let mut act: Option<HomeAct> = None;
         card(ui, |ui| {
             ui.set_width(ui.available_width());
-            ui.label(RichText::new("Where NVForever keeps its settings, load order, saves, logs, mods and screenshots.").small().color(theme::p().weak));
+            ui.label(RichText::new("Where F3Forever keeps its settings, load order, saves, logs, mods and screenshots.").small().color(theme::p().weak));
             ui.label(home_folder::source_line(&choice));
             if let Some(m) = home_folder::missing_line(&choice) {
                 ui.label(RichText::new(m).color(theme::p().bad));
@@ -9683,12 +9683,12 @@ impl App {
         match act {
             Some(HomeAct::Change) => {
                 if cfg!(windows) {
-                    if let Some(d) = pick_folder("NVForever's home folder") {
+                    if let Some(d) = pick_folder("F3Forever's home folder") {
                         self.home_pending = Some(home_folder::Pending { to: d, copy: true });
                     }
                 } else {
                     let shown = choice.root.display().to_string();
-                    self.ask_path(PathBox::new("NVForever's home folder", PathKind::Folder, PathFor::HomeFolder).with_text(&shown));
+                    self.ask_path(PathBox::new("F3Forever's home folder", PathKind::Folder, PathFor::HomeFolder).with_text(&shown));
                 }
             }
             Some(HomeAct::Reset) if choice.source == fnv_install::home_location::HomeSource::Chosen => {
@@ -10255,7 +10255,7 @@ impl App {
         // shrinks to its text and wraps the notes into a narrow column.
         let width = (ctx.content_rect().width() - 160.0).clamp(320.0, 760.0);
         let notes_h = (ctx.viewport_rect().height() * 0.4).clamp(80.0, 320.0);
-        egui::Window::new(format!("NVForever {}", shown_version(&l.version)))
+        egui::Window::new(format!("F3Forever {}", shown_version(&l.version)))
             .collapsible(false)
             .resizable(false)
             .constrain(true)
@@ -10271,7 +10271,7 @@ impl App {
             .show(ctx, |ui| {
                 ui.set_width(width);
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(format!("NVForever {}", shown_version(&l.version))).size(22.0).strong().color(theme::p().accent_text));
+                    ui.label(RichText::new(format!("F3Forever {}", shown_version(&l.version))).size(22.0).strong().color(theme::p().accent_text));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if ui.add(egui::Button::new(RichText::new("×").size(24.0).color(theme::p().weak)).frame(false)).on_hover_text("Close").clicked() {
                             open = false;
