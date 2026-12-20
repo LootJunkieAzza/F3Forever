@@ -43,7 +43,7 @@ The game's folder comes from, in order:
 1. `--data` / `F3FOREVER_DATA` (developers and the smoke tests): never stored, never a
    dialog, so a scripted run fails instead of waiting.
 2. `F3Forever.ini` in the home (an existing file whose name differs only in case, such as
-   `nvforever.ini` on a case-sensitive system, is the one read and written;
+   `f3forever.ini` on a case-sensitive system, is the one read and written;
    `EngineHome::config_file`):
    ```ini
    [Game]

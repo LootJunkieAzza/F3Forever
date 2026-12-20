@@ -1000,7 +1000,7 @@ mod tests {
         // Replaced files and the old release's file the new one lacks; never mine.txt (the
         // player's), the updater's own folder, a path outside or a file already gone.
         assert_eq!(p.aside, rel(&["f3forever-launcher.exe", "f3forever.exe", "schemas/a.toml", "schemas/gone.toml"]));
-        assert_eq!(p.copy, rel(&["new.txt", "f3forever-launcher.exe", "f3forever.exe", "schemas/a.toml"]));
+        assert_eq!(p.copy, rel(&["f3forever-launcher.exe", "f3forever.exe", "new.txt", "schemas/a.toml"]));
         // No manifest (an archive unpacked by hand): only what the payload replaces.
         let p = plan(install, &payload, exists, None, "0.7.0", "0.8.0").unwrap();
         assert_eq!(p.aside, rel(&["f3forever-launcher.exe", "f3forever.exe", "schemas/a.toml"]));

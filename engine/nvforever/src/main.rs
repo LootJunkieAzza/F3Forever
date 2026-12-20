@@ -4269,7 +4269,7 @@ fn keys(
     };
     if shot {
         let dir = fnv_install::EngineHome::user().map_or_else(|| std::path::PathBuf::from("."), |h| h.screenshots());
-        let path = fnv_install::first_unused(&dir, "nvforever-", "png");
+        let path = fnv_install::first_unused(&dir, "f3forever-", "png");
         let ready = fnv_install::guard_write(&path, None)
             .map_err(|e| e.to_string())
             .and_then(|()| std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display())));

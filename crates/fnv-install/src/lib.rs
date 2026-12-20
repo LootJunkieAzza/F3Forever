@@ -353,7 +353,7 @@ impl EngineHome {
     }
 
     /// `F3Forever.ini` in the home. When there is no file of exactly that name but one
-    /// whose name differs only in case (`nvforever.ini`, made by hand on a case-sensitive
+    /// whose name differs only in case (`f3forever.ini`, made by hand on a case-sensitive
     /// file system), that file is the one read and written, as the game's own files are
     /// found ([`child_ci`], #995). Every reader and writer of the INI goes through here.
     pub fn config_file(&self) -> PathBuf {
@@ -1107,7 +1107,7 @@ mod tests {
         std::fs::remove_dir_all(&t).ok();
     }
 
-    /// A hand-made `nvforever.ini` on a case-sensitive file system is the INI read and
+    /// A hand-made `f3forever.ini` on a case-sensitive file system is the INI read and
     /// written: a save does not put a second `F3Forever.ini` beside it. With both names
     /// present the exact one wins, as `child_ci` finds it (#995).
     #[test]
@@ -1115,7 +1115,7 @@ mod tests {
         let t = tmp("cfg-case");
         let home = EngineHome::new(t.join("home"));
         home.create().unwrap();
-        let lower = home.root.join("nvforever.ini");
+        let lower = home.root.join("f3forever.ini");
         std::fs::write(&lower, "[Game]\nPath=F:\\FNV\n").unwrap();
         let exact = home.root.join(CONFIG_FILE);
         if exact.exists() {

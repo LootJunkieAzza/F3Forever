@@ -9573,7 +9573,7 @@ impl App {
             }
         });
         ui.add_space(12.0);
-        ui.label(RichText::new("NVFOREVER.INI").small().strong().color(theme::p().gold_text));
+        ui.label(RichText::new("F3FOREVER.INI").small().strong().color(theme::p().gold_text));
         self.ini_card(ui);
         ui.add_space(12.0);
         ui.label(RichText::new("VERSION").small().strong().color(theme::p().gold_text));
