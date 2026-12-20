@@ -12,7 +12,10 @@
 
 #[cfg(feature = "contained-fs")]
 pub mod anchored;
+pub mod crossgame;
 pub mod data_setup;
+
+pub use crossgame::CROSS_GAME_PREFIX;
 
 use fnv_bsa::{Archive, ArchiveFile, BsaError, FileRecord, FolderRecord, Header, StoredBlock};
 use std::collections::HashMap;
@@ -391,6 +394,8 @@ pub struct Vfs {
     /// with why. The game will not start with one (engine `main.rs`); tools go on with
     /// what reads.
     broken: Vec<(String, String)>,
+    /// Active-wasteland archive count; indices `>= primary_archive_count` are secondary fallback BSAs.
+    primary_archive_count: usize,
 }
 
 impl Vfs {
@@ -585,6 +590,7 @@ impl Vfs {
             by_hash: HashMap::new(),
             skipped: Vec::new(),
             broken: Vec::new(),
+            primary_archive_count: 0,
         };
         for (name, file) in archives {
             // A bad or wrong-version archive is skipped; the others still load.
@@ -655,6 +661,7 @@ impl Vfs {
                 reader: Mutex::new(a),
             });
         }
+        vfs.primary_archive_count = vfs.archives.len();
         vfs
     }
 
@@ -912,13 +919,15 @@ impl Vfs {
     /// by its hashes from an archive whose names cannot give it ([`Vfs::by_hash`]), the
     /// higher source of the two. A loose file is above every archive.
     fn locate(&self, key: &str) -> Option<Location> {
+        let key = Self::rewrite_crossgame_key(key);
+        let key = key.as_ref();
         let named = self.index.get(key).copied();
         if self.by_hash.is_empty() || matches!(named, Some(Location::Loose)) {
             return named;
         }
         let hashed = fnv_bsa::path_hashes(key).and_then(|h| self.by_hash.get(&h).copied());
         match (named, hashed) {
-            (Some(Location::Archive { archive: a, .. }), Some(h @ Location::Archive { archive: b, .. })) if b > a => Some(h),
+            (Some(Location::Archive { archive: a, .. }), Some(h @ Location::Archive { archive: b, .. })) if b < self.primary_archive_count && b > a => Some(h),
             (None, h) => h,
             (n, _) => n,
         }
@@ -926,12 +935,14 @@ impl Vfs {
 
     /// The highest archive copy of `key`, also when a loose file hides it.
     fn locate_archived(&self, key: &str) -> Option<Location> {
+        let key = Self::rewrite_crossgame_key(key);
+        let key = key.as_ref();
         match self.locate(key)? {
             Location::Loose => {
                 let under = self.under_loose.get(key).copied();
                 let hashed = fnv_bsa::path_hashes(key).and_then(|h| self.by_hash.get(&h).copied());
                 match (under, hashed) {
-                    (Some(Location::Archive { archive: a, .. }), Some(h @ Location::Archive { archive: b, .. })) if b > a => Some(h),
+                    (Some(Location::Archive { archive: a, .. }), Some(h @ Location::Archive { archive: b, .. })) if b < self.primary_archive_count && b > a => Some(h),
                     (None, h) => h,
                     (u, _) => u,
                 }
@@ -1008,7 +1019,8 @@ impl Vfs {
     /// What kind of source the winning copy of `path` is ([`SourceKind`]), from the index
     /// and the archive's records: nothing is read. `None` when no source has it.
     pub fn source_kind(&self, path: &str) -> Option<SourceKind> {
-        Some(match *self.index.get(&*normalize_cow(path))? {
+        let key = normalize_cow(path);
+        Some(match self.locate(&key)? {
             Location::Loose => SourceKind::Loose,
             Location::Archive { archive, folder, file } => {
                 let mounted = &self.archives[archive];
@@ -1030,7 +1042,7 @@ impl Vfs {
     /// file for each call.
     pub fn read_range(&self, path: &str, offset: u64, len: usize) -> Option<io::Result<(Vec<u8>, SourceKind)>> {
         let key = normalize_cow(path);
-        Some(match *self.index.get(&*key)? {
+        Some(match self.locate(&key)? {
             Location::Loose => self.read_loose_range(&key, offset, len).map(|b| (b, SourceKind::Loose)),
             Location::Archive { archive, folder, file } => {
                 let mounted = &self.archives[archive];
