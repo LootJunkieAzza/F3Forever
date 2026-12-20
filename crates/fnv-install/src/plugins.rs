@@ -410,7 +410,7 @@ fn mod_plugin_map(root: &Path) -> std::sync::Arc<std::collections::HashMap<Strin
 }
 
 fn skip_outside_dir(name: &str) -> bool {
-    skip_plugin_dir(name) || matches!(name, "steamapps" | "F3Forever" | "F3Forever")
+    skip_plugin_dir(name) || matches!(name, "steamapps" | "NVForever" | "F3Forever")
 }
 
 /// A search outside the mods folder. Links are not followed, so it cannot wander off through a link.

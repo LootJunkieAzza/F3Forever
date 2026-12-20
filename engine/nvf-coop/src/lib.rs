@@ -61,7 +61,7 @@ mod origin_tests {
     #[test]
     fn origins_from_elsewhere_are_unofficial() {
         assert!(!super::unofficial("lootjunkieazza/f3forever"));
-        assert!(super::unofficial("lootjunkieazza/nvforever"), "F3Forever is another project (F3Forever #3)");
+        assert!(super::unofficial("lootjunkieazza/nvforever"), "NVForever is another project (F3Forever #3)");
         assert!(!super::unofficial("unknown"));
         assert!(super::unofficial("source"));
         assert!(super::unofficial("someone/nvforever"));
