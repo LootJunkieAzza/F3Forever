@@ -110,7 +110,7 @@ impl App {
         self.themes.scanned = true;
     }
 
-    /// Uses the theme `NVForever.ini` names: a built-in, a custom theme, or the default
+    /// Uses the theme `F3Forever.ini` names: a built-in, a custom theme, or the default
     /// (`theme::DEFAULT_ID`, Phosphor green) with a lasting note when the named custom theme is not there (the INI is left as it is).
     pub(super) fn resolve_theme(&mut self) {
         if !self.themes.scanned {
@@ -123,7 +123,7 @@ impl App {
             custom::Lookup::Builtin(t) => (t.id.to_string(), t.palette),
             custom::Lookup::Missing(folder) => {
                 let shown = theme::default_theme();
-                self.themes.note = Some(format!("The theme \"{folder}\" named in NVForever.ini was not found, so {} is shown.", shown.name));
+                self.themes.note = Some(format!("The theme \"{folder}\" named in F3Forever.ini was not found, so {} is shown.", shown.name));
                 (shown.id.to_string(), shown.palette)
             }
         };
@@ -520,7 +520,7 @@ impl App {
         let id = t.id();
         if let Err(e) = self.write_ini(|s| ini_set(&s, LAUNCHER, "Theme", &id)) {
             undo(&dir);
-            self.editor_said(&format!("The theme was saved, but NVForever.ini could not be written: {e}"), true);
+            self.editor_said(&format!("The theme was saved, but F3Forever.ini could not be written: {e}"), true);
             return false;
         }
         self.ini_text = ini_set(&self.ini_text, LAUNCHER, "Theme", &id);

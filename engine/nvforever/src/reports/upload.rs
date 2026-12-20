@@ -306,7 +306,7 @@ pub fn still_running(_pid: u32) -> bool {
     false
 }
 
-/// Whether a process image is an NVForever game (`nvforever`, `nvforever.exe`, a test
+/// Whether a process image is an NVForever game (`nvforever`, `f3forever.exe`, a test
 /// binary `nvforever-<hash>`).
 #[cfg(any(windows, target_os = "linux", test))]
 fn is_our_image(image: &Path) -> bool {
@@ -462,7 +462,7 @@ pub(crate) mod http {
 
     fn agent() -> ureq::Agent {
         let tls = ureq::tls::TlsConfig::builder().provider(ureq::tls::TlsProvider::NativeTls).root_certs(ureq::tls::RootCerts::PlatformVerifier).build();
-        ureq::Agent::config_builder().tls_config(tls).timeout_global(Some(TIMEOUT)).http_status_as_error(false).user_agent(concat!("NVForever/", env!("CARGO_PKG_VERSION"))).build().into()
+        ureq::Agent::config_builder().tls_config(tls).timeout_global(Some(TIMEOUT)).http_status_as_error(false).user_agent(concat!("F3Forever/", env!("CARGO_PKG_VERSION"))).build().into()
     }
 
     /// (status, body), or `None` without an answer.
@@ -549,7 +549,7 @@ mod tests {
     #[test]
     fn a_process_image_is_ours_by_its_name() {
         assert!(is_our_image(Path::new("/opt/nvf/nvforever")));
-        assert!(is_our_image(Path::new("C:/Games/NVForever/NVForever.exe")));
+        assert!(is_our_image(Path::new("C:/Games/F3Forever/F3Forever.exe")));
         assert!(is_our_image(Path::new("target/release/deps/nvforever-0a1b2c3d")));
         assert!(!is_our_image(Path::new("/usr/bin/bash")));
     }

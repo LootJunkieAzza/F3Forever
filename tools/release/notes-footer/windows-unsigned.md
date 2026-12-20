@@ -1,7 +1,7 @@
 ## Windows may warn about this download
 
 The Windows programs in this release are not code-signed yet, so Windows cannot name a
-publisher for them. When you start `nvforever-launcher.exe` or `nvforever.exe` for the
+publisher for them. When you start `f3forever-launcher.exe` or `f3forever.exe` for the
 first time, SmartScreen may show **Windows protected your PC** and call the publisher
 unknown. That warning is about the missing signature, not something found in the files.
 

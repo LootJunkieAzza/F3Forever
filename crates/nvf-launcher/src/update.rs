@@ -1,7 +1,7 @@
 //! The updater (#2713, docs/design/launcher.md "Updater"): fetch the newest release's archive
 //! for this system, check it against the release's `SHA256SUMS.txt`, unpack it in the home's
 //! cache folder and swap the program files of the folder the launcher runs from, all or
-//! nothing, keeping the replaced files to roll back. The home (saves, `NVForever.ini`,
+//! nothing, keeping the replaced files to roll back. The home (saves, `F3Forever.ini`,
 //! `plugins.txt`, mods) is never touched: it is not in the archive and not in the install.
 //!
 //! The steps that decide (which release, which archive, which checksum, where to stage, what
@@ -29,14 +29,14 @@ const PREVIOUS: &str = "previous";
 const NEW_SUFFIX: &str = ".nvf-new";
 
 pub fn launcher_exe() -> String {
-    format!("nvforever-launcher{}", std::env::consts::EXE_SUFFIX)
+    format!("f3forever-launcher{}", std::env::consts::EXE_SUFFIX)
 }
 
 /// The archive's programs that must not be running while they are replaced (the launcher
 /// itself is renamed aside while it runs, which every system allows).
 pub fn programs() -> [String; 3] {
     let s = std::env::consts::EXE_SUFFIX;
-    [format!("nvforever{s}"), format!("nvf-viewer{s}"), format!("fnvtool{s}")]
+    [format!("f3forever{s}"), format!("nvf-viewer{s}"), format!("fnvtool{s}")]
 }
 
 /// A release's file, as GitHub's release list gives it.
@@ -989,21 +989,21 @@ mod tests {
     #[test]
     fn the_swap_plan() {
         let install = Path::new("inst");
-        let payload: Vec<PathBuf> = ["nvforever.exe", "nvforever-launcher.exe", "schemas/a.toml", "new.txt"].iter().map(PathBuf::from).collect();
-        let there: BTreeSet<PathBuf> = ["nvforever.exe", "nvforever-launcher.exe", "schemas/a.toml", "schemas/gone.toml", "mine.txt"].iter().map(|p| install.join(p)).collect();
+        let payload: Vec<PathBuf> = ["f3forever.exe", "f3forever-launcher.exe", "schemas/a.toml", "new.txt"].iter().map(PathBuf::from).collect();
+        let there: BTreeSet<PathBuf> = ["f3forever.exe", "f3forever-launcher.exe", "schemas/a.toml", "schemas/gone.toml", "mine.txt"].iter().map(|p| install.join(p)).collect();
         let exists = |p: &Path| there.contains(p);
-        let old = Manifest { version: "0.7.0".into(), files: vec!["nvforever.exe".into(), "schemas/gone.toml".into(), "../outside".into(), "update/installed.json".into(), "vanished.txt".into()] };
+        let old = Manifest { version: "0.7.0".into(), files: vec!["f3forever.exe".into(), "schemas/gone.toml".into(), "../outside".into(), "update/installed.json".into(), "vanished.txt".into()] };
         let p = plan(install, &payload, exists, Some(&old), "0.7.0", "0.8.0").unwrap();
         assert_eq!(p.version, "0.8.0");
         assert_eq!(p.backup, install.join("update").join("previous").join("v0.7.0"));
         let rel = |v: &[&str]| v.iter().map(PathBuf::from).collect::<Vec<_>>();
         // Replaced files and the old release's file the new one lacks; never mine.txt (the
         // player's), the updater's own folder, a path outside or a file already gone.
-        assert_eq!(p.aside, rel(&["nvforever-launcher.exe", "nvforever.exe", "schemas/a.toml", "schemas/gone.toml"]));
-        assert_eq!(p.copy, rel(&["new.txt", "nvforever-launcher.exe", "nvforever.exe", "schemas/a.toml"]));
+        assert_eq!(p.aside, rel(&["f3forever-launcher.exe", "f3forever.exe", "schemas/a.toml", "schemas/gone.toml"]));
+        assert_eq!(p.copy, rel(&["new.txt", "f3forever-launcher.exe", "f3forever.exe", "schemas/a.toml"]));
         // No manifest (an archive unpacked by hand): only what the payload replaces.
         let p = plan(install, &payload, exists, None, "0.7.0", "0.8.0").unwrap();
-        assert_eq!(p.aside, rel(&["nvforever-launcher.exe", "nvforever.exe", "schemas/a.toml"]));
+        assert_eq!(p.aside, rel(&["f3forever-launcher.exe", "f3forever.exe", "schemas/a.toml"]));
         // A payload reaching outside, or into update/, is refused whole.
         assert!(plan(install, &[PathBuf::from("../x")], exists, None, "0.7.0", "0.8.0").is_err());
         assert!(plan(install, &[PathBuf::from("Update/installed.json")], exists, None, "0.7.0", "0.8.0").is_err());
@@ -1023,7 +1023,7 @@ mod tests {
     #[test]
     fn a_case_only_rename_keeps_the_new_file() {
         let d = tmp("case");
-        let install = d.join("NVForever");
+        let install = d.join("F3Forever");
         put(&install.join("schemas").join("a.toml"), "a 0.7.0");
         let payload = d.join("payload");
         put(&payload.join("schemas").join("A.toml"), "a 0.8.0");
@@ -1098,7 +1098,7 @@ mod tests {
     #[test]
     fn update_and_roll_back_a_fixture_install() {
         let d = tmp("swap");
-        let install = d.join("NVForever");
+        let install = d.join("F3Forever");
         fixture_install(&install, "0.7.0");
         let zip_path = d.join("F3Forever-v0.8.0-x86_64-pc-windows-msvc.zip");
         fixture_zip(&zip_path, "F3Forever-v0.8.0-x86_64-pc-windows-msvc", "0.8.0", &[]);
@@ -1142,7 +1142,7 @@ mod tests {
     #[test]
     fn a_failed_copy_puts_everything_back() {
         let d = tmp("fail");
-        let install = d.join("NVForever");
+        let install = d.join("F3Forever");
         fixture_install(&install, "0.7.0");
         let payload = d.join("payload");
         put(&payload.join(launcher_exe()), "new launcher");
@@ -1209,7 +1209,7 @@ mod tests {
     fn update_from_a_local_release() {
         let Some(target) = target() else { return };
         let d = tmp("served");
-        let install = d.join("NVForever");
+        let install = d.join("F3Forever");
         fixture_install(&install, "0.7.0");
         let (name, kind) = archive_name("v0.8.0", target);
         let archive = d.join(&name);
@@ -1286,7 +1286,7 @@ mod tests {
         let d = tmp("in-game");
         put(&d.join("Data").join("FalloutNV.esm"), "TES4");
         let game = GameInstall::open(&d).unwrap();
-        let install = d.join("NVForever");
+        let install = d.join("F3Forever");
         fixture_install(&install, "0.7.0");
         assert!(check_install(&install, Some(&game)).unwrap_err().contains("inside the game folder"));
         let payload = d.join("payload");
@@ -1304,7 +1304,7 @@ mod tests {
     #[test]
     fn a_swap_cut_short_is_finished_at_the_next_start() {
         let d = tmp("cut-short");
-        let install = d.join("NVForever");
+        let install = d.join("F3Forever");
         fixture_install(&install, "0.7.0");
         let payload = d.join("payload");
         for f in [launcher_exe(), programs()[0].clone(), "schemas/a.toml".to_string()] {
@@ -1326,7 +1326,7 @@ mod tests {
 
         // Cut short before the journal: only staged files, which go; the release is untouched.
         let d2 = tmp("cut-early");
-        let install2 = d2.join("NVForever");
+        let install2 = d2.join("F3Forever");
         fixture_install(&install2, "0.7.0");
         put(&with_suffix(&install2.join(launcher_exe()), NEW_SUFFIX), "half a file");
         put(&with_suffix(&install2.join("schemas").join("a.toml"), NEW_SUFFIX), "x");
@@ -1346,7 +1346,7 @@ mod tests {
     fn a_failed_second_rename_puts_the_program_back() {
         use std::os::windows::fs::OpenOptionsExt;
         let d = tmp("second-rename");
-        let install = d.join("NVForever");
+        let install = d.join("F3Forever");
         fixture_install(&install, "0.7.0");
         let payload = d.join("payload");
         for f in [launcher_exe(), programs()[0].clone()] {
@@ -1393,7 +1393,7 @@ mod tests {
     #[test]
     fn a_start_without_nvforever_finishes_the_swap() {
         let d = tmp("no-nvforever");
-        let install = d.join("NVForever");
+        let install = d.join("F3Forever");
         fixture_install(&install, "0.7.0");
         let payload = d.join("payload");
         for f in [launcher_exe(), programs()[0].clone()] {
@@ -1416,7 +1416,7 @@ mod tests {
         let d = tmp("bad-journal");
         put(&d.join("Data").join("FalloutNV.esm"), "TES4");
         let game = GameInstall::open(&d).unwrap();
-        let install = d.join("NVForever");
+        let install = d.join("F3Forever");
         fixture_install(&install, "0.7.0");
         let at = install.display().to_string();
         let outside = Journal { install: at.clone(), version: "0.8.0".into(), copy: vec!["../escape.dll".into()], retire: vec![] };
@@ -1517,7 +1517,7 @@ mod tests {
     #[test]
     fn the_first_nightly_installs_into_an_empty_folder() {
         let d = tmp("install-new");
-        let stable = d.join("NVForever");
+        let stable = d.join("F3Forever");
         fixture_install(&stable, "0.9.2");
         let zip_path = d.join("F3Forever-nightly-20261212.1-x86_64-pc-windows-msvc.zip");
         fixture_zip(&zip_path, "F3Forever-nightly-20261212.1-x86_64-pc-windows-msvc", "20261212.1", &[]);

@@ -8,10 +8,10 @@
 //!   never writes the original plugin list
 //!   (`%LOCALAPPDATA%\FalloutNV\plugins.txt`).
 //! - Everything NVForever writes (settings, saves, logs, its own mods) lives under its own
-//!   **home** directory, chosen by `NVFOREVER_HOME`, the launcher's Home folder setting
+//!   **home** directory, chosen by `F3FOREVER_HOME`, the launcher's Home folder setting
 //!   ([`home_location`]) or a platform default (Windows: `Documents\My Games\F3Forever`);
 //!   caches go to the local data folder.
-//! - The game's location is kept in the home's `NVForever.ini`; before a run,
+//! - The game's location is kept in the home's `F3Forever.ini`; before a run,
 //!   [`GameInstall::missing_files`] names any base game file NVForever needs that is absent.
 //! - Which plugins load, and in what order, is NVForever's own `plugins.txt` in the home
 //!   ([`plugins`]), never the original game's list; a start from Mod Organizer 2 takes the
@@ -43,11 +43,11 @@ use std::path::{Component, Path, PathBuf};
 
 /// The settings file in the home: the game's location (owner request 2026-10-16: an INI in
 /// `My Games\F3Forever`).
-pub const CONFIG_FILE: &str = "NVForever.ini";
+pub const CONFIG_FILE: &str = "F3Forever.ini";
 /// The settings file of earlier builds (home `%LOCALAPPDATA%\NVForever`), read when there
 /// is no INI yet.
 pub const LEGACY_CONFIG_FILE: &str = "nvforever.json";
-pub const HOME_ENV: &str = "NVFOREVER_HOME";
+pub const HOME_ENV: &str = "F3FOREVER_HOME";
 /// Set by the launcher on the game it starts: that run's stderr is the launcher's pipe,
 /// which the launcher reads only until that run's own process ends
 /// (`crates/nvf-launcher/src/watch.rs`, `DRAIN_GRACE`). A load handoff's new run must not
@@ -301,7 +301,7 @@ pub(crate) fn local_data_dir() -> Option<PathBuf> {
 }
 
 impl EngineHome {
-    /// The home's folder, in order ([`home_location::resolve`]): `NVFOREVER_HOME` if set;
+    /// The home's folder, in order ([`home_location::resolve`]): `F3FOREVER_HOME` if set;
     /// else the folder the launcher's Home folder setting chose, when it exists
     /// ([`home_location::LOCATION_FILE`], #6080); else on Windows
     /// `Documents\My Games\F3Forever` (the Documents known folder, so a redirected Documents
@@ -313,7 +313,7 @@ impl EngineHome {
 
     /// The home this user runs with: [`EngineHome::default_root`], with the cache in the
     /// local data folder on Windows when the home is the default one (a chosen home or
-    /// `NVFOREVER_HOME` keeps it in `<home>\cache`).
+    /// `F3FOREVER_HOME` keeps it in `<home>\cache`).
     pub fn user() -> Option<EngineHome> {
         let choice = home_location::current()?;
         let cache_root = match local_data_dir() {
@@ -335,7 +335,7 @@ impl EngineHome {
         local_data_dir().map(|d| EngineHome::new(d).for_channel(false))
     }
 
-    /// A home with everything under `root` (tests, `--home`, `NVFOREVER_HOME`).
+    /// A home with everything under `root` (tests, `--home`, `F3FOREVER_HOME`).
     pub fn new(root: impl Into<PathBuf>) -> EngineHome {
         let root = root.into();
         EngineHome { cache_root: root.join("cache"), root, nightly: this_build_is_nightly() }
@@ -352,7 +352,7 @@ impl EngineHome {
         self.nightly
     }
 
-    /// `NVForever.ini` in the home. When there is no file of exactly that name but one
+    /// `F3Forever.ini` in the home. When there is no file of exactly that name but one
     /// whose name differs only in case (`nvforever.ini`, made by hand on a case-sensitive
     /// file system), that file is the one read and written, as the game's own files are
     /// found ([`child_ci`], #995). Every reader and writer of the INI goes through here.
@@ -600,7 +600,7 @@ pub fn guard_write(path: &Path, game: Option<&GameInstall>) -> Result<(), Instal
     Ok(())
 }
 
-/// The home's settings, `NVForever.ini`:
+/// The home's settings, `F3Forever.ini`:
 ///
 /// ```ini
 /// [Game]
@@ -1069,12 +1069,12 @@ mod tests {
         let t = tmp("sep");
         let g = fake_game(&t.join("FNV"));
         let ok = EngineHome::new(t.join("F3Forever"));
-        assert!(check_separation(&ok, &g, Some(&t.join("F3Forever-bin/nvforever.exe"))).is_empty());
+        assert!(check_separation(&ok, &g, Some(&t.join("F3Forever-bin/f3forever.exe"))).is_empty());
         let inside = EngineHome::new(t.join("FNV").join("F3Forever"));
         assert_eq!(check_separation(&inside, &g, None).len(), 1);
         let around = EngineHome::new(t.clone());
         assert_eq!(check_separation(&around, &g, None).len(), 1);
-        assert_eq!(check_separation(&ok, &g, Some(&t.join("FNV/nvforever.exe"))).len(), 1);
+        assert_eq!(check_separation(&ok, &g, Some(&t.join("FNV/f3forever.exe"))).len(), 1);
         std::fs::remove_dir_all(&t).ok();
     }
 
@@ -1108,7 +1108,7 @@ mod tests {
     }
 
     /// A hand-made `nvforever.ini` on a case-sensitive file system is the INI read and
-    /// written: a save does not put a second `NVForever.ini` beside it. With both names
+    /// written: a save does not put a second `F3Forever.ini` beside it. With both names
     /// present the exact one wins, as `child_ci` finds it (#995).
     #[test]
     fn an_existing_ini_is_used_whatever_its_case() {

@@ -3,7 +3,7 @@
 //! INTRODUCTION entry of the left column.
 //!
 //! Whether it was seen is the launcher's own key, `[Launcher] IntroSeen` in the home's
-//! `NVForever.ini` (written through `launch::write_ini`, so never into the game folder or
+//! `F3Forever.ini` (written through `launch::write_ini`, so never into the game folder or
 //! `Documents\My Games\FalloutNV`). Closing it (Done, Skip, a page's "go there" button,
 //! Escape) writes `IntroSeen=1`; "Show this again at the next start" writes `IntroSeen=0`.
 //!
@@ -94,7 +94,7 @@ pub fn pages() -> Vec<Page> {
             title: "Settings, in two places",
             body: vec![
                 "SETTINGS here shows the game's own Gameplay, Display, Graphics, Tweaks and Code Mods tabs, so you can change them before you play.",
-                "In the game, press Esc and choose Settings for every tab, Audio, Controls and NVF Features among them. Both write the same NVForever.ini.",
+                "In the game, press Esc and choose Settings for every tab, Audio, Controls and NVF Features among them. Both write the same F3Forever.ini.",
                 "The launcher's own options (news, closing when the game starts, the program to start) are on the GAME FOLDER page.",
             ],
             goto: vec![(Goto::Settings, "Open Settings"), (Goto::GameFolder, "Open Game folder")],

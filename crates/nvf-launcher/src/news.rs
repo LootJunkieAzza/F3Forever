@@ -139,7 +139,7 @@ pub(crate) fn agent() -> ureq::Agent {
         // A release's launcher fetches over HTTPS only; plain http to a local test server
         // only with the test aids (crate::update::test_aids).
         .https_only(!crate::update::test_aids())
-        .user_agent(concat!("NVForever-Launcher/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("F3Forever-Launcher/", env!("CARGO_PKG_VERSION")))
         .build()
         .into()
 }
@@ -153,7 +153,7 @@ pub(crate) fn download_agent() -> ureq::Agent {
         .timeout_connect(Some(Duration::from_secs(15)))
         .timeout_per_read(Some(Duration::from_secs(30)))
         .https_only(!crate::update::test_aids())
-        .user_agent(concat!("NVForever-Launcher/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("F3Forever-Launcher/", env!("CARGO_PKG_VERSION")))
         .build()
         .into()
 }

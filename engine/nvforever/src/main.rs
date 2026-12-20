@@ -418,7 +418,7 @@ const MASTERS: [&str; 10] = [
 /// another world argument without `--play`. Without the schema options the schemas are
 /// read from `schemas/` beside the program when it is there (the release archive).
 #[derive(Parser, Clone, Resource)]
-#[command(name = "nvforever", version, group(clap::ArgGroup::new("pilot_mode").args(["pilot", "pilot_batch", "pilot_follow"])))]
+#[command(name = "f3forever", version, group(clap::ArgGroup::new("pilot_mode").args(["pilot", "pilot_batch", "pilot_follow"])))]
 // What --benchmark-out goes with: a benchmark or a settings sweep.
 #[command(group(clap::ArgGroup::new("benchmark_runs").args(["benchmark", "benchmark_sweep"]).multiple(true)))]
 struct Args {
@@ -430,10 +430,10 @@ struct Args {
     #[cfg(any(target_os = "android", test))]
     #[arg(id = "android_player_start", long = "android-player-start", hide = true)]
     _android_player_start: bool,
-    /// The game's folder or its Data folder (read-only). Defaults to $NVFOREVER_DATA, else
-    /// the folder stored in NVForever.ini, else it is asked for (setup.rs). After start-up
+    /// The game's folder or its Data folder (read-only). Defaults to $F3FOREVER_DATA, else
+    /// the folder stored in F3Forever.ini, else it is asked for (setup.rs). After start-up
     /// it is always the Data folder.
-    #[arg(long, env = "NVFOREVER_DATA")]
+    #[arg(long, env = "F3FOREVER_DATA")]
     data: Option<PathBuf>,
     /// Plugins in load order (default: those turned on in NVForever's own plugins.txt in
     /// its home; with --data, the base game and the DLC masters present).
@@ -614,7 +614,7 @@ struct Args {
     /// flashes and explosions cast shadows within the shadow distance
     /// (light_shadows.rs): `--light-shadows=performance` draws their maps less often, a
     /// bare `--light-shadows` or `=quality` the default one, `=off` none (the default).
-    /// Once any setting is saved, NVForever.ini's ALC shadows row wins over this flag.
+    /// Once any setting is saved, F3Forever.ini's ALC shadows row wins over this flag.
     #[arg(long, value_enum, num_args = 0..=1, default_missing_value = "quality", require_equals = true)]
     light_shadows: Option<light_shadows::LightShadowMode>,
     /// Samples per pixel for anti-aliasing: 1 (off), 2, 4 or 8. The cut-out edges of
@@ -655,7 +655,7 @@ struct Args {
     no_smooth_terrain: bool,
     /// How the landscape is smoothed: `off`, `2x2`, `4x4` (the default) or `4x4-near` (4 x 4
     /// near the camera, 2 x 2 further; #2676, `nvf_play::smooth_terrain`). Once any setting is
-    /// saved, NVForever.ini's Smooth terrain row wins over this flag, as for every row.
+    /// saved, F3Forever.ini's Smooth terrain row wins over this flag, as for every row.
     #[arg(long, value_name = "off|2x2|4x4|4x4-near", value_parser = parse_smoothing)]
     smooth_terrain: Option<nvf_play::smooth_terrain::Smoothing>,
     /// Do not draw models whose path contains any of these texts (diagnostics).
@@ -720,26 +720,26 @@ struct Args {
     no_overlay: bool,
     /// Where the game's threads run on a processor whose L3 cache is split into domains
     /// of different sizes (dual-CCD X3D Ryzens): `auto` puts them on the largest L3,
-    /// `off` leaves them on every processor (cpu_placement.rs). Wins over NVForever.ini's
+    /// `off` leaves them on every processor (cpu_placement.rs). Wins over F3Forever.ini's
     /// `[Settings] cpu-cache-placement` for this run; without either, `auto`.
     #[arg(long, value_enum)]
     cpu_cache_placement: Option<cpu_placement::Mode>,
     /// Show the frame rate counter, the performance overlay (perf_overlay/; a switch on the
-    /// settings page too, its rows as the settings give them). Once any setting is saved, NVForever.ini's Frame rate counter
+    /// settings page too, its rows as the settings give them). Once any setting is saved, F3Forever.ini's Frame rate counter
     /// switch wins over this flag, as for every switch.
     #[arg(long)]
     fps: bool,
     /// Latency reduction: AMD Anti-Lag or NVIDIA low latency through Vulkan, whichever the
     /// GPU's driver has, the driver keeping the CPU from preparing frames ahead of the GPU
     /// (anti_lag.rs, nv_low_latency.rs). Once any setting is saved,
-    /// NVForever.ini's Latency reduction switch wins over this flag, as for every switch.
+    /// F3Forever.ini's Latency reduction switch wins over this flag, as for every switch.
     #[arg(long)]
     latency_reduction: bool,
     /// Frame generation: `fsr` (the default with no value) for FSR 3.1's, a frame made between
     /// each two real frames from optical flow and the motion FSR gets (frame_gen.rs; needs --fsr,
     /// any mode, and vsync), or `dlss` for NVIDIA's DLSS Frame Generation through Streamline
     /// (dlss/frame_gen.rs; needs DLSS's frame generation files, an upscaler and vsync off), or
-    /// `off`. Turns latency reduction on with it. Once any setting is saved, NVForever.ini's Frame
+    /// `off`. Turns latency reduction on with it. Once any setting is saved, F3Forever.ini's Frame
     /// generation row wins over this flag, as for every row.
     #[arg(long, num_args = 0..=1, default_missing_value = "fsr", value_parser = parse_frame_generation)]
     frame_generation: Option<frame_gen::FrameGenKind>,
@@ -852,7 +852,7 @@ struct Args {
     #[arg(long, requires = "benchmark")]
     benchmark_upload: bool,
     /// flags (default): the look is the presets' and the command line's alone. stored: the
-    /// Graphics and Display rows of NVForever.ini apply over them as in the game (the file is
+    /// Graphics and Display rows of F3Forever.ini apply over them as in the game (the file is
     /// only read, and switches given here still win); the report lists the rows.
     #[arg(long, value_enum, requires = "benchmark")]
     benchmark_settings: Option<benchmark::SettingsSource>,
@@ -888,7 +888,7 @@ struct Args {
     #[arg(long, requires = "benchmark_sweep")]
     benchmark_sweep_plan: bool,
     /// With --benchmark-sweep: the rows' values the variants change from. defaults (the
-    /// default): a fresh install's, comparable across machines; stored: NVForever.ini's
+    /// default): a fresh install's, comparable across machines; stored: F3Forever.ini's
     /// Graphics and Display rows (only read), as --benchmark-settings stored reads them.
     #[arg(long, value_enum, requires = "benchmark_sweep")]
     benchmark_sweep_baseline: Option<benchmark::SweepBaseline>,
@@ -1402,7 +1402,7 @@ fn lodgen_job(args: &Args, world: &WorldData, game: &GameData) -> Result<lodgen:
         lodgen::GenCache { dir, manifest, game: fnv_install::GameInstall::open(args.data()).ok() }
     });
     if cache.is_none() {
-        warn!("no NVForever home folder: generated LOD is not cached");
+        warn!("no F3Forever home folder: generated LOD is not cached");
     }
     Ok(lodgen::GenJob {
         lo: world.lo,
@@ -1535,7 +1535,7 @@ fn android_startup_line(mut extra: Vec<String>) -> Vec<String> {
     if extra.is_empty() {
         extra.extend(["--play", "--menu", "--android-player-start"].map(String::from));
     }
-    extra.insert(0, "nvforever".into());
+    extra.insert(0, "f3forever".into());
     extra
 }
 
@@ -1638,11 +1638,11 @@ pub fn run() -> AppExit {
     // into Documents/Game; settings and saves stay outside that read-only input tree.
     #[cfg(uikit)]
     if let Some(home) = std::env::var_os("HOME").map(std::path::PathBuf::from) {
-        if std::env::var_os("NVFOREVER_DATA").is_none() {
-            std::env::set_var("NVFOREVER_DATA", home.join("Documents/Game/Data"));
+        if std::env::var_os("F3FOREVER_DATA").is_none() {
+            std::env::set_var("F3FOREVER_DATA", home.join("Documents/Game/Data"));
         }
-        if std::env::var_os("NVFOREVER_HOME").is_none() {
-            std::env::set_var("NVFOREVER_HOME", home.join("Library/Application Support/F3Forever"));
+        if std::env::var_os("F3FOREVER_HOME").is_none() {
+            std::env::set_var("F3FOREVER_HOME", home.join("Library/Application Support/F3Forever"));
         }
     }
     // Started as this run's exit watcher (exit_watch.rs): wait for the game's process, no game.
@@ -1804,7 +1804,7 @@ fn run_with_args(line: Vec<String>) -> AppExit {
     for problem in fnv_util::words::load(&fnv_util::words::dirs(exe_dir.as_deref(), home.as_deref())) {
         eprintln!("warning: language file skipped: {problem}");
     }
-    // The game's folder: `--data`, NVForever.ini or asked for; its files checked (setup.rs).
+    // The game's folder: `--data`, F3Forever.ini or asked for; its files checked (setup.rs).
     let install = match setup::game_install(args.data.as_deref(), benchmarking) {
         Ok(g) => g,
         Err(e) => {
@@ -1855,7 +1855,7 @@ fn run_with_args(line: Vec<String>) -> AppExit {
     if let Some(l) = &mo2 {
         let inis = l.ini_texts();
         if inis.is_empty() {
-            eprintln!("settings: the Mod Organizer 2 profile keeps no INI files; NVForever's own settings are used");
+            eprintln!("settings: the Mod Organizer 2 profile keeps no INI files; F3Forever's own settings are used");
         } else {
             let names: Vec<String> = inis.iter().map(|(p, _)| p.file_name().unwrap_or_default().to_string_lossy().into_owned()).collect();
             eprintln!("settings: INI text from the Mod Organizer 2 profile, lowest precedence first: {}", names.join(", "));
@@ -1863,8 +1863,8 @@ fn run_with_args(line: Vec<String>) -> AppExit {
             nvf_play::script::set_ini_texts(inis.into_iter().map(|(_, t)| t).collect());
         }
         match &saves_dir {
-            Some(d) => eprintln!("saves: --load reads the Mod Organizer 2 profile's own folder ({}); NVForever's saves go to its own folder", d.display()),
-            None => eprintln!("saves: the profile keeps no local saves; --load uses NVForever's saves folder"),
+            Some(d) => eprintln!("saves: --load reads the Mod Organizer 2 profile's own folder ({}); F3Forever's saves go to its own folder", d.display()),
+            None => eprintln!("saves: the profile keeps no local saves; --load uses F3Forever's saves folder"),
         }
     }
     if let Some(l) = &mo2 {
@@ -1952,7 +1952,7 @@ fn run_with_args(line: Vec<String>) -> AppExit {
         None => fnv_install::EngineHome::user().map(|h| h.mods()).into_iter().collect(),
     };
     // Test aid (reflections, #2981): the PBR reflection field's generated sets written into a
-    // fresh folder of this run under an explicit NVFOREVER_HOME, every file created new, then
+    // fresh folder of this run under an explicit F3FOREVER_HOME, every file created new, then
     // mounted over every other loose layer for this run only, so the mount has authored sets
     // (nvf_assets pbr_field/reflect.rs `seed_mount_pack`). No mods folder is written.
     let mount_pack: Option<PathBuf> = if !stock_benchmark && nvf_assets::mount_pack_requested() {
@@ -2009,7 +2009,7 @@ fn run_with_args(line: Vec<String>) -> AppExit {
         }
     }
     // NVForever's own words in the language Steam installed the game in or of the game's
-    // text, when a file of it was read (#1948); a `language=` in NVForever.ini still wins.
+    // text, when a file of it was read (#1948); a `language=` in F3Forever.ini still wins.
     setup::follow_text_language(steam);
     // `--load`: the save's place decides where the world starts (its worldspace before
     // the world is opened); its body waits for the scripts (nvf_play::save). It is read
@@ -2043,7 +2043,7 @@ fn run_with_args(line: Vec<String>) -> AppExit {
         }
         None => None,
     };
-    // NVForever.ini's `[Archive] SArchiveList`, in place of the shipped base list (#1142).
+    // F3Forever.ini's `[Archive] SArchiveList`, in place of the shipped base list (#1142).
     // Under `--mo2` the profile's list decides instead (below), so the INI's is not read at
     // all: the VFS takes one list per run, and setting this one first would drop the
     // profile's without a word (owner report 2026-11-18).
@@ -2066,7 +2066,7 @@ fn run_with_args(line: Vec<String>) -> AppExit {
         }
     }
     // `--mo2`: the profile's own archive list (archives.txt, or its fallout.ini's
-    // SArchiveList) takes NVForever.ini's place, as MO2's Archives tab sets the game's list
+    // SArchiveList) takes F3Forever.ini's place, as MO2's Archives tab sets the game's list
     // (#1526 phase 2).
     if let Some(l) = &mo2 {
         match l.profile_archives() {
@@ -2088,7 +2088,7 @@ fn run_with_args(line: Vec<String>) -> AppExit {
             }
             None => {
                 if nvf_play::game_start::archive_list_for_run().is_some() {
-                    eprintln!("setup: the Mod Organizer 2 profile names no archive list; NVForever.ini's SArchiveList is not used under --mo2, so the shipped default is used");
+                    eprintln!("setup: the Mod Organizer 2 profile names no archive list; F3Forever.ini's SArchiveList is not used under --mo2, so the shipped default is used");
                 } else {
                     eprintln!("setup: the Mod Organizer 2 profile names no archive list; using the shipped default");
                 }
@@ -2097,7 +2097,7 @@ fn run_with_args(line: Vec<String>) -> AppExit {
     }
     // Test aid (terrain parallax, #3322): a generated height-only set for every landscape
     // texture the load order names, written into a fresh folder of this run under an explicit
-    // NVFOREVER_HOME, every file created new, then mounted over every other loose layer for
+    // F3FOREVER_HOME, every file created new, then mounted over every other loose layer for
     // this run only (nvf_assets pbr_field/ground.rs `seed_ground_pack`, terrain.rs
     // `ground_pack_diffuses`). No mods folder is written.
     let ground_pack: Option<PathBuf> = if let Some(kind) = (!stock_benchmark).then(nvf_assets::ground_pack_requested).flatten() {
@@ -2603,7 +2603,7 @@ fn run_with_args(line: Vec<String>) -> AppExit {
     }
     // The play mode's settings: a `--play` run's, never a benchmark's (a battle scene runs the
     // play mode in a benchmark process, #5421: it registers and reads as the other benchmark
-    // processes do, and never writes the player's NVForever.ini).
+    // processes do, and never writes the player's F3Forever.ini).
     let play_settings = play.is_some() && !benchmarking;
     let start_given = if play_settings {
         Some(settings::given_switches(&args, &command_line()))

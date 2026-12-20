@@ -884,7 +884,7 @@ mod tests {
         let k = win::module_path("kernel32.dll").unwrap();
         assert!(k.file_name().unwrap().to_string_lossy().eq_ignore_ascii_case("kernel32.dll"), "{}", k.display());
         assert_eq!(win::module_path(USVFS_DLL), None);
-        assert_eq!(win::user_string(r"Software\NVForever-test-no-such-key", "CurrentInstance"), None);
+        assert_eq!(win::user_string(r"Software\F3Forever-test-no-such-key", "CurrentInstance"), None);
         // A value every Windows user has.
         let v = win::user_string(r"Control Panel\International", "LocaleName");
         assert!(v.is_some());

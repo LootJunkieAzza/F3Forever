@@ -17,7 +17,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-const CASING: &str = "Textures/Interface/NVForever/Dialogue/classic.png";
+const CASING: &str = "Textures/Interface/F3Forever/Dialogue/classic.png";
 
 #[derive(Parser)]
 struct Args {

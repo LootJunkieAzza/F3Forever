@@ -155,7 +155,7 @@ impl Browser {
         });
     }
 
-    /// `ini` is NVForever.ini, for the game's controls.
+    /// `ini` is F3Forever.ini, for the game's controls.
     fn developer_dialog(&mut self, ctx: &egui::Context, home: &EngineHome, ini: &str) {
         let Some(popup) = &mut self.developer_popup else {
             return;

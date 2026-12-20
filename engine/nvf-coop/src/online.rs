@@ -1211,7 +1211,7 @@ fn host_port_open(remotes: &[Candidate]) -> bool {
 /// words; #5002 test 6 told a guest to ask for UPnP the host had working].
 fn give_up_text(why: GiveUp, port_open: bool) -> &'static str {
     match why {
-        GiveUp::NoHelpers if port_open => "Couldn't reach the host from your network, though the host's port is open, and no other player can relay for you. Try a relay of your own ([Coop] Relay in NVForever.ini) or join over Tailscale by address.",
+        GiveUp::NoHelpers if port_open => "Couldn't reach the host from your network, though the host's port is open, and no other player can relay for you. Try a relay of your own ([Coop] Relay in F3Forever.ini) or join over Tailscale by address.",
         GiveUp::NoHelpers => "Couldn't reach the host from your network, and no other player can relay for you. Ask the host to turn on UPnP on their router or forward UDP port 47960, or join over Tailscale by address.",
         GiveUp::AllRefused => "Couldn't reach the host from your network, and the other players can't relay for you (their setting is off, or they relay for others).",
         GiveUp::NoneReachable => "Couldn't reach the host from your network, nor any player who offered to relay.",

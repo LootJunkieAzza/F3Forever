@@ -2,7 +2,7 @@
 
 The settings page (the pause menu's Settings) shows each row with a short note: what it
 does, in one or two sentences [design: #2377, docs/design/settings-page.md §10]. This page
-keeps the rest: for each row, by its INI key (`[Settings]` of `NVForever.ini`), where the
+keeps the rest: for each row, by its INI key (`[Settings]` of `F3Forever.ini`), where the
 page shows it (tab and heading), its label, the note the page shows, the longer explanation
 the note had before #2377 where it said more, and the command-line switches whose state the
 row replaces (a test run that gives one keeps the command line's state over the INI's,
@@ -31,7 +31,7 @@ The Controls tab's own rows (Input Device, Automatic Input Switching, Rumble, In
 sensitivities, the controls) stand under the Controls headings the page shows them in. The
 Tweaks tab's rows (#1892) are listed in docs/design/settings-tweaks-layout.md (including
 `tweak-keep-chosen-ammo` — Keep Chosen Ammo, under Tweaks › Combat › Weapons and Armour,
-off by default, saved in `NVForever.ini` `[Settings]` [design: #3305]; and #6527's two
+off by default, saved in `F3Forever.ini` `[Settings]` [design: #3305]; and #6527's two
 rows, both off by default and not in the original [design]: `tweak-breath-sights` — Held
 breath: down the sights, under Tweaks › Gameplay › Weapons and Reloading right after Hold
 Breath Through a Scope's Activate key row and greyed while Hold Breath Through a Scope is
@@ -686,7 +686,7 @@ Android-specific rows and HUD compatibility are documented in [the Android setti
 
 - On the page: On: the main menu shows Join Lobby and the pause menu a Co-op screen to open
   a lobby. It stays on while a lobby is open or joined.
-- Off by default; kept in `NVForever.ini` `[Settings]` [design].
+- Off by default; kept in `F3Forever.ini` `[Settings]` [design].
 - Greyed while a lobby is open or this game is a guest in one.
 - Registered in `engine/nvf-play/src/lobby.rs`
 The name-tag rows are what only a co-op game uses; each is greyed while the
@@ -697,7 +697,7 @@ Who can skip scenes (`coop-skip-scenes`, below) is the one host's choice on this
 for its session. The host's other choices for a lobby (friendly fire, extra co-op games, players killing NPCs in conversation, asking before
 players join, the difficulty lock, sharing quest progress) are not rows of this page or of the launcher: they are the Lobby menu's, on its
 Gameplay, Progression and Social tabs (the pause menu's Lobby entry, between Co-op and Photo Mode, with Co-op on), and are kept in `coop-lobby.ini` beside
-`NVForever.ini` (module notes of `engine/nvf-play/src/lobby_settings.rs`).
+`F3Forever.ini` (module notes of `engine/nvf-play/src/lobby_settings.rs`).
 
 ### `name-tags`: Player name tags
 
@@ -930,7 +930,7 @@ Gameplay, Progression and Social tabs (the pause menu's Lobby entry, between Co-
   back to the first. Each minute of continuous room (15 % under the target, or
   on it while vertical sync holds the frames) gives one step back; a step back that has to
   be undone within 30 s holds the next one back by 2 minutes, doubling to 10 at most. The
-  rows themselves, the page and NVForever.ini keep your choices: the steps are only in force
+  rows themselves, the page and F3Forever.ini keep your choices: the steps are only in force
   while needed, and Off restores everything at once. Each step is one line in the log.
   The hysteresis is the Android thermal policy's (`mobile_performance_policy.rs`). A
   benchmark run does not read this row.
@@ -946,7 +946,7 @@ Gameplay, Progression and Social tabs (the pause menu's Lobby entry, between Co-
   Off is the default. Upscaling replaces MSAA, FXAA, SMAA and TAA. Menus draw at display
   resolution. SGSR 2 uses built-in WGSL compute shaders. FSR and DLSS require Vulkan.
   Unsupported devices keep native rendering. DLSS needs an NVIDIA RTX
-  graphics card and NVIDIA's DLSS files in the dlss folder beside nvforever.exe (F3Forever
+  graphics card and NVIDIA's DLSS files in the dlss folder beside f3forever.exe (F3Forever
   ships none). With the files there when the game starts, every choice takes effect at once;
   files put there later are found at the next start, so DLSS chosen until then reads DLSS
   (restart) (loading a save starts the game again). Sharpening controls FSR and SGSR 2 sharpening.
@@ -1065,7 +1065,7 @@ Gameplay, Progression and Social tabs (the pause menu's Lobby entry, between Co-
   three frames for each real frame (Generated frames, below); needs an upscaler (FSR 3.1 or
   DLSS), Display sync Off or Variable refresh, an NVIDIA RTX 40 series or newer graphics
   card, Windows' hardware-accelerated GPU scheduling and NVIDIA's frame generation files in
-  the dlss folder beside nvforever.exe; frames are generated only while the game's window is in front.
+  the dlss folder beside f3forever.exe; frames are generated only while the game's window is in front.
   Latency reduction turns on with either. The HUD and menus are not generated; menus and
   loading screens show real frames only. Best from 60 real frames a second. Not in the
   original.
@@ -1670,7 +1670,7 @@ crosshair's own rows the Cross, Dot or Cross and dot style.
 
 The Controls tab's own rows (Input Device, Automatic Input Switching and Rumble here; Invert
 Y and the sensitivities under Look; the controls under Movement, Combat, Actions and
-Hotkeys) have no key in `[Settings]`; each entry says where NVForever.ini keeps it. They are
+Hotkeys) have no key in `[Settings]`; each entry says where F3Forever.ini keeps it. They are
 in `engine/nvf-play/src/pause.rs` (`row_note`, `AUTOMATIC_INPUT_NOTE`) and
 `engine/nvf-play/src/bindings.rs`; docs/design/controller.md, docs/design/settings-page.md
 §4. None of these rows has a command-line switch.
@@ -1678,7 +1678,7 @@ in `engine/nvf-play/src/pause.rs` (`row_note`, `AUTOMATIC_INPUT_NOTE`) and
 ### Input Device
 
 - On the page: Enter or a click: work the controls with the keyboard and mouse or with a
-  controller. Kept as "Input Device" in [Controls] of NVForever.ini.
+  controller. Kept as "Input Device" in [Controls] of F3Forever.ini.
 - In full: with a controller the left stick moves, the right stick looks, Start opens the
   pause menu, and in menus the D-pad, A and B are the arrow keys, Enter and Esc.
 
@@ -1700,13 +1700,13 @@ in `engine/nvf-play/src/pause.rs` (`row_note`, `AUTOMATIC_INPUT_NOTE`) and
   a key or mouse click selects Keyboard and Mouse. First release the current device's buttons
   and centre its sticks and triggers, then press again to switch on a later frame. Only the
   switching press is ignored; later holds and repeats and all releases work. Mouse motion does
-  not switch. Off: choose Input Device by hand. Kept in [Controls] of NVForever.ini.
+  not switch. Off: choose Input Device by hand. Kept in [Controls] of F3Forever.ini.
 
 ### Rumble
 
 - On the page: A or a click: the controller shakes when you fire, take damage, land a hard
   fall or an explosion goes off near you. Kept as "Rumble" in [Controller].
-- In full: harder for a heavier weapon. Kept in [Controller] of NVForever.ini.
+- In full: harder for a heavier weapon. Kept in [Controller] of F3Forever.ini.
 
 ### Hold time
 
@@ -1751,7 +1751,7 @@ in `engine/nvf-play/src/pause.rs` (`row_note`, `AUTOMATIC_INPUT_NOTE`) and
 
 - On the page: Enter or a click: look up and down the other way round (the mouse and the
   right stick). Kept as "Invert Y" in [Controls].
-- In full: kept in [Controls] of NVForever.ini.
+- In full: kept in [Controls] of F3Forever.ini.
 
 ### Mouse Sensitivity / Stick Sensitivity
 
@@ -1766,12 +1766,12 @@ in `engine/nvf-play/src/pause.rs` (`row_note`, `AUTOMATIC_INPUT_NOTE`) and
   the view turns up and down, as a part of how it turns left and right.
 - In full: 100% is the same as left and right, as the game has it. Kept as "Mouse Vertical
   Sensitivity" in [Controls] and "Stick Vertical Sensitivity" in [Controller] of
-  NVForever.ini.
+  F3Forever.ini.
 
 ### Match Hip-Fire Speed
 
 - On the page: Enter or a click: match dead-center pixel velocity while aiming using Monitor Distance 0% (scales with weapon and scope wheel zoom). Disables Aim Sensitivity.
-- In full: each device's own On/Off switch above Aim Sensitivity. When on, angular look while aiming scales by `tan(current_vfov / 2) / tan(base_vfov / 2)` (tracking iron sights, scopes, and `Wheel Zooms Scopes` notches) and greys out the Aim Sensitivity slider while preserving its percentage. Kept as "Mouse Aim Pixel Velocity Match" in [Controls] and "Stick Aim Pixel Velocity Match" in [Controller] of NVForever.ini.
+- In full: each device's own On/Off switch above Aim Sensitivity. When on, angular look while aiming scales by `tan(current_vfov / 2) / tan(base_vfov / 2)` (tracking iron sights, scopes, and `Wheel Zooms Scopes` notches) and greys out the Aim Sensitivity slider while preserving its percentage. Kept as "Mouse Aim Pixel Velocity Match" in [Controls] and "Stick Aim Pixel Velocity Match" in [Controller] of F3Forever.ini.
 
 ### Aim Sensitivity
 
@@ -1783,7 +1783,7 @@ in `engine/nvf-play/src/pause.rs` (`row_note`, `AUTOMATIC_INPUT_NOTE`) and
   scope up), the unzoomed look with no zoom, in step while the view zooms in or out. Aiming
   with a gun that does not zoom (no Sight FOV), blocking with a melee weapon, and the hip look
   are left as they are. Kept as "Mouse Aim Sensitivity" in [Controls] and "Stick Aim Sensitivity" in
-  [Controller] of NVForever.ini [design: owner 2026-11-15].
+  [Controller] of F3Forever.ini [design: owner 2026-11-15].
 
 ## Controls › Aim Assist
 
@@ -1819,7 +1819,7 @@ below cover them all.
 - On the page: Enter or a click: bind a new key or mouse button to the control (a control
   that had it gets the old one). Delete clears its key.
 - In full: a key replaces the control's key, a mouse button its mouse button. Kept under the
-  control's name in [Controls] of NVForever.ini. Sprint (F3Forever's own, at the end of
+  control's name in [Controls] of F3Forever.ini. Sprint (F3Forever's own, at the end of
   Movement) is greyed and cannot be rebound while its NVF Features › Advanced Movement switch
   is off; its note says so. It has no key until the player binds one, and Run keeps Left
   Shift whether Sprint is on or off; a key bound to Sprint that another control has is
@@ -1835,7 +1835,7 @@ below cover them all.
 
 - On the page: A or a click: bind a new controller button to the control (a control that had
   it gets the old one). X or Delete clears it.
-- In full: kept under the control's name in [Controller] of NVForever.ini.
+- In full: kept under the control's name in [Controller] of F3Forever.ini.
 
 ## Controls › Movement
 
@@ -1869,9 +1869,9 @@ The movement controls are the tab's own rows (above); after Sprint's stands its 
   change applies at the next start. Steam Deck [design, #3909], offered whenever high.ini
   is read: High's values with Sun shadows Off (the original casts none from the world) and
   Smooth terrain Off, the two that cost a Steam Deck's GPU most. A Steam Deck's first start
-  (no NVForever.ini yet, or one marked FirstStart=1 by whatever made it) takes it, and
+  (no F3Forever.ini yet, or one marked FirstStart=1 by whatever made it) takes it, and
   Anti-aliasing SMAA (a Display row, which no preset sets); rows the command line names
-  keep its values, and so do rows NVForever.ini already holds (set in the launcher before
+  keep its values, and so do rows F3Forever.ini already holds (set in the launcher before
   the first start): the preset is not taken when it holds Quality or a row the preset
   sets. Custom: those rows match none of
   them. A preset whose file is missing is not offered. Elsewhere a fresh install's default
@@ -2325,7 +2325,7 @@ The movement controls are the tab's own rows (above); after Sprint's stands its 
   eye-adaptation bias/speed, atmosphere scaling, and an optional `.cube` 3D LUT live
   without a restart. Editing an
   active preset file on disk reloads it live; Toggle Visual Preset (Controls > Additional
-  Features) compares it against Default. Kept by name in `NVForever.ini`; a missing name
+  Features) compares it against Default. Kept by name in `F3Forever.ini`; a missing name
   falls back to Default. HDR calibration stays the display's own.
 - Command-line switches: none
 - More: docs/design/tonemapping-presets.md (#4690)
@@ -3322,7 +3322,7 @@ Conversion allow, respectively, 16/64/256 MiB per file and for all buffers toget
 2048/4096/4096 pixels per side, 256/1024/4096 nodes and primitives, and
 200,000/1,000,000/4,000,000 vertices. Indices are limited to three times the vertex count.
 Custom allows 512 buffers. Set the preset and texture side by name in `[Settings]` of
-`NVForever.ini`. The six sliders use the usual 0 to 1 scale, in 32 steps (40 for vertices).
+`F3Forever.ini`. The six sliders use the usual 0 to 1 scale, in 32 steps (40 for vertices).
 Changing presets keeps the custom values. Larger imports may use more RAM and GPU memory.
 
 ### `codemod-asset-budget`: Preset

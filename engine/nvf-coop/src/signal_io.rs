@@ -148,7 +148,7 @@ impl Drop for SignalIo {
 #[cfg(not(target_os = "android"))]
 fn agent() -> ureq::Agent {
     let tls = ureq::tls::TlsConfig::builder().provider(ureq::tls::TlsProvider::NativeTls).root_certs(ureq::tls::RootCerts::PlatformVerifier).build();
-    ureq::Agent::config_builder().tls_config(tls).timeout_global(Some(HTTP_TIMEOUT)).http_status_as_error(false).user_agent(concat!("NVForever/", env!("CARGO_PKG_VERSION"))).build().into()
+    ureq::Agent::config_builder().tls_config(tls).timeout_global(Some(HTTP_TIMEOUT)).http_status_as_error(false).user_agent(concat!("F3Forever/", env!("CARGO_PKG_VERSION"))).build().into()
 }
 
 /// The body of an answer, as `T`, or what to tell the player.

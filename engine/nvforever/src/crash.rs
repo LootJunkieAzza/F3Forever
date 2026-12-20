@@ -3,7 +3,7 @@
 //!
 //! **The run log.** Everything the game logs (the console's lines, without colours) is
 //! also written to `<home>\logs\nvforever-<UTC time>-<pid>.log`, NVForever's own home
-//! (`fnv_install::EngineHome`: `Documents\My Games\NVForever` or `NVFOREVER_HOME`), never the
+//! (`fnv_install::EngineHome`: `Documents\My Games\NVForever` or `F3FOREVER_HOME`), never the
 //! game's folder nor `Documents\My Games\FalloutNV` (docs/design/install-layout.md;
 //! every path is checked by `fnv_install::guard_write`). Lines are written as they come,
 //! so the log holds everything up to a crash. The last [`KEEP_LOGS`] run logs are kept.
@@ -205,7 +205,7 @@ pub(crate) fn redact_folder<'a>(text: &'a str, folder: &str, shown: &str) -> std
 /// The logs folder in NVForever's home, created; `None` (with the reason) when there is
 /// no home or it may not be written there.
 pub(crate) fn logs_dir(data: &Path) -> Result<PathBuf, String> {
-    let root = fnv_install::EngineHome::default_root().ok_or("no F3Forever home folder (set NVFOREVER_HOME)")?;
+    let root = fnv_install::EngineHome::default_root().ok_or("no F3Forever home folder (set F3FOREVER_HOME)")?;
     let dir = fnv_install::EngineHome::new(root).logs();
     let game = fnv_install::GameInstall::open(data).ok();
     fnv_install::guard_write(&dir, game.as_ref()).map_err(|e| e.to_string())?;
@@ -779,7 +779,7 @@ pub struct ThreadFrames<'a> {
 }
 
 /// The start of the line saying the crashing thread ran no NVForever code (#6058).
-pub const FOREIGN_THREAD: &str = "native crash on a thread that ran no NVForever code: ";
+pub const FOREIGN_THREAD: &str = "native crash on a thread that ran no F3Forever code: ";
 
 /// Modules named in that line at most [design].
 const THREAD_MODULES_AT_MOST: usize = 8;
@@ -795,7 +795,7 @@ fn native_lines(code: u32, dump: Option<&str>, at: Option<&FaultAt<'_>>, thread:
     }
     let mut lines = vec![line];
     if let Some(what) = at.and_then(|at| overlay_of(at.module).map(|w| (w, at.module))) {
-        lines.push(format!("{OVERLAY_CRASH}{}, in {}. If it happens again, turn that overlay off or exclude nvforever.exe from it", what.0, what.1));
+        lines.push(format!("{OVERLAY_CRASH}{}, in {}. If it happens again, turn that overlay off or exclude f3forever.exe from it", what.0, what.1));
     }
     if let Some(t) = thread.filter(|t| !t.ours && !t.modules.is_empty()) {
         let shown = t.modules.iter().take(THREAD_MODULES_AT_MOST).cloned().collect::<Vec<_>>().join(", ");
@@ -1260,11 +1260,11 @@ mod tests {
         let at = FaultAt { address: 0x7FFA_1234_271E, module: "RTSSHooks64.dll", offset: 0x7271E };
         let lines = native_lines(0xC000_0005, Some("<home>\\logs\\crash-1.dmp"), Some(&at), None);
         assert_eq!(lines[0], "native crash, exception 0xC0000005; dump written to <home>\\logs\\crash-1.dmp; at 0x7FFA1234271E RTSSHooks64.dll+0x7271E");
-        assert!(lines[1].starts_with(OVERLAY_CRASH) && lines[1].contains("RivaTuner Statistics Server") && lines[1].contains("exclude nvforever.exe"), "{lines:?}");
+        assert!(lines[1].starts_with(OVERLAY_CRASH) && lines[1].contains("RivaTuner Statistics Server") && lines[1].contains("exclude f3forever.exe"), "{lines:?}");
         let log = format!("20261128-213823 ERROR nvforever::crash: {}\n", lines.join("\n20261128-213823 ERROR nvforever::crash: "));
         assert!(overlay_said(&log).is_some_and(|s| s.starts_with("RivaTuner Statistics Server")), "{log}");
         // Our own code, or no module found: no overlay line.
-        let ours = FaultAt { address: 0x10, module: "nvforever.exe", offset: 0x10 };
+        let ours = FaultAt { address: 0x10, module: "f3forever.exe", offset: 0x10 };
         assert_eq!(native_lines(0xC000_0005, None, Some(&ours), None).len(), 1);
         assert_eq!(native_lines(0xC000_0005, None, None, None), ["native crash, exception 0xC0000005; no dump written"]);
         assert_eq!(overlay_of("C:\\Program Files (x86)\\RivaTuner Statistics Server\\RTSSHooks64.dll"), overlay_of("rtsshooks64.dll"));
@@ -1539,7 +1539,7 @@ mod tests {
     #[test]
     fn the_home_folder_is_hidden_in_any_case_and_slash() {
         let r = |t: &'static str| redact_folder(t, r"C:\Users\Alex", "%USERPROFILE%").into_owned();
-        assert_eq!(r(r"run log: C:\Users\Alex\Documents\My Games\NVForever\logs\a.log"), r"run log: %USERPROFILE%\Documents\My Games\NVForever\logs\a.log");
+        assert_eq!(r(r"run log: C:\Users\Alex\Documents\My Games\F3Forever\logs\a.log"), r"run log: %USERPROFILE%\Documents\My Games\F3Forever\logs\a.log");
         assert_eq!(r("data c:/users/ALEX/Games and C:\\Users\\Alex"), r"data %USERPROFILE%/Games and %USERPROFILE%");
         // Another account whose name starts the same is left alone.
         assert_eq!(r(r"C:\Users\Alexandra\x"), r"C:\Users\Alexandra\x");

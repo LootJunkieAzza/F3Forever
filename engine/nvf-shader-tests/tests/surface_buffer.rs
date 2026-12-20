@@ -65,7 +65,7 @@ fn cut_span(out: &mut String, from: &str, through: &str) {
 fn without_the_buffer(source: &str) -> String {
     let mut out = source.to_string();
     for line in [
-        "    // NVForever surface buffer (engine/vendor/README.md, #6151): one member a target of\n",
+        "    // F3Forever surface buffer (engine/vendor/README.md, #6151): one member a target of\n",
         "    // bevy_core_pipeline's `NVF_SURFACE_BUFFER_TARGETS`, in its order, under the def bevy_pbr's\n",
         "    // mesh pipeline pushes with `MeshPipelineKey::NVF_SURFACE_BUFFER`. Unset, it is zero.\n",
         "    @if(NVF_SURFACE_BUFFER)\n    @location(1) nvf_surface_0: vec4<f32>,\n",
