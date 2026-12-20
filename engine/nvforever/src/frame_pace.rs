@@ -117,7 +117,7 @@ impl DisplaySync {
         }
     }
 
-    /// As kept in `NVForever.ini` (`display-sync=`).
+    /// As kept in `F3Forever.ini` (`display-sync=`).
     pub fn stored(self) -> &'static str {
         match self {
             DisplaySync::Off => "off",

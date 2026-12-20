@@ -106,7 +106,7 @@ impl Palette {
 #[cfg(feature = "desktop")]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Theme {
-    /// `[Launcher] Theme=` in NVForever.ini.
+    /// `[Launcher] Theme=` in F3Forever.ini.
     pub id: &'static str,
     pub name: &'static str,
     /// The game whose menus inspired it, named only in the tooltip.
@@ -233,7 +233,7 @@ pub fn default_theme() -> &'static Theme {
 /// Every theme, Classic first in the list (the default is [`DEFAULT_ID`]).
 #[cfg(feature = "desktop")]
 pub const THEMES: &[Theme] = &[
-    Theme { id: "classic", name: "Classic", inspired_by: None, author: "NVForever", palette: CLASSIC },
+    Theme { id: "classic", name: "Classic", inspired_by: None, author: "F3Forever", palette: CLASSIC },
     Theme { id: "mojave", name: "Mojave amber", inspired_by: Some("Fallout: New Vegas"), author: "Original None (Discord)", palette: MOJAVE },
     Theme { id: "phosphor", name: "Phosphor green", inspired_by: Some("Fallout 3"), author: "Original None (Discord)", palette: PHOSPHOR },
 ];
@@ -846,7 +846,7 @@ mod tests {
             assert!(THEMES[i + 1..].iter().all(|o| o.id != t.id), "{}", t.id);
         }
         assert_eq!(tooltip(&THEMES[1]), "Inspired by Fallout: New Vegas. Theme by Original None (Discord)");
-        assert_eq!(tooltip(&THEMES[0]), "Theme by NVForever");
+        assert_eq!(tooltip(&THEMES[0]), "Theme by F3Forever");
     }
 
     /// Classic's visuals are main's: egui's dark visuals plus the assignments main's `apply` made

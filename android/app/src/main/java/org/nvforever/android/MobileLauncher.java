@@ -550,7 +550,7 @@ final class MobileLauncher {
                 connection.setInstanceFollowRedirects(false);
                 connection.setConnectTimeout(15000);
                 connection.setReadTimeout(30000);
-                connection.setRequestProperty("User-Agent", "NVForever-Android-Launcher");
+                connection.setRequestProperty("User-Agent", "F3Forever-Android-Launcher");
                 int code = connection.getResponseCode();
                 if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
                     String location = connection.getHeaderField("Location");
@@ -749,7 +749,7 @@ final class MobileLauncher {
                 connection = (HttpsURLConnection) url.openConnection();
                 connection.setInstanceFollowRedirects(false);
                 connection.setConnectTimeout(10000); connection.setReadTimeout(10000);
-                connection.setRequestProperty("User-Agent", "NVForever-Android-Launcher");
+                connection.setRequestProperty("User-Agent", "F3Forever-Android-Launcher");
                 int code = connection.getResponseCode();
                 if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
                     String location = connection.getHeaderField("Location");

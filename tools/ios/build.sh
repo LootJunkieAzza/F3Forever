@@ -16,15 +16,15 @@ VERSION="${VERSION##*[#@]}"
 popd >/dev/null
 TARGET_DIR="${CARGO_TARGET_DIR:-$ROOT/engine/target}"
 [[ "$TARGET_DIR" == /* ]] || TARGET_DIR="$ROOT/engine/$TARGET_DIR"
-APP="$TARGET_DIR/$TARGET/NVForever.app"
+APP="$TARGET_DIR/$TARGET/F3Forever.app"
 mkdir -p "$APP"
-cp "$TARGET_DIR/$TARGET/release/nvforever" "$APP/nvforever"
+cp "$TARGET_DIR/$TARGET/release/f3forever" "$APP/f3forever"
 cp "$ROOT/tools/ios/Info.plist" "$APP/Info.plist"
 /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string $VERSION" \
     -c "Add :CFBundleVersion string $VERSION" "$APP/Info.plist"
 cp -R "$ROOT/schemas" "$APP/"
 cp -R "$ROOT/lang" "$APP/"
-ICONS="$(mktemp -d "${TMPDIR:-/tmp/}nvforever-icons.XXXXXX")"
+ICONS="$(mktemp -d "${TMPDIR:-/tmp/}f3forever-icons.XXXXXX")"
 trap 'rm -rf "$ICONS"' EXIT
 cp -R "$ROOT/tools/ios/Assets.xcassets" "$ICONS/Assets.xcassets"
 xcrun --sdk macosx swift "$ROOT/tools/ios/icons.swift" \

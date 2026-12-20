@@ -1,12 +1,12 @@
 //! Where NVForever's home is, when the player moved it (#6080).
 //!
-//! The home holds `NVForever.ini`, so the INI cannot be what says where the home is. The
+//! The home holds `F3Forever.ini`, so the INI cannot be what says where the home is. The
 //! choice is one line in [`LOCATION_FILE`] in the per-user local data folder (Windows
 //! `%LOCALAPPDATA%\NVForever`), a place both the launcher and the game find without the
 //! home [design, docs/design/install-layout.md "Moving the home"].
 //!
 //! The home is, in order ([`resolve`]):
-//! 1. `NVFOREVER_HOME` when set and not empty (developers, the smoke tests);
+//! 1. `F3FOREVER_HOME` when set and not empty (developers, the smoke tests);
 //! 2. the folder the location file names, when that folder exists;
 //! 3. the default (`Documents\My Games\F3Forever` on Windows, the local data folder
 //!    elsewhere).
@@ -32,7 +32,7 @@ pub enum HomeSource {
     Default,
     /// The launcher's Home folder setting ([`LOCATION_FILE`]).
     Chosen,
-    /// The `NVFOREVER_HOME` environment variable, which the launcher cannot change.
+    /// The `F3FOREVER_HOME` environment variable, which the launcher cannot change.
     Env,
 }
 
@@ -216,7 +216,7 @@ mod tests {
         d
     }
 
-    /// #6080: `NVFOREVER_HOME` > the location file > the default.
+    /// #6080: `F3FOREVER_HOME` > the location file > the default.
     #[test]
     fn the_lookup_order_is_env_then_file_then_default() {
         let d = tmp("order");
@@ -321,7 +321,7 @@ mod tests {
         let from = d.join("old");
         let to = d.join("new");
         for (p, t) in [
-            ("NVForever.ini", "[Game]\nPath=/g\n"),
+            ("F3Forever.ini", "[Game]\nPath=/g\n"),
             ("plugins.txt", "*FalloutNV.esm\n"),
             ("saves/one.fos", "1"),
             ("saves/two.fos", "2"),
@@ -339,7 +339,7 @@ mod tests {
         assert_eq!(r, CopyReport { copied: 4, kept: 1 });
         assert_eq!(std::fs::read_to_string(to.join("saves/two.fos")).unwrap(), "mine");
         assert_eq!(std::fs::read_to_string(to.join("mods/A/a.esp")).unwrap(), "a");
-        assert!(to.join("NVForever.ini").is_file() && to.join("plugins.txt").is_file());
+        assert!(to.join("F3Forever.ini").is_file() && to.join("plugins.txt").is_file());
         assert!(!to.join("cache").exists() && !to.join(LOCATION_FILE).exists());
         // The old home is left as it was.
         assert!(from.join("saves/two.fos").is_file() && from.join("cache/lod/big.bin").is_file());

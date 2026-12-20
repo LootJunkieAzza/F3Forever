@@ -64,8 +64,8 @@ fn game_at(install: &GameInstall) -> Result<Option<Game>> {
     }))
 }
 
-/// The game from `--data`, else `NVFOREVER_DATA` (`env`), else the path in the home's
-/// `NVForever.ini`. An unusable `--data` is an error, and so is an official archive that is not
+/// The game from `--data`, else `F3FOREVER_DATA` (`env`), else the path in the home's
+/// `F3Forever.ini`. An unusable `--data` is an error, and so is an official archive that is not
 /// a regular file. A candidate from the environment or the INI that is not a game folder, or
 /// holds none of the archives, is passed over.
 pub(super) fn find(

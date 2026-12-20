@@ -733,7 +733,7 @@ static AGENT: LazyLock<ureq::Agent> = LazyLock::new(|| {
         .timeout_global(Some(std::time::Duration::from_secs(35)))
         .https_only(true)
         .max_redirects(0)
-        .user_agent(concat!("NVForever-Launcher/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("F3Forever-Launcher/", env!("CARGO_PKG_VERSION")))
         .build()
         .into()
 });

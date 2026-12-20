@@ -1,5 +1,5 @@
 //! NVForever's launcher (#2708, docs/design/launcher.md): the project's news, Play/Continue
-//! and the settings of the home's `NVForever.ini` in one window, beside `nvforever.exe`.
+//! and the settings of the home's `F3Forever.ini` in one window, beside `f3forever.exe`.
 //! It writes only NVForever's own files (the INI, `plugins.txt`), never the game folder or
 //! the original game's (`fnv_install::guard_write`).
 

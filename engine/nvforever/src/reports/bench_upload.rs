@@ -141,7 +141,7 @@ pub struct Env {
     pub endpoint_env: Option<String>,
 }
 
-/// [`decide`] for this run. `developer_data`: `--data` / `NVFOREVER_DATA` was given.
+/// [`decide`] for this run. `developer_data`: `--data` / `F3FOREVER_DATA` was given.
 pub fn sender(developer_data: bool) -> Result<Sender, String> {
     if cfg!(target_os = "android") {
         return Err("this platform sends no reports".into());

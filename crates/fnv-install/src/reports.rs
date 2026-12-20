@@ -1,4 +1,4 @@
-//! The player's choice about reports, `[Reports]` in the home's `NVForever.ini`
+//! The player's choice about reports, `[Reports]` in the home's `F3Forever.ini`
 //! (docs/design/player-reports.md §2.2), and the home's `reports` folder.
 //!
 //! ```ini

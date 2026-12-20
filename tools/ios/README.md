@@ -16,11 +16,11 @@ rustup target add aarch64-apple-ios
 bash tools/ios/build.sh
 ```
 
-[design] The unsigned app is in `engine/target/aarch64-apple-ios/NVForever.app`.
+[design] The unsigned app is in `engine/target/aarch64-apple-ios/F3Forever.app`.
 Sign it with your own iOS development certificate, matching provisioning profile and
 entitlements, then install with `xcrun devicectl device install app --device <UDID>
 <app>`. The profile must cover the app's bundle ID (`CFBundleIdentifier` in
-`tools/ios/Info.plist`, `com.nv-forever.nvforever`) and the device. No signing files
+`tools/ios/Info.plist`, `com.f3forever.f3forever`) and the device. No signing files
 belong in the repository. The app's version is the engine's (`engine/Cargo.toml`),
 which `build.sh` writes into the app's `Info.plist`.
 
@@ -30,20 +30,20 @@ connected device, after installing the app:
 
 ```sh
 xcrun devicectl device copy to --device <UDID> \
-  --domain-type appDataContainer --domain-identifier com.nv-forever.nvforever \
+  --domain-type appDataContainer --domain-identifier com.f3forever.f3forever \
   --source "/path/to/Fallout New Vegas" --destination Documents/Game
-xcrun devicectl device process launch --device <UDID> com.nv-forever.nvforever
+xcrun devicectl device process launch --device <UDID> com.f3forever.f3forever
 ```
 
 [design] The app defaults to that data path and writes its own settings, saves and
-logs into `Library/Application Support/NVForever`, outside the game input folder.
-`NVFOREVER_DATA` and `NVFOREVER_HOME` overrides still work. Passing the data path
+logs into `Library/Application Support/F3Forever`, outside the game input folder.
+`F3FOREVER_DATA` and `F3FOREVER_HOME` overrides still work. Passing the data path
 through this developer route keeps player reports off.
 
 [design] For a simulator, build with `bash tools/ios/build.sh aarch64-apple-ios-sim`,
 install with `xcrun simctl install <UDID> <app>`, and copy the game folder to
 `Documents/Game` inside the container returned by `xcrun simctl get_app_container
-<UDID> com.nv-forever.nvforever data`. Simulator device profiles and a compatible runtime
+<UDID> com.f3forever.f3forever data`. Simulator device profiles and a compatible runtime
 must be installed in Xcode.
 
 [observed: `engine/nvforever/src/reports/mod.rs`] Optional sysinfo hardware fields
@@ -61,7 +61,7 @@ UIKit's pointer lock replaces winit's unsupported cursor grab on iPad.
 [design: `engine/nvforever/src/window_mode.rs`, `apple/ios_input.rs`] iPad uses its native
 full-screen drawable, not the desktop `--size` or stored desktop display mode, and
 hides the iOS status bar. The ordinary Frame rate counter setting can be enabled in
-the app's `Library/Application Support/NVForever/NVForever.ini` with
+the app's `Library/Application Support/F3Forever/F3Forever.ini` with
 `[Settings]` and `fps-counter=1` (or `--fps` for a developer launch).
 
 ## Device validation

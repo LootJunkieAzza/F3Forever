@@ -1,10 +1,10 @@
 //! Where the original game is, and whether it has the files NVForever needs
 //! (docs/design/install-layout.md, "First start").
 //!
-//! The game folder comes from, in order: `--data` / `NVFOREVER_DATA` (developers and the
+//! The game folder comes from, in order: `--data` / `F3FOREVER_DATA` (developers and the
 //! smoke tests; never stored, and never a dialog, so a scripted run fails instead of
 //! waiting), the game Mod Organizer 2's instance manages when MO2 started NVForever
-//! (`fnv_install::mo2::game_dir`; never stored), the home's `NVForever.ini`, else the player chooses the folder in a dialog:
+//! (`fnv_install::mo2::game_dir`; never stored), the home's `F3Forever.ini`, else the player chooses the folder in a dialog:
 //! the game's own folder, the one holding `Data` (e.g.
 //! `F:\SteamLibrary\steamapps\common\Fallout New Vegas`; its `Data` folder is accepted
 //! too). A chosen folder is stored in the INI for later starts. Whatever the source, the
@@ -44,7 +44,7 @@ fn validate(dir: &Path, home: &EngineHome) -> Result<GameInstall, String> {
     Ok(game)
 }
 
-/// The game install to run with (module notes). `cli` is `--data` / `NVFOREVER_DATA`.
+/// The game install to run with (module notes). `cli` is `--data` / `F3FOREVER_DATA`.
 pub fn game_install(cli: Option<&Path>, benchmark: bool) -> Result<GameInstall, String> {
     // The launcher's Home folder setting names a folder that is gone (an unplugged drive):
     // no new empty home is made there; the default is used and the log says so (#6080).
@@ -54,7 +54,7 @@ pub fn game_install(cli: Option<&Path>, benchmark: bool) -> Result<GameInstall, 
             gone.display()
         );
     }
-    let home = EngineHome::user().ok_or("no folder for F3Forever's settings and saves could be found (set NVFOREVER_HOME)")?;
+    let home = EngineHome::user().ok_or("no folder for F3Forever's settings and saves could be found (set F3FOREVER_HOME)")?;
     if benchmark {
         // A benchmark process makes only what it writes into: the home, its run log's and
         // cache's folders. No saves or mods folder, and nothing brought over from an earlier
@@ -107,7 +107,7 @@ pub fn game_install(cli: Option<&Path>, benchmark: bool) -> Result<GameInstall, 
 }
 
 /// The code page of the game's text for this run (`fnv_util::text::chosen`, #1439):
-/// `NVF_CODE_PAGE`, else `[Text] CodePage` of the home's NVForever.ini, else
+/// `NVF_CODE_PAGE`, else `[Text] CodePage` of the home's F3Forever.ini, else
 /// Windows-1252. Set before any of the game's text is read. The flag says whether one of
 /// the two named it; when neither did, [`guess_code_page`] may change it once the
 /// plugins are open. Read the optional CJK font path from the same INI.
@@ -129,7 +129,7 @@ pub fn guess_code_page(plugins: &[fnv_esm::Plugin]) -> bool {
     let g = fnv_esm::text_guess::guess(plugins);
     let Some(c) = g.code_page else { return false };
     eprintln!(
-        "setup: game text read as {c}, found in the plugins' text ({}); set [Text] CodePage in NVForever.ini to choose another",
+        "setup: game text read as {c}, found in the plugins' text ({}); set [Text] CodePage in F3Forever.ini to choose another",
         g.supporting_plugins().join(", ")
     );
     fnv_util::text::set_code_page(c);
@@ -161,17 +161,17 @@ pub fn use_code_page(page: fnv_util::text::CodePage) {
 /// language of the game's text (#1948,
 /// `fnv_util::words::follow_code_page`): chosen and said in the log when the run's code
 /// page names a language and its file was read. Runs after the code page is settled and
-/// before NVForever.ini's rows are applied, so a `language=` there wins.
+/// before F3Forever.ini's rows are applied, so a `language=` there wins.
 pub fn follow_text_language(steam: Option<(fnv_util::text::CodePage, Option<&'static str>)>) {
     let page = fnv_util::text::code_page();
     if let Some((steam_page, Some(id))) = steam.filter(|s| s.0 == page) {
         if let Some(id) = fnv_util::words::follow_language(id) {
-            eprintln!("setup: NVForever's own words in {id}, the language Steam installed the game in ({steam_page}); set language in NVForever.ini or on the settings page to choose another");
+            eprintln!("setup: F3Forever's own words in {id}, the language Steam installed the game in ({steam_page}); set language in F3Forever.ini or on the settings page to choose another");
             return;
         }
     }
     if let Some(id) = fnv_util::words::follow_code_page(page) {
-        eprintln!("setup: NVForever's own words in {id}, the language of the game's text ({page}); set language in NVForever.ini or on the settings page to choose another");
+        eprintln!("setup: F3Forever's own words in {id}, the language of the game's text ({page}); set language in F3Forever.ini or on the settings page to choose another");
     }
 }
 
@@ -278,7 +278,7 @@ pub fn plugin_list(game: &GameInstall) -> Result<Vec<String>, String> {
         eprintln!("setup: plugins: {}", s.load.join(", "));
         return Ok(s.load);
     }
-    let home = EngineHome::user().ok_or("no folder for F3Forever's settings and saves could be found (set NVFOREVER_HOME)")?;
+    let home = EngineHome::user().ok_or("no folder for F3Forever's settings and saves could be found (set F3FOREVER_HOME)")?;
     let file = home.plugins_file();
     let s = fnv_install::plugins::sync(&home, game).map_err(|e| e.to_string())?;
     if s.written {

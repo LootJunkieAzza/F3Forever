@@ -166,7 +166,7 @@ public final class LauncherActivity extends Activity {
                 }
                 File home = new File(getFilesDir(), "home");
                 if (!home.isDirectory() && !home.mkdirs()) throw new IOException("Cannot create settings directory");
-                android.util.AtomicFile config = new android.util.AtomicFile(new File(home, "NVForever.ini"));
+                android.util.AtomicFile config = new android.util.AtomicFile(new File(home, "F3Forever.ini"));
                 FileOutputStream out = null;
                 try {
                     String old = "";
