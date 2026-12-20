@@ -741,7 +741,7 @@ fn take_inbox(
             },
             // Joint progression (`fnv_game::coop_joint`; coop-shared-progress.md §3).
             Shared::JointChoice { character, on, sat_out } if p.role == Role::Host && id != 0 => {
-                let out = fnv_game::coop_questlines::names(sat_out);
+                let out = fnv_game::coop_questlines::names_for(crate::game_files::active_kind(), sat_out);
                 let sitting = if out.is_empty() { String::new() } else { format!(", sitting out {}", out.join(", ")) };
                 info!("co-op: player {} shares quest progress: {} (character {character:016x}){sitting}", id + 1, if on { "yes" } else { "no" });
                 let gone: Vec<u8> = p.joint_peers.iter().filter(|(other, (c, _))| **other != id && *c == character).map(|(o, _)| *o).collect();
@@ -1011,8 +1011,8 @@ fn quest_sync_asks(mut asks: MessageReader<crate::lobby::LobbyRequest>, p: Res<C
             remember_answer(&mut commands, on);
         }
         if let Some((i, out)) = line {
-            sync.set_sat_out(i, out);
-            let name = fnv_game::coop_questlines::LINES.get(i).map_or("?", |l| l.name);
+            sync.set_sat_out_for(crate::game_files::active_kind(), i, out);
+            let name = fnv_game::coop_questlines::lines_for(crate::game_files::active_kind()).get(i).map_or("?", |l| l.name);
             info!("co-op: questline {name}: {}", if out { "sitting out" } else { "synced" });
         }
     }
@@ -1037,14 +1037,14 @@ fn quest_sync_view(
             let busy = rt.game.coop_sync_in_progress(own, 0);
             let mut busy_by_line = Vec::new();
             if !busy.is_empty() {
-                for i in 0..fnv_game::coop_questlines::LINES.len() {
+                for i in 0..fnv_game::coop_questlines::lines_for(crate::game_files::active_kind()).len() {
                     let n = rt.game.coop_sync_in_progress(own, fnv_game::coop_questlines::bit(i));
                     if !n.is_empty() {
                         busy_by_line.push((i, n));
                     }
                 }
             }
-            crate::lobby::QuestSyncView { guest: true, on: p.joint_on.or(rt.game.player.quest_sync.on), sat_out: rt.game.player.quest_sync.mask(), busy, busy_by_line }
+            crate::lobby::QuestSyncView { guest: true, on: p.joint_on.or(rt.game.player.quest_sync.on), sat_out: rt.game.player.quest_sync.mask_for(rt.game.game_kind()), busy, busy_by_line }
         }
         _ => crate::lobby::QuestSyncView::default(),
     };
@@ -1076,7 +1076,7 @@ fn rewards(mut p: ResMut<CoopProgress>, script: Option<ResMut<ScriptState>>, mut
     // Sent once, and again whenever the lobby changes it (docs/design/coop-quest-sync.md §5).
     if p.role == Role::Guest && p.my_id.is_some() {
         if let Some(on) = p.joint_on {
-            let sat_out = rt.game.player.quest_sync.mask();
+            let sat_out = rt.game.player.quest_sync.mask_for(rt.game.game_kind());
             let now = std::time::Instant::now();
             if joint_choice_due(p.joint_sent, p.joint_sent_as, (on, sat_out), p.joint_sent_at, now) {
                 let character = rt.game.ensure_character_id();

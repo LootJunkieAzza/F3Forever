@@ -1450,7 +1450,7 @@ fn host_progress_rules(mut coop: ResMut<Coop>) {
     }
     let coop = &mut *coop;
     if let Some(link) = &coop.link {
-        coop.progress.checks.set_lines(fnv_game::coop_questlines::LINES.len());
+        coop.progress.checks.set_lines(fnv_game::coop_questlines::lines_for(nvf_play::game_files::active_kind()).len());
         for (kind, rule) in coop.progress.checks.rules() {
             link.add_rule(kind, rule);
         }
@@ -1641,7 +1641,7 @@ fn lobby(
     if coop.link.is_some() {
         // Who shares quest progress and the questlines each sits out
         // (docs/design/coop-quest-sync.md §5): a guest knows its own, the host every guest's.
-        let own_sat_out = script.as_deref().and_then(|s| s.rt.as_ref()).map_or(0, |rt| rt.game.player.quest_sync.mask());
+        let own_sat_out = script.as_deref().and_then(|s| s.rt.as_ref()).map_or(0, |rt| rt.game.player.quest_sync.mask_for(rt.game.game_kind()));
         let sharing = |id: Option<u8>| -> String {
             let Some(p) = progress.as_deref() else { return String::new() };
             let (on, sat_out) = match id {
@@ -1803,7 +1803,7 @@ fn sharing_label(on: Option<bool>, sat_out: u64) -> String {
         Some(false) => tr(" (not sharing quests)").into(),
         Some(true) if sat_out == 0 => tr(" (sharing quests)").into(),
         Some(true) => {
-            let names = fnv_game::coop_questlines::names(sat_out);
+            let names = fnv_game::coop_questlines::names_for(nvf_play::game_files::active_kind(), sat_out);
             let shown = names.iter().take(2).map(|n| tr(n)).collect::<Vec<_>>().join(", ");
             let more = if names.len() > 2 { format!(" +{}", names.len() - 2) } else { String::new() };
             trf(" (sharing quests, sitting out {names})", &[("names", &format!("{shown}{more}"))])
