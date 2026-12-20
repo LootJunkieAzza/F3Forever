@@ -6,9 +6,9 @@ screenshots. The console's `player.additem 001264FE 1` and `player.equipitem 001
 give the armour, `player.additem 000E3778 1` the 9mm Pistol.
 Spec: #5839, docs/spec-notes/actors.md §1.2.
 
-**NVForever now.** A player reported a brown leather piece filling the bottom middle of the
+**F3Forever now.** A player reported a brown leather piece filling the bottom middle of the
 view under the 9mm Pistol down its sights in this armour (true iron sights on). On
-2026-12-10 the same frame in NVForever shows, under the rear sight, the two leather-gloved
+2026-12-10 the same frame in F3Forever shows, under the rear sight, the two leather-gloved
 hands on the grip (`LeatherArmorGloveR`/`L`, `glover.nif`/`glovel.nif`, which have no
 `…1st.nif`), filling the bottom middle of the view; plain Leather Armor (0x00020423), which
 wears the same gloves, gives the same frame, and the Vault suit shows its own hands the

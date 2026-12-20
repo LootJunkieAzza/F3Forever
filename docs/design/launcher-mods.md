@@ -4,10 +4,10 @@ The launcher's own manager keeps each mod as one folder under the home's `mods`
 directory. This note is the design for saving that page as a named profile, and
 for a later output folder. It is not an import of another program's code. Reading
 an existing instance with `--mo2` stays a separate, read-only path
-([mod-folders.md](https://github.com/LootJunkieAzza/NVForever/blob/main/docs/design/mod-folders.md),
+([mod-folders.md](https://github.com/LootJunkieAzza/F3Forever/blob/main/docs/design/mod-folders.md),
 [#1526](https://github.com/LootJunkieAzza/NVForever/issues/1526)).
 The file layout that reader already understands is written up in
-[mod-organizer-profile.md](https://github.com/LootJunkieAzza/NVForever/blob/main/docs/spec-notes/mod-organizer-profile.md).
+[mod-organizer-profile.md](https://github.com/LootJunkieAzza/F3Forever/blob/main/docs/spec-notes/mod-organizer-profile.md).
 The files this page writes are in
 [launcher-profile.md](../spec-notes/launcher-profile.md).
 The rules for the Mods page and for a start without `--mo2` are in
@@ -15,7 +15,7 @@ The rules for the Mods page and for a start without `--mo2` are in
 This note does not add facts about the original game.
 
 No settings row is added. If one is added later it follows
-[settings-page.md](https://github.com/LootJunkieAzza/NVForever/blob/main/docs/design/settings-page.md) §0.
+[settings-page.md](https://github.com/LootJunkieAzza/F3Forever/blob/main/docs/design/settings-page.md) §0.
 
 ## The page layout
 
@@ -77,7 +77,7 @@ come from MO2; its code does not. Only this page changes.
     folder's `Data` as it is: the mod list's layers are not visible to them yet. Nothing is
     downloaded, bundled or looked for online. Such a program (xEdit, for one) may write into
     `Data`: that is the player's choice of program, as the maintainer decided on #5315
-    (2026-12-07); NVForever itself still writes nothing into the game folder. So the first
+    (2026-12-07); F3Forever itself still writes nothing into the game folder. So the first
     **Run** of each program shows a notice saying it may change files in `Data`, with **Run
     it** and **Cancel**; once a program has started it is not asked about again, unless its
     path changes (`tools-ack.txt`).
@@ -207,7 +207,7 @@ a `lists-<stamp>/` folder with the four list files (`modlist.txt`,
 
 The profile save does not write the game folder, `Documents\My Games\FalloutNV`,
 or the original game's plugin list. That is the install rule
-([install-layout.md](https://github.com/LootJunkieAzza/NVForever/blob/main/docs/design/install-layout.md)).
+([install-layout.md](https://github.com/LootJunkieAzza/F3Forever/blob/main/docs/design/install-layout.md)).
 
 **Apply** writes the launcher home's `plugins.txt` and `mod-order.txt`. The same two files are written when the mod list or the load order changes, with no profile open and without pressing **Save** [design]. That write does not make a backup. A dated copy is made only when **Save backup** is pressed. Those home files are what the next launch of the launcher reads. The game process does not read `mod-order.txt`. When the launcher starts the game it passes each enabled folder as `--mod-layer`, lowest priority first. On Windows a command line holds at most 32,767 characters [documented: Microsoft's CreateProcessW reference], and each enabled mod adds its folder's full path, so a long list (some 300 to 400 mods under a usual path [hypothesis: estimated from the path lengths, not measured]) would not start: the launcher counts the line first and, when it is too long, says so and does not start the game (`launch::check_command_line`; the benchmark's start too) [design]. An open profile is updated as well and still overrides the home lists when that profile is opened. **Save**
 writes the profile's six text files and **Load** reads them. None of them link or copy

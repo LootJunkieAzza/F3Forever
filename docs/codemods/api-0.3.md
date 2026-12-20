@@ -1,6 +1,6 @@
 # Code Mods API 0.3 authoring guide
 
-Code Mods `0.3` (`api = "0.3"`) extends NVForever's sandboxed WebAssembly
+Code Mods `0.3` (`api = "0.3"`) extends F3Forever's sandboxed WebAssembly
 Component Model platform (`0.1` + `0.2`) across eight pillars. API `0.1` is
 frozen; APIs `0.2` and `0.3` are unstable until a named release freezes them and
 may still change between releases. Retaining binary and behavioral compatibility
@@ -167,7 +167,7 @@ and the [Render FX design](../design/code-mods-0.3.md) for the budgets and
   look, and controls until closed; interactions emit `events-v03::ui-menu`.
 
 ### 7. Live mod DevTools & hot-reload (`dev-tools`)
-- Start NVForever with `--codemod-dev` (or `NVF_CODEMOD_DEV=1`) to enable the
+- Start F3Forever with `--codemod-dev` (or `NVF_CODEMOD_DEV=1`) to enable the
   zero-dependency recursive file watcher (`40 ms` poll, `50 ms` debounce,
   `max_depth = 4`, `max_entries = 256`), storage-preserving `<100 ms`
   topological hot-reload, and the sandboxed Luau REPL.

@@ -9,6 +9,6 @@ publish = false
 crate-type = ["cdylib"]
 
 [dependencies]
-nvforever-codemod = { git = "https://github.com/LootJunkieAzza/NVForever", branch = "main", version = "0.1.0", default-features = false }
+nvforever-codemod = { git = "https://github.com/LootJunkieAzza/F3Forever", branch = "main", version = "0.1.0", default-features = false }
 
 [workspace]

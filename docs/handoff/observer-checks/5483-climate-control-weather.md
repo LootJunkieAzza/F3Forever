@@ -16,7 +16,7 @@ labels the public release 1.0. No DLL or implementation source was consulted.
 The command description already quoted in the spec says “Returns the outgoing
 weather.” [GECK wiki GetOutgoingWeather](https://geckwiki.com/index.php?title=GetOutgoingWeather)
 
-NVForever exposes the previously displayed sky form
+F3Forever exposes the previously displayed sky form
 [design]. The last outgoing weather is still reported after settling
 [hypothesis]. The existing cold-start capture describes an interior start
 before any exterior visit. The progression of an active exterior transition

@@ -8,7 +8,7 @@ unknown. That warning is about the missing signature, not something found in the
 Before you run them anyway:
 
 - Download only from this releases page
-  (https://github.com/LootJunkieAzza/NVForever/releases), never from a mirror or a re-upload.
+  (https://github.com/LootJunkieAzza/F3Forever/releases), never from a mirror or a re-upload.
 - Compare the archive's checksum with the line for it in `SHA256SUMS.txt` on this page.
   On Windows, in PowerShell: `Get-FileHash .\F3Forever-<version>-x86_64-pc-windows-msvc.zip`
   (SHA256 is the default); on Linux: `sha256sum -c SHA256SUMS.txt --ignore-missing`.

@@ -3,7 +3,7 @@
 The launcher's own profile, written from the Mods page. This is not a description
 of another program's files. Those, and the public sources they were read from,
 are already in
-[mod-organizer-profile.md](https://github.com/LootJunkieAzza/NVForever/blob/main/docs/spec-notes/mod-organizer-profile.md).
+[mod-organizer-profile.md](https://github.com/LootJunkieAzza/F3Forever/blob/main/docs/spec-notes/mod-organizer-profile.md).
 No code was copied. Nothing here was taken from the original game.
 
 ## Where it is written
@@ -15,7 +15,7 @@ These are the launcher's own choices, written up before the code in
   is the name the player typed: one folder name, not a path.
 - A dropped folder is read only. The save does not write there.
 - The game folder and `Documents\My Games\FalloutNV` are not written
-  [documented: docs/design/install-layout.md on NVForever main].
+  [documented: docs/design/install-layout.md on F3Forever main].
 
 ## The profile's files
 

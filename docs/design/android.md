@@ -1,7 +1,7 @@
 # Android port (#2436)
 
 Status: experimental implementation; device acceptance is pending. This document describes
-NVForever's own platform choices, not behavior inferred from Bethesda code.
+F3Forever's own platform choices, not behavior inferred from Bethesda code.
 
 ## Runtime boundary
 
@@ -46,10 +46,10 @@ offers an optional, user-confirmed in-app APK updater modeled on the desktop lau
 updater (`crates/nvf-launcher/src/update.rs`):
 
 - **Where it checks and downloads from:**
-  - Release metadata is queried from `https://api.github.com/repos/LootJunkieAzza/NVForever/releases?per_page=10`
+  - Release metadata is queried from `https://api.github.com/repos/LootJunkieAzza/F3Forever/releases?per_page=10`
     (the same `news::RELEASES` endpoint used by the desktop launcher). Draft releases are ignored.
   - Both the selected ARM64 APK and `SHA256SUMS.txt` must have exact URLs under
-    `https://github.com/LootJunkieAzza/NVForever/releases/download/<tag>/<name>` with
+    `https://github.com/LootJunkieAzza/F3Forever/releases/download/<tag>/<name>` with
     strict ASCII safe-component validation (`repo_asset_url` in `mobile.rs` and
     `UpdatePolicy.isRepoReleaseAssetUrl` in Java).
   - All requests use HTTPS (`HttpsURLConnection` with Android's system trust store) and
@@ -136,7 +136,7 @@ Physical-device qualification is pending.
 
 ## Touch layout revision after initial device testing
 
-[NVForever device test: user, 2026-11-13; not an original-game observation] The first device build reached the opening interior.
+[F3Forever device test: user, 2026-11-13; not an original-game observation] The first device build reached the opening interior.
 The user found the invisible movement area unclear and the text-only action grid crowded.
 Leaving the interior exposed a Rapier arrival-query panic; that is under separate physics
 regression work, not evidence of a GPU or memory failure.
@@ -157,7 +157,7 @@ remains separate from gameplay actions. Editing stays paused until the player re
 
 ## Clean-room classification of the port's constants and behaviour
 
-[design] Every number and rule the Android port adds is an NVForever engine/port design
+[design] Every number and rule the Android port adds is an F3Forever engine/port design
 choice, not a claim about how Fallout: New Vegas behaves. None is backed by an
 observation of the original game, and none needs to be, because the original game has
 no touch, phone, launcher or Android behaviour to match. In the `docs/spec-notes/android-*.md`
@@ -262,7 +262,7 @@ documentation. Neither tag there claims anything about the original game. The gr
   styled top-right next-release countdown badge (`CountdownFormat.java`,
   `MobileLauncher.java`) in the Android launcher.
 - Wrist Terminal fallback policy (`[design]`): Wrist Terminal reads the worn Pip-Boy
-  from NVForever's live player state; when no worn Pip-Boy is present (such as a new
+  from F3Forever's live player state; when no worn Pip-Boy is present (such as a new
   character before receiving one), dialogue falls back to Normal without altering the
   saved theme so conversation stays playable.
 - Engine library choices: the vendored Android `winit` and Rapier 0.36.1 query refresh
@@ -271,7 +271,7 @@ documentation. Neither tag there claims anything about the original game. The gr
   admission, owned SVG icon families and the launcher icon adaptation.
 
 [design] No text the game shows is transcribed. Touch labels, help, launcher text and
-companion-wheel refusal messages are NVForever's own wording. Text from the game (dialogue,
+companion-wheel refusal messages are F3Forever's own wording. Text from the game (dialogue,
 item names, menu settings) is read from the player's installation at run time, and the
 Terminal and Pip-Boy models and Font 5 come from that installation; the APK contains none
 of them.

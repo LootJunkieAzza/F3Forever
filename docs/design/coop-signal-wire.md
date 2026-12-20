@@ -1,7 +1,7 @@
 # Co-op matchmaking: the wire format
 
 Status: 2026-11-29, wire version 3. This is the contract between the game and the matchmaking
-service at `coop.nv-forever.com` (#3795 section 6). The service introduces players and
+service at `coop.f3-forever.com` (#3795 section 6). The service introduces players and
 passes keys and addresses. It never carries game traffic.
 
 The same contract exists in code, in `crates/nvf-signal`:
@@ -20,7 +20,7 @@ Every non-2xx answer has the body `{"error": "<code>", "message": "<text for the
 
 ```json
 {"wire":1,"protocol":138,"build":"0.8.1","load_order_hash":"…","max_players":6,
- "host_key":"<64 lowercase hex>","name":"Courier","origin":"LootJunkieAzza/NVForever"}
+ "host_key":"<64 lowercase hex>","name":"Courier","origin":"LootJunkieAzza/F3Forever"}
 ```
 
 - `origin` (optional, #4939) says where the build came from: the GitHub repository
@@ -60,7 +60,7 @@ Every non-2xx answer has the body `{"error": "<code>", "message": "<text for the
   before it tries anything. `edition` is the host's (absent when the host sent none); a
   different one than the guest's is told, never refused.
 - 404 `not_found`.
-- 429: the rate limit. A zone rate-limiting rule on `nv-forever.com` allows 10 requests per
+- 429: the rate limit. A zone rate-limiting rule on `f3-forever.com` allows 10 requests per
   10 s per IP across every `/v1/lobbies` path, the socket upgrade included. Past that, it blocks
   the IP for 10 s. Its 429 is Cloudflare's own plain-text answer with `Retry-After`, not the
   JSON error body: a client treats any 429 as "wait `Retry-After` seconds, then retry" and does
@@ -144,7 +144,7 @@ guest to guest and the host takes no part in it.
 
 ## Lobby browser (wire 2)
 
-[design: NVForever `docs/design/coop-lobby-browser.md`; the owner's decisions of 2026-11-25]
+[design: F3Forever `docs/design/coop-lobby-browser.md`; the owner's decisions of 2026-11-25]
 
 The service takes wire versions 1 to 3. A wire-1 game works as before, and its lobbies stay
 private. Wire 2 adds the following.
@@ -203,7 +203,7 @@ upgrades to that lobby get a 429 with `Retry-After: 60`.
 - Reports are kept only while the lobby lives. The owner's dashboard lists a reported lobby
   (code, host name, count) for 24 h after it ends, so an admin can still act on it.
 
-**Moderation (the owner's dashboard only; no route on `coop.nv-forever.com`):**
+**Moderation (the owner's dashboard only; no route on `coop.f3-forever.com`):**
 - *Close* ends a live lobby at once: every socket gets `closed` `moderated`.
 - *Block* refuses the lobby's host, by its socket's IP hash and its key's fingerprint, for 1 h,
   1 d, 7 d or 30 d. It closes every live lobby of that host. A blocked host gets 403 `blocked`

@@ -17,7 +17,7 @@ same chains in the running game with the player character and leaves those stand
 ## 2. Running it
 
 ```
-F3FOREVER_HOME=<a folder of its own> nvforever --data <Data> --play --new-game \
+F3FOREVER_HOME=<a folder of its own> f3forever --data <Data> --play --new-game \
   --pilot <chain> [--pilot <chain> ...] [--pilot-expect <headless trace> ...] \
   [--pilot-campaign] [--pilot-given] [--pilot-no-god] [--pilot-out <report.json>]
 ```

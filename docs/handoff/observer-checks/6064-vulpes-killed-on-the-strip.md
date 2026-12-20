@@ -4,7 +4,7 @@ Priority: P3
 Needs: a save on the Strip with Benny dead and the Platinum Chip carried, Nipton never visited (Vulpes not yet met anywhere); unattended runs can work for the console reads, a person at the keyboard or screenshots for who walks out at Nipton
 Spec: #6064; docs/spec-notes/nipton-vulpes-greeting.md §4
 
-NVForever now: the Strip's Vulpes (VVulpesIncultaStripRef) and Nipton's (vLegionaryVulpesIncultaREF 0x0013BF5B) are separate references; Nipton's code box (SCPT 0x0016B08D) enables 0x0013BF5B, or 0x001547C2 when global 0x001599CC is 2 or 3 [documented: FalloutNV.esm]. That the Strip Vulpes's death sets that global, and that 0x001547C2 is Gabban, is [hypothesis]. A player who killed Vulpes on the Strip met Vulpes at Nipton in NVForever [reported: #6064].
+F3Forever now: the Strip's Vulpes (VVulpesIncultaStripRef) and Nipton's (vLegionaryVulpesIncultaREF 0x0013BF5B) are separate references; Nipton's code box (SCPT 0x0016B08D) enables 0x0013BF5B, or 0x001547C2 when global 0x001599CC is 2 or 3 [documented: FalloutNV.esm]. That the Strip Vulpes's death sets that global, and that 0x001547C2 is Gabban, is [hypothesis]. A player who killed Vulpes on the Strip met Vulpes at Nipton in F3Forever [reported: #6064].
 
 In the original:
 

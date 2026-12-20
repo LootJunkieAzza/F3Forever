@@ -182,7 +182,7 @@ scenarios [observed].
 
 | Quest / stage | State | Evidence |
 |---|---|---|
-| VCG00/01 Doc Mitchell, character creation | Works (the face creator is NVForever's own, awaiting owner) | smoke film-opening, vigor-tester, chargen-menus …; lab L5.intro |
+| VCG00/01 Doc Mitchell, character creation | Works (the face creator is F3Forever's own, awaiting owner) | smoke film-opening, vigor-tester, chargen-menus …; lab L5.intro |
 | VCG02 Back in the Saddle | Works, flaky | sunny-wells; shoot-bottles flaky on main |
 | VCG03 By a Campfire | Works | crafting, compass-quest-target |
 | VMS16 Ghost Town Gunfight | Parts work; Run Goodsprings Run untested | trudy-gunfight-armed |
@@ -236,7 +236,7 @@ Hard means the player cannot progress; soft means play degrades.
   `crates/fnv-game/src/runner.rs`, `fnv-sim/src/inventory.rs`, most of `fnv-voice` and
   `fnv-world`, `engine/nvforever/src/limbs.rs` or `nvf-play/src/dialogue_menu.rs`.
   Pickpocketing has no scenario, and no code.
-- **Parity lab**: last full run 2026-10-19 (`NVForever-observer/parity-lab/runs/latest.md`):
+- **Parity lab**: last full run 2026-10-19 (`F3Forever-observer/parity-lab/runs/latest.md`):
   372/387, 13 fail, 2 error, 0 regressions; L1 109/115, L2 56/56, L3 92/94, L4 87/90, L5
   28/32. **L5.script.decode now has 71 mismatches; layer5.md explains 44.** No lab covers
   Layers 6–7.

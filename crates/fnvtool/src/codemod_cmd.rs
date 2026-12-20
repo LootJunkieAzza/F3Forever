@@ -509,7 +509,7 @@ fn scaffold_in(
         ApiVersion::V04 => unreachable!("codemod new does not scaffold API 0.4"),
     };
     let cargo = include_str!("../../../templates/codemod-rust-template/Cargo.toml").replace(
-        "git = \"https://github.com/LootJunkieAzza/NVForever\", branch = \"main\", version = \"0.1.0\", default-features = false",
+        "git = \"https://github.com/LootJunkieAzza/F3Forever\", branch = \"main\", version = \"0.1.0\", default-features = false",
         sdk_dep,
     );
     let guest = scaffold_rust_guest(api, &prefix);

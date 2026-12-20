@@ -11,7 +11,7 @@ and destroyed doors)
 Ours: the compass and the Pip-Boy's maps leave a destroyed door out of the way to a quest
 target, so they lead to the next door along, `VHDPowerPlantTowerElev03REF` (0x00133899),
 which is the way in [hypothesis: the original's marker path takes only doors that can be
-used, as the Objectives Tab's path avoids locked ones; a co-op session of NVForever
+used, as the Objectives Tab's path avoids locked ones; a co-op session of F3Forever
 showed the marker leading to the destroyed door before this change].
 
 1. With the target set, stand in the power plant yard and say which door the compass

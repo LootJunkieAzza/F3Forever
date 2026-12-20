@@ -179,7 +179,7 @@ python tools/capture/fos/verify.py --saves-dir "<private-dir>/fos-saves"
 
 ## `[design]` Harness Defaults
 
-The following parameters are NVForever harness design choices `[design]` (not
+The following parameters are F3Forever harness design choices `[design]` (not
 original-game format constraints):
 
 - Default script loop tick interval `15`, per-campaign `max_wait` timeouts

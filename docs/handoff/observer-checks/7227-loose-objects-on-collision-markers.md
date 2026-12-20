@@ -6,7 +6,7 @@ one with XTRI Actor Zone (Point Lookout's 0x0100DD79 in `DLC04Mansion01`, Fallou
 TTW); a person at the keyboard; screenshots.
 Spec: #7227; docs/spec-notes/physics.md §4.1.1.
 
-**What NVForever does now.** A CollisionMarker without XTRI is on the Invisible Wall layer
+**What F3Forever does now.** A CollisionMarker without XTRI is on the Invisible Wall layer
 and stops loose bodies as well as actors [hypothesis, physics.md §4.1]. One with XTRI
 Actor Zone stops the character controller and no loose body [documented: GECK wiki
 "Collision layer", ACTOR ZONE, "Actors cannot go through this, but everything else can",

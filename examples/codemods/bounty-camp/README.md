@@ -31,7 +31,7 @@ cargo run -p fnvtool -- codemod check examples/codemods/bounty-camp
 
 The included mesh and its solid-color PNG texture are generated from original
 box primitives by `tools/codemods/generate_example_meshes.py`; no game geometry
-or textures were used. Generated for NVForever by its contributors with Codex
+or textures were used. Generated for F3Forever by its contributors with Codex
 assistance, under GPL-3.0-or-later. Rebuild all three examples with:
 
 ```sh

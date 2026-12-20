@@ -1,11 +1,11 @@
-# NVForever Luau Script Host (`luau_host.wasm`)
+# F3Forever Luau Script Host (`luau_host.wasm`)
 
-Standalone `wasm32-wasip2` component implementing NVForever's unified Luau script
+Standalone `wasm32-wasip2` component implementing F3Forever's unified Luau script
 host for both `api = "0.1"` and `api = "0.2"` code mods (`runtime = "luau"` and
 `runtime = "script-host"` with `.lua`/`.luau` scripts).
 
 The compiled, stripped release artifact is checked in at
-`crates/fnv-codemod/assets/luau_host.wasm` so regular NVForever builds and tests
+`crates/fnv-codemod/assets/luau_host.wasm` so regular F3Forever builds and tests
 never require `wasi-sdk` or a C++ cross-compiler.
 
 ## Build instructions (`wasi-sdk 34.0`)

@@ -27,12 +27,12 @@ an owned water activator as a crime, and how the prompt looks, is not in the dat
 - Tapper's other lines: the barter line ends in `ShowBarterMenu` (INFO 0x00123C77); the
   bark when the player comes near (INFO 0x00123C7D) and the rest have no result script.
 
-## What NVForever does now
+## What F3Forever does now
 
 Measured 2026-12-05 on upstream `main` dbe5def64 (release build, `--data` given,
 `NVF_REPORTS=0`). Start: `player.moveto 00123C83` from the console, then 90 units south
 of the valve, looking north and a little down; two presses of E.
-[observed: NVForever log of a local run; the log is not committed]
+[observed: F3Forever log of a local run; the log is not committed]
 
 - The reticle logs `target 0x00123C83 Water Valve (Drink)`: no `, owned` mark, which is
   what turns the prompt red (`activate.rs`, `owned_by_other`).
@@ -76,7 +76,7 @@ without mods.
 **The corner box** [observed: the observer's own observation in the original game,
 2026-12-05; no screenshot, no game text copied]. Gaining Freeside infamy from
 the unpaid drink showed a box in the corner of the screen. Which of the runs above it was
-seen in, its wording and how long it stayed were not recorded. NVForever shows no such box
+seen in, its wording and how long it stayed were not recorded. F3Forever shows no such box
 for this drink. `docs/spec-notes/reputation.md` section 4 lists the corner messages for
 a reputation gain as not built, so this is most likely that item [hypothesis: whether the
 box is that message, and whether this gain changed the title, were not checked]. This
@@ -92,13 +92,13 @@ made with xNVSE on).
 
 - Whether an unseen drink is still counted as a crime against the owner. The hidden run
   saw no infamy, detection or shooting, which an unseen crime counted silently against
-  KingsFaction would also give. NVForever's `witnessed()` counts a crime against the
+  KingsFaction would also give. F3Forever's `witnessed()` counts a crime against the
   owner when nobody saw it [hypothesis that the original does the same for a drink].
 - Which other owned activators the original shows red (doors, switches, beds, workbenches,
   talking activators), and whether a cell's owner makes its activators red. Only the
-  water valve was tested; NVForever marks only a drink's prompt until this is answered.
+  water valve was tested; F3Forever marks only a drink's prompt until this is answered.
 - How many crimes a held drink counts in the original (Activate held on the owned valve
-  through several sips, and one that starts paid and goes on unpaid): NVForever counts one
+  through several sips, and one that starts paid and goes on unpaid): F3Forever counts one
   per hold [hypothesis].
 - The Kings reputation before and after each seen drink, and the infamy amounts.
 - The prompt colour for the hidden drink.

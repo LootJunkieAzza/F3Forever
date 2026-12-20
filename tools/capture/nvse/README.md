@@ -141,7 +141,7 @@ python tools/capture/nvse/harness.py cite \
 
 ## `[design]` Harness Defaults
 
-The following parameters are NVForever harness design choices `[design]` (not
+The following parameters are F3Forever harness design choices `[design]` (not
 original-game behavior constraints):
 
 - `PROBE|<id>|<result>`, `P2|<BEFORE|SAMERUN|COLD>|<key>|<value>`, and

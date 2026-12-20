@@ -7,7 +7,7 @@ loading screen comes down.
 Spec: #6178, docs/spec-notes/world.md §6 "Eye adaptation" (the paragraph "Across a door
 into another worldspace").
 
-**NVForever now** [hypothesis]: after a door into another worldspace, the view adapts at
+**F3Forever now** [hypothesis]: after a door into another worldspace, the view adapts at
 once for 0.5 s of play after the loading screen comes down (`eye_adapt.rs` `Resettle`),
 then at the destination image space's Eye Adapt Speed. Doors into interiors keep the
 ordinary adaptation. Before #6178 the exposure of the old worldspace was carried across

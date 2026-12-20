@@ -2,7 +2,7 @@
 
 Priority: P3
 Needs: any save that can reach Goodsprings; a person at the keyboard (interior captures fail
-in the capture setup); screenshots at the same spot and hour as NVForever's frame
+in the capture setup); screenshots at the same spot and hour as F3Forever's frame
 Spec: #5910 (docs/spec-notes/nif.md §6 "Alpha blend of lit glass";
 `engine/nvf-assets/src/nif_material.rs` `LIT_BLEND_DISPLAY_DEF`)
 
@@ -19,13 +19,13 @@ dimmer over a dark wall; the mirror is unchanged [hypothesis].
 In the original, in `GSProspectorSaloonInterior` at hour 12, stand on the customers' side
 of the bar at about x -150, y -40, face east (heading 90) and look about 25° down at the
 glasses on the counter, then stand at x -230, y -130 and look east about 8° down (the
-mirrors above the counter and the glasses below). Screenshot both. NVForever's frames come
+mirrors above the counter and the glasses below). Screenshot both. F3Forever's frames come
 from the smoke scenario `prospector-glass-clear` (`prospector_glasses.png`,
 `prospector_bar.png` in `target/smoke`). Report:
 
 - how bright a glass is against the dark back of the bar beside it (mean colour of a patch
   of glass and of the wall next to it), and whether the bottles and wall behind a glass
   show through it;
-- whether the mirror shards look pale grey like NVForever's or dark, and whether a strafe
+- whether the mirror shards look pale grey like F3Forever's or dark, and whether a strafe
   moves bright streaks across them (the environment map);
 - whether anything over the counter is a pane of glass other than these mirrors.

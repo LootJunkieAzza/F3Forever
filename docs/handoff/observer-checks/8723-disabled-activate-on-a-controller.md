@@ -5,7 +5,7 @@ Needs: any save near a container, a person with a controller, xNVSE and JIP LN, 
 (or a one-line test script); no screenshots.
 Spec: #8723; docs/spec-notes/ext-input.md §3, §3a.
 
-What NVForever does now (`engine/nvf-play/src/bindings.rs` `script_closes_pad`,
+What F3Forever does now (`engine/nvf-play/src/bindings.rs` `script_closes_pad`,
 `engine/nvf-play/src/script_input.rs` `ScriptBlocked`):
 
 - `DisableControl 5` (Activate) closes the controller's Activate button as well as its key

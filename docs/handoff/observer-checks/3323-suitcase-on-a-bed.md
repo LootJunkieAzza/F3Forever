@@ -17,4 +17,4 @@ what E does (the suitcase's container menu or the bed's sleep/wait menu); log
 `GetCrosshairRef` separately, as it may name another reference than the prompt.
 
 Record which aims give the suitcase and which the bed, without reading a rule into them
-yet; compare with ours afterwards (aim for aim in the same spot in NVForever).
+yet; compare with ours afterwards (aim for aim in the same spot in F3Forever).

@@ -1,8 +1,8 @@
-# NVForever release build
+# F3Forever release build
 
-NVForever is a clean-room reimplementation of the Fallout: New Vegas engine. **It ships no
+F3Forever is a clean-room reimplementation of the Fallout: New Vegas engine. **It ships no
 game content**: you need your own copy of Fallout: New Vegas (1.4.0.525, base game and DLC).
-NVForever only reads the game's `Data` folder and never writes into the game folder or
+F3Forever only reads the game's `Data` folder and never writes into the game folder or
 `Documents\My Games\FalloutNV`.
 
 ## What is in this archive
@@ -18,11 +18,11 @@ NVForever only reads the game's `Data` folder and never writes into the game fol
 
 ## Running
 
-Unpack anywhere outside the game folder (e.g. `C:\Games\NVForever`) and run `f3forever.exe`
-(double-click it) or `f3forever.cmd`. At the first start NVForever asks for your Fallout:
+Unpack anywhere outside the game folder (e.g. `C:\Games\F3Forever`) and run `f3forever.exe`
+(double-click it) or `f3forever.cmd`. At the first start F3Forever asks for your Fallout:
 New Vegas folder (the one holding `Data`, e.g.
 `F:\SteamLibrary\steamapps\common\Fallout New Vegas`), checks that the game files it needs
-are there and remembers the folder in `Documents\My Games\NVForever\F3Forever.ini`
+are there and remembers the folder in `Documents\My Games\F3Forever\F3Forever.ini`
 (edit or delete that file to change it; `--data` overrides it for one run). Then you are on
 the main menu: Continue, New Game, Load Game, Settings, Quit. Other starts:
 
@@ -38,7 +38,7 @@ nvf-viewer.cmd --mesh meshes\clutter\...
 On Windows, double-click `f3forever.exe` or use the graphical launcher for a start
 without a console. Pass `--console` to reuse the parent terminal or open a new console
 if there is no parent terminal. Redirected streams still go to their assigned pipes or
-files, and run logs still go to the NVForever home's `logs/` folder.
+files, and run logs still go to the F3Forever home's `logs/` folder.
 
 Interactive shells can return to the prompt before a GUI executable exits. In Command
 Prompt, use `f3forever.cmd --help` to wait for output. In PowerShell, use
@@ -54,7 +54,7 @@ older system they stop at once, before any window or log.
 
 On Linux use the `.sh` launchers and pass `--data` (or set `Path=` under `[Game]` in the
 home's `F3Forever.ini`). Settings, saves, logs and crash reports go to
-`Documents\My Games\NVForever` (or `F3FOREVER_HOME`); caches to `%LOCALAPPDATA%\NVForever\cache`.
+`Documents\My Games\F3Forever` (or `F3FOREVER_HOME`); caches to `%LOCALAPPDATA%\F3Forever\cache`.
 
 `nvforever` finds `schemas/` beside itself, so it runs with or without its launcher.
 Run `nvf-viewer` through its launcher (or pass `--esm-schema` and `--nif-schema`): its
@@ -62,17 +62,17 @@ built-in schema defaults point at the build machine's checkout.
 
 ## Options that are off by default
 
-Some of NVForever's own features are off until you turn them on. **Seamless doors** (no loading screen through doors) is one of them: turn it
+Some of F3Forever's own features are off until you turn them on. **Seamless doors** (no loading screen through doors) is one of them: turn it
 on in Settings → NVF Features → World Interaction → Seamless Doors. Fast travel, loading a
 save and co-op sessions keep their loading screens either way. The other rows of the NVF
 Features tab are listed in `docs/settings-reference.md` in the repository.
 
 ## Reports
 
-The first start asks once whether NVForever may send a report after each session (the
+The first start asks once whether F3Forever may send a report after each session (the
 build, your PC's hardware and settings, your mod list, how it ran, the game's log and any
 crash). Nothing is sent unless you choose **Send reports**. Each report is written first to
-`Documents\My Games\NVForever\reports` and sent at the next start; no personal details and
+`Documents\My Games\F3Forever\reports` and sent at the next start; no personal details and
 no saves are sent. Settings → Gameplay → Bug Reports turns it off or deletes what was sent;
 `NVF_REPORTS=0` turns it off for one run. Details: `docs/design/player-reports.md` in the
 repository.
@@ -84,10 +84,10 @@ repository.
   plugins ticked in MO2's profile, in MO2's order, and runs on the game folder MO2 manages.
   Details: `docs/mod-organizer-2.md` in the repository.
 - **Without a mod manager:** put the mod in the game's `Data` folder and turn its plugin on
-  in `Documents\My Games\NVForever\plugins.txt` with a `*` in front of its line; the order
+  in `Documents\My Games\F3Forever\plugins.txt` with a `*` in front of its line; the order
   of the lines is the load order.
 - Script extenders (xNVSE, JIP LN, JohnnyGuitar and several smaller ones) are built into
-  NVForever: their script functions run without the plugin `.dll` files, which are never
+  F3Forever: their script functions run without the plugin `.dll` files, which are never
   loaded. A mod that needs a plugin's engine patches, or a function not built yet, may not
   work.
 

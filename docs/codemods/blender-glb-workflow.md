@@ -25,7 +25,7 @@ required.
    - **Include:** enable `Selected Objects` if exporting one prop from a scene.
    - **Transform:** enable `+Y Up` (standard glTF / Bevy convention).
    - **Geometry:** enable `Apply Modifiers`, `UVs`, `Normals` (if omitted,
-     NVForever computes smooth normals automatically), and `Triangulate`.
+     F3Forever computes smooth normals automatically), and `Triangulate`.
    - **Materials:** `Export` using **Principled BSDF** (`Base Color`,
      `Metallic`, `Roughness`, `Emission`, `Alpha` mode `OPAQUE`/`MASK`/`BLEND`,
      `Double Sided`).
@@ -54,7 +54,7 @@ FBX2glTF --binary --input input.fbx --output assets/meshes/output.glb
 
 ## Scale & Axis Conventions
 
-- **NVForever mesh authoring scale [design]:** use **`70` game units per metre**.
+- **F3Forever mesh authoring scale [design]:** use **`70` game units per metre**.
   See [Code Mod mesh input](../spec-notes/codemod-mesh-input.md).
 - If you model in meters in Blender (`1.0` Blender unit = `1 m`), either scale
   the mesh by `70.0` before exporting OR pass `scale = 70.0` in

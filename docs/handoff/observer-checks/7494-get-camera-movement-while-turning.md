@@ -10,7 +10,7 @@ Spec: #7494; [ext-unlisted-rest.md](../../spec-notes/ext-unlisted-rest.md),
 GetCameraMovement.
 
 What is known: at rest the function returns 0 and writes `(0.0, 0.0)` [observed: probe
-`w6d4_14_get_camera_movement_outvars`, ext-unlisted-rest.md]. What NVForever writes while
+`w6d4_14_get_camera_movement_outvars`, ext-unlisted-rest.md]. What F3Forever writes while
 the look input turns the view: the first variable the turn about Z of the last frame
 (growing to the right), the second the turn about X (growing looking down), in radians; a
 script's own SetAngle is not in it [hypothesis: read from B42 Recoil's use of the two

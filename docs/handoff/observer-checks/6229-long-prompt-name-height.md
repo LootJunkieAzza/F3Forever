@@ -24,4 +24,4 @@ original, and how far apart do their `y` stand?
 
 Report the reads and the screenshots; whether the name wrapped and whether 80 was written
 settles the hypothesis above, and the overlay's reads say whether its rows' places in
-NVForever (the caption's measured height under a clipping panel) match the original's.
+F3Forever (the caption's measured height under a clipping panel) match the original's.

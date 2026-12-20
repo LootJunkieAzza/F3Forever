@@ -7,7 +7,7 @@ screenshots.
 Spec: #7519; `engine/nvf-play/src/voice.rs` (module notes, the two subtitle switches) and
 docs/settings-reference.md (`dialogue-subtitles`, `general-subtitles`).
 
-NVForever now: Talk subtitles (`dialogue-subtitles`) and Overheard subtitles
+F3Forever now: Talk subtitles (`dialogue-subtitles`) and Overheard subtitles
 (`general-subtitles`) both on by default [design: owner decision 2026-12-13, #7527], the second until this check is
 answered whole. A line a script forces (Say's
 ForceSubtitles, AlwaysShowActorSubtitles) is drawn with Overheard subtitles off

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zero-dependency Python 3.11+ stdio MCP server for NVForever Code Mods [design, #6724].
+"""Zero-dependency Python 3.11+ stdio MCP server for F3Forever Code Mods [design, #6724].
 
 Uses Python's standard library only (no third-party packages) and grounds all
 responses directly in the repository's live WIT schemas and documentation.
@@ -418,7 +418,7 @@ def tool_scaffold_codemod(args: dict[str, Any]) -> dict[str, Any]:
             f'scripts = ["main.luau"]\n'
             f'authors = ["Author Name"]\n'
             f'license = "MIT OR Apache-2.0"\n'
-            f'description = "Clean-room starter code mod for NVForever API {api}."\n'
+            f'description = "Clean-room starter code mod for F3Forever API {api}."\n'
             f'function-prefix = "{fn_prefix}"\n'
             f'permissions = [{perms_toml}]\n'
             f'script-permissions = [{perms_toml}]\n'
@@ -454,7 +454,7 @@ def tool_scaffold_codemod(args: dict[str, Any]) -> dict[str, Any]:
             f'component = "mod.wasm"\n'
             f'authors = ["Author Name"]\n'
             f'license = "MIT OR Apache-2.0"\n'
-            f'description = "Clean-room Rust starter code mod for NVForever API {api}."\n'
+            f'description = "Clean-room Rust starter code mod for F3Forever API {api}."\n'
             f'function-prefix = "{fn_prefix}"\n'
             f'permissions = [{perms_toml}]\n'
         )
@@ -514,7 +514,7 @@ def tool_scaffold_codemod(args: dict[str, Any]) -> dict[str, Any]:
 TOOLS_SPEC: list[dict[str, Any]] = [
     {
         "name": "list_wit_interfaces",
-        "description": "List and summarize NVForever Code Mods WIT interfaces under schemas/codemod/ (0.1, 0.2, 0.3, 0.3.1).",
+        "description": "List and summarize F3Forever Code Mods WIT interfaces under schemas/codemod/ (0.1, 0.2, 0.3, 0.3.1).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -540,7 +540,7 @@ TOOLS_SPEC: list[dict[str, Any]] = [
     },
     {
         "name": "validate_mod_manifest",
-        "description": "Validate a codemod.toml string via tomllib against NVForever API 0.1 through 0.3.1 schemas and game-data-guard rules.",
+        "description": "Validate a codemod.toml string via tomllib against F3Forever API 0.1 through 0.3.1 schemas and game-data-guard rules.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -556,7 +556,7 @@ TOOLS_SPEC: list[dict[str, Any]] = [
     },
     {
         "name": "scaffold_codemod",
-        "description": "Return clean-room starter files for a Luau or Rust NVForever code mod (read-only JSON).",
+        "description": "Return clean-room starter files for a Luau or Rust F3Forever code mod (read-only JSON).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -572,7 +572,7 @@ TOOLS_SPEC: list[dict[str, Any]] = [
 
 def list_resources(repo_root: pathlib.Path = REPO_ROOT) -> list[dict[str, Any]]:
     candidates = [
-        ("docs/codemods/llms.txt", "NVForever Code Mods AI index (llms.txt)", "text/plain"),
+        ("docs/codemods/llms.txt", "F3Forever Code Mods AI index (llms.txt)", "text/plain"),
         ("docs/codemods/api-0.3.md", "Code Mods API 0.3 authoring guide", "text/markdown"),
         ("docs/codemods/README.md", "Code Mods authoring overview", "text/markdown"),
         ("docs/codemods/script-host.md", "Luau Script Host guide", "text/markdown"),
@@ -773,7 +773,7 @@ def run_self_test(repo_root: pathlib.Path = REPO_ROOT) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Zero-dependency stdio MCP server for NVForever Code Mods."
+        description="Zero-dependency stdio MCP server for F3Forever Code Mods."
     )
     parser.add_argument(
         "--self-test",

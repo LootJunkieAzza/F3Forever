@@ -15,7 +15,7 @@ Nothing else lists the checks, so there is no index to edit. In the file:
 - `Needs:` what the run takes: a save (which), unattended or a person at the keyboard,
   screenshots or video, an add-on;
 - `Spec:` the issue and the spec note the answer goes into;
-- what NVForever does now, with its evidence tag, then the steps in the original and what
+- what F3Forever does now, with its evidence tag, then the steps in the original and what
   to report.
 
 [3323-suitcase-on-a-bed.md](3323-suitcase-on-a-bed.md) is an example.

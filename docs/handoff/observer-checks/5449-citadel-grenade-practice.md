@@ -9,7 +9,7 @@ codes (21, 22; 23 left open)"
 
 Object type 23 ("Weapons: None", xEdit's label) is target 1 of 32 of the 52 vanilla Use
 Weapon packages whose target 1 is an object type. It covers the Citadel initiates' rifle,
-handgun and grenade practice. NVForever reads 23 as "no weapon named": the actor uses the
+handgun and grenade practice. F3Forever reads 23 as "no weapon named": the actor uses the
 gun it draws [open: use-weapon.md]. On main (2026-12-03, TTW 3.4, 45 s at 12:00)
 [observed: our run log]:
 
@@ -29,7 +29,7 @@ In the original, watch the courtyard for a few minutes at midday:
    grenades explode, and how often does it throw?
 2. Do the rifle and pistol initiates fire at their targets (bolts or tracers seen), and
    with which weapon each? Do they stop after a few volleys, or go on round after round,
-   and how long is the pause between the end of one round and the next? (NVForever
+   and how long is the pause between the end of one round and the next? (F3Forever
    starts the package over at the next package choice, about 10 s; use-weapon.md §5.)
 3. If the console is at hand: click FragPracticeRef and `GetEquippedObject 5` while it
    practises, to see the equipped weapon.

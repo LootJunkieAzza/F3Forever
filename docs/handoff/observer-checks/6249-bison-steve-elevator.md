@@ -4,7 +4,7 @@ Priority: P3
 
 Spec: [#6249](https://github.com/LootJunkieAzza/NVForever/issues/6249), doors.md §7.
 
-[hypothesis] NVForever ends a `Disable 1` fade hold (2 s, `FADE_OUT_HOLD`) as soon as the
+[hypothesis] F3Forever ends a `Disable 1` fade hold (2 s, `FADE_OUT_HOLD`) as soon as the
 reference's cell loads, so GenericDestroyOnLoad (SCPT 0x000D7B47) on
 LowerDestroyTrigger (0x000D7BA7) reads `GetDisabled` 1 in its first OnLoad when the
 player repairs the Bison Steve elevator upstairs and rides down at once. Without that,
@@ -21,6 +21,6 @@ loaded, or the other way round):
    destroy trigger (UpperDestroyTrigger 0x000D7B4B, LowerDestroyTrigger 0x000D7BA7),
    and whether the door can be used to ride back.
 
-Expected if NVForever matches: the arrival door reads `GetDestroyed` 0, the trigger 1, and
+Expected if F3Forever matches: the arrival door reads `GetDestroyed` 0, the trigger 1, and
 the ride back works. If the original destroys the arrival door, its trap is the same as
 ours was and the fix is a deliberate change: say so in doors.md §7.

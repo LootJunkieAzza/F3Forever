@@ -133,7 +133,7 @@ jobs:
           set -euo pipefail
           sdk_dir="$RUNNER_TEMP/rust-sdk-template"
           cp -r templates/codemod-rust-template "$sdk_dir"
-          sed -i "s|git = \"https://github.com/LootJunkieAzza/NVForever\", branch = \"main\"|path = \"$GITHUB_WORKSPACE/crates/nvforever-codemod\"|" "$sdk_dir/Cargo.toml"
+          sed -i "s|git = \"https://github.com/LootJunkieAzza/F3Forever\", branch = \"main\"|path = \"$GITHUB_WORKSPACE/crates/nvforever-codemod\"|" "$sdk_dir/Cargo.toml"
           grep -q "path = \"$GITHUB_WORKSPACE/crates/nvforever-codemod\"" "$sdk_dir/Cargo.toml"
           cargo build --manifest-path "$sdk_dir/Cargo.toml" --target wasm32-wasip2 --release --target-dir "$sdk_dir/target"
           component="$sdk_dir/target/wasm32-wasip2/release/my_codemod.wasm"

@@ -86,7 +86,7 @@ over the export].
 | J6 | **JIP events**: the `SetOn…EventHandler` family, `SetGameMainLoopCallback`, the "LN" events (OnCellEnter …) on top of E1–E3 | other session | J4, E1–E3 | jip-events.md cases pass |
 | J7 | **Hit and combat info** (GetHitAttacker, GetHitHealthDamage, GetHitProjectile …): read from fnv-combat's hit records | other session | J4 | lab scenarios on a scripted fight |
 | J8 | **UI functions** (GetMenuTargetRef, SetUIFloatGradual, ClickMenuButton …) | owner decision first | extender-compat.md §5.6 | the decision is recorded |
-| J9 | **File functions** (WriteStringToFile, ReadArrayFromFile, FileExists, GetFilesInFolder): NVForever never writes into the game folder, so they work in a sandbox under the engine home, like Ar_DumpF | decision proposed (owner-review) | — | the decision is recorded |
+| J9 | **File functions** (WriteStringToFile, ReadArrayFromFile, FileExists, GetFilesInFolder): F3Forever never writes into the game folder, so they work in a sandbox under the engine home, like Ar_DumpF | decision proposed (owner-review) | — | the decision is recorded |
 | J10 | **Model and NIF functions** (AttachModel, InsertNode, SetNifBlockTranslation …): renderer-side, after the core | later | engine renderer | — |
 | J11 | **Lab scenarios** `L5.ext.jip.<family>` comparing `fnvtool ext probes` (or a runtime-query twin) with J3's goldens | this machine | J3 | scenarios run |
 

@@ -5,7 +5,7 @@ Needs: the original game at any save, a person at the keyboard and mouse, a reco
 the game's sound (a loopback capture of its output, 44.1 kHz or more) with the screen.
 Spec: #8383; docs/spec-notes/audio.md §12.2.
 
-What NVForever does now [design, #8383]: a selection move's sound (`UIMenuFocus` in the
+What F3Forever does now [design, #8383]: a selection move's sound (`UIMenuFocus` in the
 lists, `UIPipBoyScroll` in the Pip-Boy) starts at most once every 70 ms of real time; the
 moves in between are silent and their sounds are dropped. A single move sounds at once.
 

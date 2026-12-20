@@ -22,4 +22,4 @@ away. Screenshot each before and after, from the same spot. Report:
 - whether the placed `FXFireSmall01` shows flames and smoke, or only its logs or nothing;
 - whether both survive a save and reload (and still light/burn after it).
 
-Compare with NVForever's `created-fire-light` smoke scenario at the same place and hour.
+Compare with F3Forever's `created-fire-light` smoke scenario at the same place and hour.

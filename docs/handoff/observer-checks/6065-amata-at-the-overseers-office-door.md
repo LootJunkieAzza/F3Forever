@@ -4,7 +4,7 @@ Priority: P2
 Needs: Tale of Two Wastelands; a save in Vault 101 during "Escape!" (CG04) before Amata shoots the officer, the Overseer's office door still locked; the console; unattended (read positions, packages and the door's state).
 Spec: #6065; docs/spec-notes/navmesh.md ("Door locks"), docs/spec-notes/doors.md §5.2
 
-NVForever now [observed: `fnvtool esm decode`, `script decompile`, TTW load order; player
+F3Forever now [observed: `fnvtool esm decode`, `script decompile`, TTW load order; player
 report R-2N862H23's log]: after Amata shoots the officer, `CG04AmataCower` (Fallout3.esm
 PACK 0x0002E0B3, Travel, Always Run, CG04 stage 38 done and under 200) sends her to a
 place behind `CG04OverseerOfficeDoorREF` (TaleOfTwoWastelands.esm REFR 0x06053992, opens

@@ -61,7 +61,7 @@ pilot (#2401) are for.
 - Check 1b's nine actors (RaulTejada, VFSArcadeGannon, Rex, FortMelody, VRRCPapaKhan,
   VES05NightkinTWeedRancher, VStreetSecuritronMk2 in the base game) have Goodbyes only
   behind a condition the sweep cannot decide (mostly the Followers quest's teammate lines,
-  0x000A53F4): companions and robots whose leave-taking depends on state. NVForever lets
+  0x000A53F4): companions and robots whose leave-taking depends on state. F3Forever lets
   the player Tab out of a topic list, so none traps a player here.
 - Check 3, the 14 stages: VCG02 30 and 40 (Sunny's travel packages' end scripts), VCG00 14
   (Benny's travel to the player), VVault21Tour 20 (Sarah's end-of-tour package), VMQTops

@@ -3,7 +3,7 @@
 Priority: P2
 Needs: a save near Boulder Beach or another Lake Mead shore with lakelurks (or
 `placeatme 00145EDB` on dry land and in water to the knees); a person at the keyboard;
-screenshots; on the NVForever side, the owner's install and the game log
+screenshots; on the F3Forever side, the owner's install and the game log
 Spec: #2980, [actors.md](../../spec-notes/actors.md) §8.3 "A set without an idle"
 
 Players report lakelurks standing in a T-pose until they start fighting [reported: #2980].
@@ -15,7 +15,7 @@ at all and stood in its bind pose [design]. That this is the lakelurk's case is 
 either our reader does not load it, or the T-pose comes from elsewhere (the issue's leads 2
 and 3: a non-finite base layer, `set_alert`).
 
-**In NVForever** (the owner's install, any start near Lake Mead): in the log, the line
+**In F3Forever** (the owner's install, any start near Lake Mead): in the log, the line
 `actor locomotion: meshes\creatures\mirelurkking Male mt: …`. Report whether it lists
 `Idle` as missing or `does not load`, and whether `Idle stood in for by …` follows; and
 whether `creature_clip_missing` is above 0 in the actor summary. If `mtidle.kf` loads, the
