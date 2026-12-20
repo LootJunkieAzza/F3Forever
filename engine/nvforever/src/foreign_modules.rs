@@ -155,7 +155,7 @@ mod tests {
             r"C:\Games\F3Forever\dlss\sl.interposer.dll",
             r"C:\Games\F3Forever\dxgi.dll",
             r"C:\Windows\System32\dxgi.dll",
-            r"c:\games\nvforever\OptiScaler\libxess.dll",
+            r"c:\games\f3forever\OptiScaler\libxess.dll",
             r"C:\Games\F3Forever\OptiScaler\amd_fidelityfx_upscaler_dx12.dll",
             r"C:\Games\F3Forever\MochizukiNrRuntime.dll",
             r"C:\Games\NVForever2\other.dll",

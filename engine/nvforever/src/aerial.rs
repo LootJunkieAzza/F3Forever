@@ -1229,7 +1229,7 @@ mod tests {
         let at = |s: &str| fog.find(s).unwrap_or_else(|| panic!("{s}"));
         let aerial = at("if fog_params.nvf_params[0].w < -1.5 {");
         assert!(aerial > at("if fog_params.bi.x > 0.5 {"), "outdoors only");
-        assert!(aerial < at("if scattering.x > 0.0 && fog_params.directional_light_color.a <= 0.0 {\n            // F3Forever desert haze"));
+        assert!(aerial < at("if scattering.x > 0.0 && fog_params.directional_light_color.a <= 0.0 {\n            // NVForever desert haze"));
         assert!(fog.contains("        let shown = mix(pow(max(input_color.rgb, vec3(0.0)), vec3(1.0 / 2.2)), pow(max(fog_color.rgb, vec3(0.0)), vec3(1.0 / 2.2)), fog_share);"));
         assert_eq!(fog.matches("nvf_params").count(), 5, "the marker, the weights, the colour, the sun colour, the lobe's weight");
     }

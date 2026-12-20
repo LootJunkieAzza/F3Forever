@@ -960,7 +960,7 @@ mod tests {
         assert!(types.contains("= 1u << 5u;"), "WGSL primary key flag is bit 5");
         assert!(light_rs.contains("const NVF_PRIMARY_KEY") && light_rs.contains("= 1 << 5;"), "Rust bitflag matches bit 5");
         let physical = crate::lights::hook_text::physical();
-        let contact = &physical[physical.find("// F3Forever sun contact shadow").expect("the physical contact shadow")..];
+        let contact = &physical[physical.find("// NVForever sun contact shadow").expect("the physical contact shadow")..];
         let contact = &contact[..contact.find("shadow *= nvf_sun_contact;").expect("its product")];
         assert!(contact.contains("DIRECTIONAL_LIGHT_FLAGS_NVF_PRIMARY_KEY_BIT"));
         assert!(!contact.contains("i == 0u"));
