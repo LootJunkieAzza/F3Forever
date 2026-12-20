@@ -123,6 +123,8 @@ pub mod fast_travel;
 pub mod itr_contacts;
 pub mod followers;
 pub mod dialogue;
+pub mod dual_companions;
+pub mod dual_wasteland;
 pub mod dialogue_edits;
 pub mod difficulty;
 pub mod experience;
