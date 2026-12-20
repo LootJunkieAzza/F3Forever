@@ -8,7 +8,7 @@
 //!
 //! ```json
 //! { "posts": [ { "title": "NVForever 0.7.0", "date": "2026-11-11", "author": "LootJunkieAzza",
-//!                "image": "https://nv-forever.com/assets/img/news/070.jpg",
+//!                "image": "https://f3-forever.com/assets/img/news/070.jpg",
 //!                "body": "Markdown…", "url": "https://…" } ] }
 //! ```
 
@@ -17,14 +17,13 @@ use std::path::{Path, PathBuf};
 #[cfg(feature = "desktop")]
 use std::time::Duration;
 
-/// Whether this project has a news site ([`SITE`]). F3Forever has none yet: nv-forever.com
-/// is NVForever's, so the launcher asks it nothing, and the news are the release notes
-/// (F3Forever #3).
-pub const HAS_SITE: bool = false;
-pub const SITE_NEWS: &str = "https://nv-forever.com/news.json";
+/// Whether this project has a news site ([`SITE`]): F3Forever's own, f3-forever.com
+/// (F3Forever #27). When it serves no posts, the news are the release notes.
+pub const HAS_SITE: bool = true;
+pub const SITE_NEWS: &str = "https://f3-forever.com/news.json";
 /// This repository's releases: the news when there is no site, and the update check.
 pub const RELEASES: &str = "https://api.github.com/repos/LootJunkieAzza/F3Forever/releases?per_page=10";
-pub const SITE: &str = "https://nv-forever.com";
+pub const SITE: &str = "https://f3-forever.com";
 /// The news site's posts, or why there are none ([`HAS_SITE`]); `get` fetches a URL.
 pub fn site_news(get: impl FnOnce(&str) -> Result<String, String>) -> Result<String, String> {
     if HAS_SITE {
@@ -247,7 +246,7 @@ pub fn save_cache(cache_dir: &Path, posts: &[Post]) {
 }
 
 /// The site's settings script, whose `nextRelease` drives its countdown bar.
-pub const SITE_CONFIG: &str = "https://nv-forever.com/assets/js/config.js";
+pub const SITE_CONFIG: &str = "https://f3-forever.com/assets/js/config.js";
 
 /// The site's next release: its version and, when the date is set, the moment (seconds since
 /// the Unix epoch).
