@@ -101,7 +101,7 @@ pub fn fetchable(url: &str, tag: &str, name: &str) -> bool {
 }
 
 /// Where the nightly repository's releases keep their files (docs/design/nightly-channel.md §2).
-pub const NIGHTLY_DOWNLOADS: &str = "https://github.com/LootJunkieAzza/NVForever-Nightly/releases/download/";
+pub const NIGHTLY_DOWNLOADS: &str = "https://github.com/LootJunkieAzza/F3Forever-Nightly/releases/download/";
 
 pub fn checksums_asset(assets: &[Asset]) -> Option<&Asset> {
     assets.iter().find(|a| a.name == CHECKSUMS)
@@ -1519,8 +1519,8 @@ mod tests {
         let d = tmp("install-new");
         let stable = d.join("NVForever");
         fixture_install(&stable, "0.9.2");
-        let zip_path = d.join("NVForever-nightly-20261212.1-x86_64-pc-windows-msvc.zip");
-        fixture_zip(&zip_path, "NVForever-nightly-20261212.1-x86_64-pc-windows-msvc", "20261212.1", &[]);
+        let zip_path = d.join("F3Forever-nightly-20261212.1-x86_64-pc-windows-msvc.zip");
+        fixture_zip(&zip_path, "F3Forever-nightly-20261212.1-x86_64-pc-windows-msvc", "20261212.1", &[]);
         let payload = unpack(&zip_path, ArchiveKind::Zip, &d.join("cache").join("unpacked")).unwrap();
         let files = list_files(&payload).unwrap();
         let ready = Ready { version: "20261212.1".into(), payload, files, staging: d.join("cache") };

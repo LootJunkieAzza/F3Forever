@@ -447,10 +447,10 @@ pub fn fetch_latest() -> Result<Option<Latest>, String> {
 /// The nightly channel's newest build (docs/design/nightly-channel.md §7): the code-free
 /// repository's `releases/latest`, which is always the newest nightly (they are not marked
 /// pre-release there). One request, next to the news fetch.
-/// F3Forever has no nightly channel yet ([`HAS_NIGHTLY`]): the repository below is
-/// NVForever's, so nothing is asked of it (F3Forever #3).
-pub const HAS_NIGHTLY: bool = false;
-pub const NIGHTLY_LATEST: &str = "https://api.github.com/repos/LootJunkieAzza/NVForever-Nightly/releases/latest";
+/// F3Forever's nightlies are published to LootJunkieAzza/F3Forever-Nightly by
+/// .github/workflows/nightly.yml; until the first one is there GitHub answers 404 (no nightly).
+pub const HAS_NIGHTLY: bool = true;
+pub const NIGHTLY_LATEST: &str = "https://api.github.com/repos/LootJunkieAzza/F3Forever-Nightly/releases/latest";
 /// What a nightly's tag starts with (`nightly-20261212.1`, .github/workflows/nightly.yml).
 pub const NIGHTLY_TAG: &str = "nightly-";
 
@@ -491,7 +491,7 @@ pub fn fetch_nightly_latest() -> Result<Option<Latest>, String> {
 
 /// Every published nightly, for the nightly launcher's picker (#8081). The repository keeps
 /// the newest 7 (`tools/release/nightly.py prune --keep 7`); one page of 30 holds them all.
-pub const NIGHTLY_RELEASES: &str = "https://api.github.com/repos/LootJunkieAzza/NVForever-Nightly/releases?per_page=30";
+pub const NIGHTLY_RELEASES: &str = "https://api.github.com/repos/LootJunkieAzza/F3Forever-Nightly/releases?per_page=30";
 
 /// The nightlies in a `releases` list, newest build id first; drafts and other tags are left out.
 pub fn parse_nightly_list(text: &str) -> Result<Vec<Latest>, String> {
@@ -622,8 +622,8 @@ mod tests {
 
     #[test]
     fn a_nightly_is_read_by_its_build_id() {
-        let text = r#"{"tag_name":"nightly-20261212.2","html_url":"https://github.com/LootJunkieAzza/NVForever-Nightly/releases/tag/nightly-20261212.2","body":"notes\r\n","draft":false,
-            "assets":[{"name":"NVForever-nightly-20261212.2-x86_64-pc-windows-msvc.zip","browser_download_url":"https://x/a.zip","size":5}]}"#;
+        let text = r#"{"tag_name":"nightly-20261212.2","html_url":"https://github.com/LootJunkieAzza/F3Forever-Nightly/releases/tag/nightly-20261212.2","body":"notes\r\n","draft":false,
+            "assets":[{"name":"F3Forever-nightly-20261212.2-x86_64-pc-windows-msvc.zip","browser_download_url":"https://x/a.zip","size":5}]}"#;
         let l = parse_nightly_latest(text).unwrap().unwrap();
         assert_eq!((l.version.as_str(), l.tag.as_str(), l.notes.as_str()), ("20261212.2", "nightly-20261212.2", "notes\n"));
         assert_eq!(l.assets.len(), 1);
