@@ -776,6 +776,12 @@ pub fn unequipped(groups: Vec<(Extra, i32)>) -> Vec<(Extra, i32)> {
     groups.into_iter().map(|(e, n)| (e.unequipped(), n)).collect()
 }
 
+/// [hypothesis] Linear FO3 condition scaling shared by combat and inventory.
+pub fn armor_mult_fo3(condition: f32, rating_base: f32, rating_max: f32) -> f32 {
+    let c = condition.clamp(0.0, 1.0);
+    (rating_base + (rating_max - rating_base) * c).max(0.0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

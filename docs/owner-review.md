@@ -373,6 +373,10 @@ the bullet and note the ruling in the spec it links to.
 
 ## Tier 3: rules where we chose to differ, or that the original has no answer for
 
+- **Native Fallout 3 defaults (#14).** [design] Roll for jams only on reload,
+  with a maximum probability of 0.35. Use plain alignment words at levels
+  1 through 20 and award +1 per skill book before Comprehension.
+
 - **Who follows you through a load door mid-fight, and how fast (#5580).** [observed: one
   Fiend came in 1.7 s after the player; the rest is design] A fighter that has you
   detected, in Combat, within `fCombatSearchCheckDoorDistance` (1,536) of the door runs to

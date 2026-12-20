@@ -5478,7 +5478,7 @@ pub(crate) fn fire(
                     // The player's tweak: no jams in god mode [design: docs/design/tweaks.md].
                     let no_jam = god && script.as_ref().and_then(|s| s.rt.as_ref()).is_some_and(|rt| rt.game.tweaks.god_mode_no_jams);
                     let jams = !no_jam && !fresh && vats_shot.is_none() && c.ammo.is_some() && c.rng.next_f32() < condition::jam_chance(&c.tuning, item_condition(&sim, FormId::PLAYER_REF, id));
-                    let points = condition::weapon_wear(&c.rules, &w, &effects);
+                    let points = condition::weapon_wear_in_vats(&c.rules, &w, &effects, c.tuning.linear_condition && vats_shot.is_some());
                     if wear_weapon(&c.forms, &mut sim, &mut stats, hud.as_deref_mut(), None, script.as_deref_mut(), FormId::PLAYER_REF, id, points, None).is_some_and(|w| w.broke) {
                         break;
                     }
@@ -5512,6 +5512,15 @@ pub(crate) fn fire(
             }
             Event::Reloaded { taken } => {
                 stats.reloads += 1;
+                if taken > 0 && c.tuning.reload_jam_chance_max > 0.0
+                    && !(god && script.as_ref().and_then(|s| s.rt.as_ref()).is_some_and(|rt| rt.game.tweaks.god_mode_no_jams))
+                    && c.rng.next_f32() < condition::reload_jam_chance(&c.tuning, item_condition(&sim, FormId::PLAYER_REF, id))
+                {
+                    cycle.jam(jam_duration(anim.timing.jam_len, w.jam_time, c.tuning.jam_fallback, anim.reload_rate, false));
+                    anim.jams += 1;
+                    stats.jams += 1;
+                    break;
+                }
                 c.fresh_reload = true;
                 info!("combat: reloaded {taken}, magazine {}", cycle.magazine);
             }
@@ -5596,8 +5605,8 @@ pub(crate) fn target_armor_for_zone(c: &Combat, mut script: Option<&mut ScriptSt
     let localized = zone.filter(|_| c.localized_dt_dr);
     let worn = worn_armor(&c.forms, sim, target);
     let armor_for = |pen: f32| match localized {
-        Some(z) => c.forms.armor_values_worn_in_zone_with(&worn, pen, z),
-        None => c.forms.armor_values_worn_with(&worn, pen),
+        Some(z) => c.forms.armor_values_worn_in_zone_for(&c.rules, &c.tuning, &worn, pen, z, |id| c.forms.armor.get(&id).cloned()),
+        None => c.forms.armor_values_worn_for(&c.rules, &c.tuning, &worn, pen, |id| c.forms.armor.get(&id).cloned()),
     };
     let (dt, dr) = armor_for(penalty);
     // The player's tweaks: an NPC's armour keeps its whole DR or DT however worn [design: docs/design/tweaks.md].
@@ -5611,7 +5620,7 @@ pub(crate) fn target_armor_for_zone(c: &Combat, mut script: Option<&mut ScriptSt
     // The actor's own Damage Threshold (76) and Damage Resistance (18) actor values:
     // nothing until a script changes them (abilities are not applied yet).
     let own_dt = actor_av(script.as_deref_mut(), sim, target, 76).unwrap_or(0.0);
-    let own_dr = actor_av(script, sim, target, 18).unwrap_or(0.0);
+    let own_dr = actor_av(script, sim, target, fnv_game::actor_values::DAMAGE_RESISTANCE).unwrap_or(0.0);
     (dt + own_dt, dr + own_dr)
 }
 
