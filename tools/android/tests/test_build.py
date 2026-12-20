@@ -40,7 +40,7 @@ class StageTests(unittest.TestCase):
     def test_android_import_requirements_match_the_engine(self):
         rust = (build.ROOT / "crates/fnv-install/src/lib.rs").read_text(encoding="utf-8")
         java = (build.ROOT / "android/app/src/main/java/org/nvforever/android/InstallConfig.java").read_text(encoding="utf-8")
-        rust = re.search(r"pub const REQUIRED_DATA_FILES:.*?= \[(.*?)\];", rust, re.S).group(1)
+        rust = re.search(r"pub const FO3_REQUIRED_DATA_FILES:.*?= \[(.*?)\];", rust, re.S).group(1)
         java = re.search(r"String\[\] REQUIRED = \{(.*?)\};", java, re.S).group(1)
         self.assertEqual(re.findall(r'"([^"\n]+)"', rust), re.findall(r'"([^"\n]+)"', java))
 

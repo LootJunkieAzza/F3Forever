@@ -342,7 +342,7 @@ final class MobileLauncher {
     private void gamePage() {
         LinearLayout box = card("Game folder");
         add(box, label(state.isNull("folder") ? "No complete game folder is ready." : "Ready · imported game files", 16, text));
-        add(box, label("Choose your Fallout: New Vegas folder or its Data folder. This makes a full copy in app storage and never changes your originals. Saves and settings are separate; uninstalling removes app files.", 15, weak));
+        add(box, label("Choose your Fallout 3 folder or its Data folder. This makes a full copy in app storage and never changes your originals. Saves and settings are separate; uninstalling removes app files.", 15, weak));
         add(box, tap(state.isNull("folder") ? "Import game folder" : "Replace imported game folder", true, editable(), activity::pickGame));
     }
 
@@ -948,14 +948,14 @@ final class MobileLauncher {
         if (!haveGame) add(plugins, label("Import your game folder to manage its plugins.", 15, weak));
         for (int i = 0; i < items.length(); i++) {
             JSONObject item = items.getJSONObject(i); String name = item.getString("name");
-            boolean base = "FalloutNV.esm".equalsIgnoreCase(name);
+            boolean base = "Fallout3.esm".equalsIgnoreCase(name);
             CheckBox check = new CheckBox(activity); check.setText(name); check.setMinimumHeight(dp(48));
             check.setChecked(base || item.getBoolean("active")); check.setEnabled(haveGame && !base); add(plugins, check);
             check.setOnClickListener(v -> changePlugin(name, "toggle"));
             if (base) continue;
             LinearLayout move = row(); add(plugins, move);
-            boolean up = i > 0 && !"FalloutNV.esm".equalsIgnoreCase(items.getJSONObject(i - 1).getString("name"));
-            boolean down = i + 1 < items.length() && !"FalloutNV.esm".equalsIgnoreCase(items.getJSONObject(i + 1).getString("name"));
+            boolean up = i > 0 && !"Fallout3.esm".equalsIgnoreCase(items.getJSONObject(i - 1).getString("name"));
+            boolean down = i + 1 < items.length() && !"Fallout3.esm".equalsIgnoreCase(items.getJSONObject(i + 1).getString("name"));
             addBar(move, tap("Move up", false, haveGame && up, () -> changePlugin(name, "up")), true);
             addBar(move, tap("Move down", false, haveGame && down, () -> changePlugin(name, "down")), true);
         }

@@ -75,7 +75,7 @@ pub fn pages() -> Vec<Page> {
         Page {
             title: "Welcome to F3Forever",
             body: vec![
-                "F3Forever plays Fallout: New Vegas or Fallout 3 from your own copy of the game on a new engine. It only reads the game folder: its settings, load order, saves, mods, logs and photos are kept in a home folder of its own.",
+                "F3Forever plays Fallout 3 from your own copy of the game on a new engine. It only reads the game folder: its settings, load order, saves, mods, logs and photos are kept in a home folder of its own.",
                 "These few pages show what F3Forever adds and where to find it. Skip whenever you like; INTRODUCTION in the left column opens them again.",
             ],
             goto: vec![],
