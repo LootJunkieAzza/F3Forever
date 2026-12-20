@@ -55,7 +55,7 @@ enum NewsState {
     Failed(String),
 }
 
-/// The Game folder page's NVForever.ini keys (#3483): the keys this launcher reads that are not
+/// The Game folder page's F3Forever.ini keys (#3483): the keys this launcher reads that are not
 /// rows of the game's menu, the new game's start among them (#4313). `[Game] Path` has its own
 /// box and Save on that page.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -232,7 +232,7 @@ pub struct App {
     tabs: Vec<String>,
     tab_labels: Vec<String>,
     tab: usize,
-    /// The Game folder page's NVForever.ini keys as edited ([`IniForm`]).
+    /// The Game folder page's F3Forever.ini keys as edited ([`IniForm`]).
     ini: IniForm,
     /// `[Launcher] Scanlines`: the terminal themes' scanlines (docs/design/launcher-themes.md).
     scanlines: theme::Scanlines,
@@ -253,7 +253,7 @@ pub struct App {
     /// A home move running off the UI thread: its target and its answer.
     home_job: Option<(PathBuf, Receiver<Result<fnv_install::home_location::CopyReport, String>>)>,
     /// The start card's Custom… window, open while `Some`: the quest and film as typed there,
-    /// put into the NVForever.ini card's start by its OK (#4288, #4313).
+    /// put into the F3Forever.ini card's start by its OK (#4288, #4313).
     start_custom: Option<crate::start::Fields>,
     // Mods.
     mods: Option<plugins::PluginList>,
@@ -743,7 +743,7 @@ enum PathFor {
     ToolEditPath(usize),
     /// The tool editor's Start in box, guarded as `ToolEditPath`.
     ToolEditWorkdir(usize),
-    /// The NVForever.ini card's Game program box.
+    /// The F3Forever.ini card's Game program box.
     IniExe,
     /// The Game page's game folder box.
     GameFolder,
@@ -1382,7 +1382,7 @@ impl App {
 
     /// Whether the game would find its folder when started now ([`launch::folder_known`]).
     fn folder_known(&self) -> bool {
-        launch::folder_known(self.game().is_some(), fnv_install::mo2::usvfs_loaded(), std::env::var_os("NVFOREVER_DATA").as_deref())
+        launch::folder_known(self.game().is_some(), fnv_install::mo2::usvfs_loaded(), std::env::var_os("F3FOREVER_DATA").as_deref())
     }
 
     fn write_ini(&self, edit: impl FnOnce(String) -> String) -> Result<(), String> {
@@ -2512,7 +2512,7 @@ const BENCH_FIXED: &str = "The same on every PC, in the benchmark's 1280×800 wi
 /// Quality); and the line instead of the choice when the folder has none of the files.
 const BENCH_QUALITY: &str = "Quality applies one of the game folder's quality presets (low.ini to VeryHigh.ini) over the look: the rows the Quality preset row sets in Settings › Graphics. Results compare only at the same quality.";
 const BENCH_NO_QUALITY: &str = "The game folder has no quality presets (low.ini to VeryHigh.ini), so the fixed look runs at its own settings.";
-const BENCH_MINE: &str = "Your Graphics and Display settings from NVForever.ini, in a window of your window size, or, with Full screen on, filling the main display at its own resolution. Compares only with runs of the same settings.";
+const BENCH_MINE: &str = "Your Graphics and Display settings from F3Forever.ini, in a window of your window size, or, with Full screen on, filling the main display at its own resolution. Compares only with runs of the same settings.";
 /// The stock scenes clear the mod folders and load the base game (engine `Job::builtin`).
 const BENCH_BASE_ONLY: &str = "The New Vegas scenes load the base game only: your mods are not used.";
 const BENCH_TTW_MODS: &str = "The Tale of Two Wastelands scenes use your load order and mods.";
@@ -3335,7 +3335,7 @@ impl App {
             });
         });
         ui.label(
-            RichText::new("The game's own settings page, kept in NVForever.ini. A row the game has not written yet shows its default once you change it in the game.")
+            RichText::new("The game's own settings page, kept in F3Forever.ini. A row the game has not written yet shows its default once you change it in the game.")
                 .small()
                 .color(theme::p().weak),
         );
@@ -3422,14 +3422,14 @@ impl App {
     }
 
 
-    /// The NVForever.ini card's `[Launcher] Exe` box.
+    /// The F3Forever.ini card's `[Launcher] Exe` box.
     fn exe_row(&mut self, ui: &mut egui::Ui) {
         ui.horizontal_wrapped(|ui| {
             ui.label(RichText::new("Game program").small()).on_hover_text("[Launcher] Exe. Empty uses the program beside the launcher.");
             ui.add(egui::TextEdit::singleline(&mut self.ini.exe).hint_text("beside the launcher").desired_width((ui.available_width() - 160.0).max(120.0)));
             if ui.button("Choose…").clicked() {
                 if cfg!(windows) {
-                    if let Some(f) = pick_file("nvforever") {
+                    if let Some(f) = pick_file("f3forever") {
                         self.ini.exe = f.display().to_string();
                     }
                 } else {
@@ -3442,12 +3442,12 @@ impl App {
         }
     }
 
-    /// The Game folder page's NVForever.ini card: the new game's start (#4313), the `[Launcher]`
+    /// The Game folder page's F3Forever.ini card: the new game's start (#4313), the `[Launcher]`
     /// keys this launcher reads, the game-written input device, the file's place, and the
     /// card's Save.
     fn ini_card(&mut self, ui: &mut egui::Ui) {
         if self.home.is_none() {
-            ui.label("No home folder was found, so NVForever.ini cannot be written.");
+            ui.label("No home folder was found, so F3Forever.ini cannot be written.");
             return;
         }
         let ttw = self.ttw_active();
@@ -3460,11 +3460,11 @@ impl App {
             let device = ini_get(&self.ini_text, "Controls", "Input Device").filter(|s| !s.is_empty()).unwrap_or_else(|| "not set".into());
             ui.label(RichText::new(format!("Input device: {device}")).small().color(theme::p().weak)).on_hover_text("[Controls] Input Device. The game writes this. It is not changed here.");
             if let Some(path) = self.ini_path() {
-                ui.label(RichText::new(path.display().to_string()).small().color(theme::p().weak)).on_hover_text("The file these values are saved in. Its folder is NVFOREVER_HOME when that is set, else Documents\\My Games\\F3Forever on Windows, ~/Library/Application Support/F3Forever on macOS, and ~/.local/share/f3forever (or $XDG_DATA_HOME/f3forever) on Linux.");
+                ui.label(RichText::new(path.display().to_string()).small().color(theme::p().weak)).on_hover_text("The file these values are saved in. Its folder is F3FOREVER_HOME when that is set, else Documents\\My Games\\F3Forever on Windows, ~/Library/Application Support/F3Forever on macOS, and ~/.local/share/f3forever (or $XDG_DATA_HOME/f3forever) on Linux.");
             }
             let dirty = self.ini_form_dirty();
             ui.horizontal(|ui| {
-                if ui.add_enabled(dirty, gold_button("Save", dirty)).on_hover_text("Writes the values you changed into NVForever.ini.").clicked() {
+                if ui.add_enabled(dirty, gold_button("Save", dirty)).on_hover_text("Writes the values you changed into F3Forever.ini.").clicked() {
                     let ctx = ui.ctx().clone();
                     self.save_ini_form(&ctx);
                 }
@@ -3482,7 +3482,7 @@ impl App {
         use crate::start;
         let kind = self.game().map_or(fnv_install::GameKind::FalloutNV, |g| g.kind);
         ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new("New game start").strong()).on_hover_text("For mods that start somewhere else (their install guide gives the values). Saved to NVForever.ini's [General].");
+            ui.label(RichText::new("New game start").strong()).on_hover_text("For mods that start somewhere else (their install guide gives the values). Saved to F3Forever.ini's [General].");
             if kind == fnv_install::GameKind::Fallout3 {
                 let is_fo3_default = self.ini.start == start::Fields::fallout3();
                 if ui.small_button("Fallout 3 default").on_hover_text("Quest 0001F388 (Vault 101) and Fallout INTRO Vsk.bik. Save to keep it.").clicked() {
@@ -3558,7 +3558,7 @@ impl App {
         // page, which the reload after a write would otherwise drop unseen.
         let pending = self.edits.clone();
         let folder = self.game_edit.clone();
-        self.after_write(r, Some("NVForever.ini saved."));
+        self.after_write(r, Some("F3Forever.ini saved."));
         if ok {
             self.edits = pending;
             self.game_edit = folder;
@@ -3603,7 +3603,7 @@ impl App {
                         return;
                     }
                     let Some(v) = value else {
-                        ui.label(RichText::new("game default").small().color(theme::p().weak)).on_hover_text("Not in NVForever.ini yet: change it once on the game's settings page");
+                        ui.label(RichText::new("game default").small().color(theme::p().weak)).on_hover_text("Not in F3Forever.ini yet: change it once on the game's settings page");
                         return;
                     };
                     // Not a value: the game shows what was sent and offers "Delete them now"; the
@@ -9319,7 +9319,7 @@ impl App {
 
 
     /// The start's Custom… window (#4288): a mod's own start quest and intro film, for a start
-    /// that is neither TTW's nor the base game's. OK puts them on the NVForever.ini card, whose
+    /// that is neither TTW's nor the base game's. OK puts them on the F3Forever.ini card, whose
     /// Save writes them (#4313); Cancel, Escape or a click outside leaves the card as it was.
     fn start_custom_window(&mut self, ctx: &egui::Context) {
         let kind = self.game().map_or(fnv_install::GameKind::FalloutNV, |g| g.kind);
@@ -9563,7 +9563,7 @@ impl App {
             };
             if ui.button("Choose the game program…").clicked() {
                 if cfg!(windows) {
-                    if let Some(f) = pick_file("nvforever") {
+                    if let Some(f) = pick_file("f3forever") {
                         self.set_launcher_key("Exe", &f.display().to_string());
                     }
                 } else {
@@ -9573,7 +9573,7 @@ impl App {
             }
         });
         ui.add_space(12.0);
-        ui.label(RichText::new("NVFOREVER.INI").small().strong().color(theme::p().gold_text));
+        ui.label(RichText::new("F3FOREVER.INI").small().strong().color(theme::p().gold_text));
         self.ini_card(ui);
         ui.add_space(12.0);
         ui.label(RichText::new("VERSION").small().strong().color(theme::p().gold_text));
@@ -9627,7 +9627,7 @@ impl App {
             });
         }
         // The profile row is on the Mods page's Profile tab (#4659); the new game's start is in
-        // the NVForever.ini card above (#4313).
+        // the F3Forever.ini card above (#4313).
     }
 
     /// The Home folder row (#6080): where NVForever's settings, load order, saves, logs, mods
@@ -9764,7 +9764,7 @@ impl App {
             }),
             Err(e) => Err(e.to_string()),
         };
-        // The NVForever.ini card's changes not saved yet stay, as its Save keeps this box's.
+        // The F3Forever.ini card's changes not saved yet stay, as its Save keeps this box's.
         let pending = self.ini.clone();
         let ok = r.is_ok();
         self.after_write(r, Some("Game folder saved."));
@@ -10586,7 +10586,7 @@ mod tests {
     fn play_coop_starts_the_plain_game_at_its_main_menu() {
         assert_eq!(COOP_START.args(), Start::MainMenu.args());
         assert!(COOP_START.args().iter().all(|a| !a.contains("coop") && a != "--host" && a != "--join"));
-        assert!(launch::GAME_EXE == "nvforever.exe" || launch::GAME_EXE == "nvforever");
+        assert!(launch::GAME_EXE == "f3forever.exe" || launch::GAME_EXE == "f3forever");
     }
 
     /// #8237 review: Play lists hand-copied folders off, so it says so instead of starting
@@ -10667,14 +10667,14 @@ mod tests {
         }
     }
 
-    /// #3483: the Game folder page's NVForever.ini card writes only the keys it changed, keeps
+    /// #3483: the Game folder page's F3Forever.ini card writes only the keys it changed, keeps
     /// every other line (`[Game] Path` among them), and checks only a changed program, so a
     /// saved one that went missing does not stop the other keys being saved.
     #[test]
     fn the_ini_card_writes_only_what_changed() {
-        let text = "; mine\n[Game]\nPath=F:\\FNV\n\n[Launcher]\nExe=D:\\gone\\nvforever.exe\n\n[Settings]\nhud-colour=Amber\n";
+        let text = "; mine\n[Game]\nPath=F:\\FNV\n\n[Launcher]\nExe=D:\\gone\\f3forever.exe\n\n[Settings]\nhud-colour=Amber\n";
         let was = IniForm::read(text);
-        assert_eq!(was, IniForm { start: crate::start::Fields::original(), exe: "D:\\gone\\nvforever.exe".into(), news: true, close: false });
+        assert_eq!(was, IniForm { start: crate::start::Fields::original(), exe: "D:\\gone\\f3forever.exe".into(), news: true, close: false });
         let no = |_: &str| false;
         let yes = |_: &str| true;
         // Nothing changed: nothing checked, the text as it was.
@@ -10685,13 +10685,13 @@ mod tests {
         assert!(close.check(&was, no).is_ok());
         assert_eq!(
             close.apply(&was, text),
-            "; mine\n[Game]\nPath=F:\\FNV\n\n[Launcher]\nExe=D:\\gone\\nvforever.exe\nCloseOnPlay=1\n\n[Settings]\nhud-colour=Amber\n"
+            "; mine\n[Game]\nPath=F:\\FNV\n\n[Launcher]\nExe=D:\\gone\\f3forever.exe\nCloseOnPlay=1\n\n[Settings]\nhud-colour=Amber\n"
         );
         // A changed program must be a file; an empty one clears the key.
-        let exe = IniForm { exe: " C:\\NVF\\nvforever.exe ".into(), ..was.clone() };
+        let exe = IniForm { exe: " C:\\NVF\\f3forever.exe ".into(), ..was.clone() };
         assert!(exe.check(&was, no).is_err());
         assert!(exe.check(&was, yes).is_ok());
-        assert!(exe.apply(&was, text).contains("\nExe=C:\\NVF\\nvforever.exe\n"));
+        assert!(exe.apply(&was, text).contains("\nExe=C:\\NVF\\f3forever.exe\n"));
         let cleared = IniForm { exe: String::new(), ..was.clone() };
         assert!(cleared.check(&was, no).is_ok());
         assert!(cleared.apply(&was, text).contains("\nExe=\n"));

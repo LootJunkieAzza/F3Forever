@@ -1,7 +1,7 @@
 //! The renderer's switches on the pause menu's settings page (`nvf_play::settings`, drawn
 //! by `nvf_play::pause`; `--play` only): the on/off choices of the command line that can
 //! change while the game runs. Each reads and writes the state its module uses, so a
-//! switch starts as the command line left it, then as `NVForever.ini` stored it (kept by
+//! switch starts as the command line left it, then as `F3Forever.ini` stored it (kept by
 //! `nvf_play::settings` like every switch of the page), except that in a test run a
 //! switch given on the command line keeps its state (`given_switches`, #1382).
 //!
@@ -1114,7 +1114,7 @@ pub(crate) fn settings_text_at_start() -> Option<String> {
 }
 
 /// Set for a benchmark run with `--benchmark-settings stored` ([`read_ini_in_benchmark`]): its
-/// start reads the INI of the player's home (or `NVFOREVER_HOME`'s) as a `--play` run does.
+/// start reads the INI of the player's home (or `F3FOREVER_HOME`'s) as a `--play` run does.
 static BENCHMARK_READS_INI: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// From now on [`settings_text_at_start`] reads the INI in this benchmark run: `main` calls it
@@ -1238,7 +1238,7 @@ pub(crate) fn benchmark_given(args: &Args, line: &[String]) -> nvf_play::setting
 /// The rows a benchmark run with `--benchmark-settings stored` reads (`benchmark/`;
 /// docs/design/benchmark-mode.md, "Stored settings"): the renderer's Graphics and Display
 /// rows but those of [`BENCHMARK_ABSENT`] (the Tonemapping preset's row its plugin registers
-/// in every run), from the INI of the player's home, or `NVFOREVER_HOME`'s, read once at
+/// in every run), from the INI of the player's home, or `F3FOREVER_HOME`'s, read once at
 /// `PostStartup` and never written (`nvf_play::settings::setup_rows_only`). A switch given on
 /// the command line keeps its state ([`benchmark_given`]). `reads_ini` false (a settings
 /// sweep from a fresh install's values, `benchmark/sweep.rs`): the rows are registered and
@@ -3519,7 +3519,7 @@ mod fsr_settings_tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let mut app = rows_app();
-        app.insert_resource(SettingsFile(Some(dir.join("NVForever.ini"))));
+        app.insert_resource(SettingsFile(Some(dir.join("F3Forever.ini"))));
         let export = dir.join("settings-menu.json");
 
         let line = crate::android_startup_line(Vec::new());
@@ -3974,7 +3974,7 @@ mod fsr_settings_tests {
         let dir = std::env::temp_dir().join(format!("nvf-upscaler-older-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("NVForever.ini");
+        let path = dir.join("F3Forever.ini");
         let mut cases: Vec<(String, UpscalerChoice)> = graphics::FSR_UPSCALING_CHOICES.iter().map(|(n, c)| (n.to_string(), *c)).collect();
         cases.extend([("0".to_string(), UpscalerChoice::Off), ("0.2".to_string(), UpscalerChoice::Fsr(NativeAa)), ("0.40".to_string(), UpscalerChoice::Fsr(Quality)), ("1".to_string(), UpscalerChoice::Fsr(UltraPerformance))]);
         cases.push(("dlss balanced".to_string(), UpscalerChoice::Dlss(Balanced)));
@@ -4006,7 +4006,7 @@ mod fsr_settings_tests {
         let dir = std::env::temp_dir().join(format!("nvf-upscaler-kept-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("NVForever.ini");
+        let path = dir.join("F3Forever.ini");
         let test_run = GivenSwitches { given: vec!["--fsr".into()], win: true };
         let mut app = ini_app(&path, "[Settings]\nfsr-upscaling=Performance\n", UpscalerChoice::Fsr(Quality), test_run);
         assert_eq!(requested(&app), UpscalerChoice::Fsr(Quality), "the test run's command line");
@@ -4141,7 +4141,7 @@ mod fsr_settings_tests {
         let dir = std::env::temp_dir().join(format!("nvf-dlss-model-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("NVForever.ini");
+        let path = dir.join("F3Forever.ini");
         let model = |app: &App| app.world().resource::<Graphics>().dlss_model;
         let given = |switches: &[&str], win: bool| GivenSwitches { given: switches.iter().map(|s| s.to_string()).collect(), win };
         let app = ini_app(&path, "[Settings]
@@ -4507,7 +4507,7 @@ dlss-model=Preset K
         let dir = std::env::temp_dir().join(format!("nvf-volumetric-light-rows-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("NVForever.ini");
+        let path = dir.join("F3Forever.ini");
         let mut app = ini_app(&path, "[Settings]\nvolumetric-light=1\nvolumetric-light-strength=0.75\n", UpscalerChoice::Off, GivenSwitches::default());
         assert!(app.world().resource::<Graphics>().volumetric_light, "the stored switch turns it on at the start");
         assert_eq!(*app.world().resource::<AirStrengthSetting>(), AirStrengthSetting(1.5), "the stored 150 %");
@@ -4542,7 +4542,7 @@ dlss-model=Preset K
         let dir = std::env::temp_dir().join(format!("nvf-cloud-height-row-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("NVForever.ini");
+        let path = dir.join("F3Forever.ini");
         let app = ini_app(&path, "[Settings]\ncloud-height=higher\n", UpscalerChoice::Off, GivenSwitches::default());
         assert_eq!(*app.world().resource::<CloudHeightSetting>(), CloudHeightSetting(2), "the stored choice at the start, any case");
         let _ = std::fs::remove_dir_all(&dir);
@@ -4713,7 +4713,7 @@ dlss-model=Preset K
         let dir = std::env::temp_dir().join(format!("nvf-terrain-parallax-contrast-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("NVForever.ini");
+        let path = dir.join("F3Forever.ini");
         let mut app = ini_app(&path, "[Settings]\nterrain-parallax=1\nterrain-parallax-contrast=0.7\n", UpscalerChoice::Off, GivenSwitches::default());
         assert_eq!(*app.world().resource::<TerrainParallaxContrast>(), TerrainParallaxContrast(0.7), "the stored 70 %");
         let i = row(&app, TERRAIN_PARALLAX_CONTRAST_KEY);
@@ -4733,7 +4733,7 @@ dlss-model=Preset K
         let dir = std::env::temp_dir().join(format!("nvf-terrain-parallax-depth-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("NVForever.ini");
+        let path = dir.join("F3Forever.ini");
         let mut app = ini_app(&path, "[Settings]\nterrain-parallax=1\nterrain-parallax-depth=0.75\n", UpscalerChoice::Off, GivenSwitches::default());
         assert_eq!(*app.world().resource::<TerrainParallaxDepth>(), TerrainParallaxDepth(1.5), "the stored 150 %");
         let i = row(&app, TERRAIN_PARALLAX_DEPTH_KEY);
@@ -4798,7 +4798,7 @@ dlss-model=Preset K
 
         let dir = std::env::temp_dir().join(format!("nvf-physical-no-pack-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("NVForever.ini");
+        let path = dir.join("F3Forever.ini");
         let mut app = ini_app(&path, "[Settings]\nphysical-pbr=1\n", UpscalerChoice::Off, GivenSwitches::default());
         assert!(app.world().resource::<Graphics>().physical_pbr, "the INI's choice read");
         let (physical, sss) = (row(&app, "physical-pbr"), row(&app, "subsurface-scattering"));
@@ -4832,7 +4832,7 @@ dlss-model=Preset K
         let dir = std::env::temp_dir().join(format!("nvf-mesh-blend-row-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("NVForever.ini");
+        let path = dir.join("F3Forever.ini");
         let mut app = ini_app(&path, "[Settings]\nmesh-terrain-blend=1\n", UpscalerChoice::Off, GivenSwitches::default());
         assert!(app.world().resource::<Graphics>().mesh_terrain_blend, "the stored row turns it on at the start");
         let i = row(&app, MESH_BLEND_KEY);
@@ -4943,7 +4943,7 @@ dlss-model=Preset K
         let dir = std::env::temp_dir().join(format!("nvf-older-scene-row-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("NVForever.ini");
+        let path = dir.join("F3Forever.ini");
         let given = GivenSwitches::default();
         for (ini, want) in [
             ("[Settings]
@@ -5052,7 +5052,7 @@ scene-reflections=1
         use nvf_play::settings::{changed_rows, restore, StartChoices, StartStates};
         let dir = std::env::temp_dir().join(format!("nvf-frame-generation-defaults-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("NVForever.ini");
+        let path = dir.join("F3Forever.ini");
         for (saved, command_line, win, want) in [
             ("true", K::Off, false, K::Fsr),
             ("fsr", K::Off, false, K::Fsr),
@@ -5108,7 +5108,7 @@ scene-reflections=1
         let dir = std::env::temp_dir().join(format!("nvf-upscaler-start-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("NVForever.ini");
+        let path = dir.join("F3Forever.ini");
         let fsr_q = UpscalerChoice::Fsr(Quality);
         let dlss_b = UpscalerChoice::Dlss(Balanced);
         // The INI's lines, the command line, the switches given, whether they win, the result.
@@ -5432,7 +5432,7 @@ fn register_window_display(app: &mut App) {
             label: "Full screen",
             note: "On: the game fills its monitor without a frame, at the full screen resolution above. Off: a window of the window resolution.",
             // [design, #3884] In a test run (`given_switches` win), an explicit `--size`
-            // asks for a window of that size, so a saved `borderless=1` in `NVForever.ini`
+            // asks for a window of that size, so a saved `borderless=1` in `F3Forever.ini`
             // does not override it into borderless full screen (which ignores `--size`).
             switches: "--window --size",
             get: |w| w.resource::<Args>().window == window_mode::WindowChoice::Borderless,
@@ -5475,7 +5475,7 @@ mod display_precedence_tests {
         let dir = std::env::temp_dir().join(format!("nvf-display-prec-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("NVForever.ini");
+        let path = dir.join("F3Forever.ini");
         std::fs::write(&path, ini_text).unwrap();
         let line: Vec<String> = cli.iter().map(|s| (*s).to_string()).collect();
         let args = Args::try_parse_from(&line).unwrap();
@@ -5503,7 +5503,7 @@ mod display_precedence_tests {
     }
 
     /// #3884: in a timed/test run (`--run-seconds`), an explicit `--size` keeps the run
-    /// windowed at that size instead of letting a saved `borderless=1` in `NVForever.ini`
+    /// windowed at that size instead of letting a saved `borderless=1` in `F3Forever.ini`
     /// switch the window to borderless full screen (which ignores `--size`). Interactive
     /// runs without `--run-seconds` still honor the INI, and an explicit `--window
     /// borderless` still enters borderless full screen.
@@ -5729,7 +5729,7 @@ anti-aliasing=8x
         let dir = std::env::temp_dir().join(format!("nvf-benchmark-settings-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("NVForever.ini");
+        let path = dir.join("F3Forever.ini");
         let text = "[Settings]
 anti-aliasing=Off
 bloom=1

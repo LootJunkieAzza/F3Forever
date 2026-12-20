@@ -2,7 +2,7 @@
 //! console switches it on and off. It has no key of its own (owner 2026-11-01).
 //!
 //! - **Locked by the INI**: only with `editor=1` under `[Settings]` in the home's
-//!   `NVForever.ini` (owner 2026-11-01; read when `editor` is typed, not a row of the
+//!   `F3Forever.ini` (owner 2026-11-01; read when `editor` is typed, not a row of the
 //!   settings page); otherwise the console says how to turn it on.
 //! - **On**: the console closes, the world stands still (the free camera's mode 1,
 //!   `crate::free_cam`: no game logic, no game clock), the HUD hides and the mouse
@@ -59,7 +59,7 @@
 //!   plugin the target, refusing what a save would refuse (a file of that name not loaded,
 //!   a plugin holding records other than placed references). A name no file has yet is a
 //!   new plugin. The target is remembered as `Target=` under `[Editor]` in the home's
-//!   `NVForever.ini` and opened again on the first `editor` of the next run; the panel
+//!   `F3Forever.ini` and opened again on the first `editor` of the next run; the panel
 //!   shows it. `editor save` without a name writes into it; with a name, that plugin
 //!   becomes the target.
 //! - **Saving**: `editor save <Name.esp>` in the console writes the moved references, at
@@ -263,7 +263,7 @@ fn switch(
         return;
     }
     if !ed.on && !allowed(file.as_deref()) {
-        let line = "Editor mode is locked: add editor=1 under [Settings] in NVForever.ini (in F3Forever's home) and type editor again";
+        let line = "Editor mode is locked: add editor=1 under [Settings] in F3Forever.ini (in F3Forever's home) and type editor again";
         info!("editor: {line}");
         console.say(line);
         return;

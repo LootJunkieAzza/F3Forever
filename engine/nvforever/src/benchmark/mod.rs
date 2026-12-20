@@ -51,7 +51,7 @@ pub(crate) enum SettingsSource {
     /// The preset and the command line alone, with the benchmark's own choices per scene.
     #[default]
     Flags,
-    /// The Graphics and Display rows of the player's `NVForever.ini` over the preset, as the
+    /// The Graphics and Display rows of the player's `F3Forever.ini` over the preset, as the
     /// game applies them; the file is only read (settings.rs `register_for_benchmark`).
     Stored,
 }
@@ -412,7 +412,7 @@ pub(crate) fn run(args: &Args, selection: &str, line: &[String]) -> Result<(), S
                 path.display()
             ),
             None => eprintln!(
-                "benchmark: no engine home, so no NVForever.ini: graphics and display settings as a fresh install has them"
+                "benchmark: no engine home, so no F3Forever.ini: graphics and display settings as a fresh install has them"
             ),
         }
     }

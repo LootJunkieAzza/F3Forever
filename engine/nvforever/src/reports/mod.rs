@@ -2,9 +2,9 @@
 //! summary and sending it. The server is LootJunkieAzza/NVForever-Data.
 //!
 //! - **The choice** ([`decide`], at the start, before the window): `[Reports]` in the home's
-//!   `NVForever.ini` (`fnv_install::reports`). A player's start that has no answer for the
+//!   `F3Forever.ini` (`fnv_install::reports`). A player's start that has no answer for the
 //!   current [`CONSENT_VERSION`] shows the popup once; the answer is stored at once. Off,
-//!   whatever the INI says, in a developer or smoke run (`--data` / `NVFOREVER_DATA`), a
+//!   whatever the INI says, in a developer or smoke run (`--data` / `F3FOREVER_DATA`), a
 //!   run a test aid drives, player 2's game of split screen, and with `NVF_REPORTS=0`. A run a load was handed over to
 //!   (handoff.rs: loading a save starts a new process) follows the stored answer and never
 //!   asks; it is where the player plays after a load, so it collects and sends like any. `NVF_REPORTS=1` turns it on without asking (tests; such a run sends
@@ -79,10 +79,10 @@ pub struct Active {
 }
 
 static ACTIVE: OnceLock<Option<Active>> = OnceLock::new();
-/// `--data` / `NVFOREVER_DATA` was given (a developer or smoke run; [`decide`]).
+/// `--data` / `F3FOREVER_DATA` was given (a developer or smoke run; [`decide`]).
 static DEVELOPER_DATA: OnceLock<bool> = OnceLock::new();
 
-/// Whether this run supplied `--data` / `NVFOREVER_DATA` ([`decide`]).
+/// Whether this run supplied `--data` / `F3FOREVER_DATA` ([`decide`]).
 pub(crate) fn developer_data() -> bool {
     DEVELOPER_DATA.get().copied().unwrap_or(false)
 }
@@ -242,7 +242,7 @@ fn forced_off(developer_data: bool) -> Option<&'static str> {
 }
 
 /// Settle this run's choice (module notes); logs it with `eprintln!` (before the log
-/// plugin). `developer_data`: `--data` / `NVFOREVER_DATA` was given.
+/// plugin). `developer_data`: `--data` / `F3FOREVER_DATA` was given.
 pub fn decide(developer_data: bool, handoff: bool) {
     let _ = DEVELOPER_DATA.set(developer_data);
     let _ = ACTIVE.set(choose(developer_data, handoff));
@@ -427,7 +427,7 @@ pub fn folders() -> Option<(PathBuf, PathBuf)> {
 
 // ------------------------------------------------------------------ the collector
 
-/// Per-subsystem log levels from `[Log]` in NVForever.ini (player-reports.md §4.1), e.g.
+/// Per-subsystem log levels from `[Log]` in F3Forever.ini (player-reports.md §4.1), e.g.
 /// `script=debug`, so a player asked to reproduce a bug can turn one part up. A name is one
 /// of [`LOG_SUBSYSTEMS`] or a module path (`nvf_play::doors=trace`); levels are trace,
 /// debug, info, warn, error, off. The result is the log plugin's filter: Bevy's default with
@@ -1405,7 +1405,7 @@ mod tests {
         // Any case, either separator.
         let game_lower = p(&["games", "alex smith", "fallout new vegas"]).replace('\\', "/");
         assert_eq!(r(&format!("ini at {game_lower}/Fallout.ini")), "ini at <game>/Fallout.ini");
-        assert_eq!(r(&format!("exe {}{s}nvforever.exe", p(&["Tools", "F3Forever"]))), format!("exe <F3Forever>{s}nvforever.exe"));
+        assert_eq!(r(&format!("exe {}{s}f3forever.exe", p(&["Tools", "F3Forever"]))), format!("exe <F3Forever>{s}f3forever.exe"));
         assert_eq!(r("nothing here"), "nothing here");
         // A root or a drive is never hidden whole.
         assert!(super::folders_to_hide(std::path::Path::new(&p(&["Data"])), None, &[]).iter().all(|(p, _)| p.len() > 3));

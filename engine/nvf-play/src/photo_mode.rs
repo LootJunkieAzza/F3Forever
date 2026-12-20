@@ -2310,7 +2310,7 @@ fn folder_work(mut photo: ResMut<PhotoMode>, window: PickerWindow, mut typed: Me
         match (picked, &default) {
             (Some(dir), Some(default)) => f.take_folder(Some(&dir), default, ini.as_deref()),
             (None, _) => info!("photo folder: the picker was closed; nothing changes"),
-            (Some(_), None) => warn!("photo folder: no NVForever home folder (set NVFOREVER_HOME)"),
+            (Some(_), None) => warn!("photo folder: no F3Forever home folder (set F3FOREVER_HOME)"),
         }
     }
     if !f.on {
@@ -2436,7 +2436,7 @@ fn developed(
     };
     let send = room.send.clone();
     let Some(home) = fnv_install::EngineHome::default_root() else {
-        let _ = send.send(Err("no F3Forever home folder (set NVFOREVER_HOME)".into()));
+        let _ = send.send(Err("no F3Forever home folder (set F3FOREVER_HOME)".into()));
         return;
     };
     // The computer's local time; UTC when its zone can't be read.
@@ -3031,11 +3031,11 @@ mod tests {
     /// #6642: a saved photo's notice names the file in full, below "Photo saved".
     #[test]
     fn saved_notice_names_the_file() {
-        let path = Path::new("/home/p/NVForever/Photos/NVForever 2026-12-07 13-53-46 Goodsprings.png");
+        let path = Path::new("/home/p/F3Forever/Photos/F3Forever 2026-12-07 13-53-46 Goodsprings.png");
         let n = saved_notice(path, false);
         let mut lines = n.lines();
         assert_eq!(lines.next(), Some("Photo saved"));
-        assert_eq!(lines.next(), Some("/home/p/NVForever/Photos/NVForever 2026-12-07 13-53-46 Goodsprings.png"));
+        assert_eq!(lines.next(), Some("/home/p/F3Forever/Photos/F3Forever 2026-12-07 13-53-46 Goodsprings.png"));
         assert_eq!(lines.next(), None);
         // #6639: a photo the chosen folder could not take says it went to the default.
         let n = saved_notice(path, true);

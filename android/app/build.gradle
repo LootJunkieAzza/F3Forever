@@ -31,7 +31,7 @@ android {
     namespace 'org.nvforever.android'
     compileSdk 35
     defaultConfig {
-        applicationId 'org.nvforever.android'
+        applicationId 'org.f3forever.android'
         minSdk 29
         targetSdk 35
         versionCode resolvedVersionCode

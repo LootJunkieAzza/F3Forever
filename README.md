@@ -42,7 +42,7 @@ Microsoft or Obsidian Entertainment. See [LEGAL.md](LEGAL.md).
 1. Own and install *Fallout: New Vegas* (base game; DLC optional).
 2. Download a build from the [releases page](https://github.com/LootJunkieAzza/NVForever/releases)
    and unpack it **outside** the game folder.
-3. Run `nvforever.exe` (or `./nvforever.sh` on Linux) and point it at your game folder
+3. Run `f3forever.exe` (or `./f3forever.sh` on Linux) and point it at your game folder
    when asked.
 
 The Windows programs are not code-signed yet, so the first start may bring up SmartScreen's
@@ -66,7 +66,7 @@ Optional: the launcher's look, from its built-in themes to your own colours: see
 
 ## Mods
 
-- **Mod Organizer 2:** add `nvforever.exe` to MO2's executables (the drop-down beside
+- **Mod Organizer 2:** add `f3forever.exe` to MO2's executables (the drop-down beside
   **Run**, then **<Edit…>**) and start it from there. It loads the plugins ticked in MO2,
   in MO2's order, and the game folder MO2 manages. See
   [docs/mod-organizer-2.md](docs/mod-organizer-2.md). `--mo2` only reads that instance.
@@ -78,7 +78,7 @@ Optional: the launcher's look, from its built-in themes to your own colours: see
 
 The launcher's Mods page is its own manager. Mod folders live in the launcher
 home's `mods` folder, not in the game folder: `Documents\My Games\NVForever\mods`
-on Windows, `~/.local/share/nvforever/mods` on Linux, or under `NVFOREVER_HOME`
+on Windows, `~/.local/share/nvforever/mods` on Linux, or under `F3FOREVER_HOME`
 when it is set.
 
 - Drop a folder or an archive on the mod list. An installer that needs a choice
@@ -153,7 +153,7 @@ The launcher is a separate program, from the repository root:
 cargo build --release --locked -p nvf-launcher
 ```
 
-The program is `target/release/nvforever-launcher` (`nvforever-launcher.exe` on Windows).
+The program is `target/release/f3forever-launcher` (`f3forever-launcher.exe` on Windows).
 
 Experimental Android source builds: [docs/android.md](docs/android.md) (device qualification pending).
 

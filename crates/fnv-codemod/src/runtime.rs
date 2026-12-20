@@ -1046,7 +1046,7 @@ impl Host {
             };
             let (interface, version) = name
                 .split_once('@')
-                .context("NVForever import has no API version")?;
+                .context("F3Forever import has no API version")?;
             let version = Version::parse(version)?;
             ensure!(
                 version.pre.is_empty(),

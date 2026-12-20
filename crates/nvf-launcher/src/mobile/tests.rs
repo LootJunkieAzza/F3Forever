@@ -423,7 +423,7 @@ fn start_emits_mod_layers_in_mod_order_and_respects_active_profile() {
     let disabled_args = fixture.call(json!({"action": "start", "resume": false}))["data"].as_array().unwrap().clone();
     assert_eq!(disabled_args, vec![json!("--play"), json!("--menu"), json!("--no-mod-layers"), json!("--android-player-start")]);
 
-    // When mod-order.txt is absent, an active [Launcher] Profile in NVForever.ini is respected.
+    // When mod-order.txt is absent, an active [Launcher] Profile in F3Forever.ini is respected.
     fs::remove_file(fixture.home().join("mod-order.txt")).unwrap();
     let profile_dir = fixture.home().join("profiles/Courier");
     fs::create_dir_all(&profile_dir).unwrap();

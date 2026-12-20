@@ -32,8 +32,8 @@ use std::path::PathBuf;
 #[derive(Parser, Clone, Resource)]
 #[command(name = "nvf-viewer", version)]
 struct Args {
-    /// The game's Data folder (read-only). Defaults to $NVFOREVER_DATA.
-    #[arg(long, env = "NVFOREVER_DATA")]
+    /// The game's Data folder (read-only). Defaults to $F3FOREVER_DATA.
+    #[arg(long, env = "F3FOREVER_DATA")]
     data: PathBuf,
     /// NIF schema directory.
     #[arg(long, default_value = concat!(env!("CARGO_MANIFEST_DIR"), "/../../schemas/nif"))]

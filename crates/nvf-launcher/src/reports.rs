@@ -48,7 +48,7 @@ fn delete_request(url: &str, token: &str) -> Option<u16> {
         .tls_config(tls)
         .timeout_global(Some(Duration::from_secs(20)))
         .http_status_as_error(false)
-        .user_agent(concat!("NVForever-Launcher/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("F3Forever-Launcher/", env!("CARGO_PKG_VERSION")))
         .build()
         .into();
     agent.delete(url).header("X-NVF-Build", env!("CARGO_PKG_VERSION")).header("X-NVF-Delete-Token", token).call().ok().map(|r| r.status().as_u16())
