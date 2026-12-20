@@ -35,7 +35,7 @@ reports).
 
 ## What to record from each join
 
-Each game writes a run log `nvforever-<time>-<pid>.log` in NVForever's logs folder. After
+Each game writes a run log `nvforever-<time>-<pid>.log` in F3Forever's logs folder. After
 each join, copy these lines from **both** logs into the Results table:
 
 - `co-op connect: side=... path=... nat=... peer_nat=... ms=...`: one per join.

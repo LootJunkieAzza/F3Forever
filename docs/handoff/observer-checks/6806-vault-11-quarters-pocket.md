@@ -4,7 +4,7 @@ Priority: P3
 Needs: a save in Vault11c (Vault 11 Lower Level) with Boone following; a person at the keyboard; screenshots.
 Spec: #6806; docs/spec-notes/packages.md §11.3
 
-NVForever now: the in-place door 0x000E6A7C (VDoor01 at (−384, −3584, 5376), lock level 50, no key) is the only thing the navmesh joins between a 282-triangle pocket (the quarters around (−284 to 1600, −3584), with the upper floor by sliding door 0x000EA812) and the rest of Vault11c. With the player in the pocket and that door locked, a follower cannot reach the player and logs "the way is closed by door 0x000E6A7C (locked, level 50)"; once it is unlocked he walks through [observed: smoke `ai-follower-door-player-unlocked`]. Players' reports logged that line while the door was still locked in their game, so they got in some other way [hypothesis: a way the navmesh does not have, a drop, or clipping].
+F3Forever now: the in-place door 0x000E6A7C (VDoor01 at (−384, −3584, 5376), lock level 50, no key) is the only thing the navmesh joins between a 282-triangle pocket (the quarters around (−284 to 1600, −3584), with the upper floor by sliding door 0x000EA812) and the rest of Vault11c. With the player in the pocket and that door locked, a follower cannot reach the player and logs "the way is closed by door 0x000E6A7C (locked, level 50)"; once it is unlocked he walks through [observed: smoke `ai-follower-door-player-unlocked`]. Players' reports logged that line while the door was still locked in their game, so they got in some other way [hypothesis: a way the navmesh does not have, a drop, or clipping].
 
 In the original:
 

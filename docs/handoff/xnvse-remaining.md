@@ -66,7 +66,7 @@ SetHairLength, SetNPCWeight, SetActorBaseFlagsHigh, SetOwningFactionRequiredRank
 SetPackageTargetDistance, SetRefCount, SetCurrentQuest, SetStringGameSettingEx,
 SetAltControl, MenuHoldKey, MenuReleaseKey, ShowLevelUpMenu, GetUIFloatInherited,
 CompileScript, PrintVar, DebugPrintVar; PrintF, PrintDebugF, Ar_DumpF, DecompileScript,
-DumpDocs and DumpCommandWikiDoc write nothing [decision: NVForever writes nothing beside
+DumpDocs and DumpCommandWikiDoc write nothing [decision: F3Forever writes nothing beside
 the game]; GetFontFile and GetNthPerkEntryString (JIP and LU).
 
 JIP batch 4 (2026-10-30, #955, `nvse_jip4.rs`, docs/spec-notes/jip-traits-4.md): 46 built,
@@ -182,7 +182,7 @@ Lutana batch 2: 29 (#1009, ext-lutana.md §9: map markers and radio data decoded
 hotkey units, the INI writers, skill magazines, ingestible flags, the quest items switch, form counts and
 form plugins; from the pages and the records, not probed). Census after it: 573 (LU 53 → 24).
 ShowOff batch 4: 34 (#1010, ext-showoff.md §7: matrices and quaternions, SayTo topics, the INI cache,
-JSON files and folders through NVForever's layer, the pickpocket, quest-message and ammo-regen
+JSON files and folders through F3Forever's layer, the pickpocket, quest-message and ammo-regen
 switches, the corner-message handler, ResetInteriorAlt, SetOwnershipTemp, the enable-parent
 functions; from the pages, not probed). Census after it: 568 (ShowOff 71 → 37).
 SUP batch 5: 42 (#1008, ext-sup5.md: Excel workbooks (an .xls reader and writer of our own,
@@ -200,7 +200,7 @@ events, GetCellRefs, SetVariableFloat, BaseAddItemHealth; set lu3, not probed ye
 JIP batch 10: 36 (#1006, jip-scripts-10.md: quest objectives and their targets, the quest lists,
 SetStageAlt, perks and factions, script variables added at run time (saved), scripts and event
 blocks switched off, FakeScriptEvent, linked and enable children, the references' extra data
-(saved), script map markers, the text files through NVForever's layer; probed once, set jip10,
+(saved), script map markers, the text files through F3Forever's layer; probed once, set jip10,
 6 of 21 before the fixes that follow it, jip-scripts-10.md §7). Census after it: JIP 178 → 142.
 SUP batch 7: 12 (#1008, ext-sup7.md: the NIF block interpolations run frame by frame through the
 scene mirror's edits, their finish events, the vertices told by the engine's `nif_mirror.rs`,
@@ -278,7 +278,7 @@ console echo's start state. Next:
    same day: quaternion Ex forms, settings and INI, tokens (GetPaired with them),
    event-handler lists, debug and docs (merged with #844). Animations, generic forms
    (`nvse_lists.rs`) and the console functions (`nvse_console.rs`, each runs
-   NVForever's console command; output only with the console echo on) done the same
+   F3Forever's console command; output only with the console echo on) done the same
    day; the tile tree (#834) merged into this branch and its UI functions wired into
    `nvse::call` (`ui_functions.rs`), SetUIStringEx and InjectUIComponent formatted by
    the VM.
@@ -295,7 +295,7 @@ Probed first in the original game (set nvse-sixth of tools/capture/jip_probes.py
   (1 / 0), SetStringIniSetting, on `GameData::ini_texts` (the host passes the game's INI
   text; `fnvtool script run --ini`), changed for the session only. `iSize W:Display` and
   `iSize H:Display` read the live window's size once the engine tells it, above the INI
-  text (the original sizes its window from them; NVForever does not) [design]. Not built:
+  text (the original sizes its window from them; F3Forever does not) [design]. Not built:
   SetStringGameSettingEx (the original refuses it at compile: it is deprecated).
 - **Tokens** (`nvse_tokens.rs`): the five functions, with no item a token (a carried
   stimpak keeps 0 in the game; the Category:Tokens page is missing). GetPaired: not built.

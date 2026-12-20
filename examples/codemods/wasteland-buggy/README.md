@@ -1,6 +1,6 @@
 # Wasteland Buggy (Code Mods 0.2 Phase 2D Showcase)
 
-Zero-ESP drivable 4-wheel Mojave Desert Buggy built on NVForever Code Mods `0.2`
+Zero-ESP drivable 4-wheel Mojave Desert Buggy built on F3Forever Code Mods `0.2`
 (`vehicles.control`, `vfx.draw`, `audio.play`, `input.bind`, `ui.overlay`).
 
 ## Features
@@ -38,7 +38,7 @@ fnvtool codemod check examples/codemods/wasteland-buggy
 
 The included mesh and its solid-color PNG texture are generated from original
 box primitives by `tools/codemods/generate_example_meshes.py`; no game geometry
-or textures were used. Generated for NVForever by its contributors with Codex
+or textures were used. Generated for F3Forever by its contributors with Codex
 assistance, under GPL-3.0-or-later. Rebuild all three examples with:
 
 ```sh

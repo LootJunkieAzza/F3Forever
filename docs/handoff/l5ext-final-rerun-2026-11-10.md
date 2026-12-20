@@ -124,7 +124,7 @@ The owner then installed ITR, copied the test INIs and had `plugins.txt` list Th
 
 | Set | Matched | Rows that differ |
 |---|---|---|
-| nvse.strings | 66/67 | tostring.form `[Loot]` vs `[<no name>]`: the save's player name (save). replace.empty_old: an extra row, because Sv_Replace with empty old text crashes the game and NVForever chose a safe answer (ext-strings.md, decided) |
+| nvse.strings | 66/67 | tostring.form `[Loot]` vs `[<no name>]`: the save's player name (save). replace.empty_old: an extra row, because Sv_Replace with empty old text crashes the game and F3Forever chose a safe answer (ext-strings.md, decided) |
 | nvse.expressions | 35/35 | |
 | nvse.arrays | 84/84 | range.step0: an extra row, because Ar_Range with step 0 crashes xNVSE (ext-arrays.md, decided) |
 | nvse.loops | 21/23 | foreach.container_entries and container_kinds 27 vs 2: the save's inventory (save) |

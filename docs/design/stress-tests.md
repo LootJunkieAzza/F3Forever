@@ -31,7 +31,7 @@ optional caller-supplied `--build-label TEXT`. Repetitions run serially in `run-
   `NVF_PLAY_TEST_STRESS=1` (§2) and `NVF_PLAY_TEST_MUTE=1` (the output device plays silence
   while the sound runs on as heard, as in every smoke game; engine/nvf-play/src/audio_out.rs).
   The test adds its own aids on top.
-- **Its own home.** Each launch gets its own NVForever home, `<run>/<launch>.home`
+- **Its own home.** Each launch gets its own F3Forever home, `<run>/<launch>.home`
   (`F3FOREVER_HOME`). Its run log and any crash reports
   (`logs/crash-*.txt`, engine/nvforever/src/crash.rs) stay with it.
 - **Watched for progress.** Each test says which log lines count as progress. When no
@@ -354,7 +354,7 @@ Start with `report.md`.
   time.
 - **battle.** Numbers to compare between builds and with npc-behaviour-compare.md's rows.
 - **Slowest frames by span.** With a build that has the spans (`cargo build --release -p
-  nvforever --features nvforever/profile`, in a target folder of its own: it rebuilds
+  f3forever --features nvforever/profile`, in a target folder of its own: it rebuilds
   Bevy) and `--aid NVF_PLAY_TEST_PROFILE=5`, every frame of 100 ms or more logs its own
   spans (`profile hitch:`, nvforever profile.rs). Tour and battle reports list the ten
   slowest with their costliest spans: read each row down to the first span that explains

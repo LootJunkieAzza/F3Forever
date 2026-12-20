@@ -7,7 +7,7 @@ skip until VCG01FadeInFromBlackISFX has finished (about 10 s), and the console's
 `GetPos` on DocMitchellREF at the first frame the room shows.
 Spec: issue #5603; image-modifiers.md §6 ("After the intro film").
 
-## What NVForever does now
+## What F3Forever does now
 
 - After the film, VCG00 stage 90's 3 s timer runs with WhiteISFX and MQ08AllBlackedOutISFX
   on: the screen is white [observed in the original: layer5-captures.md §10.2]. Then VCG00

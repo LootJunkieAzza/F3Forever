@@ -1,4 +1,4 @@
-# Where does the Think Tank's Sonic Emitter hand-over break in NVForever?
+# Where does the Think Tank's Sonic Emitter hand-over break in F3Forever?
 
 Priority: P1 (Old World Blues: without the emitter X-8's Advanced test, the Sonic Emitter
 Upgrade and every force field in Big MT are out of reach)
@@ -17,13 +17,13 @@ member through ANAM) opens the scene → its last line 0x010153FC offers 0x01015
 0x010153E6, 0x010153E7 → the 15-line follow-up chain 0x010153FD … 0x0101540B, whose last
 line's (0x0101540B) end script gives the player the Sonic Emitter and its ammunition.
 
-What NVForever does with that shape [observed: the synthetic copy in
+What F3Forever does with that shape [observed: the synthetic copy in
 `crates/fnv-game/tests/dialogue/sonic_emitter_scene.rs`, #8178]: the closing choice says
 the Say Once scene line (the gate line is past once NVDLC03MQ02 is 10), the scene offers
 its three choices, each of them walks all 15 chain lines with alternating fixed speakers
 said through Dr. Klein (GetIsID), and the last end script runs. So the break is in a detail
 of the data the issue does not quote, or in how the player got there. Each rule below would
-turn the path off (the same file pins NVForever's behaviour for 1 and for a Goodbye scene
+turn the path off (the same file pins F3Forever's behaviour for 1 and for a Goodbye scene
 line); check them against the data first (no game run needed):
 
 1. **Is 0x010153F9 the follow-up (TCFU) of any line?** `fnvtool dialogue lines --all`

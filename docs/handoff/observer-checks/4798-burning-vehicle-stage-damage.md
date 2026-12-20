@@ -5,7 +5,7 @@ Needs: original Fallout: New Vegas, a repeatable start in reach of an isolated C
 and a person at the keyboard or a timed capture.
 Spec: #4798, [combat rules, destructible objects](../../spec-notes/combat-rules.md#11-explosives-and-destructible-objects-step-c7).
 
-NVForever treats the emitter as immune to its own intermediate destruction blast
+F3Forever treats the emitter as immune to its own intermediate destruction blast
 [hypothesis]. Once an object is destroyed and burning, it advances through further
 stages from timed self-damage only [hypothesis].
 

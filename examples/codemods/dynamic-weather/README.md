@@ -1,6 +1,6 @@
 # Dynamic Wasteland Weather (Code Mods 0.2 Zero-ESP Example)
 
-A self-contained **Zero-ESP** NVForever Code Mod (`api = "0.2"`, `runtime = "luau"`) that drives a Mojave dust storm and rad-lightning cycle using layered weather overrides, post-processing, dynamic lights, and spatial/music audio with zero `.esp`/`.esm` files.
+A self-contained **Zero-ESP** F3Forever Code Mod (`api = "0.2"`, `runtime = "luau"`) that drives a Mojave dust storm and rad-lightning cycle using layered weather overrides, post-processing, dynamic lights, and spatial/music audio with zero `.esp`/`.esm` files.
 
 ## What It Demonstrates
 
@@ -24,10 +24,10 @@ Synthesize the optional procedural WAV audio assets locally (binary `.wav` files
 python examples/codemods/dynamic-weather/make_audio.py
 ```
 
-Run live with NVForever:
+Run live with F3Forever:
 
 ```sh
-nvforever --play --codemod examples/codemods/dynamic-weather
+f3forever --play --codemod examples/codemods/dynamic-weather
 ```
 
 Hot-reload from the in-game console (`~`):

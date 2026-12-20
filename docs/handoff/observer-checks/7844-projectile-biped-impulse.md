@@ -4,7 +4,7 @@ Priority: P2
 Needs: a person at the keyboard, console, video and a save before a repeatable fatal hit on an NPC on level ground
 Spec: #7844, [projectile-biped-impulse.md](../../spec-notes/projectile-biped-impulse.md)
 
-[design] NVForever scales the push in proportion to the setting at impact.
+[design] F3Forever scales the push in proportion to the setting at impact.
 At zero it skips the push. The stock value alone does not establish that rule.
 
 1. In the original game, load the save and enter

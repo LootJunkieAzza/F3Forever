@@ -1,6 +1,6 @@
 # Native Fallout 3 Support
 
-NVForever supports standalone **Fallout 3** (including Game of the Year Edition) alongside
+F3Forever supports standalone **Fallout 3** (including Game of the Year Edition) alongside
 **Fallout: New Vegas** and **Tale of Two Wastelands (TTW)** without altering FNV or TTW
 behaviour.
 
@@ -80,7 +80,7 @@ the **base master at load-order index `0`** is `Fallout3.esm`. As a result:
   `RepairServicesMenu` / Pip-Boy Repair armour ratings as `DR` instead of `DT`.
 - **Imagespace grade (`nvforever::imagespace`):** applies `FO3_MAX_CONTRAST_BLACK_SHIFT = 0.03`
   clamping stacked linear contrast black-point shifts that otherwise crushed `CG00` actors
-  into solid silhouettes under NVForever's linear grade curve `[hypothesis]`.
+  into solid silhouettes under F3Forever's linear grade curve `[hypothesis]`.
 - **Audio (`fnv-voice::length`, `nvf-play::radio`, `sfx`):** adds `*_mono.mp3` receiver
   fallback and lightweight MPEG-1/2/2.5 Layer III duration parsing (`SoundFormat::Mp3`,
   ID3v2/ID3v1 handling, Xing/Info/VBRI VBR, CBR walk, truncated byte-rate fallback).
@@ -120,7 +120,7 @@ the **base master at load-order index `0`** is `Fallout3.esm`. As a result:
 | `benchmark::Job::base_master` | `[design]` | Optional serialized field defaulting to `FalloutNV.esm` for backwards compatibility. |
 | `imagespace` black-point clamp | `[hypothesis]` | `FO3_MAX_CONTRAST_BLACK_SHIFT = 0.03` prevents `CG00` linear black-point crush pending original-game calibration. |
 | `TriggerLODApocalypse` | `[hypothesis]` | Prefers `*_pa.level4.*` block NIFs if present; falls back to standard blocks because `Fallout - Meshes.bsa` ships static `*_lod_pa.nif`. |
-| `TriggerHitShader` & `FadeSFX` | `[design]` | Durations/clamps and SFX-only entity filter use NVForever's existing radial-blur and audio-fade pipelines. |
+| `TriggerHitShader` & `FadeSFX` | `[design]` | Durations/clamps and SFX-only entity filter use F3Forever's existing radial-blur and audio-fade pipelines. |
 | MP3 duration parsing | `[design]` | Header/frame-scan parser avoids adding external decoder dependencies. |
 | `bevy_pbr` `prepass_view_key` | `[design]` | Mirrors `render/mesh.rs`'s `INVERT_CULLING` propagation in the depth prepass to keep `DepthPrepass` enabled on `ReflectionCamera`. |
 
@@ -128,7 +128,7 @@ the **base master at load-order index `0`** is `Fallout3.esm`. As a result:
 
 - Shipped Fallout 3 BSAs/ESMs contain a small number of missing textures/ambient `.wav`s,
   one dangling `Zeta.esm` reference (`0x05003319`), and two XML `<hotrect>`/`</rect>`
-  mismatches (`quest_added.xml`, `main_menu.xml`); NVForever logs warnings and leaves game
+  mismatches (`quest_added.xml`, `main_menu.xml`); F3Forever logs warnings and leaves game
   files untouched.
 - `vanilla.toml` benchmark scenes currently target New Vegas worldspaces (`WastelandNV`,
   `TheStripWorldNew`).

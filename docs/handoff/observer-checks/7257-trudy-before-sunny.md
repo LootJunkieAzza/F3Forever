@@ -4,7 +4,7 @@ Priority: P2
 Needs: a new game (or a save just after leaving Doc Mitchell's house); a person at the keyboard; the console.
 Spec: #7257; `docs/spec-notes/dialogue.md` §5.1 (Joe Cobb and Trudy).
 
-What NVForever does [observed: FalloutNV.esm, `fnvtool esm decode`, `fnvtool script decompile`,
+What F3Forever does [observed: FalloutNV.esm, `fnvtool esm decode`, `fnvtool script decompile`,
 `fnvtool dialogue lines`, `fnvtool ai day`/`ai show`]:
 
 - `TrudyRef` (0x00104C6D), `GSJoeCobbRef` (0x00104C68) and Joe Cobb's trigger

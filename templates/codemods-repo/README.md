@@ -1,5 +1,5 @@
 
-# NVForever Code Mods source template
+# F3Forever Code Mods source template
 
 Use GitHub's **Use this template → Create a new repository** once this scaffold is
 published as a template repository. For a repository created by hand, copy the
@@ -25,7 +25,7 @@ Template repository** to make your own copyable template.
    `component` and `scripts` paths. List expected
    plugins by their portable .esp or .esm filenames.
 3. Set **Settings → Secrets and variables → Actions → Variables** →
-   `F3FOREVER_TOOL_REF` to the full commit SHA of the public NVForever revision
+   `F3FOREVER_TOOL_REF` to the full commit SHA of the public F3Forever revision
    that supplies `fnvtool codemod check` for your API version. It must be a revision
    whose `check` takes `--game-files`.
 4. Push a new tag such as `v1.0.0`. Actions builds the components for
@@ -84,7 +84,7 @@ Not caught:
 
 ## Share an Add Source link
 
-In the NVForever launcher, open **Code Mods → Add Source…** and enter
+In the F3Forever launcher, open **Code Mods → Add Source…** and enter
 `OWNER/REPO`. Share a link with readers who have a protocol handler registered.
 
 - Launcher link `nvforever://add-source?github=OWNER/REPO`

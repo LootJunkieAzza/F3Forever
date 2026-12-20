@@ -2,7 +2,7 @@
 
 Priority: P3
 Needs: any save that can reach Primm; a person at the keyboard (interior captures fail in
-the capture setup); screenshots at the same spot and hour as NVForever's frame
+the capture setup); screenshots at the same spot and hour as F3Forever's frame
 Spec: #6255 (docs/spec-notes/nif.md §6 "Environment maps on other shapes", Light;
 `engine/nvf-assets/src/env_map.rs` `EnvAids::light_for`)
 
@@ -20,13 +20,13 @@ blended glass (the Camp McCarran interrogation window) keeps the unscaled term
 [hypothesis].
 
 In the original, stand in the casino east of the counter (about x 1260, y 4027) facing west
-at its front, and screenshot it; then do the same from the same spot in NVForever (smoke
+at its front, and screenshot it; then do the same from the same spot in F3Forever (smoke
 `window-envmap-opaque-vikki-vance` saves `window_envmap_counter.png`). Report:
 
 - whether the counter front looks brighter than the walls and floor around it, or as dim
   as the room with a few faint streaks;
 - whether its streaks stay in place as you step sideways (the reflection) and how bright
-  they are next to NVForever's;
+  they are next to F3Forever's;
 - for contrast, the Camp McCarran interrogation window (`CampMCTermInt02`, reference
   000FB2F4) from its dark side: whether its pane's streaks show there at all (whether glass
-  is unscaled by light, as NVForever keeps it).
+  is unscaled by light, as F3Forever keeps it).

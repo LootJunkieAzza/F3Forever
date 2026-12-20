@@ -8,7 +8,7 @@
 
 The owner asked for this after finding that "Non-Playable" was honoured only on armour
 (fixed for weapons and ammo in PR #509). It lists every record field, flag bit and record
-type that FNV's masters carry but NVForever ignores or only stores.
+type that FNV's masters carry but F3Forever ignores or only stores.
 
 **Method.** We flattened every record entry in `schemas/fnv/*.json` (3,911 subrecords,
 fields, flag bits and enums) and searched consumer code (outside `fnv-esm`) for each name.

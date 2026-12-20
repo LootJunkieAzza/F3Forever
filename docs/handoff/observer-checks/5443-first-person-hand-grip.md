@@ -7,7 +7,7 @@ other weapon with a non-default Hand Grip (any `2hr`/`2ha` weapon whose WEAP DNA
 is HandGrip1–3), a person at the keyboard, screenshots at the default fields of view.
 Spec: #5443; docs/spec-notes/weapon-data-fields.md §7, animation.md §9.11.
 
-## What NVForever does now
+## What F3Forever does now
 
 Since #5443 the first-person arms rig plays the weapon's grip clip
 (`_1stperson\<prefix>handgrip<n>[_<name>].kf`) over its aim, as the third-person body does
@@ -22,12 +22,12 @@ first person, not only the Land Mine type's].
 1. Equip the Grenade Rifle (pre-order) in first person, stand still, hip pose. Screenshot.
 2. The same for a second weapon with a non-default Hand Grip, and for a weapon of the same
    type with the DEFAULT grip (for comparison).
-3. In NVForever, the same frames:
+3. In F3Forever, the same frames:
    `NVF_PLAY_TEST_EQUIP=001735E4 NVF_PLAY_TEST_CONTROL=3:weapon NVF_PLAY_TEST_SHOTS=7:gr_hip.png --cell Goodsprings --pos=-61000,4500,8500 --play`,
    and the log line `player First rig: hand grip …` naming the clip played.
 
 ## What to report
 
-Whether the left hand and forearm sit as NVForever's do with the grip clip (then the
+Whether the left hand and forearm sit as F3Forever's do with the grip clip (then the
 hypothesis holds), or as its type's default hold (then the grip is third-person only, and
 #5443's cause is elsewhere: the field of view, the first-person model).

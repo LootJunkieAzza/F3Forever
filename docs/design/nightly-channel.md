@@ -28,13 +28,13 @@ nightly's save (§6) is #7817. The owner's decisions are marked
 ## 2. Where nightlies are published: a separate repository
 
 Nightlies go out as releases of a separate, code-free repository,
-`LootJunkieAzza/NVForever-Nightly` [design: owner 2026-12-10, #7279], not of `NVForever`
+`LootJunkieAzza/F3Forever-Nightly` [design: owner 2026-12-10, #7279], not of `F3Forever`
 itself. The owner creates the repository and the publishing token when phase 2 starts.
 
 Why not in the main repository:
 
 - Shipped launchers (v0.8.0 to v0.9.2) read
-  `api.github.com/repos/LootJunkieAzza/NVForever/releases?per_page=10`
+  `api.github.com/repos/LootJunkieAzza/F3Forever/releases?per_page=10`
   (`crates/nvf-launcher/src/news.rs`). Each release there becomes a **news post**, and the
   highest version becomes the **"Update to vX" offer** (`news::newest`, `cmp_versions`).
   Daily nightlies would fill the news, push stable releases out of the 10 the launcher reads,
@@ -124,7 +124,7 @@ no publishing.
   set as of 2026-12-13) the step logs "Code signing skipped" and both channels ship
   unsigned. The nightly's notes carry no signing footer: the footers name this repository's
   releases page.
-- **Archive names:** `NVForever-nightly-<build id>-<target>.zip` / `.tar.gz`, plus
+- **Archive names:** `F3Forever-nightly-<build id>-<target>.zip` / `.tar.gz`, plus
   `SHA256SUMS.txt`, as stable does.
 - **Publish:** a release in the nightly repository, tag `nightly-<build id>`, title
   "Nightly 10 Dec 2026 (b7a7d5c)", **not** marked pre-release there, so that repository's
@@ -136,7 +136,7 @@ no publishing.
 ## 5. On the player's disk: one nightly folder, overwritten each update
 
 ```
-C:\Games\NVForever\                 ← Stable install (unchanged, updater as today)
+C:\Games\F3Forever\                 ← Stable install (unchanged, updater as today)
   f3forever.exe, f3forever-launcher.exe, …
   update\previous\v0.9.1\           ← Stable's one kept previous version (as today)
   nightly\                          ← the Nightly install, created on first switch
@@ -168,7 +168,7 @@ C:\Games\NVForever\                 ← Stable install (unchanged, updater as to
 
 ## 6. Saves, settings, mods and caches
 
-The home (`Documents\My Games\NVForever`) holds saves, `F3Forever.ini`, `plugins.txt`,
+The home (`Documents\My Games\F3Forever`) holds saves, `F3Forever.ini`, `plugins.txt`,
 mods, logs. A nightly may write data a stable build cannot read yet.
 
 - **Saves: kept apart** [design: owner 2026-12-10, #7279]. The nightly reads and writes
@@ -192,7 +192,7 @@ mods, logs. A nightly may write data a stable build cannot read yet.
 - **Settings (`F3Forever.ini`), `plugins.txt`, mods: shared.** A nightly may add INI keys; a
   stable build must keep unknown keys and ignore them (to check: the INI writer keeps lines
   it does not know). A row whose value a stable build does not know falls back to its default.
-- **Caches: separate.** `%LOCALAPPDATA%\NVForever\cache\nightly\` for the nightly, because
+- **Caches: separate.** `%LOCALAPPDATA%\F3Forever\cache\nightly\` for the nightly, because
   every nightly calls itself 0.9.2 and a cache keyed by version alone would mix formats.
   Overwritten, not kept per build.
 - Code mods: `codemods/version.rs` checks the engine API version; a nightly reports the API it
@@ -220,7 +220,7 @@ who finds it can still download a nightly zip by hand and unpack it into its own
 - **Look.** On Nightly the launcher shows a clear "NIGHTLY" badge and the build's date; the
   game's pause-menu version line says the same (§3).
 - **Updates on Nightly.** The nightly launcher reads
-  `api.github.com/repos/LootJunkieAzza/NVForever-Nightly/releases/latest` (one request, with
+  `api.github.com/repos/LootJunkieAzza/F3Forever-Nightly/releases/latest` (one request, with
   the news fetch, the same 60-an-hour budget) and offers "Update to Nightly 11 Dec" when its
   build id is newer. It compares build ids, not versions. A new nightly installs only when
   the player clicks Update now, as on stable; nothing installs by itself at the launcher's
@@ -235,7 +235,7 @@ who finds it can still download a nightly zip by hand and unpack it into its own
   When a new stable release comes out, a nightly player sees "Stable 0.9.3 is out" as a news
   post only; nightlies built after it already contain it.
 - **Updater code changes** (`crates/nvf-launcher/src/update.rs`):
-  - `fetchable`: also allow `https://github.com/LootJunkieAzza/NVForever-Nightly/releases/download/<tag>/<name>`,
+  - `fetchable`: also allow `https://github.com/LootJunkieAzza/F3Forever-Nightly/releases/download/<tag>/<name>`,
     only while the channel is Nightly.
   - `archive_name` / `choose_asset`: the nightly naming of §4.
   - `previous_dir`, `stale_staging`, `Staging`: keyed by build id on the nightly channel.
@@ -307,7 +307,7 @@ said no sends nothing from either channel [design: owner 2026-12-10, #7279].
 
 ## 12. Owner decisions (all answered 2026-12-10)
 
-1. ~~Repository name for nightlies.~~ Decided 2026-12-10: `LootJunkieAzza/NVForever-Nightly`
+1. ~~Repository name for nightlies.~~ Decided 2026-12-10: `LootJunkieAzza/F3Forever-Nightly`
    (§2).
 2. ~~Saves: separate with a copy offer, or shared with a warning.~~ Decided 2026-12-10:
    kept apart, with the copy offer (§6).

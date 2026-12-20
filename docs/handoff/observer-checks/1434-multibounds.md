@@ -8,10 +8,10 @@ The tutorial says each frame every multibound is tested against every occlusion 
 a multibound wholly behind one is skipped with all its contents [documented: Occlusion]. It
 does not say which New Vegas references are multibounds. In the data, occlusion planes,
 room markers and portals carry `XMBO`, and only two references carry `XMBP`, "MultiBound
-Primitive Marker" [observed: level-design.md §3.2]. NVForever tests each placed object's
+Primitive Marker" [observed: level-design.md §3.2]. F3Forever tests each placed object's
 own bounds against the planes instead, indoors only. Outdoors a Primm plane, 0x00177B3D,
 stands 88 units above its retaining wall and hid a roof sign's letters seen over it
-[observed: NVForever screenshots, 2026-11-06]. So exterior planes stay off until the
+[observed: F3Forever screenshots, 2026-11-06]. So exterior planes stay off until the
 original's rule is known.
 
 1. At Primm, stand where the roof sign is seen over the retaining wall that plane

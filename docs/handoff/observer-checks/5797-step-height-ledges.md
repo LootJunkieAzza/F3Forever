@@ -6,7 +6,7 @@ deck stairs (`HooverDamIntODeckStairs`) and anywhere with flat ground; `tcl` off
 screenshots or the debug position every few frames
 Spec: #5797, [physics.md](../../spec-notes/physics.md) §6.9.6 (and §6.3, the step height)
 
-NVForever climbs 24 (`step_height`) [hypothesis], and a stair's riser up to 34 only while
+F3Forever climbs 24 (`step_height`) [hypothesis], and a stair's riser up to 34 only while
 a stair climb is under way (a step up within the last 64 units walked) onto a top deep
 enough to stand on [design, #5797]. From level ground how high a deep-topped ledge it gets
 onto depends on the speed: 28 at a walk, up to 36 at a run [observed: synthetic runs,
@@ -22,5 +22,5 @@ onto depends on the speed: 28 at a walk, up to 36 at a run [observed: synthetic 
    straight on. Report which ones the player gets onto, and how (smoothly, a hitch on the
    edge, not at all).
 3. If 32 is climbed from level ground at a walk, the step height itself is higher than
-   24 and NVForever's stair rule can go; give the highest box climbed walking and
+   24 and F3Forever's stair rule can go; give the highest box climbed walking and
    running.

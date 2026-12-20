@@ -1,6 +1,6 @@
-# Original NVForever touch action families
+# Original F3Forever touch action families
 
-These 108 SVGs are original NVForever geometry, authored with Codex assistance under
+These 108 SVGs are original F3Forever geometry, authored with Codex assistance under
 GPL-3.0-or-later (the root LICENSE). No game artwork, brands, logos or third-party icon
 library were copied. Companion and Aid are artwork identities for future controls;
 this asset set does not add game actions or bindings.

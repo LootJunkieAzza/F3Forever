@@ -1,7 +1,7 @@
 # FSR shader and GPU validation
 
 This standalone test program uses only synthetic inputs, without Fallout game data.
-Its code is GPL-3.0-or-later, like NVForever. Dependencies retain their licenses;
+Its code is GPL-3.0-or-later, like F3Forever. Dependencies retain their licenses;
 the FSR port and AMD shader notices are under `engine/vendor/wgpu-ffx`.
 
 From the repository root, with Rust and a working Vulkan GPU/driver:

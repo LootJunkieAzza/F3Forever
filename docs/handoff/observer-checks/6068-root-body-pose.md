@@ -25,5 +25,5 @@ take their entries [design]. Two things are not known:
    side, the same distance, and compare where the continents face relative to the stand.
    Does the original turn the ball by the entry?
 
-Record what is seen without reading a rule into it; compare afterwards with NVForever at
+Record what is seen without reading a rule into it; compare afterwards with F3Forever at
 the same spots (smoke `posed-clutter-root-body` loads `SSHQ01`).

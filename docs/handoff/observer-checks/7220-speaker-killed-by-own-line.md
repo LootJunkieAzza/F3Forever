@@ -6,7 +6,7 @@ VMQTops far enough on that Benny is in his suite (or the console steps below); a
 the keyboard; a screenshot while the line is shown and one after the fade in.
 Spec: issue #7220; docs/spec-notes/dialogue.md (result scripts).
 
-**What NVForever does now.** A conversation whose speaker dies, is disabled or deleted ends:
+**What F3Forever does now.** A conversation whose speaker dies, is disabled or deleted ends:
 between lines at once, as before; while a line is being said, that line is said to its end,
 its end script runs and the conversation closes after it, offering nothing more
 (`Game::update_dialogue`, `Game::finish_line`) [hypothesis, #7220]. Before #7220 the
@@ -34,5 +34,5 @@ begin script the same way.
    (BennyBedMarkerREF) and his suit (BennySexSuitREF) on the floor? Report
    `GetQuestVariable vBennySexTimer bSexSceneDone` (or `sqv vBennySexTimer`).
 
-The answer says whether the line is said to its end (as NVForever now does) or cut with only
+The answer says whether the line is said to its end (as F3Forever now does) or cut with only
 its end script run.

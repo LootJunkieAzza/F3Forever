@@ -7,7 +7,7 @@ desktop executable embeds it; Android reads `assets/dialogue/classic.png` from
 the APK via the native asset manager. No file is written into the player's data.
 
 Original AI-generated artwork created by the PR author using ChatGPT image generation
-for NVForever's Classic dialogue frame; not extracted or derived from *Fallout: New Vegas*,
+for F3Forever's Classic dialogue frame; not extracted or derived from *Fallout: New Vegas*,
 Bethesda assets, or any third-party mod. Contributed by the author under the repository's
 own licence (`GPL-3.0-or-later`; carries no upstream third-party copyright/licence
 restrictions).

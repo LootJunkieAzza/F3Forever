@@ -90,7 +90,7 @@ go on (script-compiler.md §9). **B3 and most of D2:** arrays with reference cou
 `[]`, `->`, slices, box/unbox, foreach over arrays and strings, 27 ar_* functions and TypeOf
 (script-compiler.md §9). **B7, B8:** Call, SetFunctionValue, GetCallingScript, the
 30-call limit, lambdas over the parent's variables, and the ar_* functions that take a
-function. **F1:** strings, arrays and lambdas in NVForever's save (`GameSnapshot`). **C4, D1, C5, D4 in part:** formats, the sv_* functions, PrintC and
+function. **F1:** strings, arrays and lambdas in F3Forever's save (`GameSnapshot`). **C4, D1, C5, D4 in part:** formats, the sv_* functions, PrintC and
 Print, the version reports (script-compiler.md §9). **E1, E3, E2 in part:** the handler
 registry, filters, priorities, DispatchEvent(Alt), GetCurrentEventName; OnActivate and
 OnDeath, LoadGame, PostLoadGame and SaveGame fire; GetGameLoaded and GetGameRestarted.
@@ -164,7 +164,7 @@ gets its spec note from the pages, G3 probes, then code.
 | E1 | **Dispatcher in fnv-game**: register a UDF for a named event with filters, remove it, `DispatchEvent` for custom events; call order when several handlers want one event. | M | B7 | unit tests |
 | E2 | **First firing points**: load, save, new game, exit, post-load, plus OnHit / OnDeath / OnActivate. Their order against the vanilla `Begin` blocks of the same event is captured with nvf_capture's event interface, not guessed. | M | E1, G3 | lab `L5.ext.nvse.events.order` |
 | E3 | **Which registrations survive a save and a load** (design §5.4 marks this a hypothesis): captured. | S | E2 | `ext-events.md` entry observed |
-| F1 | **Extender section in NVForever's save** (`crates/fnv-save`): string table, array table, handler registrations that persist; versioned; ids stable; a save without it loads with empty tables. | M | B2, B3, E3 | round-trip tests |
+| F1 | **Extender section in F3Forever's save** (`crates/fnv-save`): string table, array table, handler registrations that persist; versioned; ids stable; a save without it loads with empty tables. | M | B2, B3, E3 | round-trip tests |
 | F2 | **Smoke scenario**: our test plugin sets strings, arrays and a handler, saves, loads, and logs them all back. | S | F1, G1 | scenario passes in `tools/smoke` |
 
 ## 8. Order and parallel streams

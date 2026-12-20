@@ -10,7 +10,7 @@ Spec: [#3052](https://github.com/LootJunkieAzza/NVForever/issues/3052),
 [actor-behaviour §5.9](../../design/actor-behaviour.md) and
 [actor spec notes](../../spec-notes/actor-behaviour.md).
 
-NVForever checks active packages when their destination cell first loads
+F3Forever checks active packages when their destination cell first loads
 [design, #5452]. The earlier #4286 proposal also admitted persistent actors
 when a target was already loaded. That extension is deferred. Whether the
 original admits actors from never-loaded interiors this way is [hypothesis].

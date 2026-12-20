@@ -10,7 +10,7 @@ A player's report (#6054) showed a red sky over a black ground by Ringo's gas st
 09:15, under a mod climate (`AADNClimate`) that brought `NVDLC01EastTownWeather`
 (DeadMoney.esm 0x010124C5) to the Mojave; that mod also changed the weather's fog and the
 grade, so the report's picture is not the masters' [observed: the report's `sky:` lines].
-With the masters only, NVForever draws the weather there with its adapter
+With the masters only, F3Forever draws the weather there with its adapter
 `NVDLC01EastTownIS` at every time of day: grade saturation 0.71, contrast 1.33 around 0.34,
 brightness 0.85, tint (0.96, 0.44, 0.29) at 0.57; Target LUM 4.2 [observed: smoke
 `dlc-weather-mojave-ground`, 2026-12-11]. At (-74588, 4647, 8770), 09:15, pitch 8 degrees
@@ -34,5 +34,5 @@ In the original:
 
 Report the frames and, for each, the mean colour of the top three tenths and of the rows
 55-80 % down (or say whether the ground is black, dark but readable, or as bright as Salida
-del Sol's). NVForever's frames for comparison: smoke `dlc-weather-mojave-ground` saves
+del Sol's). F3Forever's frames for comparison: smoke `dlc-weather-mojave-ground` saves
 `dm_weather_mojave_north.png` and `dm_weather_mojave_south.png`.

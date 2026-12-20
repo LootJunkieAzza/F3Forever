@@ -7,7 +7,7 @@ controller for the second half if one is at hand; screenshots or a short video.
 Spec: #7748, docs/spec-notes/pipboy.md (Status, the hints; and the table of the tile page's
 hint `target`).
 
-**NVForever now.** On RAD only RadAway's hint is lit and used: A, or a click on its hint,
+**F3Forever now.** On RAD only RadAway's hint is lit and used: A, or a click on its hint,
 uses one carried RadAway and stays on the page; the Rad-X hint ("Rad-X X)") is drawn but
 always dim, and neither X nor a click on it does anything
 (`engine/nvf-play/src/pipboy/stats/model.rs` `Hints::new`, test
@@ -17,7 +17,7 @@ always dim, and neither X nor a click on it does anything
 the file's tree], but the file only places and labels the hints; what a press does is the
 game's code, not the file, so it does not answer the question. No spec note or GECK wiki
 page in the repository says either way. A player reported that Rad-X cannot be used from
-there while RadAway can (report R-X4MZ4SD9) [observed: a player's report on NVForever,
+there while RadAway can (report R-X4MZ4SD9) [observed: a player's report on F3Forever,
 not the original]. In the original the X hint using a Rad-X as A uses a RadAway is
 [hypothesis].
 

@@ -18,18 +18,18 @@ builds. Two runs show observed variance.
 ## Run it
 
 ```text
-nvforever --benchmark default --benchmark-out bench-a --size 1920x1080
-nvforever --benchmark strip-night --benchmark-screenshots --benchmark-out strip
-nvforever --benchmark all --benchmark-presets vanilla,enhanced --benchmark-out presets
-nvforever --benchmark ttw --benchmark-out capital
-nvforever --benchmark torture --benchmark-screenshots --benchmark-out stress
-nvforever --benchmark my-route.toml --benchmark-actors --benchmark-out route
-nvforever --benchmark all --benchmark-process shared --benchmark-out one-process
-nvforever --benchmark default --benchmark-upload
-nvforever --benchmark all --benchmark-settings stored --benchmark-out my-settings
-nvforever --benchmark default --benchmark-presets vanilla,enhanced --benchmark-quality low --benchmark-out low
-nvforever --benchmark default --benchmark-overlay off --benchmark-out no-overlay
-nvforever --benchmark-compare bench-a/benchmark.json bench-b/benchmark.json
+f3forever --benchmark default --benchmark-out bench-a --size 1920x1080
+f3forever --benchmark strip-night --benchmark-screenshots --benchmark-out strip
+f3forever --benchmark all --benchmark-presets vanilla,enhanced --benchmark-out presets
+f3forever --benchmark ttw --benchmark-out capital
+f3forever --benchmark torture --benchmark-screenshots --benchmark-out stress
+f3forever --benchmark my-route.toml --benchmark-actors --benchmark-out route
+f3forever --benchmark all --benchmark-process shared --benchmark-out one-process
+f3forever --benchmark default --benchmark-upload
+f3forever --benchmark all --benchmark-settings stored --benchmark-out my-settings
+f3forever --benchmark default --benchmark-presets vanilla,enhanced --benchmark-quality low --benchmark-out low
+f3forever --benchmark default --benchmark-overlay off --benchmark-out no-overlay
+f3forever --benchmark-compare bench-a/benchmark.json bench-b/benchmark.json
 ```
 
 - [design] `default` and `all` select the same eight scenes in the order below (stock
@@ -65,7 +65,7 @@ nvforever --benchmark-compare bench-a/benchmark.json bench-b/benchmark.json
 - [design] `--benchmark-screenshots` saves a PNG per scene and preset, at the last key
   after timing ends. Capture is optional and outside the measured interval. The picture
   leaves out the performance overlay ([Overlay](#overlay)).
-- [design, #5090] `--benchmark-upload` sends the finished result once to NVForever's
+- [design, #5090] `--benchmark-upload` sends the finished result once to F3Forever's
   report server after `benchmark complete`: written first to the engine home's
   `reports/pending` folder, then sent, never during the measurement. It needs reports
   turned on (Settings > Gameplay > Bug Reports; the result carries the install ID). Without
@@ -478,10 +478,10 @@ either run's plan and measures nothing: which rows are changed, to which values,
 order, and which are left out and why.
 
 ```text
-nvforever --benchmark-sweep
-nvforever --benchmark-sweep --benchmark-sweep-rows bloom,anti-aliasing --benchmark-out sweep-1
-nvforever --benchmark-sweep --benchmark-sweep-plan
-nvforever --benchmark-sweep long --benchmark-sweep-plan --benchmark-sweep-baseline stored
+f3forever --benchmark-sweep
+f3forever --benchmark-sweep --benchmark-sweep-rows bloom,anti-aliasing --benchmark-out sweep-1
+f3forever --benchmark-sweep --benchmark-sweep-plan
+f3forever --benchmark-sweep long --benchmark-sweep-plan --benchmark-sweep-baseline stored
 ```
 
 `--benchmark-sweep-rows KEY,...` limits a run (or a plan) to the rows named by their
@@ -928,14 +928,14 @@ schema 1 file, `.toml` or `.json`, the same format as the stock scenes
 
 ### Where they go and how to run them
 
-- **One file, by its path**: `nvforever --benchmark my-scenes.toml` runs every scene in it.
-- **The scene folder**: put files in `benchmark-scenes` in NVForever's home
-  (`Documents\My Games\NVForever\benchmark-scenes\` on Windows, or under `F3FOREVER_HOME`;
+- **One file, by its path**: `f3forever --benchmark my-scenes.toml` runs every scene in it.
+- **The scene folder**: put files in `benchmark-scenes` in F3Forever's home
+  (`Documents\My Games\F3Forever\benchmark-scenes\` on Windows, or under `F3FOREVER_HOME`;
   docs/design/install-layout.md). Make the folder yourself: the engine only reads it and
-  never creates or writes it. `nvforever --benchmark custom` runs every valid scene of
+  never creates or writes it. `f3forever --benchmark custom` runs every valid scene of
   every file there, files in name order (whatever their case), scenes in file order; the
   driver says `benchmark: N scene(s) from the scene folder (a.toml, b.toml); scenes the
-  load order cannot run are skipped`. `nvforever --benchmark my-view` runs the folder's
+  load order cannot run are skipped`. `f3forever --benchmark my-view` runs the folder's
   scene `my-view` alone, when no built-in scene has that id.
 - **Your load order**: scene files are custom routes, so they use the regular load order
   and mods (plugins, Mod Organizer 2, mod layers), unlike the stock scenes. A scene may

@@ -12,10 +12,10 @@ picked from a small dropdown, bring the feel of the game's own menus: a warm amb
 
 ## Goals
 
-- Three themes: **Classic** (NVForever's look), **Mojave amber**, **Phosphor green**. F3Forever shows
+- Three themes: **Classic** (F3Forever's look), **Mojave amber**, **Phosphor green**. F3Forever shows
   Phosphor green when the INI names no theme or one that is not there (`theme::DEFAULT_ID`;
   owner decision 2026-12-19, F3Forever: the look of Fallout 3's own interface).
-- A dropdown in the top bar's upper left, under the "NVForever" title, that switches the
+- A dropdown in the top bar's upper left, under the "F3Forever" title, that switches the
   theme live (no restart), with a **Scanlines** choice (Off, Subtle, Strong) in the same dropdown.
 - Each theme carries its author and, where it has one, the game it is inspired by, shown in
   the entry's tooltip: "Inspired by Fallout: New Vegas. Theme by Original None (Discord)".
@@ -67,7 +67,7 @@ switch. Colours only felt like a recolour; background art waits for artists.
   - `scanlines: bool`: whether the theme offers scanlines at all (Classic: no).
 - `pub struct Theme { id: &'static str, name: &'static str, inspired_by: Option<&'static str>,
   author: &'static str, palette: Palette }` and `pub const THEMES: &[Theme]`.
-  - `classic`: "Classic", no inspired_by, author "NVForever".
+  - `classic`: "Classic", no inspired_by, author "F3Forever".
   - `mojave`: "Mojave amber", "Fallout: New Vegas", "Original None (Discord)".
   - `phosphor`: "Phosphor green", "Fallout 3", "Original None (Discord)".
 - The chosen theme: a thread-local `CURRENT` (the UI thread's; no other thread draws) holding
@@ -121,7 +121,7 @@ game's HUD colour choice (`engine/nvf-play/src/interface.rs` `AMBER_RGB`, the
 
 - In `top_bar`, the small "Launcher" label under the title becomes a row: "Launcher" and a
   small `ComboBox` showing the theme's name.
-- Each entry's tooltip: "Inspired by <game>. Theme by <author>", or "Theme by NVForever"
+- Each entry's tooltip: "Inspired by <game>. Theme by <author>", or "Theme by F3Forever"
   for Classic.
 - Under the entries, a separator and a **Scanlines** choice (Off, Subtle, Strong). It's greyed in Classic, with
   a tooltip saying why.
@@ -133,7 +133,7 @@ game's HUD colour choice (`engine/nvf-play/src/interface.rs` `AMBER_RGB`, the
   `[Launcher] Scanlines=0|1|2` (Off, Subtle, Strong; default 2, Strong). Read with `ini_get` when the INI is loaded,
   written with `ini_set` when the dropdown changes.
 - An unknown or missing id means Classic. The launcher never writes into the game folder;
-  the INI is in NVForever's home as today.
+  the INI is in F3Forever's home as today.
 
 ### Tests
 

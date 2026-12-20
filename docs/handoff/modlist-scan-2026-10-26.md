@@ -6,8 +6,8 @@ paths not committed) [observed]. The scan counts the extender functions and synt
 plugins' script sources use; only names and counts are recorded here.
 
 - 59148 script units, 931 of them use the extender; every one
-  of those has source text (0 without source), so NVForever compiles them from source.
-- 778 different extender functions and statements, 36021 uses. NVForever builds the
+  of those has source text (0 without source), so F3Forever compiles them from source.
+- 778 different extender functions and statements, 36021 uses. F3Forever builds the
   ones behind 16191 of those uses (44%); 468 functions (19830 uses) are
   not built yet.
 
@@ -92,7 +92,7 @@ plugins' script sources use; only names and counts are recorded here.
 42 plugins, 37899 script units, 863 use the extender, 580 different
 functions and statements, 23958 uses [observed: `fnvtool ext scan`]. **3 units use the
 extender without source text**, all in AMFAmata.esp: running them needs route 1, reading
-the bytes xNVSE's GECK writes (ext-bytecode.md), which NVForever does not yet do.
+the bytes xNVSE's GECK writes (ext-bytecode.md), which F3Forever does not yet do.
 *Owner, 2026-10-26:* they do not matter; route 1 is skipped (no bytecode decoder). If a
 source-less unit ever matters, re-saving it with source in the GECK is the way.
 

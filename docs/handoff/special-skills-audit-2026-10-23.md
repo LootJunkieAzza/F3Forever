@@ -2,7 +2,7 @@
 
 2026-10-23. The owner saved two Fallout Wiki (Fandom) pages, "Fallout: New Vegas SPECIAL"
 and "Fallout: New Vegas skills" (kept privately in `C:\fnv-private\geckwiki`, not
-committed), and asked whether NVForever covers everything they describe, derived
+committed), and asked whether F3Forever covers everything they describe, derived
 statistics included.
 
 **Rule (owner, 2026-10-23):** where the Fandom pages disagree with the game data (the
@@ -31,7 +31,7 @@ GECK wiki export.
 Base values for a new character with every attribute at 5, from `fnvtool actor values
 --actor player` on FalloutNV.esm [observed] and the Fandom table's formula [fandom].
 
-| Statistic | Fandom formula | Masters' settings [observed] | NVForever | Status |
+| Statistic | Fandom formula | Masters' settings [observed] | F3Forever | Status |
 |---|---|---|---|---|
 | Action Points | AGL × 3 + 65 | `fAVDActionPointsBase` 65, `…Mult` 3 | 80 | matches |
 | Carry Weight | STR × 10 + 150 | `fAVDCarryWeightsBase` 150, `…Mult` 10 | 200 | matches |
@@ -55,7 +55,7 @@ Base values for a new character with every attribute at 5, from `fnvtool actor v
 
 ## 3. S.P.E.C.I.A.L. and skills
 
-| Fandom claim | Where NVForever has it | Status |
+| Fandom claim | Where F3Forever has it | Status |
 |---|---|---|
 | 5 in each attribute, 5 more to give, 40 in all, 1 to 10 each | vigor-tester.md, `fnv_game::chargen` | matches |
 | Bonuses beyond 1 to 10 ignored | actor-values.md §1, `actor_values::capped` [documented: GetThresholdedActorValue] | matches |
@@ -102,12 +102,12 @@ Base values for a new character with every attribute at 5, from `fnvtool actor v
 ## 5. Disagreements to capture
 
 1. **DR before DT.** The page says damage resistance is applied before damage threshold.
-   NVForever takes DT off first and DR from the rest (combat-rules.md §2 step 7,
+   F3Forever takes DT off first and DR from the rest (combat-rules.md §2 step 7,
    [design]). The GECK wiki's Weapon Damage Formula does not give the order. A capture
    that settles it: a hit of known damage on an actor with both DT and DR (an NPC in
    armour given `ModAV DamageResistance 50`), the Health lost compared with both orders.
 2. **Spineless and perk requirements.** The page says Old World Blues' Spineless (+1
-   Strength) and Reinforced Spine (+2) do not count for perk requirements. NVForever
+   Strength) and Reinforced Spine (+2) do not count for perk requirements. F3Forever
    puts every unconditional ability of the player in the permanent pool, which
    requirements read. Either their abilities carry a condition, or the original keeps
    them out some other way. Check the records (`fnvtool esm decode` on the two PERKs and

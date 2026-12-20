@@ -5,7 +5,7 @@ Needs: a save at the Tops with Yes Man's body (`VMQTopsYesManREF`) killed, then 
 No Gods, No Masters (`VHDIndependentBattle`) at stage 10; a person at the keyboard; screenshots.
 Spec: #5689, docs/spec-notes/talking-activators.md §2 ("Who speaks").
 
-NVForever now says the dead actor's lines through the activator when a script's
+F3Forever now says the dead actor's lines through the activator when a script's
 `StartConversation player` finds no line of the activator's own [design]: Hoover Dam's control
 panel (`VHDControlPanelTalkActivator`) speaks for Yes Man's body, which stage 10 gives
 it (`SetTalkingActivatorActor`), and a dead body left the panel with no line and the quest at

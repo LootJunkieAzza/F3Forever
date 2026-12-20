@@ -9,7 +9,7 @@ Spec: #4486, [audio.md](../../spec-notes/audio.md) §15.5
 Ours: a talking activator's lines play as their files, and the voice filter is used only
 for armour that modulates the voice [observed for band-limited files: o28_intercom, #992].
 Two of Chris Haversam's REPCONN intercom lines, ChrisHavLabIntercom 0x000CECF7 responses 1
-and 2, have dry full-band files, so in NVForever they sound like a man in the room
+and 2, have dry full-band files, so in F3Forever they sound like a man in the room
 (player report on #4486).
 
 ## Answered so far (2026-11-27, capture jobs o35_chris_intercom9, 10 and 11, save nvftest) [observed]

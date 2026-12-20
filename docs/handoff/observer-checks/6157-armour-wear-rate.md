@@ -6,7 +6,7 @@ person at the keyboard; the console. No add-on (JIP LN must not set
 SetDamageToArmorMaxPercent: check `GetDamageToArmorMaxPercent` reads 1 if JIP is loaded).
 Spec: #6157; `docs/spec-notes/combat-rules.md` §17 (Armour wear).
 
-What NVForever did when this check was written (`fnv_combat::condition::armor_wear`;
+What F3Forever did when this check was written (`fnv_combat::condition::armor_wear`;
 since 2026-12-13 it follows the answer below):
 
 - A hit that deals damage takes `fDamageToArmorPercentage` (0.35 in FalloutNV.esm

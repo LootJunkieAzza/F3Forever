@@ -1,7 +1,7 @@
 # Owner review: open gameplay decisions
 
 Only decisions that change how the game plays and that need **you**: design choices,
-feel, and places where NVForever chose to differ from the original. Most important first.
+feel, and places where F3Forever chose to differ from the original. Most important first.
 Anything that asks "what does the original do here?" is not here: the observer can
 answer it, and it is in [observer-checks.md](handoff/observer-checks.md) or, the newer ones,
 in [observer-checks/](handoff/observer-checks/README.md).
@@ -316,7 +316,7 @@ the bullet and note the ruling in the spec it links to.
     page, Controller group) shows Cross/Circle/Square/Triangle, L1-R3, Select/Start when
     the pad says it is a PlayStation one (DualSense, DualShock, "Wireless Controller",
     PS3/PS4/PS5, Sony), else the Xbox names; Xbox or PlayStation forces them. The INI keeps
-    the Xbox names. The crosshair prompt draws NVForever's own outline glyphs for the four
+    the Xbox names. The crosshair prompt draws F3Forever's own outline glyphs for the four
     face buttons; menu hints write the names (the game fonts have no symbols). Select and
     Start rather than Share/Create and Options. Right choices, and do the glyphs look
     right? ([controller §3a](design/controller.md))
@@ -327,7 +327,7 @@ the bullet and note the ruling in the spec it links to.
     rumbles. The Tweaks tab's Key Repeat Acceleration and Scale Explosion Shake (0 turns
     it off) build on them. Our own numbers; if you rule otherwise, either goes back to off
     and its tweak waits. (`engine/nvf-play/src/key_repeat.rs`, `shake.rs`)
-66. **A grenade indicator on the HUD (#1891).** NVForever had none; it now draws the
+66. **A grenade indicator on the HUD (#1891).** F3Forever had none; it now draws the
     menu files' own explosive indicator for every live grenade whose blast would reach
     you, on the grenade or on the view's edge pointing at it, for everyone. Where the
     original puts it is a guess (observer check 190). The Tweaks tab's Hide Grenade
@@ -437,7 +437,7 @@ the bullet and note the ruling in the spec it links to.
   no karma at all, as HelpKarma's rule reads. Until you rule, (a) stays
   ([crime-karma §4](spec-notes/crime-karma.md)).
 - **Chinese and other multi-byte game text, and a bundled font (#1443 step 4).** [design,
-  #1443] NVForever's own words have a Simplified Chinese file (`lang/zh.toml`) and the
+  #1443] F3Forever's own words have a Simplified Chinese file (`lang/zh.toml`) and the
   menus draw it with a CJK font only when the system has one or `[Interface] CjkFontPath`
   names one; nothing is bundled. Game text in Chinese needs plugins in a multi-byte
   encoding (`[Text] CodePage=936` reads GBK/GB18030; which encoding community
@@ -450,7 +450,7 @@ the bullet and note the ruling in the spec it links to.
   #1443] A language is a different set of data files, and Steam keeps one install of the
   game, so a second language is a copy of the folder. The launcher's Game folder page
   already restarts into another folder; no in-game Language-of-the-game row is built (the
-  settings page's Language row switches NVForever's own words live). Keep it in the
+  settings page's Language row switches F3Forever's own words live). Keep it in the
   launcher, or add an in-game row that lists game folders and restarts into one?
   (lang/README.md, `crates/nvf-launcher` Game folder page)
 
@@ -478,7 +478,7 @@ the bullet and note the ruling in the spec it links to.
   coarse meshes may need finer clipping. [Classic VATS §12](design/vats-classic.md#12-the-selected-part-lit-on-the-target-2026-11-10).
 - **SayTo's "no target look" flag turns the speaker again (#3989).** [observed, check 218]
   The original turns a standing speaker to its target with the flag as without it; only
-  the target is not made to look. NVForever now does the same, so Curtis may turn to the
+  the target is not made to look. F3Forever now does the same, so Curtis may turn to the
   player for his radio call in the McCarran tower again (#2796), until what keeps him
   still in the original (his package or idle there, check 218's open part) is matched.
   ([dialogue-play §9.2](design/dialogue-play.md))
@@ -621,7 +621,7 @@ the bullet and note the ruling in the spec it links to.
 22. **Character revision traits.** Traits the script does not name (Skilled, add-on
     traits) stay, so the trait menu can grant up to two more. Clear them instead?
     ([chargen §9](spec-notes/chargen.md))
-23. **Difficulty is an NVForever setting, not saved per game.** Companions are not
+23. **Difficulty is an F3Forever setting, not saved per game.** Companions are not
     scaled by it. ([difficulty](spec-notes/difficulty.md))
 24. **Loading a save with missing plugins.** It loads with a notice and drops the
     missing content. It is refused only when you stand in a missing plugin's cell. Prompt
@@ -653,7 +653,7 @@ the bullet and note the ruling in the spec it links to.
     Decided by the fork's owner in play, for you to keep or change:
     the target screen drawn from the game's own menu file unless
     `[UI] VatsMenuFile=0` (your convention is the other way, a name in `[UI] TileMenus=`);
-    three camera angles of NVForever's own for the attacks instead of the shots' models;
+    three camera angles of F3Forever's own for the attacks instead of the shots' models;
     a queue that stops when its target dies; and the physics keeping 60 steps a real
     second whenever the clock runs slow, in any mode. It also builds the special
     attacks of item 31 (R queues one). ([vats-classic](design/vats-classic.md))
@@ -710,7 +710,7 @@ the bullet and note the ruling in the spec it links to.
    roof right at the head shade the arms. If you rule it out, the light goes (12.4 →
    about 11.4 ms there) and the arms take only the sun's shadows from past the body.
    See [player-body.md §1.6](design/player-body.md).
-45. **A second tutorial message: pages or replace.** NVForever keeps each message
+45. **A second tutorial message: pages or replace.** F3Forever keeps each message
     `ShowTutorialMenu` shows as a page, with a count, Next and Previous, so none goes
     unread. In the original the second replaces the first, with none of those. Keep the pages,
     or follow the original? ([tutorial-menu §4](spec-notes/tutorial-menu.md))
@@ -748,7 +748,7 @@ the bullet and note the ruling in the spec it links to.
     the only one it comes back 60 s after the actor began standing or wandering
     (`SOLE_OBJECT_AGAIN_AFTER`). The GECK wiki documents a setting for this,
     `iSandBoxPreventRepeatedActionTime`, default 30 s, which reads as a wait on every object
-    rather than a rule for the last one left; NVForever does not read it. Keep 60 s and the
+    rather than a rule for the last one left; F3Forever does not read it. Keep 60 s and the
     sole-object rule, or follow the setting (30 s, from the data's GMST when a load order
     sets one)? ([actor-behaviour §5.5](design/actor-behaviour.md),
     [packages §3](spec-notes/packages.md); what the original does:
@@ -991,7 +991,7 @@ the bullet and note the ruling in the spec it links to.
     [hypothesis: no shipped script was found doing so; the original's rule is not
     documented, observer check 183]. A save made in the stuck state stays stuck: the
     script's waiting flag (delaycounter 1) is saved and only a conversation menu clears
-    it, so NVForever does not mend it on load (that would mean naming this script).
+    it, so F3Forever does not mend it on load (that would mean naming this script).
     ([packages §1](spec-notes/packages.md))
 67. **Idles now show over a standing actor's base idle whatever their priorities
     (#2425).** Mr. House's chamber was drawn open from the start because his sealed and
@@ -1038,7 +1038,7 @@ the bullet and note the ruling in the spec it links to.
   FalloutNV.esm] Both start disabled; only Sunny's last line (0x0015F8B6, reached from every
   way out of Back in the Saddle and the campfire) or Sunny's death enables them. A player who
   skips Sunny, or takes the campfire part and never brings the ingredients, finds no Trudy,
-  so Ghost Town Gunfight never starts (a player report). NVForever keeps the data's rule;
+  so Ghost Town Gunfight never starts (a player report). F3Forever keeps the data's rule;
   smoke `trudy-after-sunny-declined`/`-night` show the chain works. Ruling otherwise: enable
   them on the player's first entry into the saloon after leaving Doc Mitchell. Observer check
   7257-trudy-before-sunny asks the original ([dialogue §5.1](spec-notes/dialogue.md)).
@@ -1071,7 +1071,7 @@ game. Nothing here is urgent; each item unblocks part of the work.
    225 of 228). Two newer GECK cases (24, 25) are in #831.
 4. *Answered 2026-10-26:* target xNVSE 6.4.9.
 5. *Done 2026-10-26:* the N2 scan ran over your MO2 profile `Talon` (128 plugins):
-   docs/handoff/modlist-scan-2026-10-26.md. NVForever builds 44% of the extender uses
+   docs/handoff/modlist-scan-2026-10-26.md. F3Forever builds 44% of the extender uses
    there. The most used functions not built are the UI ones (SetUIFloat and friends,
    16 plugins). *Answered 2026-10-26:* a tile tree (§5.6 option A), to make the UI
    modular for modders; its own session writes docs/design/ui-tile-tree.md and the tasks. Your saves with their `.nvse` co-saves
@@ -1081,35 +1081,35 @@ game. Nothing here is urgent; each item unblocks part of the work.
 
 The probe sets ran unattended in your game (tools/capture/ext_probe_run.py, 3 launches);
 results are in the ext-* spec notes under "Observed in the original game".
-- **Two probes crash xNVSE 6.4.9**, and NVForever does not copy a crash. *Decision*
+- **Two probes crash xNVSE 6.4.9**, and F3Forever does not copy a crash. *Decision*
   (session "NVSE core functionality tasks"): `Sv_Replace` with an empty old text replaces
   nothing and returns 0; `Ar_Range` with a step of 0 is a run-time error the script
   survives (an extender error line, as other failed calls). *Check:* say if you would
   rather mirror something else.
-- **Three results differ from the GECK wiki; NVForever follows the game:** `Ar_Sort` of
+- **Three results differ from the GECK wiki; F3Forever follows the game:** `Ar_Sort` of
   mixed types keeps the elements of the first element's type (the wiki says empty);
   `Ar_SortAlpha` sorts numbers by value (the wiki says as text); under `Begin _GameMode`
   a call's argument takes following arithmetic but not a comparison (the wiki's
   `Sin 14 == 1` example says the comparison is taken).
-- **`Return 7`** compiles but returns nothing (the Call gives 0), so NVForever ignores a
+- **`Return 7`** compiles but returns nothing (the Call gives 0), so F3Forever ignores a
   `Return` value as the game does.
 
 ## JIP LN: decisions taken while you were away (2026-10-26)
 
 The JIP plan is docs/handoff/jip-tasks.md; read-only JIP getters were probed in your game
 by runtime-compiled queries (tools/capture/jip_probes.py), results in the jip-* spec notes.
-- **File functions (J9).** JIP reads and writes files in the game folder; NVForever never
-  writes there. *Proposed:* writers write only under NVForever's own engine-home folder,
+- **File functions (J9).** JIP reads and writes files in the game folder; F3Forever never
+  writes there. *Proposed:* writers write only under F3Forever's own engine-home folder,
   mirroring the relative path; readers prefer that copy, then the game folder (read-only).
   docs/spec-notes/jip-math-utility.md §4. The same rule would cover mods' INI writes
   (SetINIFloat, the MCM settings files under `Data\Config`) and Con_SCOF's console log
   (docs/handoff/nvse-next-batch.md N3). *Check:* say if you want something else.
 - **Arc tangents are approximate in JIP:** `fatan 1` and `fatan2 1 1` give 44.9998, not 45.
-  *Default:* NVForever computes the exact value and the lab accepts a small tolerance on
+  *Default:* F3Forever computes the exact value and the lab accepts a small tolerance on
   these two functions only, unless a sweep of probe points lets us fit the game's curve
   from observations alone. jip-math-utility.md §1.
 - **`GetLNVersion` returns 57.3** in your game, where the wiki says it always returns 0;
-  NVForever follows the game.
+  F3Forever follows the game.
 - **UI functions (J8):** *answered 2026-10-26*, a tile tree (extender-compat.md §5.6 A).
 - **Two wiki pages missing from the export:** *Auxiliary Variables* and *RefMap Array*
   (export them by exact title: the 2026-11-08 category exports held only the function
@@ -1166,7 +1166,7 @@ gets those scenarios as errors naming the variable; nothing else changes.
 
 Runtime-compiled scripts in your game refuse two things the GECK may accept:
 `QFromEulerEx` and the other xNVSE 6.4.8 "Ex" quaternion functions, and a variable named
-like a command alias (`ref rK`, ReleaseKey's alias). NVForever refuses the alias name
+like a command alias (`ref rK`, ReleaseKey's alias). F3Forever refuses the alias name
 and accepts the Ex forms until the GECK says otherwise. Cases 24 and 25 in
 `tools/capture/ext-compile/` (README there says how): note whether each saves.
 
@@ -1177,9 +1177,9 @@ To probe the INI-file functions (next batch N3) in your game, the probe session 
 `NVFExtProbe\probe.ini`), and let the game's LU functions write to them and create
 `NVFExtProbe\created.ini`. After the run the probe files were removed;
 copies of what the game wrote are in `C:\fnv-private\ext\ini-files-after`. Nothing else
-in Data was touched; NVForever itself still never writes there. *Answered 2026-10-26:*
+in Data was touched; F3Forever itself still never writes there. *Answered 2026-10-26:*
 probing the base game install (including writes the original game makes there) is
-fine; only the NVForever application must never write into it.
+fine; only the F3Forever application must never write into it.
 
 *Answered 2026-10-26:* you installed MCM (MCM.dll and its ESP, not in the load order);
 its script functions are probed through the DLL. MCM.dll made `Data\Config\MCM.ini` on
@@ -1199,7 +1199,7 @@ own saves untouched.
 
 Not a gameplay decision, and not needed before phase M5. The script host (an authoring
 route with no compiler) runs either Lua or GECK/xNVSE-style script compiled by
-NVForever's own compiler. Hooks for ESP scripts are a third option.
+F3Forever's own compiler. Hooks for ESP scripts are a third option.
 [code-mods](design/code-mods.md) §12.1, §17 item 8.
 
 ## Launcher: the mod list on the game's command line (2026-12-10)

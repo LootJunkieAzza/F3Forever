@@ -1,7 +1,7 @@
-# NVForever Code Mods MCP Server (`tools/codemods/`)
+# F3Forever Code Mods MCP Server (`tools/codemods/`)
 
 Zero-dependency Python 3.11+ stdio Model Context Protocol (MCP) server for AI
-assistants authoring NVForever Code Mods (`0.1`, `0.2`, `0.3`, and `0.3.1`)
+assistants authoring F3Forever Code Mods (`0.1`, `0.2`, `0.3`, and `0.3.1`)
 [design, #6724].
 
 All responses are grounded directly in the live repository files
@@ -31,7 +31,7 @@ All responses are grounded directly in the live repository files
 ## Client configuration
 
 Add to Claude Desktop / Claude Code, Codex, Cursor, or Gemini MCP settings
-(replace `<repo-root>` with your local NVForever checkout path):
+(replace `<repo-root>` with your local F3Forever checkout path):
 
 ```json
 {

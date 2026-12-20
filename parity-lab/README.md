@@ -28,7 +28,7 @@ python -m fnvlab --config selftest/lab.json run     # shows pass, fail, error an
 | Term | Meaning |
 |---|---|
 | Oracle | Ground truth from the user's own install or a trusted tool, as a JSON golden (or `inline` for invariants such as "rewrite is byte-identical") |
-| Candidate | `fnvtool …` printing JSON in the golden's schema (`docs/cli-contract.md`), or (`"kind": "game"`) a run of the engine, `nvforever --play` driven by the test aids in `candidate.env`, that writes its answer to `output_file`; a game run takes one of the machine's smoke slots (`tools/smoke/smoke/slots.py`), so it waits while the original game is captured, and its log goes to `<output_file>.log` |
+| Candidate | `fnvtool …` printing JSON in the golden's schema (`docs/cli-contract.md`), or (`"kind": "game"`) a run of the engine, `f3forever --play` driven by the test aids in `candidate.env`, that writes its answer to `output_file`; a game run takes one of the machine's smoke slots (`tools/smoke/smoke/slots.py`), so it waits while the original game is captured, and its log goes to `<output_file>.log` |
 | Scenario | JSON entry: `id`, `layer`, `oracle`, `candidate.argv` (and for a game: `candidate.kind`, `candidate.env`, `candidate.output_file`), `comparator`, `tags`, optional `holdout` |
 | Holdout | Failure details are redacted from reports, `list` and `next_work`; only a human at a terminal can `--reveal` (writes `runs/revealed.md` only) |
 

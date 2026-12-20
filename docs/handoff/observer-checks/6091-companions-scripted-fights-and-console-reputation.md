@@ -4,7 +4,7 @@ Priority: P2
 Needs: (a) a game where VMS29a (Birds of a Feather) has not started, with Boone and ED-E hired, at the Silver Rush door (FreesideSilverRush); (b) a save after Ghost Town Gunfight (VMS16) done on Goodsprings' side, ED-E hired, near the NCR Correctional Facility; console
 Spec: #6091; `crates/fnv-game/src/awareness.rs` `Game::harmless_scripted_foe` and the teammate rule in `Game::hostility`; docs/design/followers.md §3
 
-NVForever now (since #6091): a teammate leaves alone an actor whose only fight with the
+F3Forever now (since #6091): a teammate leaves alone an actor whose only fight with the
 player is a StartCombat on a player it would otherwise leave alone (no grudge, no hit by
 the player, its records and the player's crimes leave the player alone) and that flees
 from every fight (Cowardly). That fight is not extended to the teammates either
@@ -20,7 +20,7 @@ VFreeformNCRCFScript (SCPT 0x000D704B) makes the NCRCF and Powder Ganger faction
 Powder Ganger reputation (RepNVPowderGanger) reaches Vilified, and never undoes it (a
 script variable remembers it was done); Ghost Town Gunfight's (VMS16) stage 70 does the
 same for the Goodsprings gang (GoodspringsPowderGangFaction). Nothing in the masters turns either back
-when the reputation rises, so NVForever keeps both enmities after a console
+when the reputation rises, so F3Forever keeps both enmities after a console
 `SetReputation`, and ED-E (Unaggressive; EyebotFaction, DontTazeMeBroFaction) fights the
 gangers only because they would attack the player. Whether the original does more is
 not known.

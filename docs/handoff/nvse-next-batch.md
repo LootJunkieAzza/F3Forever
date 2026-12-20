@@ -38,7 +38,7 @@ Size: S (a day's session or less), M (a session or two), L (several; split first
 
 | # | Task | Size | Who | Done when |
 |---|---|---|---|---|
-| N1 | **Leveled lists (LU):** LeveledListAddForm and its family (remove, get count/entries, chance none, flags) on LVLI/LVLN/LVLC, read by the leveled-list resolver NVForever already has, so spawns and containers see the change. 4,949 calls. | M | probe: peer; build: here | the family matches its probe set; a mod's LeveledListAddForm item shows up in a container's respawn headless |
+| N1 | **Leveled lists (LU):** LeveledListAddForm and its family (remove, get count/entries, chance none, flags) on LVLI/LVLN/LVLC, read by the leveled-list resolver F3Forever already has, so spawns and containers see the change. 4,949 calls. | M | probe: peer; build: here | the family matches its probe set; a mod's LeveledListAddForm item shows up in a container's respawn headless |
 | N2 | **MCM script functions, headless:** SetMCMString, SetMCMFloat, GetMCMFloat, Get/SetModINISetting over the tile tree (UI task T7), so mods' MCM scripts run and keep their values. 5,979 calls. Needs the owner's MCM call (owner-review) and UI T3. | M | here, after UI T3 | an MCM mod's menu script runs headless with no NotBuilt and its values round-trip |
 | N3 | **INI-file functions:** ShowOff GetINIFloatOrDefault_Cached / OrCreate / String forms, LU Get/SetINIFloat, GetINIString, SetModINISetting. Reads from `Data\Config\*.ini`; writes need the owner's call on where they go (owner-review). 3,302 calls. | M | probe: peer; build: here | the family matches its probes; writes land where the owner chose, never in the game folder |
 | N4 | **Sound, weather and image-space traits (JIP):** Set/GetSoundTraitNumeric, SetSoundSourceFile, SetWeatherRGBColor and the other weather traits, Set/GetImageSpaceModTrait, Get/SetImageSpaceTrait, IsSoundPlaying, read by the engine's audio, sky and imagespace code. 1,700 calls. | M | probe: peer; build: here + engine | the probes match; a changed weather colour shows in a frame |
@@ -48,7 +48,7 @@ Size: S (a day's session or less), M (a session or two), L (several; split first
 | N8 | **Controller functions (LU):** IsButtonPressed, Enable/DisableButton, GetController, GetLeftTrigger/GetRightTrigger, GetPressedButtons, on the engine's gamepad input (controller workstream). ~300 calls. | S | here | the functions read the pad the engine already reads; a smoke scenario |
 | N9 | **JohnnyGuitar, ShowOff and ITR leftovers:** GetPipBoyMode, Lerp, ModExtraMiscStat, SetCameraShakeNoHUDShudder, SendStealingAlarm, ClearArmorAltTexture, SetWeapon1stPersonModel, ActorHasBaseFlag, AuxTimerStart family, ClearFileCacheShowOff, FileExists/GetFilesInFolder (read-only, inside Data), ForceCrouch, ForceCombatTarget. ~600 calls. | M | probe: peer; build: here | matches its probes |
 | N10 | **Runtime sweep of the real lists:** run the Talon and VNV load orders headless (`fnvtool script run` over the profiles' plugins) at a handful of cells for a few game minutes each, and count the NotBuilt errors and script errors by function. Ranks what actually runs, not what is written. | S | here (the mods are on this machine) | a table in this file, refreshed after each family |
-| N11 | **Events that never fire:** list the events scripts can register (SetEventHandler names, JIP SetOn…EventHandler) against the ones NVForever dispatches; wire the missing ones (OnSell first: GetSoldItemInvRef needs it). | M | here; probe the order of firing with the peer | every registrable event either fires or is listed as refused, with a smoke scenario for the new ones |
+| N11 | **Events that never fire:** list the events scripts can register (SetEventHandler names, JIP SetOn…EventHandler) against the ones F3Forever dispatches; wire the missing ones (OnSell first: GetSoldItemInvRef needs it). | M | here; probe the order of firing with the peer | every registrable event either fires or is listed as refused, with a smoke scenario for the new ones |
 | N12 | **Extender state across saves:** round-trip tests that aux variables, ref maps, arrays, strings, tokens and the session switches that ext-save.md says are saved survive save and load, and the "not savebaked" ones do not. | S | here | tests in fnv-game; ext-save.md's open items answered or listed |
 | N13 | **Small leftovers:** GetPaired; PrintVar / DebugPrintVar (the compiler passes the variable's name); TestExpr; GetFalloutDirectory; GetCalculatedWeaponDamage; ResetAllVariables kept across frames; GetCurrentQuestObjectiveTeleportLinks. | S | here; peer probes | each matches a probe row or has its rule written down |
 | N14 | **Probes for the open answers:** bit 6 of GetFlagsLow on references (Doc's 64): GetFlagsLow on a persistent and a non-persistent ACHR, an ACRE, the player, a dead actor, Doc with his cell loaded and unloaded, a REFR with Hidden From Local Map; the Doc stimpak rerun on the latest commit. | S | peer | the bit's rule written into nvse_other.rs (or a hypothesis with the rows) |
@@ -67,8 +67,8 @@ their own workstream; T2 (wiring the UI functions) is done (dc19c50e). N2 waits 
 ## 4. Owner decisions this batch needs
 
 - **Where mods' file writes go** (N3's INI writes, the J9 file writers, Con_SCOF):
-  NVForever never writes into the game folder. The proposal in owner-review.md (J9):
-  NVForever's own folder, mirroring the path; readers prefer that copy. Built that way
+  F3Forever never writes into the game folder. The proposal in owner-review.md (J9):
+  F3Forever's own folder, mirroring the path; readers prefer that copy. Built that way
   unless the owner says otherwise.
 - **MCM** (N2): already asked in owner-review.md by the UI tile tree work.
 
@@ -78,7 +78,7 @@ their own workstream; T2 (wiring the UI functions) is done (dc19c50e). N2 waits 
 state (the mods' quest scripts and their GameMode, main-loop and event callbacks)
 [observed]. What it found, fixed the same day:
 
-- **Mods' scripts failing to compile from source**, so they fell back to bytes NVForever
+- **Mods' scripts failing to compile from source**, so they fell back to bytes F3Forever
   cannot run: one unknown name failed a whole unit. Fixed: an actor value the shipped
   scripts never name (`IgnoreCrippledLimbs`, from xEdit's full list); the Let macro on a
   subscripted or remote target (`aEvent["Count"] = …`, `Q.aItem[i] = 0`); a function on
@@ -105,7 +105,7 @@ left is functions not built, ranked by calls at run time:
 | # | State |
 |---|---|
 | N1 | Done (516f58f5, 174bb870): the item resolver reads the edits; actor lists edited for the functions, spawning from an edited actor list not hooked yet. |
-| N3 | Done (79cd56b1): `crate::mod_files`, writes under NVForever's mods layer only; `fnvtool script run --config`. |
+| N3 | Done (79cd56b1): `crate::mod_files`, writes under F3Forever's mods layer only; `fnvtool script run --config`. |
 | N7, N8 | Done (b470a964), with the sweep's player-state getters; Disable/EnableNavMeshAlt left (no observable state). |
 | N9 | Done but ForceCrouch/ForceCombatTarget (ITR not installed in the probe game). |
 | N10 | Done (6d7597ab), §5. |
@@ -138,8 +138,8 @@ What is left, by cause [observed: runs/latest.md of that run]:
 |---|---|---|
 | **The owner's save** (`nvfairport`): the player's inventory (27 kinds, ammo), skills (Guns 17, Melee 34, Unarmed 17, Luck 10) and through them every DPS, crit and damage row; game hour, days passed, active quest, factions, heading, Doc's position and packages, always-run, difficulty, known radios, the talked-to bit 0x40 | gaps2-7, gaps9-11, jip.fifth, n7, leveled2, loops, fourth, second, misc, plugins1, plugins3, flags, eighth, seventh, leftovers (~150) | the lab starting from the save: a reader of the original `.fos` (its layout is mapped, docs/spec-notes/save-files.md) feeding `ext queries --save`; the owner allowed the lab to read the save (owner-review) |
 | **Engine rows**: hits, projectiles, NIF blocks, kNVSE animation, event firing order in a fight, ray casts, reticle range, cursor, run speed, ragdoll and crippling events | hits, projectile, nifblocks, knvse.anim, nvse.events, jip.events2, gaps8, gaps10 (~140) | a lab twin on the running engine (the smoke runner with nvf_capture-style steps) instead of `ext queries` |
-| ~~HUD tile values~~ closed 2026-10-30 (#944): `ext queries` loads the menus and writes the HUD once; 21 of 22 rows match, rgbui in full. Left: gaps1 `ui.stringalt.z` (the game's runtime compiler passed "sText", the variable's name) | gaps1 (1) | nothing in NVForever |
-| **Steps the game did not run** (rows we give and the golden lacks: the Ex quaternion forms, a hex BuildRef, RemovePackageAt under GetFormIDString, SetBaseKarma with a fraction, two ITR calls, INI and setting misses) | math, arrays, sixth, strings, fourth, seventh, n7, leveled, plugin.odds (~20) | nothing in NVForever (the compiler is kinder than the game's runtime one, owner-review GECK cases 24-25); seventh's pkg.* rows after it follow from the skipped step |
+| ~~HUD tile values~~ closed 2026-10-30 (#944): `ext queries` loads the menus and writes the HUD once; 21 of 22 rows match, rgbui in full. Left: gaps1 `ui.stringalt.z` (the game's runtime compiler passed "sText", the variable's name) | gaps1 (1) | nothing in F3Forever |
+| **Steps the game did not run** (rows we give and the golden lacks: the Ex quaternion forms, a hex BuildRef, RemovePackageAt under GetFormIDString, SetBaseKarma with a fraction, two ITR calls, INI and setting misses) | math, arrays, sixth, strings, fourth, seventh, n7, leveled, plugin.odds (~20) | nothing in F3Forever (the compiler is kinder than the game's runtime one, owner-review GECK cases 24-25); seventh's pkg.* rows after it follow from the skipped step |
 | **Small rules still open** | GetFontFile and GetNthPerkEntryString closed (#944, jip.forms in full); FATan/FATan2 closed (the game's approximation, fitted from probes rules1/rules2, #1025); the ref walk's extra reference is the save's (VCG01CasualHardcoreMessageREF taken, #1023); GetRunSpeed still open (338.8 whatever Speed Mult, Agility or the movement settings, ext-last-core.md §4) | per row |
 
 After #944 (2026-10-30): 20 of 60 `L5.ext.*` scenarios match in full (rgbui and jip.forms
@@ -205,7 +205,7 @@ Still differing in the save-dependent sets, by cause:
 above also run in the game, as eight scenarios of their own, `L5.ext.engine.*`, beside the
 headless ones (which stay as #1023 left them): the same goldens and comparators. Test aid
 `NVF_PLAY_TEST_QUERIES=<job.steps.json>` (engine/nvf-play/src/query_job.rs) runs the job's
-queries in `nvforever --play`, one a frame where the console's lines run, and writes the
+queries in `f3forever --play`, one a frame where the console's lines run, and writes the
 same fnv.ext.probes/1 as `ext queries` (`fnv_game::ext_probes`). `NVF_PLAY_TEST_START_FOS`
 starts the run where the owner's save stands (the airport runway, 37000, −117160, 6057,
 heading 75), and the query job then gives it the save's state as `ext queries --save` does

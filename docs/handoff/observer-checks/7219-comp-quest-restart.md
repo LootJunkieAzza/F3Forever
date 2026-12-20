@@ -6,11 +6,11 @@ played; a person at the keyboard, or the console; a screenshot of each comp line
 subtitle.
 Spec: issue #7219; docs/spec-notes/blackjack.md §4 "The winnings quest".
 
-**What NVForever does now.** Each casino's record names a winnings quest (CSNO DATA
+**What F3Forever does now.** Each casino's record names a winnings quest (CSNO DATA
 `casino_winnings_quest`). Its script brings the floor manager to the player once per
 winnings level, and every comp line's end script stops the quest (`StopQuest`); no script
 in FalloutNV.esm starts it again, and nothing at all starts the Atomic Wrangler's or Vikki
-& Vance's [observed: decompiled scripts, blackjack.md §4]. NVForever starts the casino's
+& Vance's [observed: decompiled scripts, blackjack.md §4]. F3Forever starts the casino's
 winnings quest whenever the winnings level there is 1 or more and the quest is not
 running (`fnv_game::casino::start_winnings_quest`) [hypothesis].
 
@@ -29,5 +29,5 @@ running (`fnv_game::casino::start_winnings_quest`) [hypothesis].
    round played while the level is 1 or more (`StopQuest VCasinoCompsUltraLuxe` at level 2
    after the Big Winner line, play one losing round, `sqv` again)?
 
-The answers say when the engine starts a casino's winnings quest, and whether NVForever's
+The answers say when the engine starts a casino's winnings quest, and whether F3Forever's
 "level 1 or more and not running" rule should be narrowed to a level change.

@@ -9,7 +9,7 @@ below differ from that package, each with a modification notice. The standard
 Apache-2.0 LICENSE text is retained unchanged from the earlier vendored baseline.
 No global Cargo registry source is modified.
 
-[design] NVForever runs a zero-duration physics step to register body changes and
+[design] F3Forever runs a zero-duration physics step to register body changes and
 refresh collision queries without advancing simulation time. Two bounded changes
 repair the lifecycle of this supported step:
 
