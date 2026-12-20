@@ -32,12 +32,13 @@ public final class UpdatePolicyTest {
         check(!UpdatePolicy.isAllowedDownloadUrl("http://objects.githubusercontent.com/asset"), "reject http redirect");
         check(!UpdatePolicy.isAllowedDownloadUrl("https://untrusted.example.com/app.apk"), "reject arbitrary redirect host");
 
-        // Metadata redirects (getHttps): nv-forever.com, api.github.com, and pinned GitHub download hosts.
-        check(UpdatePolicy.isAllowedMetadataRedirectUrl("https://nv-forever.com/news.json"), "allow nv-forever.com");
-        check(UpdatePolicy.isAllowedMetadataRedirectUrl("https://www.nv-forever.com/news.json"), "allow www.nv-forever.com");
+        // Metadata redirects (getHttps): f3-forever.com, api.github.com, and pinned GitHub download hosts.
+        check(UpdatePolicy.isAllowedMetadataRedirectUrl("https://f3-forever.com/news.json"), "allow f3-forever.com");
+        check(!UpdatePolicy.isAllowedMetadataRedirectUrl("https://nv-forever.com/news.json"), "NVForever's site is another project's");
+        check(UpdatePolicy.isAllowedMetadataRedirectUrl("https://www.f3-forever.com/news.json"), "allow www.f3-forever.com");
         check(UpdatePolicy.isAllowedMetadataRedirectUrl("https://api.github.com/repos/LootJunkieAzza/NVForever/releases"), "allow api.github.com");
         check(UpdatePolicy.isAllowedMetadataRedirectUrl("https://objects.githubusercontent.com/release/SHA256SUMS.txt"), "allow objects.githubusercontent.com for metadata");
-        check(!UpdatePolicy.isAllowedMetadataRedirectUrl("http://nv-forever.com/news.json"), "reject http nv-forever.com");
+        check(!UpdatePolicy.isAllowedMetadataRedirectUrl("http://f3-forever.com/news.json"), "reject http f3-forever.com");
         check(!UpdatePolicy.isAllowedMetadataRedirectUrl("https://raw.githubusercontent.com/user/repo/main/x"), "reject raw.githubusercontent.com");
         check(!UpdatePolicy.isAllowedMetadataRedirectUrl("https://evil.example/news.json"), "reject unknown metadata redirect host");
 
