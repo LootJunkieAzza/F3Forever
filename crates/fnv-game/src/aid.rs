@@ -455,12 +455,123 @@ impl Game<'_> {
             1.0
         };
         let rads = perk(self, crate::perks::MODIFY_RADIATION_CONSUMED, 1.0);
-        let health = perk(self, crate::perks::MODIFY_RECOVERED_HEALTH, 1.0);
+        let mut health = perk(self, crate::perks::MODIFY_RECOVERED_HEALTH, 1.0);
+        // Apply Medicine bobblehead Stimpak bonus in both wastelands (Hardcore & non-Hardcore).
+        {
+            let base = self.unclone(item);
+            let is_stim = base == crate::dual_hardcore::FO3_STIMPAK_FORM
+                || self
+                    .data
+                    .edid_of
+                    .get(&base)
+                    .is_some_and(|e| e.eq_ignore_ascii_case("Stimpak"));
+            if actor == FormId::PLAYER_REF && is_stim {
+                health *= crate::dual_bobbleheads::active_bobblehead_bonuses(self).stimpak_heal_mult;
+            }
+        }
         let mods = Mods { potency, duration, rads, health, limb, ..Mods::default() };
         self.emit(EventKind::Ingested { actor, item, potency });
         // Effects whose conditions fail (a Stimpak's Hardcore effects outside Hardcore) are
         // listed inactive and changed nothing: not part of what the use did.
-        let applied: Vec<Applied> = self.apply_magic_item_with(actor, item, Some(actor), false, &mods).into_iter().filter(|a| !a.inactive).collect();
+        let mut applied: Vec<Applied> = if actor == FormId::PLAYER_REF && crate::dual_hardcore::is_fo3_stimpak(self, item) {
+            let base = self.unclone(item);
+            let mut total_heal = 0.0;
+            if let Some(items) = self.data.effect_items.get(&base) {
+                for e in items {
+                    let Some(m) = self.magic_effect_def(e.effect) else { continue };
+                    if let Some(c) = value_change(&m, e, potency, false).map(|c| mods.on_change(c)) {
+                        if c.code == crate::actor_values::HEALTH && c.amount > 0.0 {
+                            total_heal += c.amount;
+                        }
+                    }
+                }
+            }
+            if total_heal <= 0.0 {
+                total_heal = 30.0 * potency * health;
+            }
+            let dur = crate::dual_hardcore::HARDCORE_STIMPAK_HOT_SECONDS * duration;
+            let per_sec = total_heal / dur.max(1e-3);
+            let change = ValueChange {
+                code: crate::actor_values::HEALTH,
+                kind: ChangeKind::PerSecond,
+                amount: per_sec,
+                parts: false,
+                limb: None,
+                applied: 0.0,
+                permanent_pool: false,
+                suspended: false,
+            };
+            let id = self.next_effect;
+            self.next_effect += 1;
+            let effect_form = self
+                .data
+                .effect_items
+                .get(&base)
+                .and_then(|l| l.first())
+                .map_or(FormId(0), |e| e.effect);
+            self.effects.push(crate::game::ActiveEffect {
+                id,
+                target: actor,
+                source: item,
+                effect: effect_form,
+                index: 0,
+                magnitude: per_sec.round().max(0.0) as u32,
+                duration: dur,
+                elapsed: 0.0,
+                permanent: false,
+                caster: Some(actor),
+                script: None,
+                change: Some(change),
+                usage: 0.0,
+                worn: None,
+                inactive: false,
+            });
+            vec![Applied {
+                id,
+                effect: effect_form,
+                change: Some(change),
+                duration: dur,
+                extended: false,
+                inactive: false,
+            }]
+        } else {
+            self.apply_magic_item_with(actor, item, Some(actor), false, &mods)
+                .into_iter()
+                .filter(|a| !a.inactive)
+                .collect()
+        };
+        if actor == FormId::PLAYER_REF && crate::dual_hardcore::dc_hardcore_active(self) {
+            let base = self.unclone(item);
+            let edid = self.data.edid_of.get(&base).map(String::as_str).unwrap_or("");
+            let name = self.data.full_names.get(&base).map(String::as_str).unwrap_or("");
+            let (dh, dd, ds) = crate::dual_hardcore::fo3_aid_need_deltas(edid, name, &def);
+            let scale = if def.flags & IngestibleDef::FOOD != 0 { potency } else { 1.0 };
+            for (code, raw) in [(HUNGER, dh), (DEHYDRATION, dd), (SLEEP_DEPRIVATION, ds)] {
+                let already_touched = applied.iter().any(|a| a.change.is_some_and(|c| c.code == code));
+                if raw != 0.0 && !already_touched {
+                    let delta = if raw < 0.0 { raw * scale } else { raw };
+                    self.shift_need(code, delta);
+                    self.update_need_stage(code);
+                    applied.push(Applied {
+                        id: 0,
+                        effect: FormId(0),
+                        change: Some(ValueChange {
+                            code,
+                            kind: ChangeKind::Once,
+                            amount: -delta,
+                            parts: false,
+                            limb: None,
+                            applied: -delta,
+                            permanent_pool: false,
+                            suspended: false,
+                        }),
+                        duration: 0.0,
+                        extended: false,
+                        inactive: false,
+                    });
+                }
+            }
+        }
         if actor == FormId::PLAYER_REF {
             for (code, n) in crate::misc_stats::ingest_counts(&def, &applied) {
                 self.count_stat(code, n);

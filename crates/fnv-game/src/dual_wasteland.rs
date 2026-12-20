@@ -588,8 +588,12 @@ pub fn export_passport(
         });
     }
 
-    // Learned FO3 Schematics, cross-wasteland challenges & Mojave faction reputations are
-    // wired when the unified crafting & RPG/balance modules land.
+    // Learned FO3 Schematics, cross-wasteland challenges & Mojave faction reputations.
+    if g.dual_rules().is_some_and(|r| r.unified_crafting) {
+        passport.fo3_schematics = crate::dual_crafting::capture_fo3_schematics(g);
+    }
+    let _ = crate::challenges::export_challenges_to_passport(g, &mut passport);
+    let _ = crate::challenges::export_reputations_to_passport(g, &mut passport);
 
     passport
 }
@@ -1049,8 +1053,13 @@ pub fn apply_passport(
         }
     }
 
-    // Active companion perks (strictly gated on DualWastelandRules).
-    // Learned FO3 Schematics, challenges, and reputations are wired in the RPG/crafting step.
+    // Restore learned FO3 Schematics, cross-wasteland challenges, Mojave reputations &
+    // active companion perks (each strictly gated on its own DualWastelandRules toggle).
+    if g.dual_rules().is_some_and(|r| r.unified_crafting) {
+        crate::dual_crafting::apply_fo3_schematics(g, &passport.fo3_schematics);
+    }
+    let _ = crate::challenges::import_challenges_from_passport(g, passport);
+    let _ = crate::challenges::import_reputations_from_passport(g, passport);
     crate::dual_companions::sync_dual_companion_perks(g);
 
     result

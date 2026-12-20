@@ -70,6 +70,7 @@ command runs those too.
 | `crates/fnv-game/tests/fixtures_data.rs` | `cargo test --release --locked -p fnv-game --test integration fixtures_data::` |
 | `crates/fnv-game/tests/hit_effects_data.rs` | `cargo test --release --locked -p fnv-game --test integration hit_effects_data::` |
 | `crates/fnv-game/tests/item_ref_health.rs` | `cargo test --release --locked -p fnv-game --test integration item_ref_health::` |
+| `crates/fnv-game/tests/native_ttw_crafting.rs` | `cargo test --release --locked -p fnv-game --test native_ttw_crafting` |
 | `crates/fnv-game/tests/nellis_hangar_doors.rs` | `cargo test --release --locked -p fnv-game --test integration nellis_hangar_doors::` |
 | `crates/fnv-game/tests/quest_marker_data.rs` | `cargo test --release --locked -p fnv-game --test integration quest_marker_data::` |
 | `crates/fnv-game/tests/radio_data.rs` | `cargo test --release --locked -p fnv-game --test integration radio_data::` |
