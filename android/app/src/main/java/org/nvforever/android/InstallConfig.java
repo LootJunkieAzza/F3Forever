@@ -2,9 +2,9 @@ package org.nvforever.android;
 import java.io.IOException;
 /** Configuration editing and untrusted document names, independent of Android APIs. */
 final class InstallConfig {
-    // Keep in sync with fnv_install::REQUIRED_DATA_FILES (checked by tools/android/tests).
-    static final String[] REQUIRED = { "FalloutNV.esm", "Fallout - Textures.bsa", "Fallout - Textures2.bsa",
-        "Fallout - Meshes.bsa", "Fallout - Voices1.bsa", "Fallout - Sound.bsa", "Fallout - Misc.bsa", "Update.bsa" };
+    // Keep in sync with fnv_install::FO3_REQUIRED_DATA_FILES (checked by tools/android/tests).
+    static final String[] REQUIRED = { "Fallout3.esm", "Fallout - Textures.bsa", "Fallout - Meshes.bsa",
+        "Fallout - Voices.bsa", "Fallout - Sound.bsa", "Fallout - MenuVoices.bsa", "Fallout - Misc.bsa" };
     static void checkName(String name) throws IOException {
         if (name == null || name.isEmpty() || name.equals(".") || name.equals("..")
                 || name.contains("/") || name.contains("\\") || name.indexOf('\0') >= 0)

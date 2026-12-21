@@ -2,9 +2,19 @@
 set -euo pipefail
 # Called by the Wasm CI job with its verified SDK and an empty runner temp directory.
 : "${WASI_SDK_PATH:?}" "${RUNNER_TEMP:?}" "${GITHUB_WORKSPACE:?}"
-cd "$GITHUB_WORKSPACE"
 out="$RUNNER_TEMP/codemod-wasm-output"
 mkdir -p "$out"
+commit=$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD HEAD^{tree})
+# Cargo hashes the absolute path of a path dependency outside the building workspace
+# (nvforever-codemod, outside each fixture's own workspace) into the crate's symbol
+# names, which --remap-path-prefix does not reach, so the bytes depended on the
+# checkout's folder [observed, #31: one commit built in two folders differed]. Build
+# from a copy of the tree (tracked and untracked, not ignored) at one fixed path.
+src=/tmp/nvf-codemod-wasm-src
+rm -rf "$src"
+mkdir -p "$src"
+(cd "$GITHUB_WORKSPACE" && git ls-files -z --cached --others --exclude-standard | tar --null --ignore-failed-read -T - -cf -) | tar -xf - -C "$src"
+cd "$src"
 export CARGO_INCREMENTAL=0
 export CARGO_PROFILE_RELEASE_DEBUG=0
 export RUSTC_WRAPPER= RUSTC_WORKSPACE_WRAPPER=
@@ -16,10 +26,11 @@ export AR_wasm32_wasip2="$WASI_SDK_PATH/bin/llvm-ar"
 export CXXSTDLIB_wasm32_wasip2=c++ CXXSTDLIB=c++
 build_failed=0
 registry="${CARGO_HOME:-$HOME/.cargo}/registry/src"
-prefix="-ffile-prefix-map=$registry=/cargo-registry -fmacro-prefix-map=$registry=/cargo-registry -ffile-prefix-map=$GITHUB_WORKSPACE=/nvf-src -fmacro-prefix-map=$GITHUB_WORKSPACE=/nvf-src"
-base_flags="--remap-path-prefix=$registry=/cargo-registry --remap-path-prefix=$GITHUB_WORKSPACE=/nvf-src"
+prefix="-ffile-prefix-map=$registry=/cargo-registry -fmacro-prefix-map=$registry=/cargo-registry -ffile-prefix-map=$src=/nvf-src -fmacro-prefix-map=$src=/nvf-src"
+base_flags="--remap-path-prefix=$registry=/cargo-registry --remap-path-prefix=$src=/nvf-src"
 {
-  git rev-parse HEAD HEAD^{tree}
+  printf '%s\n' "$commit"
+  printf 'build_root=%s\n' "$src"
   rustc -Vv; cargo -Vv; rustup show active-toolchain
   rustup target list --installed
   printf 'runner_image=%s image_version=%s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}"

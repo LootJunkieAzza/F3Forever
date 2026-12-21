@@ -154,7 +154,7 @@ public final class LauncherActivity extends Activity {
                 String root = DocumentsContract.getTreeDocumentId(tree);
                 String child = findChild(tree, root, "Data");
                 String dataRoot = child == null ? root : child;
-                if (findChild(tree, dataRoot, "FalloutNV.esm") == null) throw new IOException("Select the game folder or its Data folder (FalloutNV.esm is missing)");
+                if (findChild(tree, dataRoot, "Fallout3.esm") == null) throw new IOException("Select the game folder or its Data folder (Fallout3.esm is missing)");
                 for (String required : InstallConfig.REQUIRED) {
                     if (findChild(tree, dataRoot, required) == null) throw new IOException("The selected game is incomplete: missing " + required);
                 }

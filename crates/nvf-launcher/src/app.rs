@@ -210,8 +210,8 @@ fn new_folders_listed_message(count: usize) -> Option<String> {
 }
 
 /// On a start with no game folder set (#2938): at the launcher's start, and on Play.
-const NEEDS_FOLDER: &str = "Set your Fallout: New Vegas or Fallout 3 folder here, then Save: the game needs it to start.";
-const NEEDS_FOLDER_FIRST: &str = "Set your Fallout: New Vegas or Fallout 3 folder first (here, then Save): the game cannot start without it.";
+const NEEDS_FOLDER: &str = "Set your Fallout 3 folder here, then Save: the game needs it to start.";
+const NEEDS_FOLDER_FIRST: &str = "Set your Fallout 3 folder first (here, then Save): the game cannot start without it.";
 
 #[derive(Clone)]
 struct NewestSave {
@@ -4210,7 +4210,7 @@ impl App {
             mods.as_ref().and_then(|m| fnv_install::child_ci(m, plugin)).is_some_and(|p| p.is_file()) || game.as_ref().is_some_and(|g| g.data_file(plugin).is_some())
         };
         let owned = only_in_off_folders(&self.plugin_home, &off, &self.plugin_folders, elsewhere);
-        let base_master = game.as_ref().map_or("FalloutNV.esm", |g| g.kind.base_master());
+        let base_master = game.as_ref().map_or("Fallout3.esm", |g| g.kind.base_master());
         let Some(list) = self.mods.as_mut() else { return };
         for entry in &mut list.entries {
             if entry.name.eq_ignore_ascii_case(base_master) {
@@ -4660,7 +4660,7 @@ impl App {
                 egui::ScrollArea::vertical().id_salt("profile-tab").auto_shrink([false, false]).show(ui, |ui| self.profile_row(ui));
             }
             TAB_FAQ => coming_tab(ui, "Short answers about the mod list, load order and installs."),
-            TAB_RESOURCES => coming_tab(ui, "Links to guides and tools for New Vegas and Fallout 3 mods."),
+            TAB_RESOURCES => coming_tab(ui, "Links to guides and tools for Fallout 3 mods."),
             _ => self.plugin_column(ui),
         }
     }
@@ -9502,7 +9502,7 @@ impl App {
 
     fn game_page(&mut self, ui: &mut egui::Ui) {
         ui.heading(theme::heading_text("Game folder"));
-        ui.label(RichText::new("Your Fallout: New Vegas or Fallout 3 folder, the one holding Data. F3Forever only reads it.").small().color(theme::p().weak));
+        ui.label(RichText::new("Your Fallout 3 folder, the one holding Data. F3Forever only reads it.").small().color(theme::p().weak));
         ui.add_space(8.0);
         card(ui, |ui| {
             ui.set_width(ui.available_width());
@@ -9512,16 +9512,16 @@ impl App {
                 ui.add(egui::TextEdit::singleline(&mut self.game_edit).desired_width(ui.available_width() - reserve));
                 if ui.button("Browse…").clicked() {
                     if cfg!(windows) {
-                        if let Some(d) = pick_folder("Your Fallout: New Vegas or Fallout 3 folder") {
+                        if let Some(d) = pick_folder("Your Fallout 3 folder") {
                             self.game_edit = d.display().to_string();
                         }
                     } else {
-                        self.ask_path(PathBox::new("Your Fallout: New Vegas or Fallout 3 folder", PathKind::Folder, PathFor::GameFolder).with_text(&self.game_edit));
+                        self.ask_path(PathBox::new("Your Fallout 3 folder", PathKind::Folder, PathFor::GameFolder).with_text(&self.game_edit));
                     }
                 }
                 if !cfg!(windows) && ui.button("Find game folder").clicked() {
                     match Self::game_folders().as_slice() {
-                        [] => self.message = Some(("No Fallout: New Vegas or Fallout 3 folder in Steam, GOG, or Epic.".into(), true)),
+                        [] => self.message = Some(("No Fallout 3 folder in Steam, GOG, or Epic.".into(), true)),
                         [one] => {
                             self.game_edit = one.0.display().to_string();
                             self.message = Some((format!("Filled in {} from {}.", one.0.display(), one.1), false));

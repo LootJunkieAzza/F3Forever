@@ -43,7 +43,7 @@ impl App {
             self.dual_wasteland.active_plugin_tab
         } else {
             self.game()
-                .map_or(fnv_install::GameKind::FalloutNV, |g| g.kind)
+                .map_or(fnv_install::GameKind::Fallout3, |g| g.kind)
         }
     }
 

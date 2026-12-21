@@ -164,8 +164,9 @@ pub fn check_command_line(exe: &Path, args: &[String], mod_layers: &[PathBuf], w
     Ok(())
 }
 
-/// The game's folder inside a Steam library.
-const STEAM_GAME: [&str; 3] = ["steamapps", "common", "Fallout New Vegas"];
+/// The game's folder inside a Steam library: the Game of the Year edition's first, then
+/// the original release's [hypothesis: the folder names Steam gives the two editions].
+const STEAM_GAMES: [&str; 2] = ["Fallout 3 goty", "Fallout 3"];
 
 /// Where the game usually is, most likely first, to fill the Game folder box with when
 /// none is set [our choice, #2938: Steam's default library, and GOG's default folder on
@@ -173,11 +174,19 @@ const STEAM_GAME: [&str; 3] = ["steamapps", "common", "Fallout New Vegas"];
 /// the user's home folder (Linux: Steam keeps its library under it); `windows` picks the
 /// platform's list, so both are tested everywhere.
 pub fn usual_game_folders(home: Option<&Path>, windows: bool) -> Vec<PathBuf> {
+    let libraries: Vec<PathBuf> = if windows {
+        vec![PathBuf::from(r"C:\Program Files (x86)\Steam")]
+    } else {
+        let Some(home) = home else { return Vec::new() };
+        [".local/share/Steam", ".steam/steam"].iter().map(|s| home.join(s)).collect()
+    };
+    let mut folders: Vec<PathBuf> =
+        libraries.iter().flat_map(|lib| STEAM_GAMES.iter().map(move |g| lib.join("steamapps").join("common").join(g))).collect();
     if windows {
-        return vec![PathBuf::from(r"C:\Program Files (x86)\Steam").join(STEAM_GAME.iter().collect::<PathBuf>()), PathBuf::from(r"C:\GOG Games\Fallout New Vegas")];
+        // [hypothesis: GOG's default folder for the game]
+        folders.push(PathBuf::from(r"C:\GOG Games\Fallout 3 GOTY"));
     }
-    let Some(home) = home else { return Vec::new() };
-    [".local/share/Steam", ".steam/steam"].iter().map(|s| home.join(s).join(STEAM_GAME.iter().collect::<PathBuf>())).collect()
+    folders
 }
 
 /// The first of `folders` that `usable` accepts (a folder holding the game).
@@ -305,14 +314,19 @@ mod tests {
         let linux = usual_game_folders(Some(home), false);
         assert_eq!(
             linux,
-            [home.join(".local/share/Steam/steamapps/common/Fallout New Vegas"), home.join(".steam/steam/steamapps/common/Fallout New Vegas")]
+            [
+                home.join(".local/share/Steam/steamapps/common/Fallout 3 goty"),
+                home.join(".local/share/Steam/steamapps/common/Fallout 3"),
+                home.join(".steam/steam/steamapps/common/Fallout 3 goty"),
+                home.join(".steam/steam/steamapps/common/Fallout 3"),
+            ]
         );
         assert!(usual_game_folders(None, false).is_empty());
         let windows = usual_game_folders(None, true);
-        assert_eq!(windows[0], PathBuf::from(r"C:\Program Files (x86)\Steam").join("steamapps").join("common").join("Fallout New Vegas"));
-        assert_eq!(windows.len(), 2);
+        assert_eq!(windows[0], PathBuf::from(r"C:\Program Files (x86)\Steam").join("steamapps").join("common").join("Fallout 3 goty"));
+        assert_eq!(windows.len(), 3);
         // The first that holds the game; none when the game is in neither.
-        assert_eq!(first_usable(&linux, |p| p.starts_with(home.join(".steam"))), Some(linux[1].clone()));
+        assert_eq!(first_usable(&linux, |p| p.starts_with(home.join(".steam"))), Some(linux[2].clone()));
         assert_eq!(first_usable(&linux, |_| true), Some(linux[0].clone()));
         assert_eq!(first_usable(&linux, |_| false), None);
     }
