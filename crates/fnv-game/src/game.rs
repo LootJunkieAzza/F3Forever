@@ -1249,6 +1249,9 @@ mod table_release_tests {
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct PlayerState {
+    /// [design] Only paired playthroughs reserve the portable form namespace.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dual_playthrough_id: Option<String>,
     pub xp: f64,
     /// AutoDisplayObjectives: the active quest's objectives show on their own
     /// (`functions::ui::auto_display_objectives`).
@@ -2115,6 +2118,9 @@ pub(crate) struct PlacedScripted<'a> {
 }
 
 pub struct Game<'a> {
+    /// [design] Runtime capabilities installed only by an enabled paired session.
+    pub dual_home: Option<fnv_install::EngineHome>,
+    pub dual_travel_requested: bool,
     pub data: &'a GameData,
     pub(crate) code_mod_events: Option<crate::code_mod::State>,
     pub(crate) codemod_companion_deaths: BTreeSet<FormId>,
@@ -4197,6 +4203,8 @@ impl<'a> Game<'a> {
             handler_seq: 0,
             jip: Default::default(),
             debug_plugins: BTreeSet::new(),
+            dual_home: None,
+            dual_travel_requested: false,
             temp_refs: Vec::new(),
             list_edits: std::collections::HashMap::new(),
             delayed: Vec::new(),
@@ -6550,7 +6558,7 @@ impl<'a> Game<'a> {
         let start = self.temp_refs.last().map_or(TEMP_REF_BASE, |(id, _)| id.0 + 1);
         let id = (start..BULLET_SNAP_SOUND_BASE)
             .map(FormId)
-            .find(|&id| !self.inventory_handle_id_is_occupied(id))
+            .find(|&id| !self.portable_handle(id) && !self.inventory_handle_id_is_occupied(id))
             .expect("temporary inventory references exhausted");
         self.clear_reference_flag_overrides(id);
         self.temp_refs.push((id, (container, item)));
@@ -6565,6 +6573,10 @@ impl<'a> Game<'a> {
         self.temp_refs.clear();
     }
 
+    fn portable_handle(&self, id: FormId) -> bool {
+        self.player.dual_playthrough_id.is_some() && fnv_save::passport::is_cross_game_form(id.0)
+    }
+
     fn inventory_handle_id_is_occupied(&self, id: FormId) -> bool {
         self.data.sig(id).is_some()
             || self.world.placed.get(id).is_some()
@@ -6573,13 +6585,14 @@ impl<'a> Game<'a> {
 
     pub(crate) fn is_inactive_inventory_handle(&self, id: FormId) -> bool {
         (TEMP_REF_BASE..BULLET_SNAP_SOUND_BASE).contains(&id.0)
+            && !self.portable_handle(id)
             && self.temp_item(id).is_none()
             && !self.inventory_handle_id_is_occupied(id)
     }
 
     /// The container and item of a live temporary inventory reference.
     pub fn temp_item(&self, r: FormId) -> Option<(FormId, FormId)> {
-        if !(TEMP_REF_BASE..BULLET_SNAP_SOUND_BASE).contains(&r.0) {
+        if self.portable_handle(r) || !(TEMP_REF_BASE..BULLET_SNAP_SOUND_BASE).contains(&r.0) {
             return None;
         }
         let index = self.temp_refs.binary_search_by_key(&r, |&(id, _)| id).ok()?;
@@ -12767,3 +12780,6 @@ End
 pub(crate) fn end_waits_for_line(def: &crate::data::InfoDef, conversation: bool) -> bool {
     conversation && def.goodbye
 }
+
+#[path = "dual_wasteland.rs"]
+mod dual_wasteland;

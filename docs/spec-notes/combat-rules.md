@@ -2397,3 +2397,24 @@ PROBE|w6d6_43_limb_damage_formula_and_small_frame|torso(loc=0,h=16.50,l=0.37,ec=
 [design] After difficulty, immunity and conversation checks, before health and hit
 processing, `DamageInput { target: u32, attacker: option<u32>, weapon: option<u32>,
 base: f64 }` yields `DamageOutput { damage: f64 }`. Damage is nonnegative health points.
+
+## Native Fallout 3 assumptions
+
+[hypothesis] Gun and melee fDamageGunWeapCond* and fDamageMeleeWeapCond*
+coefficients interpolate damage with condition. Armor rating interpolates
+between fArmorRatingBase and fArmorRatingMax. fVATSDamageToWeaponMult scales
+wear on VATS shots. These interpretations lack public confirmation.
+
+[hypothesis] Synthetic form-version 15 saves model 72 actor values in three
+arrays plus health damage (217 entries). Version 27 still expects 232.
+Synthetic v0.94 fixtures assume byte sizes CELL.XCLL 36, INFO.DATA 3,
+INFO.TRDT 16, PACK.PKDD and PTDT 12, WEAP.DNAM 120 or 124, NPC_.DATA 25,
+DOBJ.DATA 84. Neither fixture establishes what shipped saves or records contain.
+
+[design] In both games StartRadioConversation ignores disabled stations.
+This changes NV to prevent an unavailable station starting scripted dialogue.
+
+[design] Both games also recheck station availability at dispatch and
+discard pending dialogue on disable. This closes the gap between enqueue
+and playback in NV. Only native FO3 seeds the inventory tab and refreshes
+the model on open, propagating refresh errors.

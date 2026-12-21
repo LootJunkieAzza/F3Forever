@@ -21,6 +21,7 @@
 //! container version is bumped if it changes encoding.
 
 pub mod fos;
+pub mod passport;
 pub mod nvse;
 
 use serde::{Deserialize, Serialize};
@@ -1360,6 +1361,7 @@ pub enum Remapped {
 /// position in it, docs/spec-notes/save-files.md §4, §6.3].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PluginRemap {
+    dual_wasteland: bool,
     /// Per saved index: the current index, or `None` for a plugin no longer loaded.
     map: Vec<Option<u8>>,
     /// The save's plugin names, by saved index.
@@ -1378,7 +1380,7 @@ impl PluginRemap {
             .iter()
             .map(|p| current.iter().position(|c| c.eq_ignore_ascii_case(&p.name)).and_then(|i| u8::try_from(i).ok()).filter(|&i| i < DYNAMIC_INDEX))
             .collect();
-        PluginRemap { map, saved: saved.iter().map(|p| p.name.clone()).collect() }
+        PluginRemap { dual_wasteland: false, map, saved: saved.iter().map(|p| p.name.clone()).collect() }
     }
 
     /// Every saved form ID means what it meant (same list, or plugins only appended).
@@ -1405,7 +1407,7 @@ impl PluginRemap {
     /// stay; an ID whose index the save's list does not have (one already gone) is gone.
     pub fn form(&self, id: u32) -> Remapped {
         let index = (id >> 24) as u8;
-        if id == 0 || index == DYNAMIC_INDEX || is_codemod_runtime_form(id) {
+        if id == 0 || index == DYNAMIC_INDEX || is_codemod_runtime_form(id) || (self.dual_wasteland && passport::is_cross_game_form(id)) {
             return Remapped::Kept(id);
         }
         match self.map.get(index as usize).copied().flatten() {

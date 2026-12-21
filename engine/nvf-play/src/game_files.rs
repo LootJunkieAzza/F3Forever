@@ -105,6 +105,16 @@ pub fn say_missing(own: bool, line: &str) {
     }
 }
 
+/// Whether the active load order uses native Fallout 3 layouts.
+pub fn is_fallout3() -> bool {
+    active_kind() == GameKind::Fallout3
+}
+
+/// Questline catalog for the loaded session, including NV-compatible TTW.
+pub fn active_kind() -> GameKind {
+    LOAD_ORDER.get().map_or(GameKind::FalloutNV, |lo| game_kind_of_order(lo))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -90,8 +90,8 @@ the **base master at load-order index `0`** is `Fallout3.esm`. As a result:
   - `SetLocationSpecificLoadScreensOnly` (`0x1200`): `fnv-world::loadscreen::choose_location_only`
     wired into `nvf-play::loading::Loading::location_only`.
   - `TriggerLODApocalypse` (`0x11F3`): `LodState::apocalypse` prefers
-    `<world>_pa.level4.x<X>.y<Y>.nif` when present, falling back to standard LOD blocks
-    `[hypothesis]`.
+    `<world>.level4.x<X>.y<Y>.postapocalypse.nif` when present, falling back to standard LOD blocks
+    [observed] by listing Fallout 3 GOTY Fallout - Meshes.bsa entries for wasteland.level4.x-4.y-8.postapocalypse.nif and wasteland.level4.x0.y-8.postapocalypse.nif.
   - `TriggerHitShader` (`0x1144`): drains `ui.hit_shaders` into `HitShaderPulse` radial-blur
     pulse on `ScreenModifiers` `[design]`.
   - `FadeSFX` (`0x1227`): drives `SfxFade` multiplier across non-music SFX entities and
@@ -119,7 +119,7 @@ the **base master at load-order index `0`** is `Fallout3.esm`. As a result:
 | `coop_joint::FO3_MAIN_STORY` | `[design]` | Mirrors `MAIN_STORY` scoping for native FO3; omits empty `MQ12`, includes `MQ11LD`. |
 | `benchmark::Job::base_master` | `[design]` | Optional serialized field defaulting to `FalloutNV.esm` for backwards compatibility. |
 | `imagespace` black-point clamp | `[hypothesis]` | `FO3_MAX_CONTRAST_BLACK_SHIFT = 0.03` prevents `CG00` linear black-point crush pending original-game calibration. |
-| `TriggerLODApocalypse` | `[hypothesis]` | Prefers `*_pa.level4.*` block NIFs if present; falls back to standard blocks because `Fallout - Meshes.bsa` ships static `*_lod_pa.nif`. |
+| `TriggerLODApocalypse` | `[observed]` | The Fallout 3 GOTY Fallout - Meshes.bsa listing includes `*.postapocalypse.nif` blocks. [design] Fall back to standard blocks when absent. |
 | `TriggerHitShader` & `FadeSFX` | `[design]` | Durations/clamps and SFX-only entity filter use F3Forever's existing radial-blur and audio-fade pipelines. |
 | MP3 duration parsing | `[design]` | Header/frame-scan parser avoids adding external decoder dependencies. |
 | `bevy_pbr` `prepass_view_key` | `[design]` | Mirrors `render/mesh.rs`'s `INVERT_CULLING` propagation in the depth prepass to keep `DepthPrepass` enabled on `ReflectionCamera`. |

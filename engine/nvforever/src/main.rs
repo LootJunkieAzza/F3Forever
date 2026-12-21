@@ -422,6 +422,16 @@ const MASTERS: [&str; 10] = [
 // What --benchmark-out goes with: a benchmark or a settings sweep.
 #[command(group(clap::ArgGroup::new("benchmark_runs").args(["benchmark", "benchmark_sweep"]).multiple(true)))]
 struct Args {
+    /// Select an installation for an enabled dual session.
+    #[arg(long, value_parser = ["fo3", "fnv"], requires = "play")]
+    wasteland: Option<String>,
+    #[arg(long, requires = "wasteland")]
+    playthrough: Option<String>,
+    /// Accept the paired save's own passport only.
+    #[arg(long, requires = "playthrough")]
+    dual_passport: Option<PathBuf>,
+    #[arg(long, requires = "wasteland")]
+    transit_banner: Option<String>,
     /// On Windows, use the parent terminal or open a console for this game run.
     #[cfg(windows)]
     #[arg(long)]
@@ -1704,7 +1714,33 @@ fn register_codemod_devtools(app: &mut App, dev_cfg: codemod_devtools::CodemodDe
     }
 }
 
+fn take_transit_banner(key: &str) -> Option<String> {
+    let value = std::env::var(key).ok();
+    if std::env::var_os(key).is_some() {
+        std::env::remove_var(key);
+    }
+    value
+}
+
+fn dual_wasteland_installs(args: &Args, benchmark: bool) -> Result<Option<fnv_install::DualWastelandInstalls>, String> {
+    if args.data.is_some() || benchmark || !args.play { return Ok(None); }
+    let home = fnv_install::EngineHome::user().ok_or("missing engine home")?;
+    let cfg = fnv_install::Config::load(&home).map_err(|e| e.to_string())?;
+    let Some(mut pair) = cfg.resolve_dual_wasteland(None).map_err(|e| e.to_string())? else {
+        return if args.wasteland.is_some() { Err("selecting a wasteland requires two enabled installs".into()) } else { Ok(None) };
+    };
+    if let Some(kind) = args.wasteland.as_deref() {
+        pair.active = if kind == "fo3" { fnv_install::GameKind::Fallout3 } else { fnv_install::GameKind::FalloutNV };
+    }
+    pair.check_all_files().map_err(|e| e.to_string())?;
+    let overlap = pair.check_separation(&home, std::env::current_exe().ok().as_deref());
+    if !overlap.is_empty() { return Err(fnv_install::InstallError::Overlap(overlap).to_string()); }
+    pair.protect();
+    Ok(Some(pair))
+}
+
 fn run_with_args(line: Vec<String>) -> AppExit {
+    let inherited_banner = take_transit_banner("NVF_TRANSIT_BANNER");
     let launched = std::time::Instant::now();
     let mut line = with_default_mode(line);
     if let Some(dir) = std::env::current_exe().ok().and_then(|e| e.parent().map(std::path::Path::to_path_buf)) {
@@ -1805,7 +1841,15 @@ fn run_with_args(line: Vec<String>) -> AppExit {
         eprintln!("warning: language file skipped: {problem}");
     }
     // The game's folder: `--data`, F3Forever.ini or asked for; its files checked (setup.rs).
-    let install = match setup::game_install(args.data.as_deref(), benchmarking) {
+    let dual = match dual_wasteland_installs(&args, benchmarking) {
+        Ok(pair) => pair,
+        // A travel or a chosen game (`--wasteland`) needs the pair; an ordinary start
+        // with a broken pairing plays the single game instead of not starting at all.
+        Err(e) if args.wasteland.is_some() => { eprintln!("dual setup: {e}"); return AppExit::error(); }
+        Err(e) => { eprintln!("warning: dual setup: {e}; starting the single game"); None }
+    };
+    let selected = dual.as_ref().map(|pair| pair.for_kind(pair.active).root.as_path());
+    let install = match setup::game_install(args.data.as_deref().or(selected), benchmarking) {
         Ok(g) => g,
         Err(e) => {
             eprintln!("error: {e}");
@@ -1902,7 +1946,7 @@ fn run_with_args(line: Vec<String>) -> AppExit {
             }
         }
     } else if default_plugins && (!developer_data || ttw_benchmark) {
-        match setup::plugin_list(&install) {
+        match setup::plugin_list(&install, dual.is_some()) {
             Ok(p) => args.plugins = p,
             Err(e) => {
                 eprintln!("error: {e}");
@@ -2146,10 +2190,36 @@ fn run_with_args(line: Vec<String>) -> AppExit {
         }
     };
     pre_window.archives = t0.elapsed().as_secs_f64();
-    let game = match game {
+    let mut game = match game {
         Ok(g) => g,
         Err(e) => return fail(e),
     };
+    let session = if let Some(pair) = dual {
+        let secondary = pair.other(install.kind);
+        let plugins = std::iter::once(secondary.kind.base_master()).chain(secondary.addon_masters()).collect::<Vec<_>>();
+        if let Some(vfs) = std::sync::Arc::get_mut(&mut game.vfs) {
+            vfs.mount_fallback_archives(&secondary.data, &plugins);
+        } else {
+            return fail("cannot mount secondary archives because the VFS is shared".into());
+        }
+        let Some(home) = fnv_install::EngineHome::user() else { return fail("missing engine home".into()) };
+        let id = args.playthrough.clone().unwrap_or_else(|| format!("pair-{}-{}", std::process::id(),
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos()));
+        if let Err(e) = fnv_save::check_name(&id) { return fail(e.to_string()); }
+        let incoming = if let Some(path) = &args.dual_passport {
+            use fnv_save::passport::CharacterPassport;
+            if CharacterPassport::path(&home, &id).as_ref() != Ok(path) {
+                return fail("passport must be the selected playthrough's file".into());
+            }
+            match CharacterPassport::read(&home, &id) {
+                Ok(p) if p.origin != install.kind => Some(p),
+                Ok(_) => return fail("passport origin matches destination".into()),
+                Err(e) => return fail(e),
+            }
+        } else { None };
+        let banner = args.transit_banner.take().or(inherited_banner);
+        Some(nvf_play::dual_wasteland::DualWastelandSession { active: install.kind, home, id, incoming, banner, departing: None })
+    } else { None };
     // What a mod manager (Vortex) left in Data that changes what loads, in plain words
     // (#7951): a base archive replaced by a mod's copy, a linked one, plugins Vortex
     // deployed that NVForever's own load order has off. Read only.
@@ -3179,6 +3249,10 @@ fn run_with_args(line: Vec<String>) -> AppExit {
         } else {
             install_code_mods(&mut app, &args, &dev_cfg, fnv_install::EngineHome::user);
         }
+        app.add_message::<nvf_play::dual_wasteland::WastelandHandoffRequest>();
+        if let Some(session) = session {
+            nvf_play::dual_wasteland::install(&mut app, session);
+        }
         app.add_plugins(nvf_play::PlayPlugin(data))
             .init_resource::<world::ZeroEspClimateBackup>()
             .add_systems(Update, (worldspace::switch, world::travel, world::cell_image_space, world::cell_lighting).chain().after(nvf_play::PlaySet::Input).before(world::stream).before(sky::weather_region))
@@ -4066,6 +4140,10 @@ fn start_days(day: Option<f32>, sky_day: Option<f32>, plugins: Option<f32>) -> (
 /// the window, and one-time lobby requests (with the co-op follower). An active host carries its lobby separately.
 fn restart_args(args: &[String]) -> Vec<String> {
     const VALUED: &[&str] = &[
+        // A paired session's `--wasteland` and `--playthrough` stay: a restart (a load, the
+        // main menu, a setting) comes back in the same game. Only the passport and the
+        // banner are one-shot; travel replaces the rest (handoff::wasteland_run_args).
+        "--dual-passport", "--transit-banner",
         "--load", "--load-refused", "--cell", "--pos", "--heading", "--pitch", "--hour", "--weather",
         #[cfg(any(test, debug_assertions, feature = "dev-aids"))]
         "--preview-weather",
@@ -4601,8 +4679,19 @@ mod codemod_args_tests;
 
 #[cfg(test)]
 mod tests {
-    use super::{restart_args, start_days, vertical_fov, with_default_mode, with_schemas_beside, Args};
+    use super::{dual_wasteland_installs, take_transit_banner, restart_args, start_days, vertical_fov, with_default_mode, with_schemas_beside, Args};
     use clap::Parser;
+
+    #[test]
+    fn wasteland_flags_and_one_shot_banner() {
+        let key = "F3_TEST_ONCE_BANNER";
+        std::env::set_var(key, "sample");
+        assert_eq!(take_transit_banner(key).as_deref(), Some("sample"));
+        assert_eq!(take_transit_banner(key), None);
+        let args = parse(&["--play", "--new-game", "--wasteland", "fo3", "--playthrough", "sample", "--dual-passport", "sample.json", "--data", "fixture"]);
+        assert_eq!(args.wasteland.as_deref(), Some("fo3"));
+        assert!(dual_wasteland_installs(&args, false).unwrap().is_none());
+    }
 
     fn parse(a: &[&str]) -> Args {
         let line: Vec<String> = std::iter::once("nvforever").chain(a.iter().copied()).map(String::from).collect();

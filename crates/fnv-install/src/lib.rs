@@ -29,6 +29,7 @@ macro_rules! eprintln {
     }};
 }
 
+pub mod dual_wasteland;
 pub mod home_location;
 pub mod mo2;
 pub mod mod_order;
@@ -37,7 +38,9 @@ pub mod plugins;
 pub mod reports;
 pub mod steam;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
+
+pub use dual_wasteland::{DualWastelandConfig, DualWastelandInstalls, remember_secondary_game};
 use std::fmt;
 use std::path::{Component, Path, PathBuf};
 
@@ -75,7 +78,8 @@ pub const REQUIRED_DATA_FILES: [&str; 8] = [
 /// When both `FalloutNV.esm` and `Fallout3.esm` exist (Tale of Two Wastelands),
 /// [`GameInstall::open`] selects [`GameKind::FalloutNV`] so every TTW install keeps
 /// Fallout: New Vegas behavior unchanged.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum GameKind {
     #[default]
     FalloutNV,
@@ -545,7 +549,7 @@ pub(crate) fn original_overlaps(home: &Path) -> Vec<Violation> {
 /// for NVForever's own output (Photo Mode's photos, #6639) is refused inside any of them;
 /// [`guard_write`] holds the same line for every single file.
 pub fn protected_folders() -> Vec<PathBuf> {
-    GAME_IN_USE.get().map(|g| g.root.clone()).into_iter().chain(original_dirs()).collect()
+    GAME_IN_USE.get().into_iter().chain(dual_wasteland::secondary_game_in_use()).map(|g| g.root.clone()).chain(original_dirs()).collect()
 }
 
 /// The game install this process reads, set once at start-up ([`remember_game`]).
@@ -581,7 +585,7 @@ pub fn child_ci(dir: &Path, name: &str) -> Option<PathBuf> {
 /// Gatekeeper for every file NVForever writes: never into `game`, the remembered game
 /// install ([`remember_game`]) or the original game's user folder.
 pub fn guard_write(path: &Path, game: Option<&GameInstall>) -> Result<(), InstallError> {
-    for g in [game, GAME_IN_USE.get()].into_iter().flatten() {
+    for g in [game, GAME_IN_USE.get(), dual_wasteland::secondary_game_in_use()].into_iter().flatten() {
         if g.contains(path) {
             return Err(InstallError::WriteDenied {
                 path: path.to_path_buf(),
@@ -624,6 +628,8 @@ pub struct Config {
     pub code_page: Option<String>,
     /// `[Interface] CjkFontPath`, absolute or relative to the INI.
     pub cjk_font_path: Option<PathBuf>,
+    /// Optional Native TTW dual-wasteland configuration (`[DualWasteland]`).
+    pub dual_wasteland: DualWastelandConfig,
 }
 
 /// `nvforever.json` of earlier builds; unknown keys are ignored.
@@ -667,6 +673,7 @@ impl Config {
                 .map(|path| path.trim_matches('"').trim().to_owned())
                 .filter(|path| !path.is_empty())
                 .map(PathBuf::from),
+            dual_wasteland: DualWastelandConfig::from_ini(text),
         }
     }
 
@@ -676,7 +683,7 @@ impl Config {
         let new = text.trim().is_empty();
         let base = if new { INI_HEADER.to_string() } else { text.to_string() };
         let path = self.game_dir.as_ref().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
-        let t = ini_set(&base, "Game", "Path", &path);
+        let t = self.dual_wasteland.write_to_ini(ini_set(&base, "Game", "Path", &path));
         if new {
             with_first_start(&t)
         } else {

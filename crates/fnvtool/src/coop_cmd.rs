@@ -37,7 +37,7 @@ pub enum CoopCmd {
 /// One row per line: its key and name, and its quests by editor ID, shown name and plugin.
 pub fn questline_rows(data: &GameData, q: &fnv_game::coop_questlines::Questlines) -> Vec<Value> {
     let plugin = |f: FormId| data.load_order.get((f.0 >> 24) as usize).cloned().unwrap_or_default();
-    fnv_game::coop_questlines::LINES
+    fnv_game::coop_questlines::lines_for(data.game_kind())
         .iter()
         .enumerate()
         .map(|(i, l)| {
@@ -51,7 +51,7 @@ pub fn questline_rows(data: &GameData, q: &fnv_game::coop_questlines::Questlines
                         "name": d.and_then(|d| d.name.clone()),
                         "form": format!("{:08X}", f.0),
                         "plugin": plugin(f),
-                        "shared_with": fnv_game::coop_questlines::names(q.lines_of(f) & !fnv_game::coop_questlines::bit(i)),
+                        "shared_with": fnv_game::coop_questlines::names_for(data.game_kind(), q.lines_of(f) & !fnv_game::coop_questlines::bit(i)),
                     })
                 })
                 .collect();

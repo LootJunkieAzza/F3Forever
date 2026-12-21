@@ -5,6 +5,8 @@
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 
+use crate::dual_launch::games_from_ini;
+
 pub(crate) fn game_from_ini(text: &str) -> Option<fnv_install::GameInstall> {
     fnv_install::Config::from_ini(text).game_dir.and_then(|path| fnv_install::GameInstall::open(path).ok())
 }
@@ -27,11 +29,11 @@ pub(crate) fn write_ini(
     if text == now {
         return Ok(());
     }
-    let game = game_from_ini(&now);
-    fnv_install::guard_write(&path, game.as_ref()).map_err(|e| e.to_string())?;
+    let games = games_from_ini(&now);
+    crate::dual_launch::guard_write_all(&path, &games)?;
     if backup && path.is_file() {
         let bak = path.with_file_name("F3Forever.ini.bak");
-        fnv_install::guard_write(&bak, game.as_ref()).map_err(|e| e.to_string())?;
+        crate::dual_launch::guard_write_all(&bak, &games)?;
         std::fs::copy(&path, &bak).map_err(|e| format!("{}: {e}", bak.display()))?;
     }
     std::fs::create_dir_all(&home.root).map_err(|e| format!("{}: {e}", home.root.display()))?;
@@ -52,8 +54,10 @@ pub enum Start {
     MainMenu,
     /// The newest save, or the one given.
     Load(PathBuf),
-    /// Straight into the opening at Doc Mitchell's.
+    /// Start a new game.
     NewGame,
+    /// Explicit selection for an enabled dual installation.
+    NewGameIn(fnv_install::GameKind),
     /// The free-camera explorer.
     Explorer,
 }
@@ -64,6 +68,7 @@ impl Start {
             Start::MainMenu => vec!["--play".into(), "--menu".into()],
             Start::Load(p) => vec!["--play".into(), "--load".into(), p.display().to_string()],
             Start::NewGame => vec!["--play".into(), "--new-game".into()],
+            Start::NewGameIn(kind) => vec!["--play".into(), "--new-game".into(), "--wasteland".into(), kind.wasteland_slug().into()],
             Start::Explorer => vec!["--explore".into()],
         }
     }
@@ -161,7 +166,7 @@ pub fn check_command_line(exe: &Path, args: &[String], mod_layers: &[PathBuf], w
 
 /// The game's folder inside a Steam library: the Game of the Year edition's first, then
 /// the original release's [hypothesis: the folder names Steam gives the two editions].
-const STEAM_GAMES: [&str; 2] = ["Fallout 3 goty", "Fallout 3"];
+pub(crate) const STEAM_GAMES: [&str; 2] = ["Fallout 3 goty", "Fallout 3"];
 
 /// Where the game usually is, most likely first, to fill the Game folder box with when
 /// none is set [our choice, #2938: Steam's default library, and GOG's default folder on
@@ -294,6 +299,7 @@ mod tests {
     #[test]
     fn arguments() {
         assert_eq!(Start::MainMenu.args(), ["--play", "--menu"]);
+        assert_eq!(Start::NewGameIn(fnv_install::GameKind::Fallout3).args(), ["--play", "--new-game", "--wasteland", "fo3"]);
         assert_eq!(Start::NewGame.args(), ["--play", "--new-game"]);
         assert_eq!(Start::Explorer.args(), ["--explore"]);
         let a = Start::Load(PathBuf::from("s").join("q.nvfsave")).args();
