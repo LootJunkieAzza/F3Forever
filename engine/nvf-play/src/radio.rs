@@ -667,17 +667,20 @@ fn put_on_air(radio: &mut Radio, places: &RadioPlaces, g: &fnv_game::Game, sfx: 
     }
 }
 
-/// Both games discard an outstanding request if the transmitter went offline.
+/// [design] Enable state gates requests only. The station's broadcast flag
+/// independently drives continuous lines, callbacks, retries and silence.
 fn discard_disabled(p: &mut Programme, enabled: bool) -> bool {
     !enabled && p.pending.take().is_some()
 }
 
+fn continuous_line<T>(linked: Option<T>, broadcasting: bool, next: impl FnOnce() -> Option<T>) -> Option<T> {
+    linked.or_else(|| if broadcasting { next() } else { None })
+}
+
 /// Queue a script's `StartRadioConversation` on `station_ref` only when the placed
 /// transmitter is currently enabled (neither `initially_disabled` without a runtime
-/// `Enable`, nor runtime-`Disable`d) [observed: Fallout 3 GOTY `Anchorage.esm`
-/// `DLC02OutcastRadioSignalREF` (`0x010013FE`, `initially_disabled = true`) is polled by
-/// `DLC02OA1QuestScript` before the player leaves Vault 101 and must not dispatch until
-/// enabled].
+/// `Enable`, nor runtime-`Disable`d) [design]. See docs/spec-notes/fallout3-support.md
+/// for the initially disabled Anchorage transmitter and the timing hypothesis.
 fn queue_radio_conversation(sim: &SimState, places: &RadioPlaces, radio: &mut Radio, station_ref: FormId, topic: Option<FormId>) -> bool {
     let Some(base) = places.base_of(station_ref.0) else {
         warn!("radio: StartRadioConversation on {station_ref}, which is not a placed station");
@@ -1043,7 +1046,7 @@ fn play(
             let Some(&sref) = places.station_ref.get(&st) else { continue };
             let station_ref = FormId(sref);
             let station_enabled = enabled(&sim, &places, sref);
-            let broadcasting = station_enabled && with_world(rt, &mut sim, |rt| rt.game.broadcasting(station_ref));
+            let broadcasting = with_world(rt, &mut sim, |rt| rt.game.broadcasting(station_ref));
             for _ in 0..8 {
                 let p = radio.programmes.entry(st).or_default();
                 if discard_disabled(p, station_enabled) {
@@ -1104,9 +1107,7 @@ fn play(
                         n = last.and_then(|l| rt.game.radio_follow(station_ref, l));
                     }
                     let ended = conversation && n.is_none();
-                    if n.is_none() && broadcasting {
-                        n = rt.game.radio_next(station_ref, if conversation { None } else { last });
-                    }
+                    let n = continuous_line(n, broadcasting, || rt.game.radio_next(station_ref, if conversation { None } else { last }));
                     if let Some((_, info)) = n {
                         rt.game.radio_line_begins(station_ref, info);
                     }
@@ -1943,6 +1944,16 @@ mod tests {
     }
 
     #[test]
+    fn disabled_station_advances_continuous_programme_but_drops_request() {
+        let mut p = Programme { pending: Some(Some(FormId(42))), ..Default::default() };
+        let broadcasting = true;
+        assert!(discard_disabled(&mut p, false));
+        assert!(p.pending.is_none());
+        let next = continuous_line(None, broadcasting, || Some((FormId(1), FormId(2))));
+        assert_eq!(next, Some((FormId(1), FormId(2))));
+    }
+
+    #[test]
     fn start_radio_conversation_ignores_disabled_transmitters_until_enabled() {
         let unloaded_outcast_ref = FormId(8210);
         let unloaded_outcast_base = 8211u32;
@@ -1964,8 +1975,7 @@ mod tests {
         places.sites.insert(gnr_ref.0, Site { base: gnr_base, initially_disabled: false, broadcast: None });
         let mut radio = Radio::default();
 
-        // Initially disabled transmitter not yet loaded in sim.world (Anchorage
-        // DLC02OutcastRadioSignalREF during Vault 101 CG00 Birth): ignored.
+        // Synthetic initially disabled transmitter not yet loaded in sim.world.
         assert!(!queue_radio_conversation(&sim, &places, &mut radio, unloaded_outcast_ref, topic));
         assert_eq!(radio.conversations_ignored, 1);
         assert!(!radio.programmes.contains_key(&unloaded_outcast_base));

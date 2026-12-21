@@ -99,11 +99,6 @@ pub fn armor_mult(condition: f32) -> f32 {
     armor_mult_with(condition, ARMOR_CONDITION_PENALTY)
 }
 
-/// Fallout 3 linear armour condition floor (`fArmorRatingBase`, 0.20 in `Fallout3.esm`).
-pub const FO3_ARMOR_RATING_BASE: f32 = 0.20;
-/// Fallout 3 linear armour condition ceiling (`fArmorRatingMax`, 1.0 in `Fallout3.esm`).
-pub const FO3_ARMOR_RATING_MAX: f32 = 1.0;
-
 /// [`armor_mult`] with another `penalty` in place of the hard-coded 1.0
 /// (`SetArmorConditionPenalty`, NVForever's Custom Armor Condition Penalty tweak,
 /// docs/design/tweaks.md), never below none.
@@ -120,7 +115,7 @@ pub use fnv_sim::inventory::armor_mult_fo3;
 /// Effective armour condition multiplier selecting Fallout 3's linear curve when
 /// [`CombatTuning::linear_condition`] is set, else New Vegas's [`armor_mult_with`].
 pub fn armor_mult_for(r: &Rules, t: &CombatTuning, condition: f32, penalty: f32) -> f32 {
-    if t.linear_condition {
+    if t.linear_condition && !r.armor_condition_override && penalty == ARMOR_CONDITION_PENALTY {
         armor_mult_fo3(condition, r.armor_rating_base, r.armor_rating_max)
     } else {
         armor_mult_with(condition, penalty)
