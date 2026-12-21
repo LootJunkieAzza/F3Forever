@@ -120,6 +120,14 @@ pub(crate) fn mod_effect(g: &Game, w: FormId, slot: u8) -> Option<String> {
 mod w6d12_getactiveeffects_tests;
 
 impl Game<'_> {
+    /// [design] Explicit penalties select the buffered rules even in Fallout 3.
+    pub fn has_weapon_condition_override(&self) -> bool {
+        self.other.jip11.pn_condition_penalty.is_some()
+            || self.other.jip11.condition_penalty.is_some()
+            || self.tweaks.no_condition_damage_penalty
+            || self.tweaks.no_condition_damage_buffer
+    }
+
     /// [design] The most recent accepted setter controls gameplay.
     pub fn condition_damage_penalty(&self) -> f32 {
         self.other.jip11.pn_condition_penalty.unwrap_or_else(|| self.jip_condition_damage_penalty())
@@ -146,7 +154,7 @@ impl Game<'_> {
             return 1.0;
         }
         let c = condition.clamp(0.0, 1.0);
-        if self.is_fallout3() && self.other.jip11.pn_condition_penalty.is_none() && self.other.jip11.condition_penalty.is_none() {
+        if self.is_fallout3() && !self.has_weapon_condition_override() {
             let (base, mult) = if melee {
                 (
                     self.world.setting_f32("fDamageMeleeWeapCondBase").unwrap_or(0.50),

@@ -340,7 +340,7 @@ pub use fnv_sim::inventory::{condition_mult, CONDITION_DAMAGE_PENALTY, CONDITION
 ///   `Fallout3.esm` GMST values].
 pub fn weapon_condition_mult(r: &Rules, t: &CombatTuning, kind: AttackKind, condition: f32) -> f32 {
     let c = condition.clamp(0.0, 1.0);
-    if t.linear_condition {
+    if t.linear_condition && !r.weapon_condition_override {
         match kind {
             AttackKind::Gun => (r.damage_gun_weap_cond_base + r.damage_gun_weap_cond_mult * c).max(0.0),
             AttackKind::Melee | AttackKind::Unarmed => (r.damage_melee_weap_cond_base + r.damage_melee_weap_cond_mult * c).max(0.0),

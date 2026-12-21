@@ -20,6 +20,11 @@ pub struct Rules {
     /// SetConditionDamagePenalty (`fnv_game::Game::condition_damage_penalty`)
     /// [documented: GECK wiki SetConditionDamagePenalty].
     pub condition_damage_penalty: f32,
+    /// [design] Runtime overrides select the buffered curve independently of VATS wear.
+    #[serde(skip)]
+    pub weapon_condition_override: bool,
+    #[serde(skip)]
+    pub armor_condition_override: bool,
     /// NVForever's tweaks, set by the engine each frame and left out of the dumps
     /// (docs/design/tweaks.md): the condition at and above which a weapon deals its full
     /// damage (0.75; 1 with Remove Weapon Damage Buffer), whether an automatic weapon's
@@ -353,6 +358,8 @@ impl Rules {
             armor_rating_max: n(),
             vats_damage_to_weapon_mult: n(),
             condition_damage_penalty: crate::damage::CONDITION_DAMAGE_PENALTY,
+            weapon_condition_override: false,
+            armor_condition_override: false,
             condition_damage_threshold: crate::damage::CONDITION_DAMAGE_THRESHOLD,
             crit_ignores_fire_rate: false,
             crit_damage_scale: 1.0,
