@@ -46,3 +46,15 @@ zero removes). Counts are mod-owned metadata in saves/dual/<id>/stash.json.
 An invalid file blocks updates. The mod supplies inventory semantics and UI.
 lookup accepts an EditorID and returns the current runtime form number as
 decimal text. Never persist that number as a portable identifier.
+
+## Launcher [design]
+
+The launcher edits only the DualWasteland section in F3Forever.ini. Detection
+fills candidate paths on request. Saving preserves Game / Path. Enabled stays
+off until explicitly selected. The active choice selects the default game.
+The plugin tabs operate independently of that choice and use per-game files
+only when pairing is enabled. No in-game settings rows are registered.
+
+Single-game FO3 now uses add_new_for with its own game kind during launcher
+discovery so its master is activated when first listed. Optional plugins
+remain inactive. Single-game lists still use plugins.txt.

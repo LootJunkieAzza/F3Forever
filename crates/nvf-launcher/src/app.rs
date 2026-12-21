@@ -14,6 +14,7 @@ use crate::theme;
 use crate::tools::{self, Tool};
 use crate::update::{self, Msg, Phase};
 
+mod dual_wasteland;
 mod pictures;
 mod themes;
 use nvf_settings_layout::menu;
@@ -248,6 +249,8 @@ pub struct App {
     edits: BTreeMap<String, String>,
     // Game folder.
     game_edit: String,
+    /// Native TTW (Dual Wasteland) setup and plugin tab state.
+    dual_wasteland: crate::dual_wasteland::DualWastelandUiState,
     /// The Home folder row's move waiting for the player's Move or Cancel (#6080).
     home_pending: Option<home_folder::Pending>,
     /// A home move running off the UI thread: its target and its answer.
@@ -747,6 +750,10 @@ enum PathFor {
     IniExe,
     /// The Game page's game folder box.
     GameFolder,
+    /// The Native TTW card's Fallout: New Vegas folder box (off Windows).
+    DualFalloutNVFolder,
+    /// The Native TTW card's Fallout 3 folder box (off Windows).
+    DualFallout3Folder,
     /// The Game page's Home folder row: the folder to move the home to (#6080).
     HomeFolder,
     /// The Game page's program row: written to `[Launcher] Exe` at once.
@@ -1008,6 +1015,7 @@ impl App {
             stored: BTreeMap::new(),
             edits: BTreeMap::new(),
             game_edit: String::new(),
+            dual_wasteland: crate::dual_wasteland::DualWastelandUiState::default(),
             home_pending: None,
             home_job: None,
             start_custom: None,
@@ -1335,6 +1343,7 @@ impl App {
         self.edits.clear();
         self.reload_settings_menu();
         self.game_edit = Config::from_ini(&self.ini_text).game_dir.map(|p| p.display().to_string()).unwrap_or_default();
+        self.reload_dual_wasteland_state();
         self.resolve_theme();
         self.scanlines = theme::Scanlines::from_ini(ini_get(&self.ini_text, LAUNCHER, "Scanlines").as_deref());
         // None set: the box starts on Steam's usual folder when the game is there; it is
@@ -1377,7 +1386,7 @@ impl App {
     }
 
     fn base_master(&self) -> &'static str {
-        self.game().map_or("Fallout3.esm", |g| g.kind.base_master())
+        self.active_plugin_kind().base_master()
     }
 
     /// Whether the game would find its folder when started now ([`launch::folder_known`]).
@@ -1592,8 +1601,8 @@ impl App {
         let mut said = false;
         for (file, body) in [("mod-order.txt", Self::modlist_text(&rows)), (HOME_LOCKS, Self::locks_text(&rows))] {
             let path = home.root.join(file);
-            if let Err(e) = guard_write(&path, self.game().as_ref()).and_then(|()| write_whole(&path, body.as_bytes())) {
-                self.message = Some((e.to_string(), true));
+            if let Err(e) = crate::dual_wasteland::guard_dual_write(&path, &self.guarded_games()).and_then(|()| write_whole(&path, body.as_bytes()).map_err(|e| e.to_string())) {
+                self.message = Some((e, true));
                 said = true;
             }
         }
@@ -2428,6 +2437,7 @@ impl App {
                                 self.start(ctx, Start::NewGame);
                                 ui.close();
                             }
+                            self.dual_new_game_menu_items(ctx, ui);
                             if ui.button("Main menu").clicked() {
                                 self.start(ctx, Start::MainMenu);
                                 ui.close();
@@ -3520,7 +3530,7 @@ impl App {
         if self.mods.is_none() {
             if let Some(home) = &self.home {
                 // Read once: no file is an empty list (TTW not in it), not a read every frame.
-                let text = std::fs::read_to_string(home.plugins_file()).unwrap_or_default();
+                let text = std::fs::read_to_string(self.active_plugins_file(home)).unwrap_or_default();
                 self.mods = Some(plugins::PluginList::parse(&text));
             }
         }
@@ -4105,20 +4115,16 @@ impl App {
         self.mods_dirty = false;
         self.mod_drag = None;
         let Some(home) = self.home.clone() else { return };
-        if let Some(game) = self.game() {
-            match plugins::sync(&home, &game) {
-                Ok(synced) => {
-                    self.mods_present = synced.present.into_iter().map(|s| s.to_ascii_lowercase()).collect();
-                }
-                Err(e) => {
-                    self.message = Some((e.to_string(), true));
-                    self.mods_present.clear();
-                }
+        let (dual_active, guarded) = (self.dual_active(), self.guarded_games());
+        if let Some(game) = self.active_plugin_game() {
+            match crate::dual_wasteland::sync_plugin_tab(&home, &game, dual_active, &guarded) {
+                Ok(synced) => self.mods_present = synced.present.into_iter().map(|s| s.to_ascii_lowercase()).collect(),
+                Err(e) => { self.message = Some((e, true)); self.mods_present.clear(); }
             }
         } else {
             self.mods_present.clear();
         }
-        self.mods = std::fs::read_to_string(home.plugins_file()).ok().map(|t| plugins::PluginList::parse(&t));
+        self.mods = std::fs::read_to_string(self.active_plugins_file(&home)).ok().map(|t| plugins::PluginList::parse(&t));
         self.mod_rows = load_mod_rows(&home);
         let known: HashSet<String> = self.mod_rows.iter().map(|r| r.name.clone()).collect();
         self.mod_selected.retain_known(&known);
@@ -4199,7 +4205,7 @@ impl App {
             return;
         }
         let mods = self.home.as_ref().map(|h| h.mods());
-        let game = self.game();
+        let game = self.active_plugin_game();
         let elsewhere = |plugin: &str| {
             mods.as_ref().and_then(|m| fnv_install::child_ci(m, plugin)).is_some_and(|p| p.is_file()) || game.as_ref().is_some_and(|g| g.data_file(plugin).is_some())
         };
@@ -4218,7 +4224,7 @@ impl App {
 
     /// A folder that is off does not turn off a plugin already in the game Data folder.
     fn keep_data_plugins(&mut self) {
-        let Some(game) = self.game() else { return };
+        let Some(game) = self.active_plugin_game() else { return };
         let off: HashSet<String> = self.mod_rows.iter().filter(|r| !r.on).map(|r| r.name.clone()).collect();
         if off.is_empty() {
             return;
@@ -4328,12 +4334,12 @@ impl App {
             }
         }
         let text = crate::modlist::mod_plugins_text(&record);
-        if text != recorded && guard_write(&record_path, self.game().as_ref()).is_ok() {
+        if text != recorded && crate::dual_wasteland::guard_dual_write(&record_path, &self.guarded_games()).is_ok() {
             if let Err(e) = write_whole(&record_path, text.as_bytes()) {
                 self.message = Some((e.to_string(), true));
             }
         }
-        self.data_plugins = self.game().map(|g| data_plugin_files(&g.data)).unwrap_or_default();
+        self.data_plugins = self.active_plugin_game().map(|g| data_plugin_files(&g.data)).unwrap_or_default();
         self.master_cache.clear();
         self.notes_gen = self.notes_gen.wrapping_add(1);
         self.recompute_clashes();
@@ -4375,12 +4381,12 @@ impl App {
     fn master_checks_from_disk(&mut self) {
         let Some(home) = self.home.clone() else { return };
         let rows = load_mod_rows(&home);
-        let data = self.game().map(|g| data_plugin_files(&g.data)).unwrap_or_default();
+        let data = self.active_plugin_game().map(|g| data_plugin_files(&g.data)).unwrap_or_default();
         let mods = home.mods();
         let files = master_sources(Some(&mods), &rows, &data);
         let masters: HashMap<String, plugins::Masters> = files.iter().map(|(key, path)| (key.clone(), plugins::read_masters(path))).collect();
         if self.mods.is_none() {
-            let text = std::fs::read_to_string(home.plugins_file()).unwrap_or_default();
+            let text = std::fs::read_to_string(self.active_plugins_file(&home)).unwrap_or_default();
             self.mods = Some(plugins::PluginList::parse(&text));
         }
         let order: Vec<(String, bool)> = self.mods.iter().flat_map(|l| l.entries.iter()).map(|e| (e.name.clone(), e.active)).collect();
@@ -4423,7 +4429,7 @@ impl App {
         let dir = match origin {
             Origin::Mod(name) | Origin::Off(name) => Self::one_name(name).ok().and_then(|_| self.home.as_ref().map(|h| h.mods().join(name))),
             Origin::ModsFolder => self.home.as_ref().map(|h| h.mods()),
-            Origin::Data => self.game().map(|g| g.data),
+            Origin::Data => self.active_plugin_game().map(|g| g.data),
         };
         match dir {
             Some(dir) if dir.is_dir() => launch::open_folder(&dir),
@@ -5903,6 +5909,7 @@ impl App {
     }
 
     fn plugin_column(&mut self, ui: &mut egui::Ui) {
+        self.dual_plugin_tabs(ui);
         self.backup_row(ui);
         self.ensure_master_checks();
         let folders = self.plugin_folders.clone();
@@ -5931,7 +5938,7 @@ impl App {
         }
         let in_data: HashSet<String> = {
             let names: Vec<String> = self.mods.as_ref().map(|l| l.entries.iter().map(|e| e.name.clone()).collect()).unwrap_or_default();
-            self.game().map(|g| names.into_iter().filter(|name| g.data_file(name).is_some()).map(|name| name.to_ascii_lowercase()).collect()).unwrap_or_default()
+            self.active_plugin_game().map(|g| names.into_iter().filter(|name| g.data_file(name).is_some()).map(|name| name.to_ascii_lowercase()).collect()).unwrap_or_default()
         };
         // Each entry's origin, in load order; the view order, which a sort changes and nothing else.
         let origins_now: Vec<Option<Origin>> = self
@@ -6365,6 +6372,8 @@ impl App {
             PathFor::ToolEditWorkdir(_) => {}
             PathFor::IniExe => self.ini.exe = path.display().to_string(),
             PathFor::GameFolder => self.game_edit = path.display().to_string(),
+            PathFor::DualFalloutNVFolder => self.dual_wasteland.fallout_nv_path = path.display().to_string(),
+            PathFor::DualFallout3Folder => self.dual_wasteland.fallout3_path = path.display().to_string(),
             PathFor::HomeFolder => self.home_pending = Some(home_folder::Pending { to: path, copy: true }),
             PathFor::LauncherExe => self.set_launcher_key("Exe", &path.display().to_string()),
         }
@@ -6439,10 +6448,10 @@ impl App {
             }
         }
         if self.mods.is_none() {
-            let text = std::fs::read_to_string(home.plugins_file()).unwrap_or_default();
+            let text = std::fs::read_to_string(self.active_plugins_file(&home)).unwrap_or_default();
             self.mods = Some(plugins::PluginList::parse(&text));
         }
-        let game_kind = self.game().map_or(fnv_install::GameKind::FalloutNV, |g| g.kind);
+        let game_kind = self.active_plugin_kind();
         if let Some(list) = &mut self.mods {
             let names: Vec<String> = found.iter().map(|(n, _)| n.clone()).collect();
             let added = list.add_new_for(game_kind, &names);
@@ -8306,18 +8315,17 @@ impl App {
     /// Gives every plugin the mods now hold a line, and drops the lines of plugins whose files
     /// are gone (not those of a missing mod).
     fn adopt_listed_plugins(&mut self, home: &EngineHome) {
-        let present: Vec<String> = match self.game() {
-            Some(game) => match plugins::sync(home, &game) {
+        let (dual_active, guarded) = (self.dual_active(), self.guarded_games());
+        let present: Vec<String> = match self.active_plugin_game() {
+            Some(game) => match crate::dual_wasteland::sync_plugin_tab(home, &game, dual_active, &guarded) {
                 Ok(synced) => synced.present,
-                Err(e) => {
-                    self.message = Some((e.to_string(), true));
-                    return;
-                }
+                Err(e) => { self.message = Some((e, true)); return; }
             },
             None => return,
         };
+        let kind = self.active_plugin_kind();
         if let Some(list) = &mut self.mods {
-            list.add_new(&present);
+            list.add_new_for(kind, &present);
         }
         self.mods_present = present.into_iter().map(|s| s.to_ascii_lowercase()).collect();
         self.drop_gone_plugins();
@@ -9369,10 +9377,8 @@ impl App {
         // The live plugins.txt is written here. A dated backup is only made when the
         // player presses Save backup. Turning a mod on or off does not make one.
         let (Some(home), Some(list)) = (&self.home, &self.mods) else { return Err("no plugin list".into()) };
-        let path = home.plugins_file();
-        let body = list.to_text();
-        guard_write(&path, self.game().as_ref()).map_err(|e| e.to_string())?;
-        write_whole(&path, body.as_bytes()).map_err(|e| e.to_string())?;
+        let (dual_active, kind, guarded) = (self.dual_active(), self.active_plugin_kind(), self.guarded_games());
+        crate::dual_wasteland::save_plugin_tab(home, kind, dual_active, list, &guarded)?;
         self.write_mod_order()
     }
 
@@ -9554,6 +9560,7 @@ impl App {
             }
         });
         ui.add_space(12.0);
+        self.dual_wasteland_section(ui);
         ui.label(RichText::new("PROGRAM").small().strong().color(theme::p().gold_text));
         card(ui, |ui| {
             ui.set_width(ui.available_width());

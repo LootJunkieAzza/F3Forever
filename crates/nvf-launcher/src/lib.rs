@@ -26,6 +26,10 @@ mod home_folder;
 #[cfg(feature = "desktop")]
 mod intro;
 mod dual_launch;
+#[cfg(feature = "desktop")]
+mod dual_discovery;
+#[cfg(feature = "desktop")]
+mod dual_wasteland;
 pub mod launch;
 #[cfg(any(feature = "desktop", feature = "mobile"))]
 mod mod_archive;
