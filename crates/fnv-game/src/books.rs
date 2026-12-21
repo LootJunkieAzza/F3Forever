@@ -15,9 +15,7 @@ use fnv_sim::FormId;
 /// [hypothesis: the masters' `fBookPerkBonus` is 3.0, skill-books.md §3].
 pub const DEFAULT_BOOK_POINTS: f64 = 3.0;
 /// The points a book gives before the perks in native Fallout 3 when `fBookPerkBonus` is
-/// absent from the masters (`+1` base, `+2` with Comprehension) [documented: Fallout 3
-/// GECK wiki / Fallout Wiki Skill Books; observed: `Fallout3.esm` and all 5 DLCs omit
-/// `fBookPerkBonus`].
+/// absent from the masters (`+1` base, `+2` with Comprehension) [design].
 pub const DEFAULT_FO3_BOOK_POINTS: f64 = 1.0;
 
 /// Default skill points a skill book grants before perks for `kind` when `fBookPerkBonus`

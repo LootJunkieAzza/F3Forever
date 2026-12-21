@@ -576,6 +576,11 @@ const MEDIUM: u64 = 1 << 3;
 const HEAVY: u64 = 1 << 7;
 
 impl Game<'_> {
+    /// [design] Explicit penalties select the buffered rules even in Fallout 3.
+    pub fn has_armor_condition_override(&self) -> bool {
+        self.other.jip7.armor_condition_penalty.is_some() || self.tweaks.armor_condition_penalty != 1.0
+    }
+
     /// An ammunition's effects (RCIL), AddAmmoEffect's and RemoveAmmoEffect's changes
     /// first. Follows `TempCloneForm` originals when the clone has no list override yet.
     pub fn ammo_effects(&self, ammo: FormId) -> Vec<FormId> {
@@ -798,7 +803,7 @@ impl Game<'_> {
     ///   (`0.20 + 0.80 * c` in `Fallout3.esm`).
     pub fn armor_condition_mult(&self, condition: f32) -> f64 {
         let c = f64::from(condition).clamp(0.0, 1.0);
-        if self.is_fallout3() {
+        if self.is_fallout3() && !self.has_armor_condition_override() {
             let base = self.world.setting_f32("fArmorRatingBase").unwrap_or(0.20);
             let max = self.world.setting_f32("fArmorRatingMax").unwrap_or(1.0);
             return f64::from(fnv_sim::inventory::armor_mult_fo3(condition, base, max));

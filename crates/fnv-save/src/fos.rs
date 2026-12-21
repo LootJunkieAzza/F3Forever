@@ -6261,6 +6261,19 @@ mod tests {
     /// tagging `BIG_GUNS` (33), `GUNS`/Small Guns (41), and `REPAIR` (39), a `bit 22`
     /// spent-skill list containing `BIG_GUNS` (33), zero `REPU` and zero `CHAL` records.
     fn fo3_save(av_entries: usize) -> Vec<u8> {
+        save_version(av_entries, 27)
+    }
+
+    #[test]
+    fn fallout3_version_15_fails_soft_when_neither_av_layout_fits() {
+        let f = Fos::parse(&save_version(100, 15)).unwrap();
+        let p = f.player().unwrap();
+        assert!(!p.av_parsed);
+        assert_eq!(p.tag_skills, [33, 41, 39]);
+        assert_eq!(p.place.map(|(at, _, _)| at), Some(0x0002_8138));
+    }
+
+    fn save_version(av_entries: usize, version: u8) -> Vec<u8> {
         let fids = [
             0x0001_F388u32, // [1] CG00 quest
             0x0002_8138,    // [2] Vault101d interior cell
@@ -6306,7 +6319,7 @@ mod tests {
         for name in plugins {
             pl.s(name).bar();
         }
-        b.push(27); // NV layout even with Fallout3.esm present
+        b.push(version);
         b.extend((pl.b.len() as u32).to_le_bytes());
         b.extend(&pl.b);
         let table_at = b.len();
