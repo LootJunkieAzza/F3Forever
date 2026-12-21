@@ -117,18 +117,16 @@ fn parse_ini_bool(raw: &str) -> Option<bool> {
 }
 
 impl DualWastelandConfig {
-    /// Parse `[DualWasteland]` (and `[Game] LinkedFallout3Path`/`LinkedFalloutNVPath`) keys.
+    /// Parse the `[DualWasteland]` keys.
     pub(crate) fn from_ini(text: &str) -> DualWastelandConfig {
         let trim_path = |raw: String| {
             let trimmed = raw.trim_matches('"').trim().to_owned();
             (!trimmed.is_empty()).then(|| PathBuf::from(trimmed))
         };
         let fallout3_dir = ini_get(text, "DualWasteland", "Fallout3Path")
-            .and_then(trim_path)
-            .or_else(|| ini_get(text, "Game", "LinkedFallout3Path").and_then(trim_path));
+            .and_then(trim_path);
         let fallout_nv_dir = ini_get(text, "DualWasteland", "FalloutNVPath")
-            .and_then(trim_path)
-            .or_else(|| ini_get(text, "Game", "LinkedFalloutNVPath").and_then(trim_path));
+            .and_then(trim_path);
         let enabled = ini_get(text, "DualWasteland", "Enabled")
             .as_deref()
             .and_then(parse_ini_bool)
@@ -251,8 +249,15 @@ impl Config {
 impl DualWastelandInstalls {
     /// Register both read-only roots when starting the selected session.
     pub fn protect(&self) {
-        crate::remember_game(self.for_kind(self.active));
-        remember_secondary_game(self.other(self.active));
+        let active = self.for_kind(self.active);
+        let other = self.other(self.active);
+        crate::remember_game(active);
+        // The first `remember_game` wins, and start-up may already have registered the
+        // other install (a New Vegas primary with `ActiveWasteland=fo3`): guard whichever
+        // of the two that one is not, so both stay write-protected.
+        let same = |a: &GameInstall, b: &GameInstall| a.contains(&b.root) && b.contains(&a.root);
+        let secondary = if crate::GAME_IN_USE.get().is_some_and(|g| same(g, other)) { active } else { other };
+        remember_secondary_game(secondary);
     }
 }
 
