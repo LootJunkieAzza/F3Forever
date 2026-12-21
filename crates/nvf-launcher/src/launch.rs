@@ -56,6 +56,8 @@ pub enum Start {
     Load(PathBuf),
     /// Start a new game.
     NewGame,
+    /// Explicit selection for an enabled dual installation.
+    NewGameIn(fnv_install::GameKind),
     /// The free-camera explorer.
     Explorer,
 }
@@ -66,6 +68,7 @@ impl Start {
             Start::MainMenu => vec!["--play".into(), "--menu".into()],
             Start::Load(p) => vec!["--play".into(), "--load".into(), p.display().to_string()],
             Start::NewGame => vec!["--play".into(), "--new-game".into()],
+            Start::NewGameIn(kind) => vec!["--play".into(), "--new-game".into(), "--wasteland".into(), kind.wasteland_slug().into()],
             Start::Explorer => vec!["--explore".into()],
         }
     }
@@ -287,6 +290,7 @@ mod tests {
     #[test]
     fn arguments() {
         assert_eq!(Start::MainMenu.args(), ["--play", "--menu"]);
+        assert_eq!(Start::NewGameIn(fnv_install::GameKind::Fallout3).args(), ["--play", "--new-game", "--wasteland", "fo3"]);
         assert_eq!(Start::NewGame.args(), ["--play", "--new-game"]);
         assert_eq!(Start::Explorer.args(), ["--explore"]);
         let a = Start::Load(PathBuf::from("s").join("q.nvfsave")).args();

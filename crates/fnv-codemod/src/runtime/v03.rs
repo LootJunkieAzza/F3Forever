@@ -1510,6 +1510,65 @@ fn from_wit_event_kind_v03(kind: events_v03::EventKindV03) -> EventKindV03 {
     }
 }
 
+pub(super) const DUAL_TARGET: &str = "engine-dual";
+
+#[derive(Debug, PartialEq)]
+enum DualRequest<'a> {
+    Travel,
+    Open,
+    Read(&'a str),
+    Write(&'a str, u32),
+    Lookup(&'a str),
+}
+
+fn dual_request<'a>(name: &str, input: &'a [u8]) -> Result<DualRequest<'a>, String> {
+    let value = std::str::from_utf8(input).map_err(|e| e.to_string())?;
+    match name {
+        "travel" if value.is_empty() => Ok(DualRequest::Travel),
+        "stash_open" if value.is_empty() => Ok(DualRequest::Open),
+        "stash_read" => fnv_save::check_name(value).map(DualRequest::Read).map_err(|e| e.to_string()),
+        "stash_write" => {
+            let (key, count) = value.split_once('=').ok_or("expected key=count")?;
+            fnv_save::check_name(key).map_err(|e| e.to_string())?;
+            Ok(DualRequest::Write(key, count.parse().map_err(|_| "invalid count")?))
+        }
+        "lookup" if !value.is_empty() => Ok(DualRequest::Lookup(value)),
+        _ => Err("unknown or malformed dual request".into()),
+    }
+}
+
+pub(super) fn dual_call(game: Option<&mut fnv_game::Game<'_>>, owner: &str, name: &str, input: &[u8]) -> Result<Vec<u8>, String> {
+    use fnv_save::passport::SharedStash;
+    let game = game.ok_or("no active game")?;
+    let home = game.dual_home.as_ref().ok_or("dual mode disabled")?;
+    let id = game.player.dual_playthrough_id.as_deref().ok_or("no paired save")?;
+    let result = match dual_request(name, input)? {
+        DualRequest::Travel => {
+            game.dual_travel_requested = true;
+            "queued".into()
+        }
+        DualRequest::Open => SharedStash::open(home, id)?.entries(owner)
+            .map(|(key, count)| format!("{key}={count}")).collect::<Vec<_>>().join("\n"),
+        DualRequest::Read(key) => SharedStash::open(home, id)?.count(owner, key).to_string(),
+        DualRequest::Write(key, count) => {
+            SharedStash::set(home, id, owner, key, count)?;
+            count.to_string()
+        }
+        DualRequest::Lookup(key) => game.data.by_edid(key).ok_or("record unavailable")?.0.to_string(),
+    };
+    phase3d::validate_interop_payload("dual response", result.as_bytes())?;
+    Ok(result.into_bytes())
+}
+
+#[test]
+fn dual_requests_are_typed_and_cannot_name_paths() {
+    assert_eq!(dual_request("travel", b""), Ok(DualRequest::Travel));
+    assert_eq!(dual_request("stash_write", b"sample=19"), Ok(DualRequest::Write("sample", 19)));
+    assert!(dual_request("stash_write", b"../escape=9").is_err());
+    assert!(dual_request("stash_write", b"sample=-3").is_err());
+    assert!(dual_call(None, "demo", "travel", b"").is_err());
+}
+
 impl mod_interop::Host for Data {
     async fn export_function(
         &mut self,
@@ -1592,6 +1651,10 @@ impl mod_interop::Host for Data {
         // Fuel-carved override is installed via `linker_v03` `func_wrap_async`;
         // this fallback keeps the trait impl complete and safe.
         self.v03_stage("mod-interop", "interop.call", true)?;
+        if target_mod_id == DUAL_TARGET {
+            self.permit("save")?;
+            self.permit("game.read")?;
+        }
         crate::validate_id(&target_mod_id).map_err(|e| invalid_arg(e.to_string()))?;
         phase3d::validate_interop_key("fn-name", &fn_name).map_err(invalid_arg)?;
         phase3d::validate_interop_payload("call-mod", &payload).map_err(invalid_arg)?;
@@ -1669,6 +1732,10 @@ pub(super) async fn call_mod_with_fuel(
     store
         .data()
         .v03_stage("mod-interop", "interop.call", true)?;
+    if target_mod_id == DUAL_TARGET {
+        store.data().permit("save")?;
+        store.data().permit("game.read")?;
+    }
     crate::validate_id(&target_mod_id).map_err(|e| invalid_arg(e.to_string()))?;
     phase3d::validate_interop_key("fn-name", &fn_name).map_err(invalid_arg)?;
     phase3d::validate_interop_payload("call-mod", &payload).map_err(invalid_arg)?;

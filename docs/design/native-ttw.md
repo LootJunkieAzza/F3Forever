@@ -10,10 +10,10 @@ ordinary plugin list and literal asset paths.
   in plugins-fo3.txt and plugins-fnv.txt.
 - [x] Mount secondary archives below primary archives and loose files. Explicit
   crossgame paths are available only after a fallback archive mounts.
-- [ ] Connect session selection to startup and travel.
+- [x] Connect session selection to startup and travel.
 
 Stations, perks, dropboxes, follower limits and balance belong in a companion
-Code Mod. The engine supplies no gameplay presets or travel commands here.
+Code Mod. The engine supplies no gameplay presets.
 
 ## Paired saves [design]
 
@@ -28,3 +28,21 @@ Code Mod. The engine supplies no gameplay presets or travel commands here.
   A missing aggression switch preserves combat behavior. A failed conversation
   does not open dialogue. The caller rebinds transfers after loading.
 - [ ] Automatic traversal, record matching and item creation are outside this stage.
+
+## Session handoff [design]
+
+Desktop play resolves the enabled pair unless an explicit --data override or
+benchmark selects an independent run. New game offers both installs. A switch
+starts the current executable with --wasteland and --playthrough. Travel also
+passes --dual-passport for the checked passport in that playthrough. Import
+restores progress and carries descriptor metadata forward. Ordinary restarts
+discard these arguments, legacy ruleset flags and one-shot banners.
+
+API 0.3 mods with interop.call, game.read and save can call engine-dual through
+mod_interop.call_mod during paired play. Empty travel queues a switch to the
+other installation. Empty stash_open lists the caller's key=count lines.
+stash_read takes a save-safe key and stash_write takes key=count (unsigned,
+zero removes). Counts are mod-owned metadata in saves/dual/<id>/stash.json.
+An invalid file blocks updates. The mod supplies inventory semantics and UI.
+lookup accepts an EditorID and returns the current runtime form number as
+decimal text. Never persist that number as a portable identifier.

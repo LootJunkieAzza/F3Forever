@@ -220,6 +220,10 @@ pub struct MainMenu {
     theme: Option<Theme>,
     logo_aspect: Option<f32>,
     logo_hidden: bool,
+    /// When Native TTW dual-wasteland mode is active and the player clicks New Game,
+    /// holds the currently highlighted starting wasteland (`Some(Fallout3 | FalloutNV)`).
+    /// Always `None` in single-game and classic MPI TTW runs.
+    wasteland_choice: Option<fnv_install::GameKind>,
 }
 
 /// Optional Android cover admission. Keep the existing menu until Java's own
@@ -262,6 +266,10 @@ struct EntryBox;
 /// player's Continue Shows Its Save tweak) [design: docs/design/tweaks.md].
 #[derive(Component)]
 struct ContinuePicture;
+#[derive(Component)]
+struct WastelandChoiceRoot;
+#[derive(Component, Clone, Copy)]
+struct WastelandChoiceBtn(fnv_install::GameKind);
 
 /// The Continue picture's place and width in the menu's units, under the logo [design].
 const PICTURE_TOP: f32 = 620.0;
@@ -695,6 +703,10 @@ type ChooseParts<'w, 's> = (
     Option<Res<'w, crate::split_screen::PlayerTwo>>,
     Option<Res<'w, crate::script::ScriptState>>,
     Res<'w, bevy::diagnostic::FrameCount>,
+    Option<Res<'w, crate::dual_wasteland::DualWastelandSession>>,
+    Option<MessageWriter<'w, crate::dual_wasteland::WastelandTravelRequest>>,
+    Query<'w, 's, Entity, With<WastelandChoiceRoot>>,
+    Query<'w, 's, (Ref<'static, PointerState>, &'static WastelandChoiceBtn, &'static mut BorderColor)>,
 );
 
 #[allow(clippy::too_many_arguments)]
@@ -714,7 +726,7 @@ fn choose(
     roots: Query<Entity, With<MenuRoot>>,
     mut last_page: Local<Option<Page>>,
     mut sounds: MessageWriter<crate::ui_sounds::UiSound>,
-    (tweaks, mut auto_done, mut lobby, mut split, mut split_load, bare, script, frame): ChooseParts,
+    (tweaks, mut auto_done, mut lobby, mut split, mut split_load, bare, script, frame, dual_session, mut wasteland_travel, choice_roots, mut choice_btns): ChooseParts,
 ) {
     let keys = keys.snapshot();
     use crate::ui_sounds::{UiEvent, UiMenu, UiSound};
@@ -755,6 +767,85 @@ fn choose(
     }
     // The pause menu's pages (Load Game, Settings) take the keys while they are up.
     if *page != Page::Main || request.0.is_some() || came_back {
+        return;
+    }
+    // Native TTW dual-wasteland New Game chooser modal.
+    if let Some(mut chosen) = menu.wasteland_choice {
+        let mut confirm: Option<fnv_install::GameKind> = None;
+        let mut cancel = false;
+        if keys.any_just_pressed([KeyCode::ArrowUp, KeyCode::KeyW, KeyCode::ArrowDown, KeyCode::KeyS]) {
+            chosen = chosen.other();
+            menu.wasteland_choice = Some(chosen);
+            sounds.write(UiSound { menu: UiMenu::MainMenu, event: UiEvent::Focus });
+        }
+        if keys.just_pressed(KeyCode::Digit1) {
+            confirm = Some(fnv_install::GameKind::Fallout3);
+        } else if keys.just_pressed(KeyCode::Digit2) {
+            confirm = Some(fnv_install::GameKind::FalloutNV);
+        } else if keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter, KeyCode::Space]) {
+            confirm = Some(chosen);
+        } else if keys.just_pressed(KeyCode::Escape) {
+            cancel = true;
+        }
+        for (state, btn, _) in &mut choice_btns {
+            if !state.is_changed() { continue; }
+            match *state {
+                PointerState::Hovered => {
+                    if chosen != btn.0 {
+                        chosen = btn.0;
+                        menu.wasteland_choice = Some(chosen);
+                        sounds.write(UiSound { menu: UiMenu::MainMenu, event: UiEvent::Focus });
+                    }
+                }
+                PointerState::Pressed => confirm = Some(btn.0),
+                _ => {}
+            }
+        }
+        for a in &acts {
+            match a.as_str() {
+                "shot" => {
+                    info!("main menu: screenshot main_menu.png");
+                    commands
+                        .spawn(bevy::render::view::screenshot::Screenshot::primary_window())
+                        .observe(bevy::render::view::screenshot::save_to_disk("main_menu.png"));
+                }
+                "fo3" => confirm = Some(fnv_install::GameKind::Fallout3),
+                "fnv" => confirm = Some(fnv_install::GameKind::FalloutNV),
+                "cancel" => cancel = true,
+                _ => {}
+            }
+        }
+        for (_, btn, mut border) in &mut choice_btns {
+            *border = BorderColor::all(color(if btn.0 == chosen { Shade::Bright } else { Shade::Dim }));
+        }
+        if cancel {
+            menu.wasteland_choice = None;
+            for e in &choice_roots {
+                commands.entity(e).despawn();
+            }
+            sounds.write(UiSound { menu: UiMenu::MainMenu, event: UiEvent::Focus });
+        } else if let Some(dest) = confirm {
+            menu.wasteland_choice = None;
+            for e in &choice_roots {
+                commands.entity(e).despawn();
+            }
+            sounds.write(UiSound { menu: UiMenu::MainMenu, event: UiEvent::Picked });
+            menu.open = false;
+            for r in &roots {
+                commands.entity(r).despawn();
+            }
+            if dual_session.as_deref().is_some_and(|ds| ds.active != dest) {
+                info!("main menu: Native TTW New Game -> {}", dest.wasteland_slug());
+                if let Some(ref mut tx) = wasteland_travel {
+                    tx.write(crate::dual_wasteland::WastelandTravelRequest {
+                        destination: dest,
+                    });
+                }
+            } else {
+                intro.write(crate::intro::PlayIntro { asked_frame: frame.0 });
+                info!("main menu: closed, starting {} intro", dest.wasteland_slug());
+            }
+        }
         return;
     }
     let cover_ready = cover.as_ref().is_some_and(|c| c.requested && c.ready);
@@ -826,6 +917,12 @@ fn choose(
             }
         }
         Entry::New => {
+            if let Some(ds) = dual_session.as_deref() {
+                menu.wasteland_choice = Some(ds.active);
+                spawn_wasteland_choice(&mut commands, ds.active);
+                info!("main menu: opened Native TTW New Game wasteland chooser");
+                return;
+            }
             // The intro film plays first (`crate::intro`), then the held game begins.
             menu.open = false;
             for r in &roots {
@@ -854,6 +951,96 @@ fn choose(
             exit.write(AppExit::Success);
         }
     }
+}
+
+/// [design] Select a starting installation in an explicitly paired session.
+fn spawn_wasteland_choice(commands: &mut Commands, default_kind: fnv_install::GameKind) {
+    let accent = color(Shade::Bright);
+    let dim = color(Shade::Dim);
+    commands
+        .spawn((
+            WastelandChoiceRoot,
+            Node {
+                position_type: PositionType::Absolute,
+                width: Val::Percent(100.0),
+                height: Val::Percent(100.0),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                ..default()
+            },
+            BackgroundColor(Color::srgba(0.0, 0.0, 0.0, 0.72)),
+            GlobalZIndex(140),
+        ))
+        .with_children(|bg| {
+            bg.spawn((
+                Node {
+                    flex_direction: FlexDirection::Column,
+                    padding: UiRect::all(Val::Px(28.0)),
+                    row_gap: Val::Px(16.0),
+                    border: UiRect::all(Val::Px(2.0)),
+                    min_width: Val::Px(520.0),
+                    ..default()
+                },
+                BackgroundColor(Color::srgba(0.04, 0.04, 0.03, 0.96)),
+                BorderColor::all(accent),
+            ))
+            .with_children(|panel| {
+                panel.spawn((
+                    Text::new("Choose a starting wasteland"),
+                    TextFont { font_size: FontSize::Px(22.0), ..default() },
+                    TextColor(accent),
+                ));
+                panel.spawn((
+                    Text::new("Press 1 or 2 (or click) to begin. Press Esc to return."),
+                    TextFont { font_size: FontSize::Px(14.0), ..default() },
+                    TextColor(dim),
+                ));
+                for (num, kind, title, subtitle) in [
+                    (
+                        "1",
+                        fnv_install::GameKind::Fallout3,
+                        "1. FO3",
+                        "Start with the FO3 installation",
+                    ),
+                    (
+                        "2",
+                        fnv_install::GameKind::FalloutNV,
+                        "2. FNV",
+                        "Start with the FNV installation",
+                    ),
+                ] {
+                    let selected = kind == default_kind;
+                    let border = if selected { accent } else { dim };
+                    let _ = num;
+                    panel
+                        .spawn((
+                            WastelandChoiceBtn(kind),
+                            Button,
+                            Node {
+                                flex_direction: FlexDirection::Column,
+                                padding: UiRect::axes(Val::Px(16.0), Val::Px(12.0)),
+                                row_gap: Val::Px(4.0),
+                                border: UiRect::all(Val::Px(1.5)),
+                                ..default()
+                            },
+                            BackgroundColor(Color::srgba(0.09, 0.08, 0.05, 0.85)),
+                            BorderColor::all(border),
+                        ))
+                        .with_children(|b| {
+                            b.spawn((
+                                Text::new(title),
+                                TextFont { font_size: FontSize::Px(18.0), ..default() },
+                                TextColor(accent),
+                            ));
+                            b.spawn((
+                                Text::new(subtitle),
+                                TextFont { font_size: FontSize::Px(13.0), ..default() },
+                                TextColor(dim),
+                            ));
+                        });
+                }
+            });
+        });
 }
 
 /// The loading screens behind the menu, one after another with a fade through black.
@@ -1187,6 +1374,36 @@ mod tests {
         assert_eq!(Phase::Hold(1.0).alpha(), 1.0);
         assert!((Phase::Out(FADE_SECS / 2.0).alpha() - 0.5).abs() < 1e-6);
     }
+    #[test]
+    fn paired_new_game_queues_the_selected_install() {
+        use bevy::input::{keyboard::{Key, KeyboardInput}, ButtonState, InputPlugin};
+        use crate::dual_wasteland::*;
+        use fnv_install::{EngineHome, GameKind};
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, InputPlugin))
+            .insert_resource(MainMenu { open: true, selected: 1, ..default() })
+            .init_resource::<Page>().init_resource::<PageRequest>()
+            .init_resource::<crate::pause::PlayClock>().init_resource::<MenuAid>()
+            .add_message::<crate::save::LoadRequest>().add_message::<crate::intro::PlayIntro>()
+            .add_message::<crate::ui_sounds::UiSound>().add_systems(Update, choose);
+        app.add_message::<WastelandHandoffRequest>();
+        install(&mut app, DualWastelandSession {
+            active: GameKind::FalloutNV, home: EngineHome::new(std::env::temp_dir()),
+            id: "sample".into(), incoming: None, banner: None,
+        });
+        app.world_mut().spawn(MenuRoot);
+        for (key_code, logical_key) in [(KeyCode::Enter, Key::Enter), (KeyCode::Digit1, Key::Character("1".into()))] {
+            app.world_mut().write_message(KeyboardInput { key_code, logical_key,
+                state: ButtonState::Pressed, repeat: false, text: None, window: Entity::PLACEHOLDER });
+            app.update();
+        }
+        let events = app.world().resource::<Messages<WastelandHandoffRequest>>();
+        let mut cursor = events.get_cursor();
+        let request = cursor.read(events).next().unwrap();
+        assert_eq!(request.destination, GameKind::Fallout3);
+        assert!(request.passport_path.is_none());
+    }
+
     #[test]
     fn new_game_keeps_the_actual_menu_until_cover_commit_and_emits_intro_once() {
         use bevy::input::{keyboard::{Key, KeyboardInput}, ButtonState, InputPlugin};
