@@ -2413,3 +2413,8 @@ DOBJ.DATA 84. Neither fixture establishes what shipped saves or records contain.
 
 [design] In both games StartRadioConversation ignores disabled stations.
 This changes NV to prevent an unavailable station starting scripted dialogue.
+
+[design] Both games also recheck station availability at dispatch and
+discard pending dialogue on disable. This closes the gap between enqueue
+and playback in NV. Only native FO3 seeds the inventory tab and refreshes
+the model on open, propagating refresh errors.

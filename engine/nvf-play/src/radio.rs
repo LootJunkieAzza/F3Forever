@@ -667,6 +667,31 @@ fn put_on_air(radio: &mut Radio, places: &RadioPlaces, g: &fnv_game::Game, sfx: 
     }
 }
 
+/// Both games discard an outstanding request if the transmitter went offline.
+fn discard_disabled(p: &mut Programme, enabled: bool) -> bool {
+    !enabled && p.pending.take().is_some()
+}
+
+/// Queue a script's `StartRadioConversation` on `station_ref` only when the placed
+/// transmitter is currently enabled (neither `initially_disabled` without a runtime
+/// `Enable`, nor runtime-`Disable`d) [observed: Fallout 3 GOTY `Anchorage.esm`
+/// `DLC02OutcastRadioSignalREF` (`0x010013FE`, `initially_disabled = true`) is polled by
+/// `DLC02OA1QuestScript` before the player leaves Vault 101 and must not dispatch until
+/// enabled].
+fn queue_radio_conversation(sim: &SimState, places: &RadioPlaces, radio: &mut Radio, station_ref: FormId, topic: Option<FormId>) -> bool {
+    let Some(base) = places.base_of(station_ref.0) else {
+        warn!("radio: StartRadioConversation on {station_ref}, which is not a placed station");
+        return false;
+    };
+    if !enabled(sim, places, station_ref.0) {
+        radio.conversations_ignored += 1;
+        debug!("radio: StartRadioConversation on disabled station {station_ref} ({}): ignored", name(places, base));
+        return false;
+    }
+    radio.programmes.entry(base).or_default().pending = Some(topic);
+    true
+}
+
 /// Whether the placed station `station_ref` is enabled now.
 /// Synthetic Code Mods 0.4 station IDs live outside placed-reference space and never
 /// query `sim.world`.
@@ -879,11 +904,7 @@ fn play(
 
     // Conversations scripts started.
     for (station_ref, topic) in rt.game.take_radio_conversations() {
-        let Some(base) = places.base_of(station_ref.0) else {
-            warn!("radio: StartRadioConversation on {station_ref}, which is not a placed station");
-            continue;
-        };
-        radio.programmes.entry(base).or_default().pending = Some(topic);
+        queue_radio_conversation(&sim, &places, radio, station_ref, topic);
     }
 
     // The Pip-Boy: its list, a script's tuning, and its station.
@@ -1021,9 +1042,14 @@ fn play(
         for &st in &stations {
             let Some(&sref) = places.station_ref.get(&st) else { continue };
             let station_ref = FormId(sref);
-            let broadcasting = with_world(rt, &mut sim, |rt| rt.game.broadcasting(station_ref));
+            let station_enabled = enabled(&sim, &places, sref);
+            let broadcasting = station_enabled && with_world(rt, &mut sim, |rt| rt.game.broadcasting(station_ref));
             for _ in 0..8 {
                 let p = radio.programmes.entry(st).or_default();
+                if discard_disabled(p, station_enabled) {
+                    radio.conversations_ignored += 1;
+                    debug!("radio: {} is disabled: StartRadioConversation not taken", name(&places, st));
+                }
                 if let Some(topic) = p.pending.take() {
                     if p.conversation && p.on_air.is_some() {
                         radio.conversations_ignored += 1;
@@ -1914,5 +1940,58 @@ mod tests {
         (RECEIVED_SAVE_HOOK.load)(&mut fresh, &injected);
         assert_eq!(fresh.resource::<Radio>().received_once, BTreeSet::from([vanilla]));
         assert!(!fresh.resource::<Radio>().received_once.contains(&synth));
+    }
+
+    #[test]
+    fn start_radio_conversation_ignores_disabled_transmitters_until_enabled() {
+        let unloaded_outcast_ref = FormId(8210);
+        let unloaded_outcast_base = 8211u32;
+        let placed_outcast_ref = FormId(8212);
+        let placed_outcast_base = 8213u32;
+        let gnr_ref = FormId(8214);
+        let gnr_base = 8215u32;
+        let topic = Some(FormId(8216));
+
+        let mut sim = SimState::over_placed([
+            crate::activate::tests::placed(placed_outcast_ref.0, placed_outcast_base, 0x100),
+            crate::activate::tests::placed(gnr_ref.0, gnr_base, 0x100),
+        ]);
+        sim.world.set_enabled(placed_outcast_ref, false).unwrap();
+
+        let mut places = RadioPlaces::default();
+        places.sites.insert(unloaded_outcast_ref.0, Site { base: unloaded_outcast_base, initially_disabled: true, broadcast: None });
+        places.sites.insert(placed_outcast_ref.0, Site { base: placed_outcast_base, initially_disabled: true, broadcast: None });
+        places.sites.insert(gnr_ref.0, Site { base: gnr_base, initially_disabled: false, broadcast: None });
+        let mut radio = Radio::default();
+
+        // Initially disabled transmitter not yet loaded in sim.world (Anchorage
+        // DLC02OutcastRadioSignalREF during Vault 101 CG00 Birth): ignored.
+        assert!(!queue_radio_conversation(&sim, &places, &mut radio, unloaded_outcast_ref, topic));
+        assert_eq!(radio.conversations_ignored, 1);
+        assert!(!radio.programmes.contains_key(&unloaded_outcast_base));
+
+        // Loaded transmitter that is disabled in sim.world: ignored.
+        assert!(!queue_radio_conversation(&sim, &places, &mut radio, placed_outcast_ref, topic));
+        assert_eq!(radio.conversations_ignored, 2);
+        assert!(!radio.programmes.contains_key(&placed_outcast_base));
+
+        // Enabled transmitter (FNV/FO3 active station): queued normally.
+        assert!(queue_radio_conversation(&sim, &places, &mut radio, gnr_ref, topic));
+        assert_eq!(radio.programmes[&gnr_base].pending, Some(topic));
+
+        // Once runtime-enabled, the previously disabled transmitter dispatches normally.
+        sim.world.set_enabled(placed_outcast_ref, true).unwrap();
+        assert!(queue_radio_conversation(&sim, &places, &mut radio, placed_outcast_ref, topic));
+        assert_eq!(radio.programmes[&placed_outcast_base].pending, Some(topic));
+
+        // Once runtime-disabled, subsequent StartRadioConversation calls are ignored again.
+        sim.world.set_enabled(placed_outcast_ref, false).unwrap();
+        let programme = radio.programmes.get_mut(&placed_outcast_base).unwrap();
+        assert!(!discard_disabled(programme, true));
+        assert!(discard_disabled(programme, false));
+        assert!(!discard_disabled(programme, false));
+        assert!(!queue_radio_conversation(&sim, &places, &mut radio, placed_outcast_ref, topic));
+        assert_eq!(radio.conversations_ignored, 3);
+        assert_eq!(radio.programmes[&placed_outcast_base].pending, None);
     }
 }
