@@ -2095,6 +2095,13 @@ fn fallout3_linear_weapon_and_armor_condition_curves_differ_from_fnv_buffers() {
     let (_, dr_fnv) = forms.armor_values_worn_for(&r, &fnv, &[(armor_id, 0.5)], condition::ARMOR_CONDITION_PENALTY, |id| forms.armor.get(&id).cloned());
     assert!(close(dr_fo3, 12.0), "FO3 50% condition DR 20 -> 12 (0.60×), got {dr_fo3}");
     assert!(close(dr_fnv, 20.0), "FNV 50% condition DR 20 -> 20 (1.00×), got {dr_fnv}");
+    let mut overrides = r;
+    overrides.weapon_condition_override = true;
+    overrides.condition_damage_penalty = 2.0;
+    assert!(close(damage::weapon_condition_mult(&overrides, &fo3, AttackKind::Gun, 0.5), 0.5));
+    assert!(close(condition::armor_mult_for(&overrides, &fo3, 0.25, 2.0), 0.6));
+    overrides.armor_condition_override = true;
+    assert!(close(condition::armor_mult_for(&overrides, &fo3, 0.25, 1.0), 0.8));
 }
 
 #[test]

@@ -120,6 +120,14 @@ pub(crate) fn mod_effect(g: &Game, w: FormId, slot: u8) -> Option<String> {
 mod w6d12_getactiveeffects_tests;
 
 impl Game<'_> {
+    /// [design] Explicit penalties select the buffered rules even in Fallout 3.
+    pub fn has_weapon_condition_override(&self) -> bool {
+        self.other.jip11.pn_condition_penalty.is_some()
+            || self.other.jip11.condition_penalty.is_some()
+            || self.tweaks.no_condition_damage_penalty
+            || self.tweaks.no_condition_damage_buffer
+    }
+
     /// [design] The most recent accepted setter controls gameplay.
     pub fn condition_damage_penalty(&self) -> f32 {
         self.other.jip11.pn_condition_penalty.unwrap_or_else(|| self.jip_condition_damage_penalty())
@@ -133,9 +141,9 @@ impl Game<'_> {
     /// Weapon damage condition multiplier with [`Game::condition_damage_penalty`] and
     /// Stewie's `no_condition_damage_penalty` / `no_condition_damage_buffer` tweaks
     /// (matching `fnv_combat::damage` and `engine/nvf-play/src/combat.rs`).
-    /// In native Fallout 3, uses Fallout 3's linear
-    /// `fDamageGunWeapCondBase + fDamageGunWeapCondMult * c` (`0.66 + 0.34 * c`); the JIP/PN
-    /// penalty overrides shape New Vegas's curve only, as in combat [design].
+    /// In native Fallout 3 without an override ([`Self::has_weapon_condition_override`]),
+    /// uses Fallout 3's linear
+    /// `fDamageGunWeapCondBase + fDamageGunWeapCondMult * c` (`0.66 + 0.34 * c`).
     pub fn weapon_condition_mult(&self, condition: f32) -> f32 {
         self.weapon_condition_mult_for(condition, false)
     }
@@ -147,10 +155,7 @@ impl Game<'_> {
             return 1.0;
         }
         let c = condition.clamp(0.0, 1.0);
-        // Native Fallout 3 always uses the linear curve, as `fnv_combat::damage` does (it
-        // takes `CombatTuning::linear_condition` whatever the JIP penalty overrides say), so
-        // the figure reported here is the one combat deals.
-        if self.is_fallout3() {
+        if self.is_fallout3() && !self.has_weapon_condition_override() {
             let (base, mult) = if melee {
                 (
                     self.world.setting_f32("fDamageMeleeWeapCondBase").unwrap_or(0.50),

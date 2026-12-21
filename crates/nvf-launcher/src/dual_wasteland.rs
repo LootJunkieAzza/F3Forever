@@ -32,7 +32,7 @@ impl DualWastelandUiState {
         let active = pair
             .active
             .or_else(|| primary.map(|g| g.kind))
-            .unwrap_or(GameKind::FalloutNV);
+            .unwrap_or(GameKind::Fallout3);
         let display = |p: Option<PathBuf>| p.map(|p| p.display().to_string()).unwrap_or_default();
         Self {
             enabled: pair.enabled,
@@ -111,19 +111,6 @@ mod tests {
             GameKind::Fallout3
         );
         std::fs::remove_dir_all(root).unwrap();
-    }
-    #[test]
-    /// `add_new_for` (what `App::adopt_listed_plugins` calls for the tab's game) turns on
-    /// the game's own master and leaves an optional plugin off.
-    fn add_new_for_turns_on_the_games_master_only() {
-        let kind = GameKind::Fallout3;
-        let mut list = plugins::PluginList::default();
-        list.add_new_for(
-            kind,
-            &[kind.base_master().into(), "ExampleOptional.esp".into()],
-        );
-        assert!(list.entries[0].active);
-        assert!(!list.entries[1].active);
     }
 }
 

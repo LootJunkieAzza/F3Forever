@@ -995,10 +995,13 @@ impl App {
         if let Some(z) = std::env::var("NVF_LAUNCHER_ZOOM").ok().and_then(|z| z.parse::<f32>().ok()).filter(|z| (0.3..=3.0).contains(z)) {
             cc.egui_ctx.set_zoom_factor(z);
         }
-        let home = EngineHome::user();
+        Self::start_window(Self::initial_state(EngineHome::user()), cc)
+    }
+
+    fn initial_state(home: Option<EngineHome>) -> App {
         let menu = Catalog::load(home.as_ref().map(EngineHome::config_file).as_deref());
         let backup_max = read_backup_max(home.as_ref());
-        let mut app = App {
+        App {
             page: Page::Home,
             code_mods: crate::codemods::view::Browser::default(),
             home,
@@ -1193,7 +1196,10 @@ impl App {
             shot: std::env::var_os("NVF_LAUNCHER_SHOT").map(|p| (PathBuf::from(p), 0)),
             shot_wait: 0,
             intro: None,
-        };
+        }
+    }
+
+    fn start_window(mut app: App, cc: &eframe::CreationContext<'_>) -> App {
         app.page = match std::env::var("NVF_LAUNCHER_PAGE").as_deref() {
             Ok("settings") => Page::Settings,
             Ok("mods") => Page::Mods,

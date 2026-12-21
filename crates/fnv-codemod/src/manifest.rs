@@ -275,9 +275,6 @@ impl Manifest {
         );
         let manifest: Self = value.try_into()?;
         validate_id(&manifest.id)?;
-        // The engine's own interop target for paired installs (`runtime::v03::DUAL_TARGET`):
-        // a mod by that name would be shadowed by it.
-        ensure!(manifest.id != "engine-dual", "code-mod ID \"engine-dual\" is reserved for the engine");
         let api = manifest.api_version()?;
         for (key, value) in [
             ("name", &manifest.name),

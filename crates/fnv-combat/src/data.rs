@@ -1096,9 +1096,8 @@ impl CombatForms {
     }
 
     /// True when `weapon` fires clutter/junk items from a non-`AMMO` form list (Fallout 3's
-    /// Rock-It Launcher, `WeapRockItLauncher` `0x0000434B` -> `FLST RockItLauncherAmmo`
-    /// `0x0006B20D` containing `MISC` items [hypothesis: FormIDs as the contributor read
-    /// them from `Fallout3.esm`; not re-checked]) rather than `AMMO` records.
+    /// Rock-It Launcher [hypothesis: both FormIDs], `WeapRockItLauncher` `0x0000434B` -> `FLST RockItLauncherAmmo`
+    /// `0x0006B20D` containing `MISC` items) rather than `AMMO` records.
     pub fn is_junk_ammo_weapon(&self, weapon: &WeaponStats) -> bool {
         if weapon.clip_size == 0 {
             return false;
