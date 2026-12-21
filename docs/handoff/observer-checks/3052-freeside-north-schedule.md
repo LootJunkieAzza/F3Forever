@@ -10,7 +10,7 @@ Spec: [#3052](https://github.com/LootJunkieAzza/NVForever/issues/3052),
 [actor-behaviour §5.9](../../design/actor-behaviour.md) and
 [actor spec notes](../../spec-notes/actor-behaviour.md).
 
-In #4286, NVForever hands persistent actors in a child worldspace to AI and
+In #4286, F3Forever hands persistent actors in a child worldspace to AI and
 buffers that world at Mid-Low while a loaded cell has a door into it [design].
 Whether the original uses door proximity as the trigger is [hypothesis].
 

@@ -17,14 +17,14 @@ What exists already and is reused, not rewritten:
   writes the player's home folder as `%USERPROFILE%` (#1710). Off Windows it also
   hides the removable-drive mounts under the player's name (`/run/media/<user>`,
   `/media/<user>`); one list (`crash::name_folders`) feeds it, the reports and the Linux
-  signal handler. A report also writes the Data, game and NVForever folders and, on a
+  signal handler. A report also writes the Data, game and F3Forever folders and, on a
   Mod Organizer 2 run, the instance and its mods and overwrite folders as names
   (`<Data>`, `<MO2 mods>`, ...) (#3152).
 - [documented: `docs/design/frame-telemetry.md`] Bounded frame telemetry (JSONL schema 1),
   a developer aid behind `NVF_PLAY_TEST_FRAME_TELEMETRY`. Its schema is a model for the
   performance part below, but it stays a developer aid; nothing below turns it on.
 - [documented: `engine/nvforever/src/setup.rs`] The first-start flow (welcome box, folder
-  picker) and `NVForever.ini` in the home, where the choice below is stored.
+  picker) and `F3Forever.ini` in the home, where the choice below is stored.
 
 ## Status (2026-11-11)
 
@@ -52,7 +52,7 @@ What exists already and is reused, not rewritten:
 
 1. **Off until the player says yes.** No byte leaves the machine before the player has
    answered the first-launch popup with yes. "Not now", closing the popup, a scripted run
-   (`--data` / `NVFOREVER_DATA`, the smoke tests) and any run where the popup could not be
+   (`--data` / `F3FOREVER_DATA`, the smoke tests) and any run where the popup could not be
    shown all mean off.
 2. **Nothing personal, nothing from the game's files.** No account names, no paths outside
    `redact`, no IP addresses kept (§6), no save files unless the player attaches one by
@@ -72,11 +72,11 @@ What exists already and is reused, not rewritten:
 ### 2.1 The first-launch popup
 
 [design] Shown once, after the game folder is settled (`setup.rs`) and before the main
-menu, on a player's start only (not with `--data`, `NVFOREVER_DATA`, a test aid or MO2's
+menu, on a player's start only (not with `--data`, `F3FOREVER_DATA`, a test aid or MO2's
 `--no-dialogs`-style scripted start). Our own words, not the original's:
 
-> **Help fix NVForever?**
-> NVForever can send a report after each session: the build, your PC's hardware and
+> **Help fix F3Forever?**
+> F3Forever can send a report after each session: the build, your PC's hardware and
 > settings, your mod list, how it ran, the game's log and any problems it noticed.
 > No personal details, no saves.
 > You can change this at any time in Settings → Gameplay → Bug Reports.
@@ -90,7 +90,7 @@ menu, on a player's start only (not with `--data`, `NVFOREVER_DATA`, a test aid 
   is sent (a bump of `ConsentVersion`, §2.2, only when §3 grows in kind, not in detail)
   asks again; "no" stays no until asked again.
 
-### 2.2 Stored in `NVForever.ini`
+### 2.2 Stored in `F3Forever.ini`
 
 ```ini
 [Reports]
@@ -151,7 +151,7 @@ Not in it: save names, character name, screenshots, typed console text (console
 *commands* are recorded by name and arguments' form IDs, not free text).
 
 [design: `engine/nvforever/src/main.rs`, `tools/ios/README.md`] On iPad, reports stay off:
-the app always sets `NVFOREVER_DATA` (its `Documents/Game/Data`), which counts as a
+the app always sets `F3FOREVER_DATA` (its `Documents/Game/Data`), which counts as a
 scripted run (§1). Should they ever run there, the iOS summary leaves out the `system`
 fields read through sysinfo (OS name and build, CPU model, core count, RAM): iOS builds do
 not link it, since its Apple CPU reader calls macOS-only symbols [observed: building
@@ -188,18 +188,18 @@ collection is still attempted when writing the text fails.
   file name only: the folder can be the player's), as the Linux line does. A module that
   is a known overlay another program injects to draw over the picture gets a second line
   naming that program and telling the player to turn its overlay off or exclude
-  `nvforever.exe` from it; the next start repeats that line as a warning [documented:
+  `f3forever.exe` from it; the next start repeats that line as a warning [documented:
   `engine/nvforever/src/crash.rs` `KNOWN_OVERLAYS`, #4958: RTSS's `RTSSHooks64.dll` so
   far; more as the store shows them].
 
   Code other programs put into the game (#6058): the handler unwinds the crashing
   thread from the exception's context, and when none of its frames are in
-  `nvforever.exe` a further line says so and names the modules its frames were in, file
-  names only (`native crash on a thread that ran no NVForever code: its frames were in
+  `f3forever.exe` a further line says so and names the modules its frames were in, file
+  names only (`native crash on a thread that ran no F3Forever code: its frames were in
   bcrypt.dll, MochizukiNrRuntime.dll, …`). And from the start, every 10 s, the run log
-  names any DLL loaded from the program folder (or a folder under it) that NVForever does
+  names any DLL loaded from the program folder (or a folder under it) that F3Forever does
   not ship, once each, marking a file named as a Windows DLL as standing in for it
-  (`foreign modules: 3 loaded from the program folder that NVForever does not ship:
+  (`foreign modules: 3 loaded from the program folder that F3Forever does not ship:
   dxgi.dll (stands in for Windows' own), OptiScaler\libxess.dll, …`;
   `engine/nvforever/src/foreign_modules.rs`). A report from a game with an upscaler or
   overlay mod in its folder is told apart at once.
@@ -261,7 +261,7 @@ tells them apart is the process's exit code, which only another process can read
   Ctrl+Break are not noted: Bevy closes the game normally on them (exit code 130).
   Checked in the game [observed, 2026-11-27]: the game's console window closed (WM_CLOSE
   to it) writes `console-closed` and the process ends with `0xC000013A`, as in the
-  player's log; `WM_ENDSESSION` sent to the hidden window writes `shutdown`. `nvforever.exe` is a console program,
+  player's log; `WM_ENDSESSION` sent to the hidden window writes `shutdown`. `f3forever.exe` is a console program,
   so a player started from Explorer or the launcher has a console window beside the game,
   and closing it ends the game. Found from reports of 0.8.0-0.8.1 [observed, 2026-11-27]:
   the RTX 4060 install of this issue stopped so six times on builds with the watcher; one
@@ -317,7 +317,7 @@ tells them apart is the process's exit code, which only another process can read
   the log's line.
 
 The crash is grouped server-side by a **signature**: for panics, the message with numbers
-stripped plus the top 3 frames inside NVForever's own crates; for dumps, the faulting
+stripped plus the top 3 frames inside F3Forever's own crates; for dumps, the faulting
 module + offset bucket plus the top 3 symbolised frames; for a Linux `native` end, the run
 log's signal line (module + offset) and its top frames.
 
@@ -393,14 +393,14 @@ yet, #5086).
   procedural scene's `workload`. Not the per-frame list, the raw GPU samples or the
   route's camera keys. The conditions are hardware, driver and setting names and numbers
   (with `--benchmark-settings stored`, also the Graphics and Display rows read from
-  `NVForever.ini` as key and value, `settings`, and `no_stored_rows`; whether the
+  `F3Forever.ini` as key and value, `settings`, and `no_stored_rows`; whether the
   performance overlay was drawn, `overlay`; with `--benchmark-quality`, the quality preset's
   name and its rows as key and value, `quality`; benchmark-mode.md),
   and the plugins, each cut to its file name (a `--plugins` given with a path sends only
   the name; §3.1 `load_order` names plugins so). A custom route's scene ids are the
   player's own text, limited to 1-48 characters of `a-z`, `0-9` and `-`. The whole text then
   goes through the redaction a session summary gets: the home folder, and the Data, game,
-  NVForever and `--mo2` folders, which the benchmark's driver sets before it writes the
+  F3Forever and `--mo2` folders, which the benchmark's driver sets before it writes the
   result (it never builds the reports' plugin, which sets them in a game).
 - **The cap** [#5219]: 256 KiB compressed. A result over it leaves out the per-pass GPU
   medians first (listed in a `cut` field); still over, it is not sent and the line says
@@ -740,7 +740,7 @@ login, allow-list).
   the game folder or `Documents\My Games\FalloutNV`.
 - **Developers do not send reports** [owner 2026-11-11]: a development build, a
   half-finished change or a test session would skew the numbers that are meant to show
-  players' games. Developer and smoke runs (`--data` / `NVFOREVER_DATA`, test aids) never
+  players' games. Developer and smoke runs (`--data` / `F3FOREVER_DATA`, test aids) never
   ask or send; a developer starting a build like a player answers Not now or sets
   `NVF_REPORTS=0` (CONTRIBUTING.md, CLAUDE.md). `NVF_REPORTS=1` sends only to
   `NVF_REPORTS_ENDPOINT`, never to the project's server. Enforced too: only official

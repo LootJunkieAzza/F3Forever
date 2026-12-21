@@ -157,7 +157,7 @@ impl SaveConfig {
         if p.components().count() > 1 || name.ends_with(&format!(".{}", fnv_save::EXTENSION)) {
             return Ok(p);
         }
-        let dir = self.dir.as_ref().ok_or("no NVForever home folder (set NVFOREVER_HOME)")?;
+        let dir = self.dir.as_ref().ok_or("no F3Forever home folder (set F3FOREVER_HOME)")?;
         fnv_save::path_of(dir, name).map_err(|e| e.to_string())
     }
 }
@@ -197,10 +197,10 @@ pub type SaveBody = fnv_save::SaveBody<fnv_game::game::GameSnapshot>;
 /// Check every format the runtime needs before handing the save to the game.
 fn check_body(body: &SaveBody) -> Result<(), String> {
     if body.format != BODY_FORMAT {
-        return Err(format!("body format {:?}, this NVForever reads {BODY_FORMAT}", body.format));
+        return Err(format!("body format {:?}, this F3Forever reads {BODY_FORMAT}", body.format));
     }
     if body.engine.format != ENGINE_FORMAT {
-        return Err(format!("engine format {:?}, this NVForever reads {ENGINE_FORMAT}", body.engine.format));
+        return Err(format!("engine format {:?}, this F3Forever reads {ENGINE_FORMAT}", body.engine.format));
     }
     body.game.check()
 }
@@ -1729,6 +1729,13 @@ pub fn read_for_load(path: &std::path::Path, current: &[PluginEntry]) -> Result<
     fields.insert("game".into(), split.game);
     fields.insert("engine".into(), split.engine);
     let mut raw = serde_json::Value::Object(fields);
+    // Only a paired save opts into the portable ID range. The same policy
+    // must apply while dropping missing references after deserialization.
+    let remap = if raw.pointer("/game/player/dual_playthrough_id").and_then(|v| v.as_str()).is_some_and(|id| fnv_save::check_name(id).is_ok()) {
+        remap.for_dual_wasteland()
+    } else {
+        remap
+    };
     let report = fnv_save::remap_json_with(&mut raw, &remap, &fnv_game::game::SAVE_PAIR_FIELDS);
     let mut body = checked(null_floats::from_value(&mut raw, &mut repaired).map_err(with_path)?)?;
     said(&repaired);
@@ -1736,7 +1743,7 @@ pub fn read_for_load(path: &std::path::Path, current: &[PluginEntry]) -> Result<
     body.runtime_forms_v1 = runtime_forms_v1;
     body.codemod_world_v1 = codemod_world_v1;
     body.codemod_vehicles_v1 = codemod_vehicles_v1;
-    let gone = |id: fnv_sim::FormId| fnv_save::is_gone(id.0);
+    let gone = |id: fnv_sim::FormId| remap.is_gone(id.0);
     let dropped_game = body.game.drop_gone(gone);
     let e = &mut body.engine;
     e.magazine = e.magazine.and_then(|(w, n)| remap.map(w).map(|w| (w, n)));
@@ -2241,6 +2248,37 @@ mod tests {
     }
 
     #[test]
+    fn chosen_ammo_remaps_portable_range_only_in_paired_saves() {
+        let root = std::env::temp_dir().join(format!("synthetic-paired-{}", std::process::id()));
+        let path = root.join("sample.nvfsave");
+        let portable = fnv_save::passport::CROSS_GAME_FORM_BASE + 27;
+        for kind in [fnv_install::GameKind::Fallout3, fnv_install::GameKind::FalloutNV] {
+            let mut header = SaveHeader::new(SaveKind::Manual);
+            header.plugins = vec![
+                PluginEntry { name: kind.base_master().into(), size: 71 },
+                PluginEntry { name: "SampleRemoved.esp".into(), size: 82 },
+            ];
+            for paired in [false, true] {
+                let mut st = ScriptState::over_no_plugins();
+                let game = &mut st.rt.as_mut().unwrap().game;
+                if paired {
+                    game.begin_dual_session("sample").unwrap();
+                }
+                let mut engine = EngineSnapshot { format: ENGINE_FORMAT.into(), ..default() };
+                engine.chosen_ammo.insert(8321, portable);
+                engine.chosen_ammo.insert(8322, 8323);
+                let body = SaveBody::new(game.snapshot(), engine);
+                fnv_save::write(&path, &header, &[], &serde_json::to_vec(&body).unwrap(), false).unwrap();
+                let (_, loaded, _) = read_for_load(&path, &header.plugins[..1]).unwrap();
+                assert_eq!(loaded.game.player.dual_playthrough_id.is_some(), paired);
+                assert_eq!(loaded.engine.chosen_ammo.get(&8321).copied(), paired.then_some(portable));
+                assert_eq!(loaded.engine.chosen_ammo.get(&8322), Some(&8323));
+            }
+        }
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
     fn chosen_ammo_remaps_and_drops_missing_plugins_on_load() {
         let st = ScriptState::over_no_plugins();
         let saved_plugins = vec![
@@ -2410,12 +2448,12 @@ mod tests {
 
     /// The player's stored autosave switches reach `SaveConfig`: `SavePlugin` starts every
     /// switch on and `settings::apply_stored` (`PostStartup`) sets the ones in
-    /// `NVForever.ini`. Nothing may replace `SaveConfig` after registration (#3010 review).
+    /// `F3Forever.ini`. Nothing may replace `SaveConfig` after registration (#3010 review).
     #[test]
     fn stored_autosave_switches_are_applied_to_the_save_config() {
         let dir = std::env::temp_dir().join(format!("nvf-autosave-settings-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let ini = dir.join("NVForever.ini");
+        let ini = dir.join("F3Forever.ini");
         std::fs::write(&ini, "[Settings]\nautosave-travel=0\nautosave-fast-travel=0\nautosave-wait=0\nautosave-sleep=0\nautosave-scripts=0\n").unwrap();
         let mut app = App::new();
         app.add_plugins(SavePlugin);

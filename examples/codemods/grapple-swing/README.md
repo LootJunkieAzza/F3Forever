@@ -1,6 +1,6 @@
 # Grapple Swing & Parkour (Code Mods 0.2 Zero-ESP Example)
 
-A self-contained **Zero-ESP** NVForever Code Mod (`api = "0.2"`, `runtime = "luau"`) demonstrating mechanical grapple-launcher pendulum swinging, ledge-mantle parkour, and layered time dilation with zero `.esp`/`.esm` files.
+A self-contained **Zero-ESP** F3Forever Code Mod (`api = "0.2"`, `runtime = "luau"`) demonstrating mechanical grapple-launcher pendulum swinging, ledge-mantle parkour, and layered time dilation with zero `.esp`/`.esm` files.
 
 ## What It Demonstrates
 
@@ -21,7 +21,7 @@ python examples/codemods/grapple-swing/make_audio.py
 
 ```sh
 cargo run -p fnvtool -- codemod check examples/codemods/grapple-swing
-nvforever --play --codemod examples/codemods/grapple-swing
+f3forever --play --codemod examples/codemods/grapple-swing
 ```
 
 Trigger a live showcase swing from the in-game console (`~`):

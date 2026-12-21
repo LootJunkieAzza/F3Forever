@@ -10,7 +10,7 @@ inspected and changed in place, tested at once by unfreezing, and saved into an 
 ESM that the original game, the GECK and xEdit can open. Alongside it, a quest and
 dialogue debugger that explains why a quest is stuck or why an NPC will not say a line.
 
-This is NVForever's own design, not a behaviour of the original [design]. Facts about the
+This is F3Forever's own design, not a behaviour of the original [design]. Facts about the
 file formats are tagged as in the rest of the repo and cite the spec notes they come from;
 anything not yet checked is a [hypothesis] and is listed in §21.
 
@@ -92,7 +92,7 @@ The record picker's smoke `editor-find-place`, left unrun here, passed in the th
   different get-up timing check). It is not caused here; left alone.
 
 **Where everything is**
-- Worktree `C:\Users\Loot\source\repos\NVForever-editor`, branch `local/editor-encoder`, on
+- Worktree `C:\Users\Loot\source\repos\F3Forever-editor`, branch `local/editor-encoder`, on
   `origin/main` at b87893d4. Its `pushRemote` is `no_push`, so a push fails. (Kept off the
   repo until 2026-11-13; it is on `main` now, see the newest handover.)
 - Build caches: `F:/nvf-target/editor-root` (root crates, fnvtool) and
@@ -115,7 +115,7 @@ The record picker's smoke `editor-find-place`, left unrun here, passed in the th
   GetBaseObject). The smoke homes (`target/smoke/editor-home*`) persist between runs (hence
   `NVF_PLAY_TEST_EDITOR_REPLACE`).
 - To rerun: build the engine (command above), then `python tools/smoke run --exe
-  F:/nvf-target/editor-engine/release/nvforever.exe --data "F:/SteamLibrary/steamapps/common/Fallout
+  F:/nvf-target/editor-engine/release/f3forever.exe --data "F:/SteamLibrary/steamapps/common/Fallout
   New Vegas/Data" --area editor`.
 
 **Open tasks, in the order I'd take them**
@@ -152,7 +152,7 @@ The record picker's smoke `editor-find-place`, left unrun here, passed in the th
 ### 2026-11-01: phase 0 checks
 
 Work is on the local-only branch `local/editor-encoder` in the worktree
-`C:\Users\Loot\source\repos\NVForever-editor` (its `pushRemote` is `no_push`, so a push
+`C:\Users\Loot\source\repos\F3Forever-editor` (its `pushRemote` is `no_push`, so a push
 fails). Commit `96569a33`. Build cache: `F:/nvf-target/editor-root`.
 
 **Plugins from `<home>\mods\` (§21.1 item 10): they do not load** [observed: code].
@@ -273,7 +273,7 @@ turns and deletes. Smoke `editor-delete-undo` passes on 0x0010A206.
   records. `editor open <Name.esp>` checks the plugin as a save would and makes it the
   target. `editor save` without a name writes into the target, and a save with a name
   makes that plugin the target. The panel shows the target.
-- The last target is kept as `Target=` under `[Editor]` in the home's `NVForever.ini`.
+- The last target is kept as `Target=` under `[Editor]` in the home's `F3Forever.ini`.
   The first `editor` of the next run opens it again and says so, or says why it can't.
 - Smoke `editor-open-write` (lists the plugins, refuses FalloutNV.esm, opens a new
   plugin, saves with no name) and `editor-open-last` (the next run reopens it and saves
@@ -392,7 +392,7 @@ which needs no writer and could start any time).
   with the changes in effect. No restart, no separate tool.
 - **Real plugins.** Changes are saved as an ESP (or ESM) in the format the masters use,
   so that the GECK and xEdit open it and the original game plays it. The editor is a way
-  to make mods, not an NVForever-only format.
+  to make mods, not an F3Forever-only format.
 - **Test as you build.** Dialogue, quests, scripts, placement and navmeshes are tried in
   the running game the moment they change. This is the main thing the GECK cannot do
   (its loop is: save, launch the game, load, walk back, test, quit, edit).
@@ -400,14 +400,14 @@ which needs no writer and could start any time).
   won and why the others lost, which script set a stage.
 - **Never lose work, never damage files.** Every edit can be undone, the session survives
   a crash, a save never overwrites a plugin without a backup, and the masters and the game
-  folder are never written (charter: NVForever never writes into the game folder).
+  folder are never written (charter: F3Forever never writes into the game folder).
 
 ### 1.2 Non-goals
 
 - Editing models (NIF), textures (DDS), sounds or animations. The editor places and
   configures them; it does not author them.
 - Generating the original game's distant LOD (object LOD meshes, terrain LOD textures)
-  for the plugins it writes. NVForever generates its own LOD at run time (generated-lod
+  for the plugins it writes. F3Forever generates its own LOD at run time (generated-lod
   design); for the original game the editor warns and points at the community tools.
 - Replacing xEdit's conflict resolution or the GECK's every window. The editor covers what
   is best done in the world; anything else stays in the existing tools.
@@ -438,7 +438,7 @@ which needs no writer and could start any time).
 | No-clip flight | console `tcl` (`player::NoClip`) | The editor camera's movement model |
 | Saves, including load into another load order | `crates/fnv-save`, save-load design | Checkpoints and roll back (§13.5); saves still loading after the edit plugin changes |
 | Plugin list and home folders | `<home>\plugins.txt`, `<home>\mods\` (install-layout.md) | Where edit plugins live and how they join the order |
-| Settings and controls in `NVForever.ini` | `[Settings]`, `[Controls]` | The editor's key and switches (§18) |
+| Settings and controls in `F3Forever.ini` | `[Settings]`, `[Controls]` | The editor's key and switches (§18) |
 
 ### 2.2 Missing (the work)
 
@@ -752,7 +752,7 @@ the decoder reads back the new value.
 - On first entering in a run, the target plugin is chosen: "New plugin…", "Open…" (a list
   of the load order's plugins and `<home>\mods\`), or the last one used. Built for now
   as console commands: `editor open` lists, `editor open <Name.esp>` picks, and the last
-  one used (`[Editor] Target=` in `NVForever.ini`) is opened on the first entry.
+  one used (`[Editor] Target=` in `F3Forever.ini`) is opened on the first entry.
 - On leaving: the reset choices (§3.4), unsaved changes remain in the session (saved to
   the session file, §17.3; nothing is lost by leaving without saving), the camera returns
   to the player.
@@ -787,7 +787,7 @@ the decoder reads back the new value.
 +---------------------------------------------------------------+
 ```
 
-Panels dock, collapse and remember their sizes per user (in `NVForever.ini` or a
+Panels dock, collapse and remember their sizes per user (in `F3Forever.ini` or a
 `<home>\editor.toml`; §18).
 
 ### 6.4 Toolkit
@@ -1014,7 +1014,7 @@ From navmesh.md (NAVM read by hand in `fnv-nav/src/record.rs`, NAVI §1.2):
 - NAVI, one record for the load order's navmeshes: NVMI per navmesh (flags: Initially
   Disabled bit 4, Is Island bit 5; location), NVCI per navmesh (FormID and three
   FormID arrays of connected navmeshes) [documented: xEdit NAVI, navmesh.md §1.2].
-- NVForever builds its graph from NAVM alone; NAVI is read and checked only (navmesh.md).
+- F3Forever builds its graph from NAVM alone; NAVI is read and checked only (navmesh.md).
   Whether the original uses NAVI's islands and connections at run time is not known
   (navmesh.md §open questions). So a written plugin must keep NAVI exactly consistent,
   or the original may path wrongly even when ours does not.
@@ -1115,8 +1115,8 @@ variables (SLSD/SCVR) and references (SCRO/SCRV) [documented: esm.md, script spe
   diagnostics.
 - The extender grammar (let, eval, loops, UDFs, string and array variables …) is accepted
   only when the user turns on "uses extenders" for the plugin; the plugin then needs the
-  extenders in the original game, and the UI says so. NVForever's own byte forms for
-  extender syntax are never written to a plugin (status.md: "NVForever's own byte
+  extenders in the original game, and the UI says so. F3Forever's own byte forms for
+  extender syntax are never written to a plugin (status.md: "F3Forever's own byte
   forms, never written to a plugin"); a plugin script using extender syntax is saved with
   its source and the bytes the original extenders' compiler would produce only if our
   compiler can produce those bytes exactly — otherwise saving is refused with the
@@ -1463,7 +1463,7 @@ entry into editor mode offers to restore it.
 
 ## 18. Settings and controls
 
-In `NVForever.ini`:
+In `F3Forever.ini`:
 
 ```
 [Settings]
@@ -1583,13 +1583,13 @@ tool at once.
 ### 21.2 The owner's decisions (2026-11-01)
 
 1. **Locked behind an INI setting**: editor mode is in every build, allowed only with
-   `editor=1` under `[Settings]` in the home's `NVForever.ini` (built: `editor.rs`
+   `editor=1` under `[Settings]` in the home's `F3Forever.ini` (built: `editor.rs`
    `allowed`; not a row of the settings page; smoke `editor-locked`).
 2. **Compatibility is a hard line**: every ESP the editor writes works everywhere from
-   the base game to NVForever. §4.8's checks (read-back, xEdit, GECK, the original game)
+   the base game to F3Forever. §4.8's checks (read-back, xEdit, GECK, the original game)
    are requirements, not goals.
 3. **Extender syntax stays separate** until all of the NVSE logic has been migrated
-   into NVForever: saved scripts hold vanilla syntax only (§12.2); extender syntax is
+   into F3Forever: saved scripts hold vanilla syntax only (§12.2); extender syntax is
    refused when saving.
 4. **MO2**: under Mod Organizer 2 a save goes into the plugin being edited, or else into
    MO2's overwrite folder, as part of its virtual file system (§4.1, §4.6; built

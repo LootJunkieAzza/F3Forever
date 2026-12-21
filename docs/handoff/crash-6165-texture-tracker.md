@@ -21,7 +21,7 @@ data and no GPU, so nothing here was reproduced.
   (bind groups and render attachments) or a `TextureTransition`'s selector.
 - [documented: `src/command/render.rs`, `src/command/compute.rs`] In wgpu 30, passes are
   replayed and tracked inside `CommandEncoder::finish`. [documented:
-  `engine/vendor/bevy_render/src/renderer/render_context.rs`, "NVForever early finish",
+  `engine/vendor/bevy_render/src/renderer/render_context.rs`, "F3Forever early finish",
   #1427] Our early-finish patch runs `finish` on the compute threads, which is why a
   render-pass or compute-pass tracking panic shows up on "Compute Task Pool".
 

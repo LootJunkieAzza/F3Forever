@@ -134,7 +134,7 @@ pub(super) fn deactivate_disabled_folder_plugins(home: &EngineHome, game: Option
     let mut active_elsewhere = plugins_in_folders(&mods, rows.iter().filter(|r| !r.separator && r.on).map(|r| r.name.as_str()));
     active_elsewhere.extend(loose_mod_plugins(&mods));
 
-    let base = game.map_or("FalloutNV.esm", |g| g.kind.base_master());
+    let base = game.map_or("Fallout3.esm", |g| g.kind.base_master());
     let mut list = plugins::PluginList::parse(&text);
     let mut changed = false;
     for entry in &mut list.entries {
@@ -182,7 +182,7 @@ pub(super) fn activate_folder_plugins(home: &EngineHome, game: Option<&GameInsta
 }
 
 pub(super) fn plugin_only_in_disabled_folder(home: &EngineHome, game: Option<&GameInstall>, rows: &[ModLine], plugin_name: &str) -> bool {
-    let base = game.map_or("FalloutNV.esm", |g| g.kind.base_master());
+    let base = game.map_or("Fallout3.esm", |g| g.kind.base_master());
     if plugin_name.eq_ignore_ascii_case(base) {
         return false;
     }
@@ -570,7 +570,7 @@ pub(super) fn import_mod_with_hooks(
     }
     mod_archive::surface_hidden_plugins(&stage_out)?;
     if !mod_archive::has_game_files(&stage_out) {
-        return Err("The selected folder or archive contains no Fallout: New Vegas or Fallout 3 plugins or mod files.".into());
+        return Err("The selected folder or archive contains no Fallout 3 plugins or mod files.".into());
     }
 
     let mod_order_snap = FileSnapshot::capture(home.root.join("mod-order.txt"))?;

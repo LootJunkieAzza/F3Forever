@@ -1,4 +1,4 @@
-# Co-op lobby browser: public sessions on coop.nv-forever.com
+# Co-op lobby browser: public sessions on coop.f3-forever.com
 
 Status: design, 2026-11-24, at the owner's request; its four decisions taken 2026-11-25 (§10). Builds on docs/design/coop-networking.md
 (#3795) and the matchmaking service's wire, docs/design/coop-signal-wire.md. Built 2026-11-25:
@@ -7,7 +7,7 @@ host's Visibility, Title and Password; the Join screen's Code and Browse tabs; f
 `coop-favourites.txt`), checked offline through `nvf-signal-server` with screenshots at 1280x720,
 1920x1080 and 1024x768. The lobby screens were redone in the bug report form's style at the
 owner's word (bordered panel and boxes, 80% of the screen's width). Run live 2026-11-25
-[observed] on two machines on one home network through coop.nv-forever.com (build 41737f5bb):
+[observed] on two machines on one home network through coop.f3-forever.com (build 41737f5bb):
 the desktop hosted a public lobby with a title and password; the laptop's Browse tab listed it
 (title, place, 1/6, estimated ping, region, lock) and opened its row; a join with the password
 came in (LAN path, 0 desyncs, 0 drops), as did a join by code with the password; a wrong
@@ -44,7 +44,7 @@ The browser adds one:
   database, as now.
 - **What the list never shows:** IP addresses or ports. The ping column is an estimate from
   Cloudflare's data-centre locations; the real ping shows in the lobby after joining.
-- **Who runs it:** the same Worker, in the same repository (`NVForever-Coop`). No new
+- **Who runs it:** the same Worker, in the same repository (`F3Forever-Coop`). No new
   Cloudflare app and no new repository: one new Durable Object class and its migration.
 
 ## 1. What a listing holds
@@ -198,7 +198,7 @@ address. The browser estimates instead:
 ## 6. Abuse
 
 - **Text:** titles, host names, places, guest names and decline reasons go through a word
-  filter on the service. The filter is NVForever's own list, kept in the Worker's repository,
+  filter on the service. The filter is F3Forever's own list, kept in the Worker's repository,
   and strict (owner, 2026-11-29: "there's no reason for offensive lobby names"). From wire 3 a
   create whose title or host name it blocks is refused (`offensive_text`) and the game tells the
   player what to change; older games, and everything after the create, are blanked: a filtered
@@ -220,7 +220,7 @@ address. The browser estimates instead:
 - **Title:** a text field; empty: "<name>'s game".
 - **Password:** a text field, empty for none, for either visibility. Typed characters are
   hidden, with a Show button. It is not remembered: each new lobby starts with none [design:
-  a password left in NVForever.ini would sit in plain text].
+  a password left in F3Forever.ini would sit in plain text].
 - **Mods:** the code line stays; a public lobby also says "Listed in the server browser".
 
 **Guest, Join Lobby:** two tabs, **Code** (today's screen, plus a password box when the code's
@@ -248,7 +248,7 @@ lobby is locked) and **Browse**.
   example. Join goes on to the save choice, as a code does today.
 - **Rows this game cannot join:** greyed with the reason (another version, another load order)
   when Show all versions is on.
-- **Favourites:** kept in `NVForever.ini` `[Coop] Favourites=` as the hosts' key fingerprints.
+- **Favourites:** kept in `F3Forever.ini` `[Coop] Favourites=` as the hosts' key fingerprints.
   A favourite host's new lobby is found again whatever its code. Favourites sort first.
 - **Empty list:** "No public lobbies right now. Host one, or join a friend's by code."
 
@@ -270,7 +270,7 @@ lobby is locked) and **Browse**.
 
 | # | Work | Where |
 |---|---|---|
-| 1 | Wire 2: `listing`, `browse`, the Directory, password check, rate limits; the stand-in and conformance tests | NVForever-Coop (Worker), `crates/nvf-signal` |
+| 1 | Wire 2: `listing`, `browse`, the Directory, password check, rate limits; the stand-in and conformance tests | F3Forever-Coop (Worker), `crates/nvf-signal` |
 | 2 | The host's Visibility, Title and Password; the `listing` message on place changes | `engine/nvf-coop/src/online.rs`, `engine/nvforever/src/coop.rs`, `nvf-play` lobby |
 | 3 | The Browse tab: table, filters, search, favourites, password row | `engine/nvf-play/src/lobby.rs` |
 | 4 | Ping estimate (data-centre table), reports, word filter | Worker; `nvf-signal` (table) |
@@ -287,7 +287,7 @@ one game per scenario]. A two-machine run browses and joins a public lobby, then
 1. **Default visibility: Private.** Nothing changes unless the host chooses Public.
 2. **Reports: on.** A lobby is hidden from browse at 5 reports from 5 IPs.
 3. **Ping: estimated bars.** No addresses; the real ping only after joining.
-4. **Word filter: NVForever's own short list**, kept in the Worker's repository. Made strict,
+4. **Word filter: F3Forever's own short list**, kept in the Worker's repository. Made strict,
    and a create with a blocked title or host name refused from wire 3 (owner, 2026-11-29).
 
 ## Sources

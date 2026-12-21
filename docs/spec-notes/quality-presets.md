@@ -1,6 +1,6 @@
 # Graphics quality presets (#1966)
 
-What the original's install holds for its quality presets, and how NVForever's settings
+What the original's install holds for its quality presets, and how F3Forever's settings
 page reads them. Implemented in `engine/nvforever/src/quality.rs`; the page's layout in
 `engine/nvf-play/src/settings_layout.rs` (docs/design/settings-page.md).
 
@@ -16,9 +16,9 @@ page reads them. Implemented in `engine/nvforever/src/quality.rs`; the page's la
 - A key name's first letter gives its kind (`b` a switch 0/1, `i` a whole number, `f` a
   number) [hypothesis: by the names; it holds for all 41].
 - What the original does with each number is not documented here, only what each name says
-  [hypothesis]; the mapping below is NVForever's own [design].
+  [hypothesis]; the mapping below is F3Forever's own [design].
 
-**No value from the files is in NVForever.** The page reads them from the player's install
+**No value from the files is in F3Forever.** The page reads them from the player's install
 at run time, only reading them (`fnv_install::GameInstall::open` on `--data`, the root
 folder, names matched without case). The unit tests and the smoke scenarios use made-up
 files (`tools/smoke/fixtures/quality-presets*`) [design: LEGAL.md].
@@ -38,7 +38,7 @@ Nine keys set a row. A key a file lacks leaves its row out of that preset.
 | --- | --- | --- | --- |
 | `[Display]` | `fShadowLODStartFade` | Shadow distance (`shadow-distance`) | part, see below |
 | `[Display]` | `bDrawShadows` | Sun shadows (`sun-shadows`) | on when not 0 |
-| `[Display]` | `iShadowFilter` | Shadow filtering (`shadow-filter`) | 0 is Fast, any other number Smooth (the vanilla filter); Temporal is NVForever's own and no preset takes it |
+| `[Display]` | `iShadowFilter` | Shadow filtering (`shadow-filter`) | 0 is Fast, any other number Smooth (the vanilla filter); Temporal is F3Forever's own and no preset takes it |
 | `[LOD]` | `fLODFadeOutMultActors` | Actor distance (`actor-distance`) | part |
 | `[LOD]` | `fLODFadeOutMultObjects` | Object distance (`object-distance`) | part |
 | `[LOD]` | `fLODFadeOutMultItems` | Item distance (`item-distance`) | part |
@@ -50,17 +50,17 @@ Nine keys set a row. A key a file lacks leaves its row out of that preset.
 file's number divided by the largest number the preset files found give that key, so the
 fullest preset draws at 100% and the others in proportion; the row then brings it onto its
 own range and steps (at least 10%, in 5% steps). The original's own distances are not
-copied: the sliders keep NVForever's full distances (`--radius`, `--shadow-distance`,
+copied: the sliders keep F3Forever's full distances (`--radius`, `--shadow-distance`,
 `--grass-distance`). When only some files are found, the largest of those found is the 100%.
 A key that is 0 in every file found sets nothing (no 100% to scale by) and the log says so.
 
-The shadow distance row follows `fShadowLODStartFade` as the nearest counterpart: NVForever's
+The shadow distance row follows `fShadowLODStartFade` as the nearest counterpart: F3Forever's
 sun shadows have no other quality key, and the original casts no sun shadows from the world (the Sun shadows row's
 note, `engine/nvforever/src/settings.rs`) [design].
 
 ## Keys not used [design: #1966]
 
-No NVForever row counts for these, so a preset leaves them unused:
+No F3Forever row counts for these, so a preset leaves them unused:
 
 - `[Display] iMultiSample`, `iWaterMultisamples`, `bTransparencyMultisampling`: the
   multisampling. Left to the Anti-aliasing row until the maintainer decides (#1966's
@@ -70,7 +70,7 @@ No NVForever row counts for these, so a preset leaves them unused:
 - `[Display] iMaxDecalsPerFrame`, `fDecalLOD1`, `fDecalLOD2`: the impact decals have no
   settings row (impact-decals.md).
 - `[Display] iTexMipMapSkip`, `iTexMipMapMinimum`: not read. The Texture size row
-  (`texture-size`, #3780) is NVForever's own, and no preset sets it.
+  (`texture-size`, #3780) is F3Forever's own, and no preset sets it.
 - `[Display] iActorShadowCountInt`, `iActorShadowCountExt`, `iShadowMapResolution`: no
   row counts actors' shadows; the sun's shadow map size is the Shadow resolution row's
   (`shadow-resolution`, #2843), which no preset sets until the maintainer decides how the
@@ -104,7 +104,7 @@ A key that is in neither list is logged as not known and left unused.
 - A missing or unreadable file leaves its preset out of the list and says so once in the
   log (`quality presets: Medium is not offered: medium.ini not found in …`). With none of
   the four, the row is not registered at all (`… the Quality row is not shown`).
-- Kept as `quality=<name>` in `[Settings]` of `NVForever.ini`. The stored name sets
+- Kept as `quality=<name>` in `[Settings]` of `F3Forever.ini`. The stored name sets
   nothing at the start: the rows are kept on their own and are the truth, so a test run's
   command line still wins over the INI row by row (#1382).
 - Defaults unchanged: nothing changes until the player takes a preset. With the owner's
@@ -115,7 +115,7 @@ A key that is in neither list is logged as not known and left unused.
 
 ## The Look by Quality table (#6473)
 
-[design: #6473, step 2 of #5197] One table of NVForever's own (`quality::TABLE`) says, for
+[design: #6473, step 2 of #5197] One table of F3Forever's own (`quality::TABLE`) says, for
 each tier (Low, Medium, High, Very High, Steam Deck) and each look (Vanilla, Enhanced), what
 every Graphics row is set to. **This first slice lowers no row** (owner decision
 2026-12-13 on #7813): every tier's most is "no limit" in the Enhanced look, so taking a tier
@@ -127,7 +127,7 @@ slice changes only values. Each row is one of:
   value as before, the same in both looks.
 - **At most** (`Entry::AtMost`): the most each tier allows, the same in both looks; no limit
   at any tier in this slice.
-- **An effect** (`Entry::Effect`), an addition of NVForever's: the most each tier allows in
+- **An effect** (`Entry::Effect`), an addition of F3Forever's: the most each tier allows in
   each look. In the Vanilla look it is Off at every tier, so taking a tier in that look turns
   no effect on and the vanilla picture does not change; the look is Vanilla only while every
   effect is Off, so that lowers nothing. In the Enhanced look, no limit in this slice.
@@ -170,7 +170,7 @@ picture), and Texture streaming (on by default and read once at the start; it mo
 what is on screen rather than costing frame time). A unit test fails while a Graphics row is in neither list, so a row added later
 has to say what each tier does with it.
 
-Open for the maintainer (#5197's questions 2 and 4): NVForever's own values in place of
+Open for the maintainer (#5197's questions 2 and 4): F3Forever's own values in place of
 the files', and whether the Enhanced look's Low takes its effects at their cheapest. Low and
 Medium lowered further from sweep runs on a handheld-class and a desktop GPU are #6473's
 second slice.
@@ -207,7 +207,7 @@ switch, so the INI read never reports one overridden.
   docs/design/benchmark-mode.md, "Quality presets". Smoke: `benchmark-quality-low`,
   `benchmark-quality-missing`.
 
-## NVForever's own rows (#2864)
+## F3Forever's own rows (#2864)
 
 [design] Beside the files' keys each preset sets Smooth terrain, a row the original does not
 have: Off at Low and Medium, 4 x 4 at High and Very High (`quality.rs` `OWN`). On an Intel
@@ -217,7 +217,7 @@ matches too. The row, and so a preset's change to it, applies at the next start.
 
 ## The Steam Deck preset (#3909)
 
-[design] A fifth choice, **Steam Deck**, NVForever's own: High's rows as `high.ini` gives
+[design] A fifth choice, **Steam Deck**, F3Forever's own: High's rows as `high.ini` gives
 them, with Sun shadows Off and Smooth terrain Off (`quality::STEAM_DECK_ROWS`, `OWN`). Like
 the others it carries no value from the files: it is made from High's file each run, and is
 offered only when that file was read. The two rows it changes are the original's own look
@@ -225,7 +225,7 @@ offered only when that file was read. The two rows it changes are the original's
 and the two that cost a Steam Deck's GPU most besides multisampling.
 
 [design] **A Steam Deck's first start** (`quality::deck_first_start`): with no
-`NVForever.ini` yet, or one marked `[Game] FirstStart=1` (`fnv_install::FIRST_START_KEY`:
+`F3Forever.ini` yet, or one marked `[Game] FirstStart=1` (`fnv_install::FIRST_START_KEY`:
 whatever makes a new INI writes it, the first start, `fnvtool setup` and the launcher;
 every start clears it to `0`, on any machine), and the machine a Deck (Linux DMI
 `sys_vendor` and `board_vendor` both `Valve`; test aid `NVF_PLAY_TEST_STEAM_DECK=1|0`
@@ -323,7 +323,7 @@ check or gameplay choice is added.
 and `window_changes` were 0 for every preset and row, so the held house was neither
 rebuilt nor respawned. `setter_ms` followed `ini_write_attempts`: Low 297.8 ms with 10
 writes, Medium 279.9 ms / 8, High 217.2 ms / 8, Very High 168.6 ms / 6, each row alone
-25-37 ms / 1, about 27 ms per write of `NVForever.ini` on the main thread. Low also
+25-37 ms / 1, about 27 ms per write of `F3Forever.ini` on the main thread. Low also
 asked 57 pipelines and re-marked 732 materials (`range_materials=732`): Low is the
 first edit to take the distance rows below 100%, so the house meshes that had no
 range yet got one and their pipelines were chosen again with the dither. Every

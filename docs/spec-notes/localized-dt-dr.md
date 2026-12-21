@@ -1,11 +1,11 @@
 # Spec note: optional localized head and body armor DT/DR (`localized-dt-dr`, #3843)
 
-Covers the optional, off-by-default NVForever setting `localized-dt-dr`
+Covers the optional, off-by-default F3Forever setting `localized-dt-dr`
 (`Gameplay › Combat` — **Localized armor DT/DR**), applying worn head-slot armor DT/DR
 only to head hits and worn body-slot armor DT/DR only to non-head hits, per the
 2026-11-24 owner ruling on `#3607` (`docs/design/extender-compat.md` §2 and §8: JIP LN
 `[GamePatches]` are not read from `jip_nvse.ini`; wanted patches become individual named
-NVForever options, off by default).
+F3Forever options, off by default).
 
 ## 1. Documented plugin behaviour
 
@@ -18,7 +18,7 @@ plugin DLL, PDB, or third-party source code was consulted]
 > `; Head hits will benefit only from DT/DR gained from worn head-armor (if any), whereas body hits, in similar fashion,`
 > `; only from DT/DR gained from worn body-armor. (Note: Requires bIgnoreDTDRFix to be enabled).`
 
-NVForever does **not** read `jip_nvse.ini` for this option; it exposes a named NVForever
+F3Forever does **not** read `jip_nvse.ini` for this option; it exposes a named F3Forever
 setting that defaults to **Off** (`false`) so unmodded vanilla gameplay (full worn armor
 DT/DR summed across head and body slots on every hit) is unchanged unless the player opts
 in.
@@ -61,20 +61,20 @@ This confirms two boundary rules under `bLocalizedDTDR`:
   e.g. from perks, traits, or creature base stats) continues to apply everywhere in
   addition to the zone's worn armor.
 
-## 3. NVForever design choices
+## 3. F3Forever design choices
 
-All items below are NVForever's own engineering choices (`[design]`, not behaviour claimed
+All items below are F3Forever's own engineering choices (`[design]`, not behaviour claimed
 from JIP LN's plugin):
 
-- **[design] Setting identity, placement, and default:** named NVForever switch
+- **[design] Setting identity, placement, and default:** named F3Forever switch
   `localized-dt-dr` (**Localized armor DT/DR**), registered in
   `engine/nvf-play/src/combat.rs` (`LocalizedDtDr` resource, synced live into
   `Combat::localized_dt_dr` by `sync_localized_dt_dr`), placed under `Gameplay › Combat` in
-  `crates/nvf-settings-layout/src/lib.rs`, persisted in `NVForever.ini` `[Settings]`, and
+  `crates/nvf-settings-layout/src/lib.rs`, persisted in `F3Forever.ini` `[Settings]`, and
   **off by default** (`false`).
 - **[design] No separate `bIgnoreDTDRFix` gate:** JIP LN's INI comment notes
   `(Note: Requires bIgnoreDTDRFix to be enabled)` because unpatched Fallout: New Vegas
-  applied DR before DT and broke the Ignore DT/DR weapon flag. NVForever's
+  applied DR before DT and broke the Ignore DT/DR weapon flag. F3Forever's
   `fnv_combat::damage::hit` already subtracts DT before DR and honors `WEAP`
   `Ignores Normal Weapon Resistance` (`docs/spec-notes/weapon-data-fields.md` §6), so
   `localized-dt-dr` is a single standalone switch.

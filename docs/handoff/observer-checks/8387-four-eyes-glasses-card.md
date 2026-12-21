@@ -7,7 +7,7 @@ any plain glasses) and a Ballcap with Glasses 0x00028FFA in the inventory, a per
 keyboard, screenshots of the ITEMS page.
 Spec: #8387; docs/spec-notes/pipboy.md §5 (the ITEMS card's EFFECTS).
 
-What NVForever does now [hypothesis, #8387]: the card leaves out an enchantment effect whose
+What F3Forever does now [hypothesis, #8387]: the card leaves out an enchantment effect whose
 conditions fail for the player now, as STATS > EFF leaves out an inactive one (#2495). Without
 Four Eyes the plain glasses (EnchFourEyesGlasses 0x00135F74: Perception +2 only with
 `HasPerk FourEyes`) show no effects and the Ballcap with Glasses (EnchFourEyesHat 0x0017B78D)

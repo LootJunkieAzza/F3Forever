@@ -11,7 +11,7 @@ The player page is `docs/launcher-themes.md`.
 ## Why
 
 Players asked for a launcher they can make their own: their colours (a hot pink launcher if they
-want one), a picture behind it and on its buttons, their own window icon. NVForever's built-in
+want one), a picture behind it and on its buttons, their own window icon. F3Forever's built-in
 themes (Classic, Mojave amber, Phosphor green) stay exactly as they are, and getting back to one is
 always one click.
 
@@ -35,10 +35,10 @@ always one click.
 
 ## Anti-goals
 
-- Shipping pictures. NVForever ships none; pictures players add are their own files, and the docs say
+- Shipping pictures. F3Forever ships none; pictures players add are their own files, and the docs say
   not to use or share game art (LEGAL.md).
 - An unreadable launcher by default: Simple mode can't make one, and the way back always stays readable.
-- Writing anywhere but the launcher's home (`EngineHome`, the folder of `NVForever.ini`).
+- Writing anywhere but the launcher's home (`EngineHome`, the folder of `F3Forever.ini`).
 
 ## Phases
 
@@ -53,7 +53,7 @@ Each phase is its own issue and pull request.
 ### Where themes live
 
 - `<home>/themes/<folder>/theme.json` (+ its pictures from phase 2). `<home>` is the launcher's home.
-- `NVForever.ini` `[Launcher] Theme=custom:<folder>`; the built-in ids stay `classic`, `mojave`,
+- `F3Forever.ini` `[Launcher] Theme=custom:<folder>`; the built-in ids stay `classic`, `mojave`,
   `phosphor`.
 - The player names the theme. The folder is that name with characters a folder can't hold replaced by
   `-`. Refused, with a message: `; # = [ ]`, a leading `.`, a built-in theme's name (ignoring case),
@@ -69,7 +69,7 @@ Each phase is its own issue and pull request.
   theme.json last. Deleting moves the folder to the system trash (`trash`), after a confirm; where the
   trash fails, a second confirm offers a permanent delete.
 - The `themes` folder lives in the home beside `saves\` (listed in `install-layout.md`). Nothing
-  NVForever ships deletes the home on desktop (the release is a folder; there is no uninstaller); on
+  F3Forever ships deletes the home on desktop (the release is a folder; there is no uninstaller); on
   Android, uninstalling the app deletes the home, saves and themes alike (`android.md`).
 
 ### theme.json
@@ -230,7 +230,7 @@ The look switches (corner, capital headings, glow, scanlines) are untouched by S
 - In the editor: Revert to <built-in>, and a Reset per colour.
 - Deleting the theme in use switches to its built-in and writes the INI first, then frees its pictures
   and closes the editor.
-- By hand: `Theme=classic` in `NVForever.ini` (on the player page).
+- By hand: `Theme=classic` in `F3Forever.ini` (on the player page).
 
 ### Launcher updates
 
@@ -238,7 +238,7 @@ When the theme in use (at start or on switching to it) had colour slots filled f
 or fails the table where it passed when last saved, a popup says: "This launcher update changed how
 custom themes are drawn. <Theme> may not look right." Buttons: **Switch to <built-in>** (keeps the custom
 theme), **Open the editor** (switches, then opens it), **Keep it**. It shows once per theme per format
-number, recorded in `NVForever.ini` (`[Launcher] ThemeUpdateSeen=<folder>@<format>|…`), so dismissing it never rewrites the theme file.
+number, recorded in `F3Forever.ini` (`[Launcher] ThemeUpdateSeen=<folder>@<format>|…`), so dismissing it never rewrites the theme file.
 
 ### Pictures (phases 2 and 3)
 
@@ -288,8 +288,8 @@ number, recorded in `NVForever.ini` (`[Launcher] ThemeUpdateSeen=<folder>@<forma
   and at least as opaque as the same bound as panels requires; order: picture, tint, plate, label.
 - **Window icon:** `main.rs` reads the INI and the theme's icon before the window is built (the one picture
   read at start, decoded inline with the same caps). The editor shows it as a thumbnail; it is set on the
-  window on Save & Apply only, and a refusal is logged and shown. A theme without an icon puts NVForever's
-  icon back. The NVForever logo in the top bar is not swappable.
+  window on Save & Apply only, and a refusal is logged and shown. A theme without an icon puts F3Forever's
+  icon back. The F3Forever logo in the top bar is not swappable.
 
 ### Tests
 

@@ -8,7 +8,7 @@ still open.
 ## 1. Goal
 
 Mods that say "requires xNVSE / JIP LN NVSE Plugin / JohnnyGuitar NVSE" should run on
-NVForever unchanged. NVForever does this by **implementing those extenders' script
+F3Forever unchanged. F3Forever does this by **implementing those extenders' script
 functions, syntax and events as part of the engine**, in Rust. It does **not** load their DLLs.
 
 From a mod's point of view nothing changes: its scripts call `ar_Map`, `GetPCTrait` or
@@ -31,8 +31,8 @@ What this gets us, compared with the original game plus DLLs:
   it out under the charter.
 - **Recreating the extenders' engine patches** (bug fixes, INI tweaks, performance hacks). These
   fix the original exe, not ours. Where a patch changes behaviour players rely on, it becomes
-  a separate, named NVForever option, decided case by case (§9).
-- **Reading or writing `.nvse` co-saves at runtime.** NVForever's own `.nvfsave` carries
+  a separate, named F3Forever option, decided case by case (§9).
+- **Reading or writing `.nvse` co-saves at runtime.** F3Forever's own `.nvfsave` carries
   the extender state (§5.4). The game reads `.fos` only on explicit import (#4984) and
   never writes it. Only `fnvtool` reads sibling `.nvse` co-saves, through the offline
   `fnvtool save inspect-fos` and `fnvtool save convert` commands
@@ -102,7 +102,7 @@ into one, with the rule that stops it:
    (xnvse-capture.md §1). Some extender functions read raw form data or offsets.
    *Rule*: probes may call only functions whose documented behaviour is game-level
    (values, flags by name, counts). Functions that expose memory are never used as probes,
-   and their NVForever versions are "refused" (§5.8), not reverse-engineered.
+   and their F3Forever versions are "refused" (§5.8), not reverse-engineered.
 5. **Engine-internal functions** (§5.8) and **extender patches** (§9). To map a function
    onto our engine or to decide whether a JIP or JohnnyGuitar fix becomes an option, we
    need to know what it does. *Rule*: that knowledge comes from the function's page, the
@@ -221,7 +221,7 @@ them keep working.
 The string and array tables, event handler registrations (JIP's and JohnnyGuitar's handlers
 persist with the save; xNVSE's `SetEventHandler` ones do not [hypothesis, needs captures]),
 and every extender "set" function that changes a base form (`SetWeaponDamage` style
-changes, which JIP saves) go in a new **extender section of NVForever's save**
+changes, which JIP saves) go in a new **extender section of F3Forever's save**
 (`crates/fnv-save`). It is versioned, and a save without it loads with empty tables.
 
 Which base-form changes persist and which reset on load is per function, and it is exactly
@@ -252,7 +252,7 @@ JIP and xNVSE have a large UI family: `GetUIFloat`, `SetUIFloat`, `SetUIString`,
 These assume the original's **menu engine**: menus built from XML files into a tree of
 *tiles*, each with *traits*, addressed by path (`HUDMainMenu/_JIPHUD/…`).
 
-As far as I can tell from the menu spec notes, NVForever's menus are laid out from
+As far as I can tell from the menu spec notes, F3Forever's menus are laid out from
 measurements of the original, not built by running its menu XML [hypothesis, to check
 against `engine/nvf-play`]. That gives two options:
 
@@ -276,7 +276,7 @@ Mods check for extenders before using them: `GetNVSEVersion`, `GetNVSERevision`,
 
 - The engine reports, for each extender module, **the version whose behaviour it
   implements**, chosen as the version the coverage tables were captured against.
-- `NVForever.ini` `[Extenders]` can turn a module off (it then reports "not installed") for
+- `F3Forever.ini` `[Extenders]` can turn a module off (it then reports "not installed") for
   testing a mod's fallback path.
 - A mod asking for a newer version than we report gets a log line naming the mod and the
   version, so the gap is visible.
@@ -371,7 +371,7 @@ so it parallelises well across sessions.
 3. **UI**: option (B) now and (A) later, or (A) in this plan (§5.6).
 4. **Extender patches** (§2, §9): **ruled 2026-11-24 (#3607).** An extender's engine patch
    (JIP LN's `[GamePatches]`, JohnnyGuitar's fixes) is not read from the extender's INI as
-   is. Each patch that is wanted becomes its own named NVForever option, **off by default**,
+   is. Each patch that is wanted becomes its own named F3Forever option, **off by default**,
    in its own issue and pull request, with a settings row
    ([settings-page.md](settings-page.md) §0) and the INI comment it follows cited with the
    extender's version.
@@ -381,15 +381,15 @@ so it parallelises well across sessions.
 Ruled since the plan was written:
 
 - **Third-party NVSE plugins' INI and config files are read** (owner, 2026-11-24; #3576,
-  #3583, #3591, #3572, #3601, #3544, #3628, #3630). NVForever runs no plugin DLL (§2), but
+  #3583, #3591, #3572, #3601, #3544, #3628, #3630). F3Forever runs no plugin DLL (§2), but
   where a plugin is configured by a file in the load order (MoonlightNVSE.ini,
   BetterCaravan.ini, BulletSnap.ini and the like), the engine may honour it. Each key cites
-  the mod's page, its version and the INI comment that defines it. Behaviour NVForever adds
+  the mod's page, its version and the INI comment that defines it. Behaviour F3Forever adds
   beyond what the file and its documentation say is tagged `[design]` and said to be
-  NVForever's own, not the plugin's.
+  F3Forever's own, not the plugin's.
 - **Mod-shipped Stewie's Tweaks INIs** (`Tweaks\INIs`, `Tweaks\GameSettings`) may set
-  NVForever's own tweak settings at start-up (owner, 2026-11-24; #3535); a value the player
-  stores in `NVForever.ini` still wins.
+  F3Forever's own tweak settings at start-up (owner, 2026-11-24; #3535); a value the player
+  stores in `F3Forever.ini` still wins.
 - **The reported Stewie's Tweaks version is 945** (owner, 2026-11-24; #3665), with the live
   Casino Rewards Fix run of [ext-version.md](../spec-notes/ext-version.md) §5.1 waived.
 

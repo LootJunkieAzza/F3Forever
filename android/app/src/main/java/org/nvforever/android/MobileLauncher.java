@@ -99,11 +99,11 @@ final class MobileLauncher {
         ImageView icon = new ImageView(activity);
         icon.setImageResource(R.mipmap.ic_launcher);
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        icon.setContentDescription("NVForever");
+        icon.setContentDescription("F3Forever");
         LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(36), dp(36));
         iconLp.rightMargin = dp(10);
         header.addView(icon, iconLp);
-        TextView title = label("NVForever", 22, gold); title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        TextView title = label("F3Forever", 22, gold); title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         title.setSingleLine(true); title.setEllipsize(TextUtils.TruncateAt.END);
         header.addView(title, new LinearLayout.LayoutParams(0, dp(44), 1)); title.setGravity(Gravity.CENTER_VERTICAL);
         countdownBadge = column();
@@ -342,12 +342,12 @@ final class MobileLauncher {
     private void gamePage() {
         LinearLayout box = card("Game folder");
         add(box, label(state.isNull("folder") ? "No complete game folder is ready." : "Ready · imported game files", 16, text));
-        add(box, label("Choose your Fallout: New Vegas folder or its Data folder. This makes a full copy in app storage and never changes your originals. Saves and settings are separate; uninstalling removes app files.", 15, weak));
+        add(box, label("Choose your Fallout 3 folder or its Data folder. This makes a full copy in app storage and never changes your originals. Saves and settings are separate; uninstalling removes app files.", 15, weak));
         add(box, tap(state.isNull("folder") ? "Import game folder" : "Replace imported game folder", true, editable(), activity::pickGame));
     }
 
     private void homePage() throws JSONException {
-        LinearLayout about = card("NVForever for Android");
+        LinearLayout about = card("F3Forever for Android");
         add(about, label("Experimental build (" + activity.installedVersion() + ") · play with touch, a controller, or a keyboard and mouse.", 15, weak));
         if (state.isNull("folder")) add(about, tap("Set up a game folder", true, true, () -> showGameFolder("Import a complete game folder to enable Play.")));
         add(about, tap(updateChecking ? "Checking for updates…" : "Check for updates", false, !updateChecking && !updateDownloading, () -> checkForUpdates(true)));
@@ -435,7 +435,7 @@ final class MobileLauncher {
                             confirmAndDownloadUpdate(result);
                         }
                     } else {
-                        if (userInitiated) message("NVForever is up to date (" + current + ").");
+                        if (userInitiated) message("F3Forever is up to date (" + current + ").");
                         if (page == Page.HOME) render();
                     }
                 });
@@ -460,12 +460,12 @@ final class MobileLauncher {
         if (asset != null) {
             long size = asset.optLong("size", 0);
             String sizeText = size > 0 ? " (" + UpdatePolicy.formatBytes(size) + ")" : "";
-            dialog.setMessage("NVForever v" + nextVersion + " is available" + sizeText
+            dialog.setMessage("F3Forever v" + nextVersion + " is available" + sizeText
                 + ". Would you like to download and install the update now?")
                 .setPositiveButton("Update", (d, which) -> downloadAndInstallUpdate(info))
                 .setNegativeButton("Later", null);
         } else {
-            dialog.setMessage("NVForever v" + nextVersion + " is available on GitHub, but no ARM64 APK asset is attached yet.")
+            dialog.setMessage("F3Forever v" + nextVersion + " is available on GitHub, but no ARM64 APK asset is attached yet.")
                 .setNegativeButton("Later", null);
             if (!releaseUrl.isEmpty()) dialog.setPositiveButton("Open release page", (d, which) -> openLink(releaseUrl));
         }
@@ -550,7 +550,7 @@ final class MobileLauncher {
                 connection.setInstanceFollowRedirects(false);
                 connection.setConnectTimeout(15000);
                 connection.setReadTimeout(30000);
-                connection.setRequestProperty("User-Agent", "NVForever-Android-Launcher");
+                connection.setRequestProperty("User-Agent", "F3Forever-Android-Launcher");
                 int code = connection.getResponseCode();
                 if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
                     String location = connection.getHeaderField("Location");
@@ -735,7 +735,7 @@ final class MobileLauncher {
 
     // JNI calls this on the worker. Android supplies DNS, HTTPS and the device trust store.
     // Follows up to UpdatePolicy.MAX_REDIRECTS HTTPS redirects to pinned metadata/download hosts
-    // (nv-forever.com, api.github.com, and GitHub Releases asset hosts for SHA256SUMS.txt 302s)
+    // (f3-forever.com, api.github.com, and GitHub Releases asset hosts for SHA256SUMS.txt 302s)
     // while preserving size/deadline caps.
     private static String getHttps(String address) {
         String currentUrl = address;
@@ -749,7 +749,7 @@ final class MobileLauncher {
                 connection = (HttpsURLConnection) url.openConnection();
                 connection.setInstanceFollowRedirects(false);
                 connection.setConnectTimeout(10000); connection.setReadTimeout(10000);
-                connection.setRequestProperty("User-Agent", "NVForever-Android-Launcher");
+                connection.setRequestProperty("User-Agent", "F3Forever-Android-Launcher");
                 int code = connection.getResponseCode();
                 if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
                     String location = connection.getHeaderField("Location");
@@ -948,14 +948,14 @@ final class MobileLauncher {
         if (!haveGame) add(plugins, label("Import your game folder to manage its plugins.", 15, weak));
         for (int i = 0; i < items.length(); i++) {
             JSONObject item = items.getJSONObject(i); String name = item.getString("name");
-            boolean base = "FalloutNV.esm".equalsIgnoreCase(name);
+            boolean base = "Fallout3.esm".equalsIgnoreCase(name);
             CheckBox check = new CheckBox(activity); check.setText(name); check.setMinimumHeight(dp(48));
             check.setChecked(base || item.getBoolean("active")); check.setEnabled(haveGame && !base); add(plugins, check);
             check.setOnClickListener(v -> changePlugin(name, "toggle"));
             if (base) continue;
             LinearLayout move = row(); add(plugins, move);
-            boolean up = i > 0 && !"FalloutNV.esm".equalsIgnoreCase(items.getJSONObject(i - 1).getString("name"));
-            boolean down = i + 1 < items.length() && !"FalloutNV.esm".equalsIgnoreCase(items.getJSONObject(i + 1).getString("name"));
+            boolean up = i > 0 && !"Fallout3.esm".equalsIgnoreCase(items.getJSONObject(i - 1).getString("name"));
+            boolean down = i + 1 < items.length() && !"Fallout3.esm".equalsIgnoreCase(items.getJSONObject(i + 1).getString("name"));
             addBar(move, tap("Move up", false, haveGame && up, () -> changePlugin(name, "up")), true);
             addBar(move, tap("Move down", false, haveGame && down, () -> changePlugin(name, "down")), true);
         }

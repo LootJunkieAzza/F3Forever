@@ -14,7 +14,7 @@ Answered already (batch o43, 2026-12-13, #7739; aid-items.md): in play and with 
 Pip-Boy open, the original takes the effect away at once. Only the conversation case is
 left.
 
-What NVForever does now: in a conversation, where the needs tick is held, an instant
+What F3Forever does now: in a conversation, where the needs tick is held, an instant
 drink that lowers dehydration sets the dehydration stage at once, and the corner message
 is queued then [design: #5305, PR #5526]. The original's timing there is not known
 [hypothesis: at once, as in a menu].

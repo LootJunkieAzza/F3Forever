@@ -244,7 +244,7 @@ the masters when it has none; else the base game and the add-on masters in Data)
 looked up through the mods folders, opened, and those that cannot be read or whose
 masters are missing or load later are left out with a warning
 (`fnv_esm::loadorder::drop_unloadable`, as engine `world::open_plugins`); then the
-remaining plugins' archives, Data's loose files and NVForever's mods folder (`--mods`) or
+remaining plugins' archives, Data's loose files and F3Forever's mods folder (`--mods`) or
 the Mod Organizer 2 profile's mods (`--mo2`, with the profile's archive list unless
 `--archive-list` is given). A plugin given as a full path (`--mo2-profile`) is opened
 there and given to the VFS by its file name. A damaged archive fails the command (exit
@@ -267,11 +267,11 @@ against engine `main.rs`, `setup.rs` and `world.rs`):
 - **Mods folder**: outside `--mo2` the engine always layers the home `mods` folder (for
   plugins and loose files); this command only the `--mods` given. Under `--mo2` neither
   uses the home folder.
-- **Archive list**: the engine sets `[Archive] SArchiveList` from NVForever.ini first, and
+- **Archive list**: the engine sets `[Archive] SArchiveList` from F3Forever.ini first, and
   the list can be set only once per run (`fnv_vfs::set_archive_list`), so with both an INI
   list and a Mod Organizer 2 profile's list the engine keeps the INI's. This command reads
   no INI: it takes `--archive-list`, else the profile's list, else the shipped one.
-- **Code page**: the engine takes `NVF_CODE_PAGE`, else `[Text] CodePage` of NVForever.ini,
+- **Code page**: the engine takes `NVF_CODE_PAGE`, else `[Text] CodePage` of F3Forever.ini,
   before opening plugins; this command only `NVF_CODE_PAGE` (else Windows-1252). Use
   `65001` or `utf-8` for UTF-8. Master
   names are decoded when a plugin is opened, so set `NVF_CODE_PAGE` to the INI's value
@@ -376,7 +376,7 @@ Not used by the lab.
 
 ## `fnvtool pbr survey <folder>… [--data <Data>] [--json <file>] [--nif-schema <dir>] [--esm-schema <dir>]` → text, `fnv.pbr.survey/1`
 
-What NVForever does with an existing texture pack's files, before the game is run (#3486
+What F3Forever does with an existing texture pack's files, before the game is run (#3486
 decided the conventions; the format: docs/spec-notes/pbr-materials.md "Surveying a pack").
 Read-only. Each `<folder>` holds loose `textures\...` and `meshes\...` files and/or `.bsa`
 archives at its top (any name: the survey does not ask which plugin loads them); all are
@@ -516,7 +516,7 @@ Not used by the lab.
 
 SpeedTree parameter files (docs/spec-notes/speedtree.md). `list`: one row per `.spt` in
 the archive: `path`, `entries`, `seed`, `bark_texture`, `levels`, `leaf_maps`,
-`leaf_uvs`, `generated` (`vertices`, `triangles`, `leaves`, `top`, `width` of NVForever's
+`leaf_uvs`, `generated` (`vertices`, `triangles`, `leaves`, `top`, `width` of F3Forever's
 generated tree at size 1), `error` (`null`, or the parse error with only `path` and
 `entries` beside it). `dump`: `summary` (a `list` row) and `entries`: every entry in
 file order as `tag`, `offset`, `value` (`null` for markers, a number for u8, `{u32, f32}`
@@ -640,7 +640,7 @@ Lab comparator: **keyed** on `grid` for `/cells` (all fields, float tolerance 1e
 - `world posed-clutter [--nif-schema D] [--summary]` → `fnv.world.posed_clutter/1`: every
   placed reference whose model is ragdoll-like (two or more dynamic collision objects or
   any constraint), or whose model path names a `skeleton`, or which carries `XRGD`, with
-  the branch NVForever takes (posed / refused and why / not posable type / no `XRGD` →
+  the branch F3Forever takes (posed / refused and why / not posable type / no `XRGD` →
   held / STAT fixed) and the `XRGD` entry count against the model's bodies; `--summary`
   leaves out the per-reference rows (game data, not committed). The counts are recorded
   in docs/spec-notes/dead-on-spawn.md §5.2.
@@ -839,8 +839,8 @@ Their JSON layouts are defined by the code and the spec notes named; `fnvtool <g
 
 | Command | Schema | Purpose |
 |---|---|---|
-| `setup --game <dir>` | — | record the game folder (read-only) in NVForever.ini and create NVForever's home; refused when the game lacks files NVForever needs (design/install-layout.md) |
-| `paths` | — | where NVForever keeps its files |
+| `setup --game <dir>` | — | record the game folder (read-only) in F3Forever.ini and create F3Forever's home; refused when the game lacks files F3Forever needs (design/install-layout.md) |
+| `paths` | — | where F3Forever keeps its files |
 | `nif coverage <sources…> --schema s` | `fnv.nif.coverage/1` | per block type, how many decode exactly and re-encode byte-identically (the Layer 2 work queue) |
 | `nif anim <archive>` | `fnv.nif.anim/1` | animation sequences of every .kf/.nif, with sanity statistics for the evaluated tracks |
 | `nif textures` | `fnv.nif.textures/1` | every texture path every mesh names, and whether it resolves (archives in order + loose files) |

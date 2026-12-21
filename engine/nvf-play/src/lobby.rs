@@ -50,7 +50,7 @@
 //! `coop=off` (the switch, for this run only: not kept), `extra-games=on` / `extra-games=off`
 //! (the host's Extra Co-op Games row set to that, kept as the row keeps it); for a guest's quest sync,
 //! `quest-sync` (the toggle), `questlines` (the menu), `line=<key>` (a line of
-//! `fnv_game::coop_questlines::LINES`, by key), `confirm`, `cancel`; for the lobby browser,
+//! `fnv_game::coop_questlines::lines_for(crate::game_files::active_kind())`, by key), `confirm`, `cancel`; for the lobby browser,
 //! `public` (the host's lobby listed), `title=<text>`, `password=<text>` (the host's, or the
 //! join's on the Join screen), `browse` (the Browse tab), `refresh`, `search=<text>`,
 //! `sort=<column>` (Name, Location, Players, Ping or Region; again: the other way),
@@ -287,7 +287,7 @@ pub enum LobbyRequest {
     Admit { peer: u32, yes: bool },
     /// A guest turns its quest progression sync on or off (docs/design/coop-quest-sync.md §1).
     QuestSync(bool),
-    /// A guest sits out questline `line` (a row of `fnv_game::coop_questlines::LINES`), or
+    /// A guest sits out questline `line` (a row of `fnv_game::coop_questlines::lines_for(crate::game_files::active_kind())`), or
     /// takes it again.
     SitOut { line: usize, out: bool },
 }
@@ -619,7 +619,7 @@ enum Act {
     QuestSync,
     /// Open the Questlines menu.
     Questlines,
-    /// Sit this line (a row of `fnv_game::coop_questlines::LINES`) out, or take it again.
+    /// Sit this line (a row of `fnv_game::coop_questlines::lines_for(crate::game_files::active_kind())`) out, or take it again.
     Line(usize),
     /// The confirm box's yes and no.
     Confirm,
@@ -713,7 +713,7 @@ fn acts(screen: &LobbyScreen, state: &LobbyState) -> Vec<Act> {
             return vec![Act::Confirm, Act::Cancel];
         }
         if screen.lines {
-            return (0..fnv_game::coop_questlines::LINES.len()).map(Act::Line).chain([Act::Back]).collect();
+            return (0..fnv_game::coop_questlines::lines_for(crate::game_files::active_kind()).len()).map(Act::Line).chain([Act::Back]).collect();
         }
     }
     match screen.mode {
@@ -1086,7 +1086,7 @@ fn input(
                 None => warn!("NVF_PLAY_TEST_LOBBY: no emote {k:?}"),
             }
         } else if let Some(k) = a.strip_prefix("line=") {
-            match fnv_game::coop_questlines::index(k) {
+            match fnv_game::coop_questlines::index_for(crate::game_files::active_kind(), k) {
                 Some(i) => take(&mut screen, &state, Act::Line(i), &mut asks),
                 None => warn!("NVF_PLAY_TEST_LOBBY: no questline {k:?}"),
             }
@@ -1894,7 +1894,7 @@ fn pieces(screen: &LobbyScreen, state: &LobbyState) -> Vec<Piece> {
                 Hosting::Open { code, note } => {
                     v.push(Line(tr("Lobby code:").into(), Shade::Dim));
                     v.push(Big(code.clone()));
-                    v.push(Line(tr("Tell your friends this code. It is also in lobby-code.txt in the NVForever folder.").into(), Shade::Dim));
+                    v.push(Line(tr("Tell your friends this code. It is also in lobby-code.txt in the F3Forever folder.").into(), Shade::Dim));
                     if let Some(n) = note {
                         v.push(Line(n.clone(), Shade::Bright));
                     }
@@ -2036,7 +2036,7 @@ fn browse_pieces(v: &mut Vec<Piece>, screen: &LobbyScreen, state: &LobbyState) -
         let about = trf("Region: {region}. Ping: {ping}. Friendly fire: {state}.", &[("region", &region), ("ping", &ping), ("state", &on_off(r.friendly_fire))]);
         v.push(Line(if r.locked { format!("{about}{}", tr(" It has a password.")) } else { about }, Shade::Dim));
         if let Some(origin) = &r.unofficial {
-            v.push(Line(trf("The host runs a build from {origin}, not the main NVForever project's. Join only if you trust the host.", &[("origin", origin)]), Shade::Dim));
+            v.push(Line(trf("The host runs a build from {origin}, not the main F3Forever project's. Join only if you trust the host.", &[("origin", origin)]), Shade::Dim));
         }
         if let Some(why) = &r.cannot {
             v.push(Line(why.clone(), Shade::Bright));
@@ -2144,11 +2144,12 @@ fn line_pieces(v: &mut Vec<Piece>, screen: &LobbyScreen) {
 
 /// The Questlines list: every line under its kind's heading; and the row of the one chosen.
 fn line_rows(screen: &LobbyScreen) -> (Vec<Piece>, Option<usize>) {
-    use fnv_game::coop_questlines::{bit, Kind, LINES};
+    use fnv_game::coop_questlines::{bit, Kind, lines_for};
+    let lines = lines_for(crate::game_files::active_kind());
     let mut rows = Vec::new();
     for k in Kind::ALL {
         let mut first = true;
-        for (i, l) in LINES.iter().enumerate().filter(|(_, l)| l.kind == k) {
+        for (i, l) in lines.iter().enumerate().filter(|(_, l)| l.kind == k) {
             if std::mem::take(&mut first) {
                 rows.push(Piece::Line(k.label().to_string(), Shade::Dim));
             }
@@ -2156,7 +2157,7 @@ fn line_rows(screen: &LobbyScreen) -> (Vec<Piece>, Option<usize>) {
             rows.push(Piece::Row(Act::Line(i), format!("  {}   {}", tr(l.name), if out { tr("Sitting out") } else { tr("Synced") })));
         }
     }
-    let chosen = (screen.selected < LINES.len()).then_some(Act::Line(screen.selected));
+    let chosen = (screen.selected < lines.len()).then_some(Act::Line(screen.selected));
     let at = rows.iter().position(|r| matches!(r, Piece::Row(a, _) if Some(*a) == chosen));
     (rows, at)
 }
@@ -2164,11 +2165,12 @@ fn line_rows(screen: &LobbyScreen) -> (Vec<Piece>, Option<usize>) {
 /// The confirm box: the shared quests part way through, what happens to them, Confirm or
 /// Cancel (docs/design/coop-quest-sync.md §4).
 fn confirm_pieces(v: &mut Vec<Piece>, screen: &LobbyScreen, c: Confirm) {
-    use fnv_game::coop_questlines::{warning, LINES};
+    use fnv_game::coop_questlines::{warning, lines_for};
+    let lines = lines_for(crate::game_files::active_kind());
     let (title, text, yes) = match c {
         Confirm::SyncOff => (tr("Turn Off Quest Sync?").to_string(), warning(&screen.sync.busy, None), tr("Turn Off")),
         Confirm::SitOut(i) => {
-            let name = LINES.get(i).map_or(tr("this questline"), |l| tr(l.name));
+            let name = lines.get(i).map_or(tr("this questline"), |l| tr(l.name));
             let names = screen.sync.busy_by_line.iter().find(|(l, _)| *l == i).map(|(_, n)| n.clone()).unwrap_or_default();
             (trf("Sit Out {name}?", &[("name", &name)]), warning(&names, Some(name)), tr("Sit Out"))
         }
@@ -2747,7 +2749,7 @@ mod tests {
         let mut fav = lobby_row("FAV-FAV", "Fav", 2, Some(90));
         fav.favourite = true;
         let mut old = lobby_row("OLD-OLD", "Old", 2, Some(5));
-        old.cannot = Some("The host runs another version of NVForever (0.8.0): both games need the same one.".into());
+        old.cannot = Some("The host runs another version of F3Forever (0.8.0): both games need the same one.".into());
         let rows = vec![lobby_row("NEA-RRR", "Near", 1, Some(15)), locked, fav, lobby_row("FUL-LLL", "Full", 6, None), old];
         let state = LobbyState { browse: Browse::Ready(rows), ..default() };
         let titles = |screen: &LobbyScreen| shown_rows(screen, &state).into_iter().map(|r| r.title).collect::<Vec<_>>();

@@ -6,13 +6,13 @@ Needs: a save that can enter the Lucky 38 casino floor (`Lucky38CasinoFloor01`,
 Spec: #6060, docs/design/graphics-enhanced.md §3.17 ("Light fixtures cast no shadows from
 their own lights", the edge-on slab rule).
 
-**NVForever now.** The wall at y = -2059 around the elevator door holds two identical
+**F3Forever now.** The wall at y = -2059 around the elevator door holds two identical
 `RCLightRounded01` lights (0011D8E0 at x 851, 0011D8E2 at x 1199, z 7868), each with a glow
 card `FXGlowSimpFillRndFltHalf` (0011D8DD, 0011D8E1, scale 0.19) 6 units in front. The
 nearest light that reaches the wall is the kicker `BasementLightKickerWarm` 0011DA0E at
 (1023, -2496, 7959), radius 200 + XRDS 339 = 539, its colour from its emittance
 `EnclaveLightKickerRed` (253, 57, 0) [observed: `fnvtool world refs`, `esm decode`]. With
-ALC shadows on, NVForever left that wall black but for a red patch next to the right light
+ALC shadows on, F3Forever left that wall black but for a red patch next to the right light
 until #6060 (the casino's ceiling ring stood in the kicker's way); now, with or without
 ALC shadows, the wall is lit by the kicker across both lights alike, a warm red-brown, and
 the two lights look alike, a red lens on a small dark ring [observed: smoke scenario

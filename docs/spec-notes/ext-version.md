@@ -3,7 +3,7 @@
 Covers how scripts ask which script extender and which extender plugins are present:
 GetNVSEVersion, GetNVSERevision, GetNVSEBeta, IsPluginInstalled, GetPluginVersion, the
 plugins' own getters (GetLNVersion/GetJIPLNVersion, GetNVSEVersionFull, …), and what
-NVForever should answer.
+F3Forever should answer.
 
 Written for task C5 of the extender plan ([extender-core-tasks.md](../handoff/extender-core-tasks.md))
 from the GECK wiki export. Everything the pages state is tagged `[documented: <page>]`;
@@ -138,7 +138,7 @@ them.
 | GetNVSEVersionFull | JIP | float | the full extender version (version, revision and beta) as one float, e.g. `>= 5.02`; registered on an unused base-game opcode, so it returns 0 without NVSE and JIP and works as an NVSE check; broken before JIP 57.05 [documented: GetNVSEVersionFull] |
 | GetPluginHeaderVersion | JIP | float | a plugin file's header version, e.g. of FalloutNV.esm [documented: GetPluginHeaderVersion] |
 | GetSUPVersion | SUP | -1 always | prints SUP's version to the console; not a check [documented: GetSUPVersion] |
-| GetNVSEOnlineVersion, GetNexusModVersion… | SUP | — | fetch versions from the internet; out of scope (NVForever does not reach the network for scripts) [documented: their pages] |
+| GetNVSEOnlineVersion, GetNexusModVersion… | SUP | — | fetch versions from the internet; out of scope (F3Forever does not reach the network for scripts) [documented: their pages] |
 | IsDLLLoaded | JohnnyGuitar | bool | whether a named DLL is loaded into the game [documented: IsDLLLoaded] |
 
 No "IsScriptExtenderLoaded"-style function is in the export; GetNVSEVersionFull is the
@@ -162,17 +162,17 @@ So mods mostly gate on **GetPluginVersion with a plugin name** and on **GetNVSEV
 with "at least" (`<` → warn), so reporting a version that is too high is safer than too
 low.
 
-## 5. What NVForever answers (for C5)
+## 5. What F3Forever answers (for C5)
 
 - **GetNVSEVersion / Revision / Beta**: xNVSE 6.4.9 [decision: the owner, 2026-10-26],
   split as §1 settles (the probe is asked for).
-- **IsPluginInstalled / GetPluginVersion**: report a plugin as loaded only when NVForever
+- **IsPluginInstalled / GetPluginVersion**: report a plugin as loaded only when F3Forever
   implements that plugin's functions (C2's per-plugin modules), with the version that
   module claims; otherwise 0 and -1 [decision: claiming a plugin whose functions are
   missing would let mods take paths that then fail]. The names in §2 are the keys.
   Reported (`fnv_script::vm::jip::PLUGINS`): JIP LN 57.3 (and its legacy `"lutana_nvse"`
   alias at `19.0` [design: any version above 12 passes the JIP Selective-Fire gate; 19 is
-  NVForever's pick]; Lutana NVSE was merged into JIP LN NVSE in v40.00 on 2017-03-21
+  F3Forever's pick]; Lutana NVSE was merged into JIP LN NVSE in v40.00 on 2017-03-21
   [documented: JIP LN NVSE Nexus mod 58277 changelog, v40.00], and [observed: JIP
   Selective-Fire.esm v1.21 (Nexus mod 49478), QUST JIPSFMain (0x01000ADE) stage 0 result
   script, read with fnvtool esm decode] checks `IsPluginInstalled "lutana_nvse"` before
@@ -184,14 +184,14 @@ low.
   2026-11-08 `"lStewieAl's Tweaks"` 941 and `"ttw_nvse"` 1 [design, owner: "technically
   the dll is present, just in engine"]: Tale of Two Wastelands' start-up checks
   (`TTWGenericHandlerScript`, TTW 3.4) show a "missing" message for Stewie's Tweaks
-  below 941 and for `IsPluginInstalled ttw_nvse` 0, while NVForever runs the functions
+  below 941 and for `IsPluginInstalled ttw_nvse` 0, while F3Forever runs the functions
   TTW calls from both (`TTW_*`, StewieGetValue, `fnv_game::nvse_small`). Neither plugin
   is on the owner's install, so neither version was read: 941 was the lowest TTW accepts,
   and TTW never asks ttw_nvse's. Most of Stewie's tweaks were not built initially
   (ext-small.md); Stewie's was promoted to `945` on 2026-11-23 (#3179), to `960` on
   2026-11-24 (#3183), to `970` on 2026-11-24 after completing the 9.65–9.70
   qualification step (§5.1, #3184), and to `975` on 2026-12-06 after verifying the
-  9.71–9.75 features and live `StewVal`/`StewieGetValue` + `NVForever.ini` override
+  9.71–9.75 features and live `StewVal`/`StewieGetValue` + `F3Forever.ini` override
   precedence (§5.1, #3193).
 - **The other plugins the engine builds** (2026-11-12): until then a mod asking
   `IsPluginInstalled "SUP NVSE Plugin"` got 0 and `GetPluginVersion` -1 for every plugin
@@ -213,7 +213,7 @@ low.
     §2a] The table pairs “Climate Control NVSE” with “ClimateControl” and
     gives no version for that row. The [public Nexus release](https://www.nexusmods.com/newvegas/mods/77205)
     is 1.0. The number returned by `GetPluginVersion` still needs a capture.
-    No DLL or implementation source was consulted. [design, #5483] NVForever
+    No DLL or implementation source was consulted. [design, #5483] F3Forever
     reports `"ClimateControl"` as installed because it implements
     `GetOutgoingWeather`, the catalogued command. It uses `UNOBSERVED_VERSION`
     pending an observed registration value or documented script version floor.
@@ -222,7 +222,7 @@ low.
     observed: Fallout: New Vegas 1.4.0.525 + xNVSE 6.4.9 + Improved Console v3 (10
     official masters), `nvse.log` registered name `"Improved Console"` version `3`,
     `GetPluginVersion "Improved Console" == 3`]. Improved Console (NVSE) has no script
-    functions of its own; NVForever implements persistent console locals
+    functions of its own; F3Forever implements persistent console locals
     (`int`/`float`/`ref`/`string_var`/`array_var`) and transparent expression/statement
     result printing directly in the interactive console (`docs/design/console.md`,
     `Game::run_console_line`).
@@ -245,11 +245,11 @@ low.
     then reads `HUDMainMenu/ySI/_ySI`, which is injected when `menus\ySI\ySI.xml` is
     present and enabled]. Still not reported: the plugins whose registered name no page
     gives (ITR, One111, ppNVSE, vheyes-nvse, the smaller ones; §6).
-- **GetIsLAA** (the 4 GB patch): 1 [design, 2026-11-08: NVForever is a 64-bit program with
+- **GetIsLAA** (the 4 GB patch): 1 [design, 2026-11-08: F3Forever is a 64-bit program with
   no 2 GB limit; the unpatched original answers 0, observed in the gaps4 set; TTW's check
   showed "4GB patch missing"].
 - Left as it is: TTW's `GetNumericIniSetting "bBackgroundLoadLipFiles:BackgroundLoad"`
-  check reads the game's INI as NVForever reads it; its message ("bad INI") shows only
+  check reads the game's INI as F3Forever reads it; its message ("bad INI") shows only
   when that setting is off or missing there. A Mod Organizer 2 profile's
   `FalloutCustom.ini` counts (mod-organizer-profile.md, #4491).
 - **GetNVSEVersionFull**: a JIP function; answer only once JIP's module exists.
@@ -271,7 +271,7 @@ from `970` to **`975`** (`#3193`) once the public 9.71–9.75 changelog features
 (`bRadiationCausesRadioStatic`, `bShowModNameInPerkDescriptions` with live
 `StewVal`/`StewieGetValue` bindings, `bRememberWeaponAmmos`, `bRunningCostsAP`,
 `bBarterCheckActorBuySellFlags`, and modular `Tweaks\INIs`/`Tweaks\GameSettings` loading
-with explicit player `NVForever.ini` override precedence) were built and verified
+with explicit player `F3Forever.ini` override precedence) were built and verified
 alongside the 9.65–9.70 features (`bDontOpenDoorsAfterLockpick`,
 `bNoSkipDialog`, `bBarterCheckActorBuySellFlags` Stimpak separation, `bActivateHoldsBreath`,
 `bJumpingCostsAP` 9.70 danger check and `bJumpWithoutEnoughAP`,
@@ -285,13 +285,13 @@ paths, `GetMenuItemFilter`, `ClickMenuButton` multi-step clicks, `OnKeyDown`/`On
 and `CallWhile` + `IsKeyPressed`/`IsButtonPressed`). Higher gates
 (`980`–`1005`, `#3193`) remain unpromoted until a gated feature requires and verifies them.
 
-| Reported | Feature it stands for (changelog) | Status in NVForever | Mods gated (installed list) |
+| Reported | Feature it stands for (changelog) | Status in F3Forever | Mods gated (installed list) |
 |---|---|---|---|
 | 941 (superseded by 945) | TTW 3.4's minimum | Built & verified: TTW's `TTW_*` and StewieGetValue calls | Tale of Two Wastelands; gates 905/906 (Explosion Reactions, Animated Moments, Drowning Visuals, Modern Minimap's MCM list) |
 | 945 (superseded by 960) | 9.45 "No Casino Bans - make GetCasinoWinningStage not return banned" and all 9.42–9.45 items (#3179) | Built & verified: `casino::script_winnings_level` (#2878, live `bNoCasinoBans=0/1` observed in `blackjack.md` §4 via #2962), `SetCasinoWinningsLevel` alignment (#3474 / #3490), Casino Rewards Fix 1.1 consumers (#3180), remaining 9.45 tweaks (#3481), and clean-room E2E contract tests (#3378, #3665) | Casino Rewards Fix 1.1 (`< 945` guard; then `GetCasinoWinningsLevel`, casino menu-close and dialogue-topic events) |
 | 960 (superseded by 970) | 9.50–9.60 tweaks, "Add Command StewieGetValue (alias StewVal)", xNVSE 6.3.0 (#3183) | Built & verified: remaining 9.50–9.60 tweaks & live `bArmorConditionLabel` (#3494), live `StewVal`/`StewieGetValue` for `bKeepPipboyLightOnCellChange` / `bDisableStealthEffectInPipboy` / critical & inventory settings (`ext-small.md`, `stewie-stat-profile.md`), live `GetPipBoyMode` (`nvse_jip2.rs`, probe `w4c_b3_06_toggle_pipboy_tab`), menu search-bar tile publication (`native-menu-search.md`, `ui_search_bar::publish_for_menu`), and clean-room E2E contract tests (`stewie_945_960_970_qualification`, `#3810`) | Pip-Boy UI Tweaks, Quality of Life ESPless (`bKeepPipboyLightOnCellChange`, `GetPipBoyMode`), MCM Extender requirement lists asking 960 |
 | 970 (superseded by 975) | 9.65–9.70 tweaks, `bPreventSwitchWhenEmptyingCategory`, `AddItem`/`AddItemHealthPercent` inventory refresh, and Barter/Container menu events (#3184) | Built & verified: `bPreventSwitchWhenEmptyingCategory` & remaining 9.65–9.70 tweaks + live `StewVal`/`StewieGetValue` (`menu/model.rs`, `stewie_inventory_settings.rs`, `functions/items.rs`), `SetOnMenuOpenEventHandler` (`1053`/`1008`), `SetOnMenuClickEventHandler` nested/wildcard paths, `GetMenuItemFilter`, `ClickMenuButton` multi-step, `OnKeyDown`/`OnButtonDown` + `CallWhile` (`stewie_945_960_970_qualification`) | Barter Categories Icons (`< 970` guard) |
-| 975 (reported) | 9.71–9.75 tweaks (`bRadiationCausesRadioStatic`, `bShowModNameInPerkDescriptions`, `bRememberWeaponAmmos`, `bRunningCostsAP`, `bBarterCheckActorBuySellFlags`) and modular INI override precedence (#3193) | Built & verified: `bRadiationCausesRadioStatic` and `bShowModNameInPerkDescriptions` (`tweaks.rs`, `stewie_inis.rs`, live `StewVal`/`StewieGetValue` in `stewie_inventory_settings.rs`), `bRememberWeaponAmmos`, `bRunningCostsAP`, `bBarterCheckActorBuySellFlags`, modular `Tweaks\INIs`/`Tweaks\GameSettings` loading with explicit player `NVForever.ini` override precedence, and `stewie_945_960_970_qualification` (`975` gate + `< 980` held) | 975+ mods; all prior `<= 970` gates continue passing |
+| 975 (reported) | 9.71–9.75 tweaks (`bRadiationCausesRadioStatic`, `bShowModNameInPerkDescriptions`, `bRememberWeaponAmmos`, `bRunningCostsAP`, `bBarterCheckActorBuySellFlags`) and modular INI override precedence (#3193) | Built & verified: `bRadiationCausesRadioStatic` and `bShowModNameInPerkDescriptions` (`tweaks.rs`, `stewie_inis.rs`, live `StewVal`/`StewieGetValue` in `stewie_inventory_settings.rs`), `bRememberWeaponAmmos`, `bRunningCostsAP`, `bBarterCheckActorBuySellFlags`, modular `Tweaks\INIs`/`Tweaks\GameSettings` loading with explicit player `F3Forever.ini` override precedence, and `stewie_945_960_970_qualification` (`975` gate + `< 980` held) | 975+ mods; all prior `<= 970` gates continue passing |
 
 [observed: the installed mods' scripts and requirement lists, read locally; only the
 gate numbers and the function/key names they call are kept] The "Mods gated" column.

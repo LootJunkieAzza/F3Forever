@@ -7,7 +7,7 @@ Intelligence, any item whose effect lists a skill bonus), a person at the keyboa
 screenshots of the level-up menu.
 Spec: #8353; docs/spec-notes/levelup.md §2 and §4.
 
-What NVForever does now [hypothesis, #8353]: the row shows the skill's current value
+What F3Forever does now [hypothesis, #8353]: the row shows the skill's current value
 (permanent value and what worn items and chems add, as the menu file's comments say), never
 above 100. Its "+" and the points it keeps go by the permanent value: a skill at 90 with a
 +10 item shows 100 and still takes 10 points, which go into its permanent value.

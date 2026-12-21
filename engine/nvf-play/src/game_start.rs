@@ -1,4 +1,4 @@
-//! What a new game starts with, kept in `[General]` of the home's `NVForever.ini` under
+//! What a new game starts with, kept in `[General]` of the home's `F3Forever.ini` under
 //! the original's own key names, so a mod's INI lines can be copied in as they are (Tale
 //! of Two Wastelands asks for `SCharGenQuest=001FFFF8` and an empty `SIntroMovie=`):
 //!
@@ -24,7 +24,7 @@
 //! marker in Doc Mitchell's house (`crate::script::new_game_start`) and a start quest
 //! moves the player itself (TTW's MenuMode block moves the player to its own marker
 //! [observed: TaleOfTwoWastelands.esm, SCPT 0x0C010FAD]). Unattended runs (test aids)
-//! read the INI only under their own `NVFOREVER_HOME`, as `crate::settings` does.
+//! read the INI only under their own `F3FOREVER_HOME`, as `crate::settings` does.
 //!
 //! Log: `game start: sCharGenQuest=… sIntroMovie=… (<where from>)`.
 
@@ -188,8 +188,8 @@ pub fn not_a_quest_for(value: &str, resolved: FormId, kind: GameKind) -> String 
     format!(
         "{value} ({resolved}) is not a quest in the load order; New Game starts {opening} \
          instead. If {value} names a mod's start quest, \
-         enable that plugin in NVForever's own plugins.txt (NVForever reads only its own \
-         NVForever.ini, never the original's)"
+         enable that plugin in F3Forever's own plugins.txt (F3Forever reads only its own \
+         F3Forever.ini, never the original's)"
     )
 }
 
@@ -198,7 +198,7 @@ pub fn not_a_quest_for(value: &str, resolved: FormId, kind: GameKind) -> String 
 /// mistake for the INI line being ignored. A mod's start quest (Tale of Two Wastelands' `001FFFF8`) is
 /// not a quest until its plugin is enabled in NVForever's own `plugins.txt`
 /// [observed: `fnvtool esm decode`, FalloutNV.esm has no `001FFFF8`]; NVForever reads only
-/// its own `NVForever.ini`, never the original's `Fallout.ini` (docs/design/install-layout.md).
+/// its own `F3Forever.ini`, never the original's `Fallout.ini` (docs/design/install-layout.md).
 pub fn not_a_quest(value: &str, resolved: FormId) -> String {
     not_a_quest_for(value, resolved, GameKind::FalloutNV)
 }
@@ -208,7 +208,7 @@ pub fn fallback_notice_for(value: &str, kind: GameKind) -> String {
     match kind {
         GameKind::FalloutNV => fallback_notice(value),
         GameKind::Fallout3 => format!(
-            "The start quest {value} (sCharGenQuest in NVForever.ini) is not in the load order: the Fallout 3 opening starts instead."
+            "The start quest {value} (sCharGenQuest in F3Forever.ini) is not in the load order: the Fallout 3 opening starts instead."
         ),
     }
 }
@@ -216,7 +216,7 @@ pub fn fallback_notice_for(value: &str, kind: GameKind) -> String {
 /// The corner message of a New Game that fell back to the New Vegas opening (#3229).
 pub fn fallback_notice(value: &str) -> String {
     fnv_util::words::trf(
-        "The start quest {value} (sCharGenQuest in NVForever.ini) is not in the load order: the New Vegas opening starts instead.",
+        "The start quest {value} (sCharGenQuest in F3Forever.ini) is not in the load order: the New Vegas opening starts instead.",
         &[("value", &value)],
     )
 }
@@ -281,8 +281,8 @@ mod tests {
         let m = not_a_quest("001FFFF8", FormId(0x001FFFF8));
         assert!(m.contains("001FFFF8 (0x001FFFF8) is not a quest in the load order"), "{m}");
         assert!(m.contains("New Game starts the New Vegas opening (VCG00) instead"), "{m}");
-        assert!(m.contains("enable that plugin in NVForever's own plugins.txt"), "{m}");
-        assert!(m.contains("NVForever reads only its own NVForever.ini, never the original's"), "{m}");
+        assert!(m.contains("enable that plugin in F3Forever's own plugins.txt"), "{m}");
+        assert!(m.contains("F3Forever reads only its own F3Forever.ini, never the original's"), "{m}");
         let n = fallback_notice("001FFFF8");
         assert!(n.contains("001FFFF8") && n.contains("sCharGenQuest") && n.contains("New Vegas opening starts instead"), "{n}");
     }
@@ -326,7 +326,7 @@ pub fn archive_list_of(text: &str) -> Option<Vec<String>> {
     (!list.is_empty()).then_some(list)
 }
 
-/// The base archive list NVForever.ini sets for this run (issue #1142: a mod setup that
+/// The base archive list F3Forever.ini sets for this run (issue #1142: a mod setup that
 /// adds base archives), with the file it came from; `None` without the key, and in an
 /// unattended run without its own home (as every INI key, `SettingsFile::for_run`).
 pub fn archive_list_for_run() -> Option<(Vec<String>, String)> {

@@ -1,4 +1,4 @@
-# Author an NVForever code mod
+# Author an F3Forever code mod
 
 Choose the [Script Host](script-host.md) to write Luau/Lua with
 a text editor and the shipped tools. Use the [Rust SDK](rust-sdk.md) to build a
@@ -15,9 +15,9 @@ Each code mod has a `codemod.toml` with a unique ID, API version (`"0.1"`,
 a `.wasm` component or the Luau sources listed in the manifest (with
 `script-permissions` declaring its needed capability tokens for load/check
 admission against `permissions`, plus per-call enforcement at runtime). Install
-it in the NVForever home's `codemods/<id>/` folder, or package it for Mod
-Organizer 2 under `NVForever/CodeMods/<id>/` in the mod's Data tree. New mods
-start disabled. Enable the mod in NVForever and review its permission prompt
+it in the F3Forever home's `codemods/<id>/` folder, or package it for Mod
+Organizer 2 under `F3Forever/CodeMods/<id>/` in the mod's Data tree. New mods
+start disabled. Enable the mod in F3Forever and review its permission prompt
 (toggles while in-game apply live without a save reload).
 
 ## API 0.1

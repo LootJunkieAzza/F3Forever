@@ -6,7 +6,7 @@ Needs: a save at HELIOS One (`HELIOSOneTower`, the ceiling turret `VHeliosTurret
 with `player.placeatme`); no Bloody Mess; a person at the keyboard; video or screenshots.
 Spec: #8149, docs/spec-notes/turret-death.md.
 
-NVForever now blows up every killed Immobile robot that carries a weapon (the turrets): its
+F3Forever now blows up every killed Immobile robot that carries a weapon (the turrets): its
 explosion goes off, debris flies and the turret is removed, with no ragdoll and nothing to
 search [observed: owner, 2026-12-14, #8149, that the original's turrets explode and
 disappear; hypothesis: the rule that picks them, and the explosion of a floor turret]. A

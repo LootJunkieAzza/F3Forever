@@ -14,13 +14,13 @@ Tags as the charter asks: `[observed]` measured here, `[documented]` with a sour
 
 ## 0. In one page
 
-**The owner's rule:** nv-forever.com's Cloudflare **introduces** players. It **never carries game
+**The owner's rule:** f3-forever.com's Cloudflare **introduces** players. It **never carries game
 traffic** and never runs game servers [design, owner 2026-11-24]. Game traffic goes from player to
 player only.
 
 **The design:**
 
-1. **A small matchmaking service on Cloudflare**, `coop.nv-forever.com`: a Worker plus one Durable
+1. **A small matchmaking service on Cloudflare**, `coop.f3-forever.com`: a Worker plus one Durable
    Object per lobby. It hands out random lobby codes and passes a few small messages while
    players connect (addresses, public keys). After that it is idle until the lobby closes.
    Everything it holds lives in memory and is gone when the lobby closes.
@@ -105,7 +105,7 @@ Busier places will cost more [hypothesis: measure the Strip and a big fight, sec
 ## 3. The pieces
 
 ```
- ┌──────────── coop.nv-forever.com (Cloudflare) ────────────┐
+ ┌──────────── coop.f3-forever.com (Cloudflare) ────────────┐
  │ Worker: POST /v1/lobbies, GET /v1/lobbies/{code}         │
  │ Durable Object per lobby: WebSocket rooms, small JSON     │   introductions only:
  │ stun.cloudflare.com (Cloudflare's free STUN)             │   codes, keys, addresses
@@ -140,7 +140,7 @@ machines tested without sockets:
 
 **Keys** [design]:
 - Each install has a Curve25519 static key pair, made on first co-op use.
-- It is kept in `NVFOREVER_HOME/coop/identity.key`, never in the game folder (charter).
+- It is kept in `F3FOREVER_HOME/coop/identity.key`, never in the game folder (charter).
 - Its public key is the player's identity in co-op. It replaces `new_token()` and
   `coop-token.txt`.
 
@@ -195,7 +195,7 @@ internet.
 
 ---
 
-## 6. The matchmaking service (`coop.nv-forever.com`)
+## 6. The matchmaking service (`coop.f3-forever.com`)
 
 A new Worker, kept apart from the reports Worker: its own name, its own Durable Object class,
 no D1, no R2 [design].
@@ -230,7 +230,7 @@ no D1, no R2 [design].
 
 **Self-hosting:**
 - The Worker's source lives in a repository of its own, as every Cloudflare application of the
-  project does (NVForever-Data, NVForever-Site) (owner, 2026-11-24). Phase 3 tells the owner
+  project does (NVForever-Data, F3Forever-Site) (owner, 2026-11-24). Phase 3 tells the owner
   what to set up there.
 - The game takes `NVF_COOP_SIGNAL=https://…` (a `[Coop] SignalUrl` ini key).
 - The wire format is written down in `docs/design/coop-signal-wire.md`.
@@ -419,8 +419,8 @@ Each phase is its own pull request with an issue first (CLAUDE.md), once this le
 |---|---|---|
 | 1 | `transport.rs` under `net.rs`: all socket and Steam I/O in one place, IPv4 and IPv6 sockets on the host's port (IPv6-only, `socket2`), IPv4-mapped addresses taken as IPv4. Peers stay keyed by `SocketAddr`; `PeerId` moves to phase 3, where a peer's path can change. No change in behaviour over IPv4. Built 2026-11-24 on `local/coop-net-p1`. | `nvf-coop` tests and the duo smoke pass, unchanged. |
 | 2 | `noise.rs`: identity keys, `XX` on LAN and direct joins, encrypted packets, token removed. Protocol 138. Built 2026-11-24: session indices let a guest keep its session from a new address; a host started again answers unknown sessions with an unauthenticated hint (`0xE4`) that a guest takes only after 1 s without hearing it; a game behind a guest (split screen) has its own session with the host through the guest, and hears the host leave by a plain Bye from its loopback relay. Key in `coop-identity.key` in the home. `rel::PACKET_BUDGET` 1150 to 1110. | Duo smoke passes encrypted; forged and replayed packets are dropped in tests. |
-| 3 | Matchmaking Worker plus stand-in, random codes, `stun.rs`, `ice.rs`, `portmap.rs` for every player. Built 2026-11-24: `crates/nvf-nat` (#3798) and `crates/nvf-signal` (#3800) by another session; the Worker in its own repository, live at coop.nv-forever.com; the game side in `engine/nvf-coop/src/online.rs` and `signal_io.rs`. Differences from §7.2: the checks' probes are packets of their own (`0xE5`, `0xE6`), not Noise messages; a guest instead takes a Noise session only from the host key the service gave it (pinned), so a forged probe answer wastes a try and nothing more. Join approval and PCP/NAT-PMP/UPnP for every player wait for phase 4; a host whose service is unreachable falls back to the old address code. | Two PCs on different home networks join by code with no forwarding; `natsim` matrix green. |
-| 4 | Peer relay (section 8), failure screens, settings rows, Steam removed (section 11). Built 2026-11-24 (local branch `local/coop-net-p1`): Steam removed (with it the `paste` advisory); every player asks its router for the game's port (`engine/nvf-coop/src/portmap.rs`: PCP, then NAT-PMP, then UPnP IGD by `igd-next`; the router's address by `netdev`), a mapped candidate; the peer relay (`online.rs` runs `nvf_nat::relay::Planner` and `Policy`; relay checks are probes `0xE7`/`0xE8`; a helper passes the relayed player's sealed packets in `Msg::Relayed` on sub-channels from `0x80`, so the relay sees ciphertext only; a relayed player silent for 60 s frees its slot); join approval (Let In / Turn Away in the Co-op Lobby, 120 s to answer; the guest waits 130 s); the settings rows (Gameplay › Co-op, `nvf_coop::prefs`). Verified live through coop.nv-forever.com: three games, one forced by a test aid (`NVF_COOP_TEST_NO_DIRECT`) to relay through another guest. Also built 2026-11-24: Kick and Ban (by key, while the lobby lasts), the host's line per guest with its path and ping (the reliable stream's round trip), the "your network blocks UDP" message, every adapter's address as a candidate (a host on a VPN offered only the tunnel's), the co-op rows read before a command-line host or join, and the relay a player hosts (`nvf-relay`, §9 option 2: `[Coop] Relay=host:port`, `[Coop] SignalUrl=`; a session per pair with a stand-in address in 240.0.0.0/4) with the `co-op connect:` line (§12). Tested on two machines on one home network through coop.nv-forever.com: join by online code (LAN path), a guest forced to relay through another guest, Direct only and LAN only, and a guest forced through the desktop's `nvf-relay`; each with 0 desyncs. Still open: the replication's desyncs on a few placed references with 3 or more players (`repl.rs`, from #3723; 12 to 17 a run), and a host on a VPN (hard NAT, no router port) reachable from other networks only through a relay or port prediction (`ice::Config::predict`, off by default). Different networks, 2026-11-25 [observed]: a home host (one public port for every server, filtering by address and port) and a laptop on mobile data (a carrier NAT, a new port per server) found no direct path, with no player to relay. The birthday punch (#4263, `nvf_nat::ice`, docs/spec-notes/nat-traversal.md) is wired into the game: the hard side opens 256 more IPv4 sockets (`transport.rs` `open_extras`), probes from each (`send_from`), answers a probe from the socket it came in on (`recv_via`), and keeps the chosen one as the way to that peer (`close_extras`); a host on the hard side keeps the socket the guest's handshake came in on (`pin`); a relay's checks never punch. Run again between the two networks on build 1a8d04168 [observed]: the laptop on mobile data (hard) joined the home host (easy) three times out of three, `path=punched` (a server- or peer-reflexive pair) in 280 to 372 ms, lag 9 to 12 ms average, 0 drops; the plain checks won each time, before the birthday punch's 1 s, so it opened no sockets. So the home router filters by address only [hypothesis: the host's probes to the laptop's STUN-seen ports opened it to that address, and the laptop's new port came in as peer-reflexive]; the same pairing failing earlier fits a carrier NAT that sometimes maps toward the host from another public address than STUN saw [hypothesis]. The birthday punch (an easy side filtering by address and port against a hard side; two hard NATs it cannot help) `NVF_COOP_TEST_BIRTHDAY_ONLY=1` turns the plain checks off on either side so that only it can find a path. Run live 2026-11-25 on a392fa875 with the aid on the laptop (hard, mobile data) against the home host (easy, 1a8d04168, no aid) [observed]: 256 more sockets opened, `path=punched nat=hard peer_nat=easy` in 1379 ms, the path kept on one extra socket, joined with 11 ms average lag and 0 drops. That proves the guest's side (`open_extras`, `send_from`, `recv_via`, `close_extras`); the host had a UPnP mapping open on that run, so its spray was not needed. Then with no router mapping (host on port 47971, `NVF_COOP_PORTMAP=0`) and the aid on both sides [observed]: 4 joins out of 4, `path=punched nat=hard peer_nat=easy` in 1603 to 4443 ms, each on a kept extra socket, lag 7 to 10 ms average, 0 drops; the host let the guest in and found its path 4 s later, the time a spray hit takes. The birthday punch is proven live from a home network to mobile data. The host logs no note of its own for the spray. The connect line's `peer_nat` is read from the candidates the service passed on (`report::Nat::from_candidates`). | 3-player test with one guest forced to relay; no `steamworks` in `cargo tree`. |
+| 3 | Matchmaking Worker plus stand-in, random codes, `stun.rs`, `ice.rs`, `portmap.rs` for every player. Built 2026-11-24: `crates/nvf-nat` (#3798) and `crates/nvf-signal` (#3800) by another session; the Worker in its own repository, live at coop.f3-forever.com; the game side in `engine/nvf-coop/src/online.rs` and `signal_io.rs`. Differences from §7.2: the checks' probes are packets of their own (`0xE5`, `0xE6`), not Noise messages; a guest instead takes a Noise session only from the host key the service gave it (pinned), so a forged probe answer wastes a try and nothing more. Join approval and PCP/NAT-PMP/UPnP for every player wait for phase 4; a host whose service is unreachable falls back to the old address code. | Two PCs on different home networks join by code with no forwarding; `natsim` matrix green. |
+| 4 | Peer relay (section 8), failure screens, settings rows, Steam removed (section 11). Built 2026-11-24 (local branch `local/coop-net-p1`): Steam removed (with it the `paste` advisory); every player asks its router for the game's port (`engine/nvf-coop/src/portmap.rs`: PCP, then NAT-PMP, then UPnP IGD by `igd-next`; the router's address by `netdev`), a mapped candidate; the peer relay (`online.rs` runs `nvf_nat::relay::Planner` and `Policy`; relay checks are probes `0xE7`/`0xE8`; a helper passes the relayed player's sealed packets in `Msg::Relayed` on sub-channels from `0x80`, so the relay sees ciphertext only; a relayed player silent for 60 s frees its slot); join approval (Let In / Turn Away in the Co-op Lobby, 120 s to answer; the guest waits 130 s); the settings rows (Gameplay › Co-op, `nvf_coop::prefs`). Verified live through coop.f3-forever.com: three games, one forced by a test aid (`NVF_COOP_TEST_NO_DIRECT`) to relay through another guest. Also built 2026-11-24: Kick and Ban (by key, while the lobby lasts), the host's line per guest with its path and ping (the reliable stream's round trip), the "your network blocks UDP" message, every adapter's address as a candidate (a host on a VPN offered only the tunnel's), the co-op rows read before a command-line host or join, and the relay a player hosts (`nvf-relay`, §9 option 2: `[Coop] Relay=host:port`, `[Coop] SignalUrl=`; a session per pair with a stand-in address in 240.0.0.0/4) with the `co-op connect:` line (§12). Tested on two machines on one home network through coop.f3-forever.com: join by online code (LAN path), a guest forced to relay through another guest, Direct only and LAN only, and a guest forced through the desktop's `nvf-relay`; each with 0 desyncs. Still open: the replication's desyncs on a few placed references with 3 or more players (`repl.rs`, from #3723; 12 to 17 a run), and a host on a VPN (hard NAT, no router port) reachable from other networks only through a relay or port prediction (`ice::Config::predict`, off by default). Different networks, 2026-11-25 [observed]: a home host (one public port for every server, filtering by address and port) and a laptop on mobile data (a carrier NAT, a new port per server) found no direct path, with no player to relay. The birthday punch (#4263, `nvf_nat::ice`, docs/spec-notes/nat-traversal.md) is wired into the game: the hard side opens 256 more IPv4 sockets (`transport.rs` `open_extras`), probes from each (`send_from`), answers a probe from the socket it came in on (`recv_via`), and keeps the chosen one as the way to that peer (`close_extras`); a host on the hard side keeps the socket the guest's handshake came in on (`pin`); a relay's checks never punch. Run again between the two networks on build 1a8d04168 [observed]: the laptop on mobile data (hard) joined the home host (easy) three times out of three, `path=punched` (a server- or peer-reflexive pair) in 280 to 372 ms, lag 9 to 12 ms average, 0 drops; the plain checks won each time, before the birthday punch's 1 s, so it opened no sockets. So the home router filters by address only [hypothesis: the host's probes to the laptop's STUN-seen ports opened it to that address, and the laptop's new port came in as peer-reflexive]; the same pairing failing earlier fits a carrier NAT that sometimes maps toward the host from another public address than STUN saw [hypothesis]. The birthday punch (an easy side filtering by address and port against a hard side; two hard NATs it cannot help) `NVF_COOP_TEST_BIRTHDAY_ONLY=1` turns the plain checks off on either side so that only it can find a path. Run live 2026-11-25 on a392fa875 with the aid on the laptop (hard, mobile data) against the home host (easy, 1a8d04168, no aid) [observed]: 256 more sockets opened, `path=punched nat=hard peer_nat=easy` in 1379 ms, the path kept on one extra socket, joined with 11 ms average lag and 0 drops. That proves the guest's side (`open_extras`, `send_from`, `recv_via`, `close_extras`); the host had a UPnP mapping open on that run, so its spray was not needed. Then with no router mapping (host on port 47971, `NVF_COOP_PORTMAP=0`) and the aid on both sides [observed]: 4 joins out of 4, `path=punched nat=hard peer_nat=easy` in 1603 to 4443 ms, each on a kept extra socket, lag 7 to 10 ms average, 0 drops; the host let the guest in and found its path 4 s later, the time a spray hit takes. The birthday punch is proven live from a home network to mobile data. The host logs no note of its own for the spray. The connect line's `peer_nat` is read from the candidates the service passed on (`report::Nat::from_candidates`). | 3-player test with one guest forced to relay; no `steamworks` in `cargo tree`. |
 | 5 | Optional: symmetric NAT tricks, `nvf-relay` for self-hosters, join approval polish. | By field numbers. |
 
 ---
@@ -433,7 +433,7 @@ Each phase is its own pull request with an issue first (CLAUDE.md), once this le
 | **WebRTC data channels** (`str0m`, sans-IO) | Standard ICE, DTLS and SCTP, and the same signalling Worker would do. Heavier: SCTP and DTLS overhead, and much more code to trust. Its ICE is the thing this spec rebuilds in a smaller form. A fair alternative to `ice.rs` plus `noise.rs` if writing our own proves troublesome. |
 | **Valve GameNetworkingSockets (open source)** | C++ with protobuf and OpenSSL to build. Its relay network (SDR) is Valve's only. |
 | **Epic Online Services P2P** | A closed SDK and DLL again, tied to Epic. The same problem as Steam. |
-| **A real Steam app id** | NVForever cannot have one without being on Steam, and the closed DLL problem stays. |
+| **A real Steam app id** | F3Forever cannot have one without being on Steam, and the closed DLL problem stays. |
 | **Hosted game servers** | Ruled out by the owner. |
 
 ---
@@ -500,7 +500,7 @@ clippy, cargo deny, and the smoke scenarios the change calls for (77 pass, 2 kno
 `settings-heading-pointer`, lost its click with three games on the machine and passed run
 alone). Single player is unchanged with co-op off: nothing opens a socket until a lobby is
 created or joined. **Not run again**: every
-two-machine test of §13 phase 4 (online code through coop.nv-forever.com, the peer relay,
+two-machine test of §13 phase 4 (online code through coop.f3-forever.com, the peer relay,
 the hosted relay, Direct only / LAN only, the birthday punch between a home network and
 mobile data). Those results are the branch's (build 1a8d04168 and a392fa875), not this
 port's, and the port needs one two-machine run through the service before co-op is
@@ -585,5 +585,5 @@ alone: the game held 49 and then 57 fps before the scenario's frame hold began, 
 another session's build running on the machine, so Match FPS stepped down early; the
 change touches that run only by noting the load order [hypothesis: machine load; to run
 again on a quiet machine]. **Not run**: a load's restart with real guests in the lobby, and
-any two-machine run through coop.nv-forever.com.
+any two-machine run through coop.f3-forever.com.
 

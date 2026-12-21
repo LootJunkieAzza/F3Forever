@@ -3,7 +3,7 @@
 Status 2026-10-25: every gap this audit found is built (perk-entry-points.md §7-§14); the
 appendix rows say so.
 
-Every PERK record of the ten masters checked against what NVForever evaluates. Asked by the
+Every PERK record of the ten masters checked against what F3Forever evaluates. Asked by the
 owner: "check for gaps in our code for handling all the perks … confirm and we'll build the
 functionality". This note is the confirmation; §4 is the proposed build order.
 
@@ -26,7 +26,7 @@ In order of trust (owner's rule: the fandom wiki only where nothing better says 
    Unshakeable Tracker (Rex) and Ravenous Hunger (Dog), which are not PERK records
    [observed: no PERK has those names]. Nothing in it contradicted the records.
 
-What NVForever evaluates [observed: the code at origin/main 2fafe678]: entry points 0, 1, 2,
+What F3Forever evaluates [observed: the code at origin/main 2fafe678]: entry points 0, 1, 2,
 6, 9, 10, 11, 21, 23, 25, 27 (Activate choices), 29, 34, 36, 40, 44, 56, 57, 58 and 68
 (`fnv_game::perks`, `activate_choices.rs`, `magic_archetypes.rs`, `nvf-play` `combat.rs`);
 abilities of every archetype the masters' perk abilities use (value modifier and script
@@ -34,12 +34,12 @@ effects, conditions rechecked: levelup.md §9); quest-stage effects; HasPerk in 
 and scripts. Script functions are all built but 6 stubs (`tools/smoke/expected/script-stubs.toml`),
 so perks that act through scripts are taken as working; none of them was played through.
 
-A perk is **missing** when every effect it has is an entry point NVForever never asks for,
+A perk is **missing** when every effect it has is an entry point F3Forever never asks for,
 **partly** when some are.
 
 ## 2. Totals
 
-| NVForever | Records |
+| F3Forever | Records |
 |---|---|
 | Works (entry points evaluated, abilities, quest stages) | 160 |
 | Works through scripts or conditions only (Wild Wasteland, Terrifying Presence, Nuka Chemist, Retention, add-on rewards …) | 29 |
@@ -73,7 +73,7 @@ knockdown, paralysis, blow-up and plasma spells; the music stingers
 `MUSMysteriousStrangerA01`/`A02`; the camera path `MysteriousStrangerCameras` and 13
 `MystStrangerCam*` shots; the GMSTs `fVATSStrangerOdds` 0.1, `fVATSFortuneOdds` 0.1,
 `fVATSStrangerDistance` 164, `iVATSStrangerMaxHP` 150; the challenge "He Moves in
-Mysterious Ways". NVForever already counts "Mysterious Stranger Visits" in the misc
+Mysterious Ways". F3Forever already counts "Mysterious Stranger Visits" in the misc
 statistics (`misc_stats.rs`) but nothing raises it.
 
 How the original uses them [hypothesis from the names and the fandom page: "10% chance that
@@ -83,7 +83,7 @@ appears about 164 units from the player and kills the target (the Stranger) or k
 down, paralyses it or blows up its weapon (Miss Fortune); the 150 HP is presumably the
 most health a target may have left for the Stranger to be sent. These need checking in the
 original before building (an AI observer capture), or a decision to adapt them to VATS
-mode, which is NVForever's own (vats-mode.md): VATS mode fires every mark at once, so the
+mode, which is F3Forever's own (vats-mode.md): VATS mode fires every mark at once, so the
 roll would be one per mark as it fires.
 
 ### 3.2 Attack, reload, equip and run speed (built 2026-10-24: run speed perk-entry-points.md §8; attack, reload, equip §10; the teammates' attack speed 2026-10-25, §12)
@@ -186,7 +186,7 @@ nothing to act on (perk-entry-points.md §12).
 "How it acts" is from the records [observed]; entry point names from the GECK wiki
 [documented]. The codes in brackets after a status are the entry points not evaluated.
 
-| Perk | Plugin | Kind | How it acts [observed] | NVForever |
+| Perk | Plugin | Kind | How it acts [observed] | F3Forever |
 |---|---|---|---|---|
 | Built to Destroy | FalloutNV | trait | entry points 68 Item Damage; ability IncreaseCritChance | works |
 | Fast Shot | FalloutNV | trait | entry points 8 To Hit Chance, 34 Gun Spread, 40 AP Cost, 43 Attack Speed | built by 2026-10-25 (8, 43) |

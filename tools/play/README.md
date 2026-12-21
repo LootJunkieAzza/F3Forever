@@ -1,6 +1,6 @@
 # tools/play: run the game at a place
 
-PowerShell scripts for playing NVForever at named places and scenarios, for playtests.
+PowerShell scripts for playing F3Forever at named places and scenarios, for playtests.
 They run in Windows PowerShell 5.1 and in PowerShell 7.
 
 ```powershell
@@ -23,13 +23,13 @@ They run in Windows PowerShell 5.1 and in PowerShell 7.
   packs' start-up message boxes are answered without opening (`--no-messages`); `-Messages` keeps them.
 - `-God` sets the test aid `NVF_PLAY_TEST_GOD=1` (no damage to the player); places such as
   `Battle` set their own test aids. Test aids are set for that run only.
-- The game data comes from `-Data`, `NVFOREVER_DATA` or the Steam install; the game from
-  `-Exe`, `NVF_EXE` or `engine\target\release\nvforever.exe`. The schema folders and the
+- The game data comes from `-Data`, `F3FOREVER_DATA` or the Steam install; the game from
+  `-Exe`, `NVF_EXE` or `engine\target\release\f3forever.exe`. The schema folders and the
   script function catalogue are always taken from this checkout, so a build made in another
   worktree still runs.
 - The main menu: run nvforever with `--play --menu` (no place): Continue, New Game, Load
   Game, Settings, Quit; pass it with `-Extra '--menu'` here.
-- The log goes to the console and to `Documents\My Games\NVForever\logs` (crash reports too).
+- The log goes to the console and to `Documents\My Games\F3Forever\logs` (crash reports too).
 
 To add a place, add a line to the `$places` table in `Play.ps1` and its name to the
 `ValidateSet` above it.

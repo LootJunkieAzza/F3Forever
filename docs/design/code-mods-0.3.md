@@ -1,8 +1,8 @@
-# NVForever Code Mods 0.3 — Architecture & Pillar 1 (`coop-net`)
+# F3Forever Code Mods 0.3 — Architecture & Pillar 1 (`coop-net`)
 
 ## 1. Overview & Versioning Policy
 
-Code Mods `0.3` (`api = "0.3"`) extends NVForever's sandboxed WebAssembly Component Model platform (`0.1` + `0.2`) into multiplayer synchronization, custom rendering, worldbuilding, and developer tooling while keeping **100% binary and behavioral backward compatibility** with `0.1` and `0.2` mods.
+Code Mods `0.3` (`api = "0.3"`) extends F3Forever's sandboxed WebAssembly Component Model platform (`0.1` + `0.2`) into multiplayer synchronization, custom rendering, worldbuilding, and developer tooling while keeping **100% binary and behavioral backward compatibility** with `0.1` and `0.2` mods.
 
 - **Versioning & Stability:**
   - `schemas/codemod/wit/world.wit` (`nvforever:api@0.1.0`) is **frozen** (0 bytes changed).
@@ -156,7 +156,7 @@ Code Mods `0.3` (`api = "0.3"`) extends NVForever's sandboxed WebAssembly Compon
 
 ### Skinned & Animated `.glb`/`.gltf` Rigs (`codemod_gltf.rs` + `codemod_anim_ik.rs`)
 - Extends the sandboxed glTF 2.0 loader with strict budgets (`MAX_GLTF_SKINS = 16`, `MAX_GLTF_JOINTS = 128`/skin, `MAX_GLTF_ANIMATIONS = 32`, `MAX_GLTF_ANIM_CHANNELS = 256`, `MAX_GLTF_KEYFRAMES = 16_384`), parsing `skins` (`joints`, `inverseBindMatrices` `MAT4`/`f32`, `skeleton`), bounds-checked `JOINTS_0` (`u8`/`u16`), re-normalized `WEIGHTS_0`, and `animations` (`STEP`, `LINEAR`, `CUBICSPLINE` with monotonic non-decreasing timestamps).
-- Spawns real Bevy `SkinnedMesh` + `SkinnedMeshInverseBindposes` + `DynamicSkinnedMeshBounds` hierarchies upright in NVForever's `+Z`-up world space via conjugated root transforms.
+- Spawns real Bevy `SkinnedMesh` + `SkinnedMeshInverseBindposes` + `DynamicSkinnedMeshBounds` hierarchies upright in F3Forever's `+Z`-up world space via conjugated root transforms.
 - **WIT surface:** `spawn-skinned-rig`, `set-rig-transform`, `play-rig-clip` (multi-clip blend trees up to `4` simultaneous active layers per rig with smooth weight ramps and shortest-arc quaternion slerp), `stop-rig-clip`, `set-rig-joint-override`, `clear-rig-joint-override`, `destroy-skinned-rig`.
 
 ### Procedural 2-Bone & FABRIK IK + Active Physics-Blended Ragdolls
@@ -226,7 +226,7 @@ Code Mods `0.3` (`api = "0.3"`) extends NVForever's sandboxed WebAssembly Compon
 ### Refresh: changes made outside the game (#8186) [design]
 File edits of a loaded mod reload as above. Everything else done outside the running game (a mod switched on or off in `codemods.ini`, a package folder replaced by an update, a new or removed package) applies on one press of **Refresh code mods** in the `F8` panel's toolbar, or of the refresh key. Developer mode only; without it nothing is read or changed.
 
-- **What it does:** finds the packages again, re-reads `NVForever.ini`'s switch, `codemods.txt` and `codemods.ini`, makes the plan again and restarts the running session's mods from it, in the plan's order (`Host::restart_plan_in_game`). Every mod restarts, changed or not, so a changed file is read too: saved mod storage carries over as for a reload, while what the mods made while running (quests, markers, orders) goes. Mods are retired from the last of the load order to the first, so a dependent's `on-shutdown` runs while its dependencies are loaded. One mod's failure leaves the others running; the status line and the Logs tab name every mod that was running, or is switched on, and did not start, with the reason. A press without a loaded game is dropped. It is the only path that takes a replaced folder: reload and the file watcher still refuse it.
+- **What it does:** finds the packages again, re-reads `F3Forever.ini`'s switch, `codemods.txt` and `codemods.ini`, makes the plan again and restarts the running session's mods from it, in the plan's order (`Host::restart_plan_in_game`). Every mod restarts, changed or not, so a changed file is read too: saved mod storage carries over as for a reload, while what the mods made while running (quests, markers, orders) goes. Mods are retired from the last of the load order to the first, so a dependent's `on-shutdown` runs while its dependencies are loaded. One mod's failure leaves the others running; the status line and the Logs tab name every mod that was running, or is switched on, and did not start, with the reason. A press without a loaded game is dropped. It is the only path that takes a replaced folder: reload and the file watcher still refuse it.
 - **Caches:** what the engine read from mods' `assets/` goes with each mod's retired owner; the prop-mesh cache, remembered failures included, is emptied too.
 - **Permissions:** a refresh does not ask again. A mod switched on with any approval on record runs, even when it now asks for more; a mod that is off, or was never approved, stays off. The approval on disk is not rewritten, so a later start asks as usual.
 - **Key:** none by default. `Refresh_Key=<Controls-page name>` under `[CodeMods]` of `codemods.ini`; a game control bound to the same key wins, and a value that is not a key is logged and ignored. `F8` opens the panel and cannot be it. The key does nothing while the console is open or a text field has the keyboard. The developer rows (`Developer_Mode`, `Developer_Notice_Seen`, `Refresh_Key`, `File_Reload`) hold a `_`, which no mod ID can.

@@ -13,7 +13,7 @@ or script says how. Ours since #6600 [design]: a tilt of (Luck − 5) × a step:
 Luck a losing roulette spin or slot line is spun again, and a card that would bust the
 player's blackjack hand drawn again, with the tilt's chance; with a low Luck a winning spin
 or line, or a card that would bust the dealer (casino-luck.md §3-§6). **The step is 0 until
-this check answers** (the owner's ruling, 2026-12-11): NVForever reads Luck and tilts
+this check answers** (the owner's ruling, 2026-12-11): F3Forever reads Luck and tilts
 nothing; the step is set from the counts below.
 
 In the original, at The Tops (or any casino; note which), with `player.SetAV Luck 1`, then

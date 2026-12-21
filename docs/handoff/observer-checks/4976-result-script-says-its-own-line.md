@@ -13,7 +13,7 @@ is the one playing (or just finished). The rest of the result script runs at its
 time, and the SayTo still ends: the speaker's SayToDone blocks for that topic run in the
 next frame, as for a SayTo that found no line to say. The case that raised it: the Pitt
 bridge ambush's last line, `ThePitt.esm:002E3D`, whose end result script `SayTo`s the same
-actor and topic; NVForever said it twice before the rule (#4976).
+actor and topic; F3Forever said it twice before the rule (#4976).
 
 ## Steps
 

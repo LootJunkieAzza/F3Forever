@@ -9,7 +9,7 @@ torso explosion.
 
 Spec: [#7231](https://github.com/LootJunkieAzza/NVForever/issues/7231), dismemberment §5 and §6.
 
-What NVForever does now: an exploded torso takes the whole body. The renderer draws none of
+What F3Forever does now: an exploded torso takes the whole body. The renderer draws none of
 the actor (§6) [design], and since #7231 the head and the first segment of each limb are
 recorded exploded with it (`fnv_combat::dismember::parts_gone`: per actor value, the part
 with the lowest location), so `IsLimbGone 1` reads 1 after a torso explosion and the bounty
@@ -26,7 +26,7 @@ Fiends' OnDeath gives the mangled head. Step 1 below settles that for people [ob
 3. Report, per torso explosion: the gone locations, and whether the head, arms and legs are
    drawn in the screenshot (on the body, as pieces, or not at all).
 
-If the head and limbs stay (gone 0 alone, head drawn), NVForever should keep them drawn
+If the head and limbs stay (gone 0 alone, head drawn), F3Forever should keep them drawn
 instead: `takes_whole_body` goes, and the renderer's `partition_drawn` stops hiding the
 whole body for an exploded torso.
 

@@ -27,7 +27,7 @@ The Android port has no LAN log uploader, pairing flow, or background test-repor
 queue in either APK variant. Native crash and event logs stay on the device for
 manual collection. Android does not prompt for or send player reports.
 
-Android launcher icons derive from the canonical NVForever artwork. To regenerate
+Android launcher icons derive from the canonical F3Forever artwork. To regenerate
 them, run `java -Djava.awt.headless=true tools/android/LauncherIcons.java` from the
 repository root; `--check` checks the tracked pixels without rewriting them.
 Legacy density variants, adaptive foreground/background and Android 13 monochrome
@@ -44,7 +44,7 @@ The touch launcher uses the desktop launcher's news feed, release countdown, sav
 playtime beside Play/Continue, plus the app icon in the top-left header),
 settings catalogue and new-game start fields. Home, Settings, Mods and Game folder work in
 portrait or landscape inside the system insets. Play requires a complete imported game;
-Continue additionally requires an NVForever save. Settings writes only edited INI keys and
+Continue additionally requires an F3Forever save. Settings writes only edited INI keys and
 never writes the engine's settings catalogue: a normal player launch publishes it, including
 the Mobile tab. Practice and layout customization still open in the game. The Android
 launcher does not offer DLSS, desktop window controls or the desktop self-updater.
@@ -274,7 +274,7 @@ Minimal, Classic Glass and Split Panel still load as Normal, Classic and Field
 Notes, respectively.
 
 Original AI-generated artwork created by the PR author using ChatGPT image generation
-for NVForever's Classic dialogue frame; not extracted or derived from *Fallout: New Vegas*,
+for F3Forever's Classic dialogue frame; not extracted or derived from *Fallout: New Vegas*,
 Bethesda assets, or any third-party mod. Contributed by the author under the repository's
 `GPL-3.0-or-later` licence (carrying no upstream third-party copyright/licence restrictions).
 
@@ -361,7 +361,7 @@ middle anchor rather than at the file's end. That placement avoids ordinary
 future Main appends competing with the Android record; that list contains 1,555
 entries. The fixed settings fixture remains 177 with 68 Android overrides.
 Incoming observer prompts, including 201, are retained without renumbering.
-Original-game parity hypotheses and NVForever observations retain their distinct
+Original-game parity hypotheses and F3Forever observations retain their distinct
 scope; no current compiler, shader, verifier or device result is inferred.
 
 [qualification] The first published combined source stopped at Rust compilation,

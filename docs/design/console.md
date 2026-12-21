@@ -75,9 +75,9 @@ A statement is one script function call, spelled as script source spells it:
     Empty or multi-line `eval` input is rejected [design]. Regular vanilla console
     commands keep their existing dispatch.
   - With persistent console locals and transparent expression/statement result printing
-    built in, NVForever reports `"Improved Console"` as installed in
+    built in, F3Forever reports `"Improved Console"` as installed in
     `fnv_script::vm::jip::PLUGINS` (see `docs/spec-notes/ext-version.md` §5).
-  - **OBScript REPL mode (`REPL>`)** [design: NVForever's own interactive REPL mode, not
+  - **OBScript REPL mode (`REPL>`)** [design: F3Forever's own interactive REPL mode, not
     from Improved Console]: `Ctrl+Space` or `repl` toggles between the default `> ` prompt
     and the `REPL> ` prompt (`repl on` and `repl off` set it explicitly; `repl vars` lists
     session locals with their types and formatted values; `repl reset` clears all session
@@ -107,7 +107,7 @@ Console commands of its own:
 | `cow <world> <x> <y>` (`CenterOnWorld`), `coe <x> <y>` (`CenterOnExterior`) | travel to the exterior cell at grid square (x, y) of the worldspace named (Editor ID or FormID), or of the current one for `coe` (inside an interior, the one last walked in) [documented: GECK wiki]; arriving at the cell's centre on its landscape (no landscape: the worldspace's default land height; water above it: its surface) [hypothesis: where in the cell is undocumented], settled by the arrival rule; a square the worldspace has no cell at prints `No exterior cell at …` |
 | `tgm` | god mode on or off while no script runs (with scripts running it is ToggleGodMode, below) |
 | `cls`, `clear` | empty the scrollback |
-| `repl`, `repl on`, `repl off`, `repl vars`, `repl reset` | toggle OBScript REPL mode (`REPL>` prompt; same as `Ctrl+Space`), turn it on or off, list persistent session locals (`repl vars`), or clear them and release their `string_var`/`array_var` handles (`repl reset`) [design: NVForever's own] |
+| `repl`, `repl on`, `repl off`, `repl vars`, `repl reset` | toggle OBScript REPL mode (`REPL>` prompt; same as `Ctrl+Space`), turn it on or off, list persistent session locals (`repl vars`), or clear them and release their `string_var`/`array_var` handles (`repl reset`) [design: F3Forever's own] |
 | `tcg [radius]` (ToggleCollisionGeometry) | the collision view: every physics collider's outline drawn as lines, coloured by kind (terrain, static, keyframed, dynamic awake and asleep, characters, hit volumes, ragdolls, gore, triggers), within the radius of the camera (3000 game units unless given); again: off. The original's command for a colour-coded view of collision geometry [documented: Fallout Wiki "Fallout: New Vegas console commands", GECK wiki ToggleCollisionGeometry]; not in the function catalogue, so the console handles the word itself; our colours, by kind not by modelled layer [design]. At start: `NVF_COLLISION_VIEW=1` or `=<radius>`. Log: `console: Collision geometry on (within … units of the camera)` / `off`, then `collision view: <n> segments …`. Details: docs/spec-notes/physics.md §9 |
 
 ## Console-only functions
@@ -134,7 +134,7 @@ it asks through `Game::console_requests`, which the console carries out. Wording
 | `ShowLockPickMenu [1-5]` (`slpm`) | the console closes and the lockpicking menu opens on a practice lock, 1 Very Easy to 5 Very Hard, 3 without one [documented: GECK wiki]; the player's skill and bobby pins, which wear and break; any skill may try it, and opening it opens nothing, gives no XP and is no crime [hypothesis] (`nvf_play::lockpick::PracticeLock`) |
 | `[ref.]MFG Expression\|Phoneme\|Modifier <id> <intensity>`, `MFG Reset` | morphs on the actor's face by the wiki's ID tables (expressions 0-14, phonemes 0-15, modifiers 0-16; one expression at a time; intensity 0 takes one off; reset clears them) [documented: GECK wiki ModifyFaceGen]; intensity 100 is a weight of 1, head modifiers 14-16 turn the head bone either way, −100 to 100 [hypothesis]; shown at once, where the original takes a second or two [design]; not saved (`Game::mfg`, nvforever `lips.rs`). Faces without a face rig (the player's own body, creatures) show nothing |
 | `ToggleFogOfWar` (`tfow`) | says why it does nothing: our local map draws no fog of war, it shows the whole map |
-| `bat <file>` | runs the file's console lines next, in order, as if typed (blank lines left out; `;` statements as on a typed line); the file is looked for in NVForever's folder (`Documents\My Games\NVForever`), then the game's folder ("a text file in game folder" [documented: GECK wiki Bat]), both only read; `.txt` is added to a name without an extension [hypothesis]; at most 16 batch files per line, those they run included [design] (nvf-play `console::batch_lines`) |
+| `bat <file>` | runs the file's console lines next, in order, as if typed (blank lines left out; `;` statements as on a typed line); the file is looked for in F3Forever's folder (`Documents\My Games\F3Forever`), then the game's folder ("a text file in game folder" [documented: GECK wiki Bat]), both only read; `.txt` is added to a name without an extension [hypothesis]; at most 16 batch files per line, those they run included [design] (nvf-play `console::batch_lines`) |
 | `ShowQuestStages <quest>` (`sqs`) | running/completed, the stage, and every stage the quest defines with done or not |
 | `ShowQuestVars <quest>` (`sqv`) | every variable the quest script declares, with its value |
 | `ShowVars [ref]` (`sv`) | the same for the selected reference's script (or the one named) |
@@ -157,8 +157,8 @@ it asks through `Game::console_requests`, which the console carries out. Wording
 | `TestRaceSexTerimnal` (the catalogue's spelling) | the race menu, as ShowRaceMenu [documented: the catalogue's summary] |
 | `ClearScreenBlood` | the blood on the screen goes, as ClearScreenSplatter: the scripts' splats and the player's hurts are one layer here (nvf-play `screen_splatter`) [documented: the catalogue's summary] |
 | `clr` | as `cls` [documented: GECK wiki Clr] |
-| `rbat`, `rbat <file>` | starts (or cancels) recording the console's statements, then writes them to the file for `bat`; up to 20 [documented: GECK wiki Rbat]; later ones not kept [hypothesis]. The file is a plain name in NVForever's folder (`Documents\My Games\NVForever`), `.txt` added without an extension; never a path, so nothing is written elsewhere [design] |
-| `SetConsoleOuputFile <file>` (`scof`, the catalogue's spelling) | every console line from then on, typed and printed, is added to the file, appended when it exists [documented: GECK wiki SetConsoleOuputFile]; in NVForever's folder as `rbat`'s, not the game's, where the original writes [design]; `scof` without a name stops it |
+| `rbat`, `rbat <file>` | starts (or cancels) recording the console's statements, then writes them to the file for `bat`; up to 20 [documented: GECK wiki Rbat]; later ones not kept [hypothesis]. The file is a plain name in F3Forever's folder (`Documents\My Games\F3Forever`), `.txt` added without an extension; never a path, so nothing is written elsewhere [design] |
+| `SetConsoleOuputFile <file>` (`scof`, the catalogue's spelling) | every console line from then on, typed and printed, is added to the file, appended when it exists [documented: GECK wiki SetConsoleOuputFile]; in F3Forever's folder as `rbat`'s, not the game's, where the original writes [design]; `scof` without a name stops it |
 
 | `KillAllActors [killer]` (`killall`) | every actor of the loaded area dies (the cells around the player outdoors, the player's cell indoors), never the player; an essential one is knocked out; the killer given takes the kills [documented: GECK wiki KillAllActors; hypothesis: the dead and the disabled are left alone] |
 
@@ -189,8 +189,8 @@ there; a catalogue update that adds one raises it. Sorted (2026-10-31):
 tables above), and with them `tst`, `prc`, `TestRaceSexTerimnal`, `ClearScreenBlood`,
 `tlv`, `clr`, `rbat` and `scof` (2026-11-01).
 
-**Console functions not applicable to NVForever**, as they inspect or drive the original
-engine's own renderer, scene graph, tools or files, which NVForever does not have:
+**Console functions not applicable to F3Forever**, as they inspect or drive the original
+engine's own renderer, scene graph, tools or files, which F3Forever does not have:
 `AddOcclusionPlane`, `CalcLowPathToPoint`, `DrawSkeleton`, `DumpModelMap`,
 `OutputLocalMapPictures`, `RenderTestCell`, `ShowScenegraph`,
 `TestAllCells`, `TestCode`, `ToggleCellNode`, `ToggleLiteBrite`,
@@ -219,6 +219,8 @@ The two independent #5258 registrations, GetWindSpeed and GetIsPlayableRace, eac
 lower the other-functions count by one, as do GetArmorRatingUpperBody (#5444),
 GetWalkSpeed (#6306), ChallengeLocked (#5605), and IsContinuingPackagePCNear (#7376).
 IsActorEvil (#6397) and SameFactionAsPC (#8788) lower it by one too.
+Sin and Tan (registered with their observed Fallout 3 opcodes 0x121C and 0x121E, `functions::misc`)
+lower it by one each; `Cos` is still on the list.
 Earlier partial results remain recorded in PR #2772. Native
 encoding remains unmeasured: [player source commands](../spec-notes/player-source-commands.md). Thirteen that Fallout 3's scripts call came
 off the list on 2026-11-03 (`functions::fo3`, Tale of Two Wastelands), and fourteen more

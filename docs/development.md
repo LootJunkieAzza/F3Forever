@@ -5,14 +5,14 @@ the [README](../README.md).
 
 ## Where things go
 
-NVForever never runs from, or writes into, your Fallout: New Vegas folder, and never
+F3Forever never runs from, or writes into, your Fallout: New Vegas folder, and never
 touches `Documents\My Games\FalloutNV`. The game's `Data` folder is read-only input.
 
 | | Location |
 |---|---|
 | Original game (read-only) | e.g. `F:\SteamLibrary\steamapps\common\Fallout New Vegas` |
-| NVForever programs | any folder outside the game, e.g. `C:\Games\NVForever` |
-| NVForever home (NVForever.ini, saves, logs, mods) | `Documents\My Games\NVForever` or `NVFOREVER_HOME` (caches: `%LOCALAPPDATA%\NVForever\cache`) |
+| F3Forever programs | any folder outside the game, e.g. `C:\Games\F3Forever` |
+| F3Forever home (F3Forever.ini, saves, logs, mods) | `Documents\My Games\F3Forever` or `F3FOREVER_HOME` (caches: `%LOCALAPPDATA%\F3Forever\cache`) |
 
 ```
 fnvtool setup --game "F:\SteamLibrary\steamapps\common\Fallout New Vegas"
@@ -85,7 +85,7 @@ With the game installed, two more checks run against your own data:
 # Smoke tests: short game runs described as data in tools/smoke/scenarios/; picks the
 # scenarios your branch's changed files call for and prints one line per scenario.
 python tools/smoke plan
-python tools/smoke run --exe engine/target/release/nvforever.exe --data "$D" --fnvtool target/release/fnvtool.exe
+python tools/smoke run --exe engine/target/release/f3forever.exe --data "$D" --fnvtool target/release/fnvtool.exe
 # (up to 3 games at once on the machine, the smoke slots; --slots 1 runs one alone;
 # --size 3840x2160 runs every game in that window size, --extra-args "--graphics enhanced"
 # adds arguments to every nvforever launch (not fnvtool); plan shows both, the summary and
@@ -105,7 +105,7 @@ cd parity-lab && python -m fnvlab run                             # summary in r
 
 A smoke game starts as a player's fresh install does (#7903): a launch whose scenario names
 no home runs in `target/smoke/<launch>.home`, emptied before the launch, holding the
-`NVForever.ini` the launcher writes on a first start (`tools/smoke/fixtures/fresh-install.ini`,
+`F3Forever.ini` the launcher writes on a first start (`tools/smoke/fixtures/fresh-install.ini`,
 kept equal to `fnv_install::Config::to_ini` by a test). The game reads and writes it as a
 player's. Every way a smoke launch still differs from a player's start, and why, is listed in
 `DIFFERENCES` in `tools/smoke/smoke/player.py`.
@@ -143,7 +143,7 @@ Once a night on Windows (Task Scheduler; the task runs as the signed-in user, si
 games need a desktop):
 
 ```
-schtasks /Create /TN "NVForever main smoke" /SC DAILY /ST 02:00 /TR "python C:\path\to\NVForever\tools\smoke\main_run.py --worktree C:\path\to\nvf-main-run --state C:\path\to\nvf-main-run-state --data \"C:\path\to\Data\" --report --issue-repo LootJunkieAzza/NVForever"
+schtasks /Create /TN "F3Forever main smoke" /SC DAILY /ST 02:00 /TR "python C:\path\to\F3Forever\tools\smoke\main_run.py --worktree C:\path\to\nvf-main-run --state C:\path\to\nvf-main-run-state --data \"C:\path\to\Data\" --report --issue-repo LootJunkieAzza/F3Forever"
 ```
 
 A stable release is cut only from a commit this run passed on (releasing.md).
@@ -173,16 +173,16 @@ From `engine/`, with `$D` your game's `Data` folder (Windows PowerShell shown):
 
 ```powershell
 $D = "F:\SteamLibrary\steamapps\common\Fallout New Vegas\Data"
-cargo run --release --bin nvforever -- --data $D                               # the main menu (as --play --menu)
-cargo run --release --bin nvforever -- --data $D --explore                     # the free-camera explorer
-cargo run --release --bin nvforever -- --data $D --play --new-game             # straight into the opening at Doc Mitchell's
-cargo run --release --bin nvforever -- --data $D --play --load "Save 3"        # a saved game
-cargo run --release --bin nvforever -- --data $D --cell Goodsprings --play     # walk in Goodsprings
-cargo run --release --bin nvforever -- --data $D --cell GSDocMitchellHouse --play --no-messages --graphics enhanced
+cargo run --release --bin f3forever -- --data $D                               # the main menu (as --play --menu)
+cargo run --release --bin f3forever -- --data $D --explore                     # the free-camera explorer
+cargo run --release --bin f3forever -- --data $D --play --new-game             # straight into the opening at Doc Mitchell's
+cargo run --release --bin f3forever -- --data $D --play --load "Save 3"        # a saved game
+cargo run --release --bin f3forever -- --data $D --cell Goodsprings --play     # walk in Goodsprings
+cargo run --release --bin f3forever -- --data $D --cell GSDocMitchellHouse --play --no-messages --graphics enhanced
 ```
 
-`--data` (or `$env:NVFOREVER_DATA`) is for development runs; without it the game folder
-comes from `NVForever.ini`, and the first start asks for it in a folder dialog. For
+`--data` (or `$env:F3FOREVER_DATA`) is for development runs; without it the game folder
+comes from `F3Forever.ini`, and the first start asks for it in a folder dialog. For
 playtests, `tools/play/Play.ps1` starts the game at named places
 ([tools/play/README.md](../tools/play/README.md)).
 
@@ -194,7 +194,7 @@ playtests, `tools/play/Play.ps1` starts the game at named places
   packages unless `--no-npc-packages` is given.
 - `--cell <EditorID or x,y>`: where to start; `--pos x,y,z`, `--heading` and `--hour`
   refine it. `--new-game` (with `--play`) starts the opening instead, `--load <save>` a
-  saved game (saves live in `Documents\My Games\NVForever\saves`).
+  saved game (saves live in `Documents\My Games\F3Forever\saves`).
 - `--no-messages` (with `--play`): message boxes with only an OK button (or none) are
   answered with OK; a script's never opens, so game time does not stop for it (the
   add-on packs' start-up boxes, at the start and once the player leaves Doc Mitchell's
@@ -209,7 +209,7 @@ playtests, `tools/play/Play.ps1` starts the game at named places
 More options: `--world <WRLD>`, `--pitch`, `--weather`, `--fov`, `--size WxH`,
 `--msaa 1|2|4|8`, `--no-actors`, `--actor-pose idle|bind`, `--screenshot <png>`,
 `--time-scale` with `--timelapse <dir>`, `--run-seconds <s>`, `--plugins <files…>`,
-`--actors-pass-through`. `nvforever --help` lists them all.
+`--actors-pass-through`. `f3forever --help` lists them all.
 
 Keys in `--play` are the game's defaults (W/A/S/D, E use, Tab Pip-Boy, T wait, F5/F9
 quicksave/quickload, Esc pause, `` ` `` console, F12 screenshot, saved as
@@ -226,7 +226,7 @@ replaced at each report:
 
 ```powershell
 $env:NVF_SCRIPT_PROFILE = "$PWD\script-profile.json"
-cargo run --release --bin nvforever -- --data $D --play --load "Save 3"
+cargo run --release --bin f3forever -- --data $D --play --load "Save 3"
 python ..\tools\profile\script_profile.py script-profile.json > scripts.md            # the last window
 python ..\tools\profile\script_profile.py --compare before.json after.json            # a change's effect
 ```
@@ -305,7 +305,7 @@ owner: [owner-review.md](owner-review.md).
 
 ```
 crates/
-  fnv-install   separation of NVForever's home from the original game
+  fnv-install   separation of F3Forever's home from the original game
   fnv-util      Windows-1252 (encoding_rs), SHA-256 (sha2), byte cursor
   fnv-inflate   zlib decoding with trailer diagnostics (flate2) + stored-block encoder
   fnv-bsa       BSA v104 archives
@@ -329,7 +329,7 @@ crates/
   fnv-combat    weapons, ammo, projectiles, explosions, body parts, damage rules
   fnv-voice     dialogue voice files: where a line's sound lives and how long it is
   fnv-font      the interface's bitmap fonts (.fnt)
-  fnv-save      NVForever's own save files (design/save-load.md)
+  fnv-save      F3Forever's own save files (design/save-load.md)
   fnvtool       CLI used by the parity lab (JSON on stdout)
 engine/         Bevy workspace (its own):
   nvf-assets    archives, NIF meshes, DDS textures, KF playback for Bevy

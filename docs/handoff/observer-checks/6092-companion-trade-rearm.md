@@ -4,7 +4,7 @@ Priority: P2
 Needs: a save with Boone hired (any), a person at the keyboard or the companion trade screen driven by a script; screenshots of Boone before and after.
 Spec: #6092; docs/spec-notes/script-functions.md (AddItem's equipment review)
 
-NVForever now: when the container menu on a living actor closes and items moved between the lists, he reviews his inventory as AddItem makes him and wears the best armour and weapon he carries (`fnv_game::functions::items::review_after_trade`) [hypothesis]. The owner's report: Boone, his Merc Grunt Outfit taken, stayed unarmoured with armour in his pack until a cell change (Silver Rush) [observed: owner's playtest].
+F3Forever now: when the container menu on a living actor closes and items moved between the lists, he reviews his inventory as AddItem makes him and wears the best armour and weapon he carries (`fnv_game::functions::items::review_after_trade`) [hypothesis]. The owner's report: Boone, his Merc Grunt Outfit taken, stayed unarmoured with armour in his pack until a cell change (Silver Rush) [observed: owner's playtest].
 
 In the original:
 

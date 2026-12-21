@@ -5,7 +5,7 @@ itself: its menus keep their own colours.
 
 ## The built-in themes
 
-[design: `docs/design/launcher-themes.md`, #6749] The theme dropdown sits under the **NVForever**
+[design: `docs/design/launcher-themes.md`, #6749] The theme dropdown sits under the **F3Forever**
 title at the top left of the launcher, beside **Launcher**. It offers:
 
 - **Classic**: gold on dark blue, the default.
@@ -84,7 +84,7 @@ the name of a built-in theme.
 - If your colours need solid panels to stay readable, the picture is hidden and the editor says so.
 - The copied file keeps its photo data (camera, date, place where it was taken). Check a picture
   before you share a theme folder.
-- NVForever ships no theme pictures. Use your own: do not use or share art taken from the games
+- F3Forever ships no theme pictures. Use your own: do not use or share art taken from the games
   (LEGAL.md).
 
 ## Change, rename or delete a theme
@@ -106,15 +106,15 @@ themes: the dropdown's themes are greyed while it is open.
 - Press **Reset** beside the theme dropdown (shown while your own theme is in use): it switches
   to the built-in theme yours was made from. Your theme is kept.
 - Or pick any theme in the dropdown.
-- By hand: with the launcher closed, set `Theme=classic` under `[Launcher]` in `NVForever.ini`
-  (in `Documents\My Games\NVForever` on Windows, `~/.local/share/nvforever` on Linux, or
-  under `NVFOREVER_HOME` when it is set).
+- By hand: with the launcher closed, set `Theme=classic` under `[Launcher]` in `F3Forever.ini`
+  (in `Documents\My Games\F3Forever` on Windows, `~/.local/share/f3forever` on Linux, or
+  under `F3FOREVER_HOME` when it is set).
 
 ## Where themes are kept
 
 [design: `docs/design/launcher-custom-themes.md` "Where themes live"] Each theme is a folder in
-the launcher's home: `Documents\My Games\NVForever\themes\<folder>` on Windows,
-`~/.local/share/nvforever/themes/<folder>` on Linux. The folder is the theme's name, with any
+the launcher's home: `Documents\My Games\F3Forever\themes\<folder>` on Windows,
+`~/.local/share/f3forever/themes/<folder>` on Linux. The folder is the theme's name, with any
 character a folder name cannot hold replaced by `-`. **Open this theme's folder** in the editor
 opens it (an unsaved theme is saved first, after asking).
 
@@ -152,7 +152,7 @@ the launcher copied there, the only kind it ever replaces or deletes.
 ## What themes do not change
 
 - The game's own menus and HUD.
-- The fonts and the NVForever logo.
+- The fonts and the F3Forever logo.
 - The Android launcher, which stays Classic.
 
 Button pictures and your own window icon are planned but not built yet (#6949).

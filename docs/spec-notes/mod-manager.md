@@ -1,6 +1,6 @@
 # Spec note: the launcher's mod manager
 
-NVForever's own rules for the Mods page and for what a start without `--mo2`
+F3Forever's own rules for the Mods page and for what a start without `--mo2`
 reads. This is not a claim about the original game, and it is not another
 program's deploy step. No code was copied. The game `Data` folder is not
 written.
@@ -14,8 +14,8 @@ profile). `--mo2` is a different, read-only path
 ## Where a mod lives
 
 [design] Each mod is one folder under the launcher home's `mods` directory.
-The home is `~/.local/share/nvforever` on Linux (or `$XDG_DATA_HOME/nvforever`)
-and `Documents\My Games\NVForever` on Windows, unless `NVFOREVER_HOME` is set
+The home is `~/.local/share/f3forever` on Linux (or `$XDG_DATA_HOME/nvforever`)
+and `Documents\My Games\F3Forever` on Windows, unless `F3FOREVER_HOME` is set
 (code: `EngineHome::default_root` in `crates/fnv-install/src/lib.rs`).
 
 A mod's meshes, textures, and archives sit in that folder, or in a `Data`
@@ -32,7 +32,7 @@ hand (code: `plugin_path_layered`, `Vfs::open_launcher_mods`).
 keeps three text files in the home:
 
 - `plugins.txt`: which plugins are on, and their load order. A `*` turns a
-  line on. The format is NVForever's own
+  line on. The format is F3Forever's own
   (code: `crates/fnv-install/src/plugins.rs`).
 - `mod-order.txt`: which mod folders are on, and their order, in Mod Organizer
   2's `modlist.txt` form, so MO2 can read it [design: every list
@@ -124,7 +124,7 @@ check (`enclosed_name`). An outside program (for `.7z` and `.rar`)
 unpacks by its own rules, so it first lists the archive and every name it lists goes
 through `rel_path`; links are refused after it unpacks (`fomod::extract_external`).
 
-The one plugin link outside an install (`NVFOREVER_PLUGIN_SEARCH`, see
+The one plugin link outside an install (`F3FOREVER_PLUGIN_SEARCH`, see
 `plugins::link_into_mods`) is refused into the game folder (Data's parent, Data
 included) and anywhere `guard_write` refuses: the remembered game install and
 `Documents\My Games\FalloutNV`. The variable's folders are split as the system

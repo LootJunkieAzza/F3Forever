@@ -5,7 +5,7 @@
 [documented: Stewie Tweaks v9.87 readme and generated `nvse_stewie_tweaks.ini`, see
 [tweaks](../design/tweaks.md#sources-and-clean-room)] The original profile names
 `bCritChanceIgnoresFireRate` and `bScaleCriticalDamage` in `Tweaks`, and
-`fCriticalDamageMult` in `Critical Hits`. NVForever has a fire-rate choice and a
+`fCriticalDamageMult` in `Critical Hits`. F3Forever has a fire-rate choice and a
 critical-damage multiplier, not a separate scale-enable switch.
 [documented: the existing catalogue and
 the StewieGetValue behavior page](https://geckwiki.com/index.php?title=StewieGetValue)
@@ -14,12 +14,12 @@ describes a queried boolean as whether its tweak is enabled; it does not specify
 a disk-read or reload contract.
 
 [hypothesis] The original uses fCriticalDamageMult as a multiplier like the existing
-NVForever critical-damage scale. The plugin's own formula has not been observed.
+F3Forever critical-damage scale. The plugin's own formula has not been observed.
 
 [design] After application settings are handed to the actual combat
 consumer, the recognized bCritChanceIgnoresFireRate and fCriticalDamageMult queries
 read those same current Game settings. This intentional mapped-policy change keeps
-script stat calculations consistent with effective NVForever choices. Unbound
+script stat calculations consistent with effective F3Forever choices. Unbound
 headless games and unrelated keys retain the existing layered-file query. No
 second setting-value cache is added. The native scale-enable switch is not inferred
 from the engine multiplier: bScaleCriticalDamage remains a raw-profile query and
@@ -32,25 +32,25 @@ re-reading the file, so answering from the live engine setting matches it. Not
 observed in the original game.
 
 [design] The base `Data\NVSE\Plugins\nvse_stewie_tweaks.ini` does not supply defaults
-for any NVForever-owned option. By maintainer decision (2026-11-24, #3535), mod-shipped
+for any F3Forever-owned option. By maintainer decision (2026-11-24, #3535), mod-shipped
 modular override files under `Data\NVSE\Plugins\Tweaks\INIs\*.ini`
-([stewie-modular-inis.md](stewie-modular-inis.md)) may override NVForever-owned tweak
+([stewie-modular-inis.md](stewie-modular-inis.md)) may override F3Forever-owned tweak
 settings at startup (including `bCritChanceIgnoresFireRate` and `[Critical Hits]
-fCriticalDamageMult`) before `NVForever.ini` is applied (`apply_stored`). Explicit
-player preferences saved in `NVForever.ini` always win, including explicit off and
+fCriticalDamageMult`) before `F3Forever.ini` is applied (`apply_stored`). Explicit
+player preferences saved in `F3Forever.ini` always win, including explicit off and
 default-valued choices; when no modular `Tweaks\INIs\*.ini` files are installed,
-as in [Tweaks](../design/tweaks.md), NVForever settings keep their ordinary defaults
-(respecting fire rate and using a ×1 damage scale) unless changed through NVForever.
+as in [Tweaks](../design/tweaks.md), F3Forever settings keep their ordinary defaults
+(respecting fire rate and using a ×1 damage scale) unless changed through F3Forever.
 
 ## Startup, restoration and lifetime
 
 Runtime initialization applies any mod-shipped `Tweaks\INIs\*.ini` overrides before
-`NVForever.ini` (`apply_stored`) and binds the resulting application settings before
+`F3Forever.ini` (`apply_stored`) and binds the resulting application settings before
 new-game initialization and Restart files. After restoring a saved game, the current
 application settings are rebound before Restart and Load observers, rather than persisted
 in the save. Ordinary frame synchronization continues through the existing Tweaks
 consumer. Changes to the base `nvse_stewie_tweaks.ini` can affect the existing fallback
-but never alter NVForever settings. There is no new watcher, per-frame disk read, save
+but never alter F3Forever settings. There is no new watcher, per-frame disk read, save
 field or installation write.
 
 The existing two critical-rule assignments are shared with the actual damage

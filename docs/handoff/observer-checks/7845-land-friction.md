@@ -4,7 +4,7 @@ Priority: P3
 Needs: a person at the keyboard, console, video and a save near a bare hillside and a sloping static ramp
 Spec: #7845, [land-friction.md](../../spec-notes/land-friction.md)
 
-[design] NVForever changes friction on exterior LAND at the next physics
+[design] F3Forever changes friction on exterior LAND at the next physics
 update. Placed static objects keep their own material.
 
 1. In the original game, record `GetNumericINISetting fLandFriction:Landscape`.

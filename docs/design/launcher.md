@@ -1,18 +1,18 @@
-# Launcher (`nvforever-launcher`, #2708)
+# Launcher (`f3forever-launcher`, #2708)
 
-A small window beside `nvforever.exe` (`crates/nvf-launcher`, egui/eframe on OpenGL) that
-shows the project's news, starts the game and changes the settings in `NVForever.ini` without
+A small window beside `f3forever.exe` (`crates/nvf-launcher`, egui/eframe on OpenGL) that
+shows the project's news, starts the game and changes the settings in `F3Forever.ini` without
 starting the game first (owner request, 2026-11-15). The game does not need it: a start
 without the launcher is the same as before.
 
 On Windows, the release launcher and game use the GUI subsystem. Starting the game
 from Explorer or using Play or Continue in the launcher opens no console window.
 To see live output, start the game with `--console`. It uses the parent terminal if one
-is available and opens a console otherwise. Run logs are still written to the NVForever
+is available and opens a console otherwise. Run logs are still written to the F3Forever
 home's `logs/` folder. See [Windows launch console](../spec-notes/windows-launch-console.md).
 
 On a Windows laptop with an NVIDIA GPU beside the integrated one (Optimus), the launcher
-asks to run on the NVIDIA GPU, as the game does (#7986): `nvforever-launcher.exe` exports
+asks to run on the NVIDIA GPU, as the game does (#7986): `f3forever-launcher.exe` exports
 `NvOptimusEnablement = 1` (`src/main.rs`, exported by `build.rs`) [documented: NVIDIA
 GameWorks, "NVIDIA Optimus", driver release 302 and later]. Its window is OpenGL, and an
 integrated GPU's OpenGL driver can draw nothing: on a Radeon 780M with AMD Software 26.11.2
@@ -22,7 +22,7 @@ Graphics, the launcher on High performance [design].
 
 ## Pages
 
-- **Home**: news posts. First the site's `https://nv-forever.com/news.json`
+- **Home**: news posts. First the site's `https://f3-forever.com/news.json`
   (`{"posts":[{"title","date","author","image","body" (Markdown),"url"}]}`, see
   `src/news.rs`), and while the site has none, this repository's GitHub releases (title, date,
   notes). The last list is kept in the home's cache folder (`launcher-news.json`) for offline
@@ -84,12 +84,12 @@ Graphics, the launcher on High performance [design].
   them (`[Launcher] ModsSplit`: the list's share of the width in percent, written when the drag
   ends and put back by a double-click; a value that is not a finite number is read as the
   default, 55; it is the launcher's own key, not a row of the
-  NVForever.ini card). Above the list: the profile switch, Save, Apply (after a confirm),
+  F3Forever.ini card). Above the list: the profile switch, Save, Apply (after a confirm),
   Refresh and a menu with Open mods folder… and Profiles…; under the lists: Install mod…,
   Add staged mod… and Catch new files (the last two not built yet). Ctrl+F focuses the search
   box, and the list beside it filters All, On, Off, Conflicts and Has plugin. Drag a row
   anywhere but its box to move it, with a gold line where it lands. The tabs are **Plugins**
-  (NVForever's own `plugins.txt`: turn a plugin on and off with the box or a click on the name;
+  (F3Forever's own `plugins.txt`: turn a plugin on and off with the box or a click on the name;
   FalloutNV.esm stays first; the plugin backup row sits above the list), **Conflicts** (each
   loose file two enabled mods both have, winner and losers, for every mod or the selected ones
   only, a line expanded to its paths), **Overwrite**, **Downloads**, **Saves**, **Tools**,
@@ -97,7 +97,7 @@ Graphics, the launcher on High performance [design].
   rename and delete),
   **FAQ**, **Resources** and **Log**
   (`mods.log`'s newest lines, with Reload and Open logs folder); a tab whose feature has not
-  landed yet says so. The new game's start is in the Game folder page's NVForever.ini card
+  landed yet says so. The new game's start is in the Game folder page's F3Forever.ini card
   (#4313). Opening the page runs
   `fnv_install::plugins::sync`, as the game's start does, so new plugins get their lines.
 - **Game folder**: `[Game] Path` with the required-files check, the program to start
@@ -105,25 +105,25 @@ Graphics, the launcher on High performance [design].
   game's program, which the page then says; else `nvforever(.exe)` beside the launcher, else
   this checkout's `engine/target/release`), and buttons that open the saves, logs, screenshots and settings
   folders. With no usable game folder (none in the INI that holds the game, no Mod
-  Organizer 2 start, no `NVFOREVER_DATA`) the launcher opens on this page and says so
+  Organizer 2 start, no `F3FOREVER_DATA`) the launcher opens on this page and says so
   (#2938). The box then starts on the game's usual place when the game is there (Steam's
   default library: `~/.local/share/Steam` or `~/.steam/steam` on Linux, `C:\Program Files
   (x86)\Steam` on Windows, and GOG's `C:\GOG Games\Fallout New Vegas`); it is stored only
   by Save.
-  The same page holds the launcher's other NVForever.ini keys, which are not rows of the
+  The same page holds the launcher's other F3Forever.ini keys, which are not rows of the
   game's menu (#3483; the Settings page stays the game's own menu, maintainer decision
-  2026-11-24): an **NVForever.ini** card with the new game's start first (below),
+  2026-11-24): an **F3Forever.ini** card with the new game's start first (below),
   `[Launcher] News`, `CloseOnPlay` and `Exe`
   (empty: the program beside the launcher), the game-written `[Controls] Input Device` shown but not changed, and the file's place. The
   card's Save writes the keys that changed over the file as it is on disk and leaves every
   other line; only a changed program is checked, so one that went missing does not stop the
   other keys being saved. Each Save on the page (the folder's, the card's) keeps the other's
-  unsaved change. The file is in `Documents\My Games\NVForever` on Windows,
-  `~/Library/Application Support/NVForever` on macOS and `~/.local/share/nvforever` (or
+  unsaved change. The file is in `Documents\My Games\F3Forever` on Windows,
+  `~/Library/Application Support/NVForever` on macOS and `~/.local/share/f3forever` (or
   `$XDG_DATA_HOME/nvforever`) on Linux, unless the Home folder row below moved it;
-  `NVFOREVER_HOME` overrides all of them (`fnv_install::EngineHome::default_root`).
+  `F3FOREVER_HOME` overrides all of them (`fnv_install::EngineHome::default_root`).
   A **Home folder** card (#6080, `src/home_folder.rs`) shows where the home is and where
-  that comes from: "the default", "chosen here" or the `NVFOREVER_HOME` variable (then
+  that comes from: "the default", "chosen here" or the `F3FOREVER_HOME` variable (then
   nothing on the card can change it). **Change…** picks a folder, then asks to copy the
   settings, load order, saves and mods there (the default; files already there are kept,
   the old folder is left as it is) or to start empty there; **Move** checks the folder
@@ -176,7 +176,7 @@ Graphics, the launcher on High performance [design].
   2, New Vegas: measuring vanilla / goodsprings-day…"); its stdout goes nowhere. The
   **Last result** card renders the newest press's `benchmark.md` (both runs' when it ran both)
   with Open folder and All results; `benchmark.json` is never read. Charts, a live HUD and the
-  in-game results screen are #5086's. **Send the result to NVForever's results** (#5090,
+  in-game results screen are #5086's. **Send the result to F3Forever's results** (#5090,
   #5371): a checkbox shown only while the INI has `[Reports] Send=1`, off by default, that adds
   `--benchmark-upload` to every run of the press (a My settings run too); with reports off the
   page instead says they must be turned on (Settings › Gameplay › Bug Reports). The engine
@@ -184,17 +184,17 @@ Graphics, the launcher on High performance [design].
   official release sends a result marked as modified, kept out of the shared figures) and
   prints one `benchmark upload: …` line a run, which the card shows under that run's result for
   the runs of this session.
-- **Website / GitHub**: open nv-forever.com and the repository in the browser.
+- **Website / GitHub**: open f3-forever.com and the repository in the browser.
 - **Introduction** (#6624, `src/intro.rs`): a few short pages over the window on what
-  NVForever adds and how each part is reached: the Vanilla and Enhanced looks, the settings
+  F3Forever adds and how each part is reached: the Vanilla and Enhanced looks, the settings
   here and on the pause menu's Settings page, mods and code mods, and where logs, screenshots
   and photos go, with buttons to the launcher's pages and the home's folders. It opens by
-  itself while `[Launcher] IntroSeen` is absent or `0` in the home's `NVForever.ini` (a new
+  itself while `[Launcher] IntroSeen` is absent or `0` in the home's `F3Forever.ini` (a new
   home), and from **INTRODUCTION** under Website and GitHub at any time. Skip, Done, Escape
   or a page's button closes it and writes `IntroSeen=1`; with "Show this again at the next
   start" ticked it writes `IntroSeen=0`. A test aid that names a page (`NVF_LAUNCHER_PAGE`)
   or a screenshot (`NVF_LAUNCHER_SHOT`) does not get it unless the page is `intro`. The
-  words are NVForever's own; a test holds the Settings page's tab names to `LAUNCHER_TABS`.
+  words are F3Forever's own; a test holds the Settings page's tab names to `LAUNCHER_TABS`.
 
 ## Top and bottom bars
 
@@ -236,11 +236,11 @@ line-height setting for Markdown text, so the room comes from the font and its s
 
 ## Themes
 
-Three looks, picked from a small dropdown under the top bar's "NVForever" title and switched
+Three looks, picked from a small dropdown under the top bar's "F3Forever" title and switched
 live: **Classic** (the site's gold on dark blue, the default), **Mojave amber** and
 **Phosphor green** (square corners, capital headings, a soft glow and optional scanlines)
 [design: launcher-themes.md, #6749]. The same dropdown holds **Scanlines** (Off, Subtle,
-Strong), greyed in Classic. Both are kept in `NVForever.ini`: `[Launcher] Theme=classic|mojave|phosphor`
+Strong), greyed in Classic. Both are kept in `F3Forever.ini`: `[Launcher] Theme=classic|mojave|phosphor`
 (unknown or missing: Classic) and `[Launcher] Scanlines=0|1|2` (default 2). Every theme
 passes the same contrast tests (`src/theme.rs`); the Android launcher stays Classic.
 
@@ -254,7 +254,7 @@ in the dropdown and kept across updates; `[Launcher] Theme=custom:<name>`. While
 
 ## Rules it keeps
 
-- Writes only NVForever's own files (the INI, `plugins.txt`), through
+- Writes only F3Forever's own files (the INI, `plugins.txt`), through
   `fnv_install::guard_write`; never the game folder or `Documents\My Games\FalloutNV`.
 - Sends nothing but GET requests, and only while "Fetch news" is on (it is on at first, so the
   first start asks before the player has seen the switch): the site's `news.json` and
@@ -276,7 +276,7 @@ in the dropdown and kept across updates; `[Launcher] Theme=custom:<name>`. While
   kdialog's codes are [hypothesis]. A dialog still open when the launcher closes is closed
   with it [design]. In the path box the path is typed or pasted (`~` is the home folder),
   checked, and taken as a pick would be. The buttons: the Mods page's Install mod…; the Tools
-  tab's Add a tool…, a row's Locate… and the tool editor's Locate…; the NVForever.ini card's
+  tab's Add a tool…, a row's Locate… and the tool editor's Locate…; the F3Forever.ini card's
   Choose… beside Game program; and the Game folder page's Browse… (the game folder) and Choose
   the game program… [design].
 - Opens only `https://` pages in the browser (`launch::open_url`): the news, release and
@@ -324,8 +324,8 @@ on fixture folders and a fixture zip/tar.gz (no real release is downloaded by an
   `releases/latest` answers 404); it counts when it is later than the launcher's own version
   (the workspace version, the same as the game's in a release archive).
 - **Which file.** The archive for this build's target, by the exact name the release workflow
-  packs (`.github/workflows/release.yml`): `NVForever-<tag>-x86_64-pc-windows-msvc.zip` on
-  Windows, `NVForever-<tag>-x86_64-unknown-linux-gnu.tar.gz` on Linux. Another system, or a
+  packs (`.github/workflows/release.yml`): `F3Forever-<tag>-x86_64-pc-windows-msvc.zip` on
+  Windows, `F3Forever-<tag>-x86_64-unknown-linux-gnu.tar.gz` on Linux. Another system, or a
   release without that file, gets the release page only.
 - **Integrity.** Every release carries `SHA256SUMS.txt` (the publish job's `sha256sum *`). The
   launcher reads it first, hashes the archive as it arrives and compares; no list, no line for
@@ -334,9 +334,9 @@ on fixture folders and a fixture zip/tar.gz (no real release is downloaded by an
   from the same place); signing the list (minisign or similar) would be the next step. What ties
   the archive and the list to this project is their address: both must be files of that very
   release of this repository, named as the asset is
-  (`https://github.com/LootJunkieAzza/NVForever/releases/download/<tag>/<asset name>`,
+  (`https://github.com/LootJunkieAzza/F3Forever/releases/download/<tag>/<asset name>`,
   `update::fetchable`), or the update is refused.
-- **Staging.** `<cache>/updates/<tag>/` in NVForever's cache folder (`EngineHome::cache`, the
+- **Staging.** `<cache>/updates/<tag>/` in F3Forever's cache folder (`EngineHome::cache`, the
   local data folder on Windows): `<archive>.part` while it downloads, the archive once checked
   (a second Update now with a checked archive there skips the download), `unpacked/`. The
   folder goes through `guard_write` (never the game folder or `My Games\FalloutNV`); the tag
@@ -352,7 +352,7 @@ on fixture folders and a fixture zip/tar.gz (no real release is downloaded by an
   names (`[Game] Path`): `check_install` refuses it, every path the swap writes goes through
   `guard_write` with that folder, and the launcher registers it at start (`remember_game`), so
   no write of the launcher's lands in it.
-  The home (saves, `NVForever.ini`, `plugins.txt`, mods, logs) is a different folder and is
+  The home (saves, `F3Forever.ini`, `plugins.txt`, mods, logs) is a different folder and is
   never touched: it is not in the archive, and the swap only moves the archive's files and the
   ones the last update listed.
 - **The swap** (`update::plan`, then `update::apply`), in two phases so that a launcher
@@ -394,7 +394,7 @@ on fixture folders and a fixture zip/tar.gz (no real release is downloaded by an
   closed"), and before the swap opens each program for writing, which Windows (sharing
   violation) and Linux (ETXTBSY) refuse while it runs; one that is running stops the install
   with its name.
-- **Restart.** After the swap the launcher starts the new `nvforever-launcher` in the install
+- **Restart.** After the swap the launcher starts the new `f3forever-launcher` in the install
   with `--updated` and closes; the new one says "Updated to vX". A click on the window's X is
   refused only during the swap itself, so the launcher's own close afterwards goes through
   (#3117).
@@ -405,7 +405,7 @@ on fixture folders and a fixture zip/tar.gz (no real release is downloaded by an
 - **The dialog.** Version, download size, the release notes (Markdown), "Your saves, settings
   and mods are not touched", Update now / Later / Release page. Then a progress bar (MB of MB
   while downloading, Cancel), "Checking the download", "Unpacking", "Installing". Offline, a
-  failed check or a failed swap: the reason, "The NVForever folder is as it was", Try again /
+  failed check or a failed swap: the reason, "The F3Forever folder is as it was", Try again /
   Release page. Closing the dialog lets a download carry on; the Update button opens it again.
   Downloads use their own HTTP agent: 15 s to connect and 30 s for any one read, no limit on
   the whole, so a slow line finishes and a dead one ends in an error.
@@ -415,7 +415,7 @@ on fixture folders and a fixture zip/tar.gz (no real release is downloaded by an
   in `<install>/nightly/` with its own launcher; each launcher drives its own game (the
   nightly ignores `[Launcher] Exe`). The first switch opens a dialog (what nightlies are, the
   size, "Copy my saves to Nightly", Install / Cancel), downloads the newest nightly from
-  NVForever-Nightly's `releases/latest` with the same checks as an update
+  F3Forever-Nightly's `releases/latest` with the same checks as an update
   (`update::install_new`), then writes the key and restarts into the nightly's launcher with
   `--channel`. Later switches only write the key and restart. At start, before any window,
   a launcher that is not the one the key asks for hands over to the other when it is
@@ -423,7 +423,7 @@ on fixture folders and a fixture zip/tar.gz (no real release is downloaded by an
   `--rolled-back`). On Nightly the version is the build id (`20261212.1`), shown as
   "Nightly 12 Dec 2026" with a NIGHTLY mark; its updater compares build ids and keeps one
   previous nightly as `update/previous/v<build id>/`. The nightly's Version card also has
-  **Choose a nightly…** (#8081): every nightly still published on NVForever-Nightly (the
+  **Choose a nightly…** (#8081): every nightly still published on F3Forever-Nightly (the
   newest 7), newest first, the running one marked; the kept one rolls back at once, any other
   goes through the update dialog ("Run Nightly 12 Dec 2026 in place of …", Install it), so the
   one it replaces is kept and the next start offers the newest again. Remove Nightly (Stable's Version card,

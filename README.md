@@ -3,9 +3,16 @@
 Native **Fallout 3** support for the [NVForever](https://github.com/LootJunkieAzza/NVForever)
 engine: running Fallout 3 from its own install, without Tale of Two Wastelands. It is a
 sister project of NVForever and starts from NVForever's code, so the rest of this page
-below the credits is still NVForever's own and has not yet been rewritten for Fallout 3.
+below the credits started as NVForever's and has not yet been rewritten for Fallout 3.
 
 **Status: early.** No builds are published here yet.
+
+**Separate from NVForever** ([#3](https://github.com/LootJunkieAzza/F3Forever/issues/3)):
+F3Forever keeps its settings and saves in its own home folder (`Documents\My Games\F3Forever`
+on Windows), and its launcher looks for updates and release notes in this repository only.
+Its online services are its own: opt-in player reports go to `reports-api.f3-forever.com` and
+co-op lobbies use `coop.f3-forever.com` (or a server you name: `[Reports] Endpoint`,
+`[Coop] SignalUrl`). F3Forever never uses NVForever's servers.
 
 ## Credits
 
@@ -21,21 +28,21 @@ before them (`git shortlog -sn` lists them all).
 
 ---
 
-# NVForever
+# F3Forever
 
 An open-source, clean-room reimplementation of the **Fallout: New Vegas** engine, in the
 spirit of OpenMW. It runs on the data files of *your own copy* of the game; it ships no
 Bethesda content and contains no Bethesda or Gamebryo code.
 
-NVForever is not affiliated with or endorsed by Bethesda Softworks, ZeniMax Media,
+F3Forever is not affiliated with or endorsed by Bethesda Softworks, ZeniMax Media,
 Microsoft or Obsidian Entertainment. See [LEGAL.md](LEGAL.md).
 
 ## Getting started
 
 1. Own and install *Fallout: New Vegas* (base game; DLC optional).
-2. Download a build from the [releases page](https://github.com/LootJunkieAzza/NVForever/releases)
+2. Download a build from the [releases page](https://github.com/LootJunkieAzza/F3Forever/releases)
    and unpack it **outside** the game folder.
-3. Run `nvforever.exe` (or `./nvforever.sh` on Linux) and point it at your game folder
+3. Run `f3forever.exe` (or `./f3forever.sh` on Linux) and point it at your game folder
    when asked.
 
 The Windows programs are not code-signed yet, so the first start may bring up SmartScreen's
@@ -45,8 +52,8 @@ be sure, compare the archive's checksum with `SHA256SUMS.txt` on the same releas
 (`Get-FileHash` in PowerShell). If they match, open the prompt's details and choose to run
 the program.
 
-NVForever never writes into the game folder. Its settings, saves and logs live in
-`Documents\My Games\NVForever`. To keep them elsewhere (another drive, or out of a
+F3Forever never writes into the game folder. Its settings, saves and logs live in
+`Documents\My Games\F3Forever`. To keep them elsewhere (another drive, or out of a
 OneDrive-synced Documents), use **Home folder → Change…** on the launcher's Game folder
 page: it copies your settings, load order, saves and mods to the new folder (or starts
 empty there) and leaves the old folder as it was.
@@ -59,19 +66,19 @@ Optional: the launcher's look, from its built-in themes to your own colours: see
 
 ## Mods
 
-- **Mod Organizer 2:** add `nvforever.exe` to MO2's executables (the drop-down beside
+- **Mod Organizer 2:** add `f3forever.exe` to MO2's executables (the drop-down beside
   **Run**, then **<Edit…>**) and start it from there. It loads the plugins ticked in MO2,
   in MO2's order, and the game folder MO2 manages. See
   [docs/mod-organizer-2.md](docs/mod-organizer-2.md). `--mo2` only reads that instance.
-  Started from MO2, NVForever leaves out the launcher's own mods folder.
+  Started from MO2, F3Forever leaves out the launcher's own mods folder.
 - **Without a mod manager:** put the mod in the game's `Data` folder, then turn its plugin
-  on in `Documents\My Games\NVForever\plugins.txt` with a `*` in front of its line. The
-  order of the lines is the load order. NVForever keeps its own list, so the original
+  on in `Documents\My Games\F3Forever\plugins.txt` with a `*` in front of its line. The
+  order of the lines is the load order. F3Forever keeps its own list, so the original
   game's mod list is not changed. A plugin, archive, or loose file in `Data` is still read.
 
 The launcher's Mods page is its own manager. Mod folders live in the launcher
-home's `mods` folder, not in the game folder: `Documents\My Games\NVForever\mods`
-on Windows, `~/.local/share/nvforever/mods` on Linux, or under `NVFOREVER_HOME`
+home's `mods` folder, not in the game folder: `Documents\My Games\F3Forever\mods`
+on Windows, `~/.local/share/f3forever/mods` on Linux, or under `F3FOREVER_HOME`
 when it is set.
 
 - Drop a folder or an archive on the mod list. An installer that needs a choice
@@ -123,7 +130,7 @@ itself, such as a plugin) is kept in the launcher's `downloads` folder (the **Do
 tab). **Saves** is a tab on the right of the Mods page.
 
 Script extenders (xNVSE, JIP LN, JohnnyGuitar and several smaller ones) are built into the
-engine: their script functions run without the plugin `.dll` files, which NVForever never
+engine: their script functions run without the plugin `.dll` files, which F3Forever never
 loads. A mod that needs a plugin's engine patches, or a function not built yet, may not work.
 
 ## Building from source
@@ -137,7 +144,7 @@ macOS go in `~/Library/Application Support/NVForever`.
 
 ```bash
 cd engine
-cargo run --release --bin nvforever -- --data "<path to Fallout New Vegas>/Data"
+cargo run --release --bin f3forever -- --data "<path to Fallout New Vegas>/Data"
 ```
 
 The launcher is a separate program, from the repository root:
@@ -146,13 +153,13 @@ The launcher is a separate program, from the repository root:
 cargo build --release --locked -p nvf-launcher
 ```
 
-The program is `target/release/nvforever-launcher` (`nvforever-launcher.exe` on Windows).
+The program is `target/release/f3forever-launcher` (`f3forever-launcher.exe` on Windows).
 
 Experimental Android source builds: [docs/android.md](docs/android.md) (device qualification pending).
 
 More: [docs/development.md](docs/development.md) (build, test, options, tools) ·
 [docs/status.md](docs/status.md) (what's built and what's left) ·
-[open issues](https://github.com/LootJunkieAzza/NVForever/issues) (the work to do).
+[open issues](https://github.com/LootJunkieAzza/F3Forever/issues) (the work to do).
 
 ## Community
 
@@ -162,7 +169,7 @@ Chat, questions and playtesting: [Discord](https://discord.gg/AGVJQRSUrH).
 
 Report bugs and differences from the original with the
 [issue forms](https://github.com/LootJunkieAzza/NVForever/issues/new/choose). Crash
-reports are written to `Documents\My Games\NVForever\logs`. Never attach game files.
+reports are written to `Documents\My Games\F3Forever\logs`. Never attach game files.
 
 ## Contributing
 
@@ -171,7 +178,7 @@ rules there decide what can be merged.
 
 ## Support
 
-NVForever is free. If you'd like to support it: [ko-fi.com/lootjunkieazza](https://ko-fi.com/lootjunkieazza).
+F3Forever is free. If you'd like to support it: [ko-fi.com/lootjunkieazza](https://ko-fi.com/lootjunkieazza).
 Donations buy nothing extra; you still need your own copy of the game.
 
 ## Licence

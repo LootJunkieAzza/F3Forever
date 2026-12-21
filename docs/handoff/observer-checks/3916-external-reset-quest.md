@@ -19,7 +19,7 @@ The stopped Start Game Enabled case and the installed MCM case remain [hypothesi
 In a separate staged run, stop a Start Game Enabled base-game quest before the external
 reset and read all four states again. For the mod case, record the Start Game Enabled
 flags from the installed quest records, repeat the external reset with MCM loaded, and
-recheck Pause → Mods visit two on current NVForever main after #4403. Keep the
+recheck Pause → Mods visit two on current F3Forever main after #4403. Keep the
 separate self-reset question in observer check 66.
 
 ## Answer, 2026-12-06: the stopped case
@@ -28,5 +28,5 @@ separate self-reset question in observer check 66.
 `StopQuest` on VDeadSea and VFreeformGoodsprings (both Start Game Enabled, running) read 0
 at once, 2 and 62 loops later. An external `ResetQuest` on each then read 1 at once and 2,
 62 and 362 loops later: **an external reset restarts a stopped Start Game Enabled
-quest.** NVForever now does the same (`functions::quest::reset_quest`, scripts.md §5).
+quest.** F3Forever now does the same (`functions::quest::reset_quest`, scripts.md §5).
 Still open: the MCM case.

@@ -1,11 +1,11 @@
 # Spec note: optional crouch height collision (`sneak-bounding-box`, #3845)
 
-Covers the optional, off-by-default NVForever setting `sneak-bounding-box`
+Covers the optional, off-by-default F3Forever setting `sneak-bounding-box`
 (`Gameplay › Game` — **Crouch height collision**), reducing character collider height while
 crouching for the player and crouching human companions with an overhead headroom check
 before standing back up, per the 2026-11-24 owner ruling on `#3607`
 (`docs/design/extender-compat.md` §2 and §8: JIP LN `[GamePatches]` are not read from
-`jip_nvse.ini`; wanted patches become individual named NVForever options, off by default).
+`jip_nvse.ini`; wanted patches become individual named F3Forever options, off by default).
 
 ## 1. Documented plugin behaviour
 
@@ -19,22 +19,22 @@ plugin DLL, PDB, or third-party source code was consulted]
 > `; impossible to crawl through breaches and spaces when crouched, despite being able to easily fit through them.`
 > `; This patch fixes this issue for the player character and human companions.`
 
-JIP LN ships `bSneakBoundingBoxFix=1` (enabled by default in `jip_nvse.ini`). NVForever
-does **not** read `jip_nvse.ini` for this option; it exposes a named NVForever setting
+JIP LN ships `bSneakBoundingBoxFix=1` (enabled by default in `jip_nvse.ini`). F3Forever
+does **not** read `jip_nvse.ini` for this option; it exposes a named F3Forever setting
 that defaults to **Off** (`false`) so unmodded vanilla collision bounds (fixed standing
 capsule height `128.9` game units while sneaking) are unchanged unless the player opts in.
 
-## 2. NVForever design choices and hypotheses
+## 2. F3Forever design choices and hypotheses
 
-All items below are NVForever's own engineering choices (`[design]`, not behaviour claimed
+All items below are F3Forever's own engineering choices (`[design]`, not behaviour claimed
 from JIP LN's plugin) or unobserved edge cases (`[hypothesis]`):
 
-- **[design] Setting identity, placement, and default:** named NVForever switch
+- **[design] Setting identity, placement, and default:** named F3Forever switch
   `sneak-bounding-box` (**Crouch height collision**), registered in
   `engine/nvf-play/src/player.rs` (`SneakBoundingBox` resource, synced live into
   `PhysState::sneak_bounding_box_fix` by `sync_sneak_bounding_box`), placed under the
   existing `Gameplay › Game` category in `crates/nvf-settings-layout/src/lib.rs`,
-  persisted in `NVForever.ini` `[Settings]`, and **off by default** (`false`).
+  persisted in `F3Forever.ini` `[Settings]`, and **off by default** (`false`).
 - **[design] Crouched height ratio (`CROUCH_HEIGHT_SCALE = 0.62`):**
   `fnv_phys::character::CROUCH_HEIGHT_SCALE` scales standing capsule height (`HEIGHT = 128.9`
   to `~79.9` game units for the player, and `standing_height * 0.62` for crouching human

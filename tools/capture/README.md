@@ -217,7 +217,7 @@ python tools/capture/oracle_world.py heights "<Data>" FalloutNV.esm DeadMoney.es
 Screenshots of the original game at fixed cameras, compared with `nvforever`'s render of
 the same camera by the lab's `image` comparator. You take them in your own game; they
 stay in the private goldens directory. Console commands below are the game's own
-[documented: community console references; verify on your install]; NVForever never
+[documented: community console references; verify on your install]; F3Forever never
 changes your game files or `Documents\My Games\FalloutNV`.
 
 **Automatic route (plugin version 7).** `capture_frames.py` does the steps below without
@@ -248,7 +248,7 @@ aligned with `nvforever`'s render of the recorded pose, except that the game's v
 wider. Rendering `goodsprings_noon` with `--fov 91.3` instead of 75 lines the two up
 (SSIM 0.18 → 0.42); 91.3° is the horizontal angle at 16:9 of a 75° horizontal FOV defined
 at 4:3 ("Hor+") [hypothesis for the game's rule; one camera measured]. All four cameras
-then confirmed it, and `nvforever --fov` now applies the rule itself, so the scenarios
+then confirmed it, and `f3forever --fov` now applies the rule itself, so the scenarios
 keep passing the game's setting (75) (`docs/spec-notes/camera.md` §2). The remaining
 differences are rendering (sky colour and clouds, missing grass, tone). The lake camera
 has a creature in the bottom-left corner; no mask is needed (owner decision 2026-10-09:
@@ -410,7 +410,7 @@ python tools/capture/oracle_sim.py items "<Data>" FalloutNV.esm DeadMoney.esm Ho
 
 ## 10. `nvf_capture` + `capture_steps.py` — in-game captures (Layer 4+)
 
-An xNVSE plugin for the **original game** (not part of NVForever) that runs a scenario's
+An xNVSE plugin for the **original game** (not part of F3Forever) that runs a scenario's
 steps inside FNV and records what the game reports, so trace and leveled-list goldens need
 no hand-typed console sessions. Interface, protocol and file formats:
 `docs/spec-notes/xnvse-capture.md`. The plugin reads no game memory (only xNVSE's plugin
@@ -516,13 +516,13 @@ it refuses to run unless JIP is installed. Data from it is used only as the A/B 
 python tools/capture/observe_compare.py --base vanilla.timeline.1.json vanilla.timeline.2.json --with jip.timeline.1.json jip.timeline.2.json --text
 ```
 
-**The same campaign in NVForever (`observe_ours.py`, #8759):** NVForever runs the
+**The same campaign in F3Forever (`observe_ours.py`, #8759):** F3Forever runs the
 session jobs unchanged, through the plugin's own job runner, and writes the same lines
 (`docs/spec-notes/ai-observer.md` §16: what is and is not the same). One game launch a
 session, started from the campaign's save as an original `.fos`:
 ```
 python tools/capture/observe_ours.py plan tools/capture/observe/silver_rush_intro.campaign.json
-python tools/capture/observe_ours.py run tools/capture/observe/silver_rush_intro.campaign.json --exe <engine target>/release/nvforever.exe --data "<Data>" --save "<Saves>/nvfstrip.fos" --out C:/fnv-private/capture/ours --timeline C:/fnv-private/capture/observe/silver_rush_intro.ours.timeline.json
+python tools/capture/observe_ours.py run tools/capture/observe/silver_rush_intro.campaign.json --exe <engine target>/release/f3forever.exe --data "<Data>" --save "<Saves>/nvfstrip.fos" --out C:/fnv-private/capture/ours --timeline C:/fnv-private/capture/observe/silver_rush_intro.ours.timeline.json
 python tools/capture/observe_compare.py --base original.timeline.1.json original.timeline.2.json --with silver_rush_intro.ours.timeline.json --text
 ```
 `--base` takes two or more runs of the original, so that what differs between the
@@ -544,7 +544,7 @@ python tools/capture/observe.py run tools/capture/observe/damage_parity.campaign
 python tools/capture/damage_parity.py original C:/fnv-private/capture/out/obs_damage_parity_*.jsonl -o C:/fnv-private/capture/observe/damage_parity/original.rows.json
 
 python tools/capture/damage_parity.py scenarios -o <dir>/damage-parity.toml
-python tools/smoke run --scenarios <dir>/damage-parity.toml --all --no-merge --out <dir>/logs --exe <nvforever.exe> --data "<Data>"
+python tools/smoke run --scenarios <dir>/damage-parity.toml --all --no-merge --out <dir>/logs --exe <f3forever.exe> --data "<Data>"
 python tools/capture/damage_parity.py nvforever <dir>/logs -o <dir>/nvforever.rows.json
 
 python tools/capture/damage_parity.py compare C:/fnv-private/capture/observe/damage_parity/original.rows.json <dir>/nvforever.rows.json --text
@@ -557,7 +557,7 @@ python tools/capture/damage_parity.py rule <dir>/nvforever.rows.json
   record differently from one spawn to the next, in both games.
 - The original's shots are `player.FireWeapon` with the equipped weapon and its hits are
   read every game loop (Health, and the last hit as JIP LN NVSE reports it: the campaign
-  needs JIP installed); NVForever's are the player's own shots and its `combat: hit` log
+  needs JIP installed); F3Forever's are the player's own shots and its `combat: hit` log
   lines. `compare` gives, per weapon, record and aim, the plain hit's damage on both
   sides (no critical, no sneak attack), the target's DT and DR as each game reads them
   and where the hits landed, and says `match`, `differs`, or which side has no hit.

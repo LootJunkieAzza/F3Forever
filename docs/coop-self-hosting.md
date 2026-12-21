@@ -1,12 +1,12 @@
 # Co-op: running your own relay or matchmaking
 
-NVForever's co-op connects players' games straight to each other. Two small programs let you
+F3Forever's co-op connects players' games straight to each other. Two small programs let you
 run your own pieces of it, for yourself and your friends. The project runs neither for you.
 
 | Program | What it does | When you want it |
 |---|---|---|
 | `nvf-relay` | Passes encrypted game packets between two players whose networks cannot reach each other | Your lobby fails with "Couldn't reach the host from your network", and no third player can relay |
-| `nvf-signal-server` | Hands out lobby codes and introduces players, as `coop.nv-forever.com` does | You want no dependence on the project's service, or you play on a LAN with no internet |
+| `nvf-signal-server` | Hands out lobby codes and introduces players, as `coop.f3-forever.com` does | You want no dependence on the project's service, or you play on a LAN with no internet |
 
 Both are built from this repository (`cargo build --release -p nvf-relay -p nvf-signal-server`)
 and need nothing else: no database, no files, no account.

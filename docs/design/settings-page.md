@@ -248,7 +248,7 @@ original puts the HUD and Pip-Boy colours and the crosshair in its Display categ
 [observed: #1953], hence Interface there.
 
 The glance's two page controls (Controls, Glance Previous Page and Next Page: STATS, ITEMS, DATA) are the one exception to
-"a new NVForever control ships unbound": they are Q and E, but only inside the glance's input
+"a new F3Forever control ships unbound": they are Q and E, but only inside the glance's input
 mode (`bindings::Control::in_glance`, `ControlHold`). While the glance is up the game's other
 controls are held, so Q and E (Auto Move and Activate in the game) do nothing else; with it
 down the two controls are not read. They may share a key with a game control, never with
@@ -631,8 +631,8 @@ pause menu's column, S, the main menu's Settings, a script's ShowPauseMenu 3) op
 page where it was left this run: the same tab (or the Changed list), the same chosen row
 and first line (`pause::open_settings`, `PauseView::last`). Left from the search, it opens
 on what the search came from; the search's text is not kept. A remembered row no longer
-listed gives way to the tab's first row. Continue and a save's load start NVForever again,
-so the **tab** is also kept in `NVForever.ini` as `[UI] SettingsTab=<tab>` (its English
+listed gives way to the tab's first row. Continue and a save's load start F3Forever again,
+so the **tab** is also kept in `F3Forever.ini` as `[UI] SettingsTab=<tab>` (its English
 name, beside the other UI switch, `[UI] TileMenus`), written when the tab shown changes
 and read at start (`pause::SettingsTabStore`); the first opening of a run is on that tab,
 an unknown or missing name on the first tab. As every INI line here, an unattended run
@@ -691,8 +691,8 @@ pause menu: changed defaults; keys difficulty,crosshair-style,god-mode
 controls: padbind:Jump, rumble back to the game's
 pause menu: the pointer on heading-down
 pause menu: settings open on Debug; selected god-mode
-settings page: [UI] SettingsTab=Graphics kept in <home>/NVForever.ini
-settings page: [UI] SettingsTab=Graphics read from <home>/NVForever.ini
+settings page: [UI] SettingsTab=Graphics kept in <home>/F3Forever.ini
+settings page: [UI] SettingsTab=Graphics read from <home>/F3Forever.ini
 pause menu: hover Debug
 pause menu: inspect: hovered Debug
 ```
@@ -757,7 +757,7 @@ never the game folder. Code and tests: `engine/nvf-play/src/pause/restart_prompt
 `engine/nvforever/src/settings.rs`] The existing switches and defaults stay the same.
 CPU and GPU rows each say **Not available** when their reading is missing, including
 while an initial rate awaits its second sample. A CPU row can still show the game's
-cores when the machine reading is missing. These are NVForever's own words; the new
+cores when the machine reading is missing. These are F3Forever's own words; the new
 unavailable and game-GPU wording uses `lang/*.toml`.
 
 | Existing setting | Systems and scope [design: `perf_overlay/usage.rs`] |

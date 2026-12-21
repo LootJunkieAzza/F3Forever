@@ -112,7 +112,7 @@ All fields beyond `format` are optional; omitted keys take Default's values.
 here unchanged, with one exception: a file named like an opt-in built-in (`AgX Neutral`,
 `Mojave Filmic`, `Mojave Clarity`, or `Desert Noir`, any case), which 0.9.0 accepted, is
 now left out because those names became built-ins; its log line says so, and a saved pick
-of that name in `NVForever.ini` now gets the built-in. This build writes those three keys at the top level too, and the newer keys in their tables, so
+of that name in `F3Forever.ini` now gets the built-in. This build writes those three keys at the top level too, and the newer keys in their tables, so
 a file made here still gives its exposure, contrast and highlights on 0.9.0; 0.9.0 ignores
 the other sections (curve, white balance, `[grade.*]`, `[bloom]`, `[post]`). This build
 reads the three keys in either place (`[tonemapping]` wins when both have one).
@@ -262,7 +262,7 @@ Base values may be set directly under `[atmosphere]` (inherited by all four peri
 
 | Value | Range | Default | What it does |
 |---|---|---|---|
-| `file` | relative `.cube` path | none | Adobe `.cube` 3D LUT (`LUT_3D_SIZE`, optional `DOMAIN_MIN`/`DOMAIN_MAX` defaulting to `0..1`, RGB triples ordered R fastest then G then B `[documented: Adobe Cube LUT Specification 1.0]`; this reader's own limits `[design]`: sizes 2…65, the size line before the table, and `LUT_3D_INPUT_RANGE lo hi` taken as one domain for all three channels, a line some grading tools write `[hypothesis]`) inside `<NVForever home>\Tonemapping\`. The path is checked as text, the same on every platform: relative, `/` or `\` as separators, no `:`, no `< > " \| ? *`, no control characters, no empty, `.` or `..` segment, no segment ending in a dot or a space, no Windows device name as a segment (`CON`, `PRN`, `AUX`, `NUL`, `COM1`…, `LPT1`…), ending in `.cube`. The folder and the file must both resolve and the file must lie inside the folder: a link pointing out of it is refused, and so is anything that does not resolve. At most 32 MiB; 1D LUTs, a `DOMAIN` that is not finite or narrower than 1/1024, table lines before the size and more than size³ entries are refused. A path that fails the text check leaves the whole preset out of the list; a path that passes but whose file is missing or refused loads the preset without its LUT, with a log line. For LUT authors: the lookup's input is the finished picture's sRGB-encoded display value (after tonemapping, each channel held to 1), and the LUT's output values are held to 0…1 |
+| `file` | relative `.cube` path | none | Adobe `.cube` 3D LUT (`LUT_3D_SIZE`, optional `DOMAIN_MIN`/`DOMAIN_MAX` defaulting to `0..1`, RGB triples ordered R fastest then G then B `[documented: Adobe Cube LUT Specification 1.0]`; this reader's own limits `[design]`: sizes 2…65, the size line before the table, and `LUT_3D_INPUT_RANGE lo hi` taken as one domain for all three channels, a line some grading tools write `[hypothesis]`) inside `<F3Forever home>\Tonemapping\`. The path is checked as text, the same on every platform: relative, `/` or `\` as separators, no `:`, no `< > " \| ? *`, no control characters, no empty, `.` or `..` segment, no segment ending in a dot or a space, no Windows device name as a segment (`CON`, `PRN`, `AUX`, `NUL`, `COM1`…, `LPT1`…), ending in `.cube`. The folder and the file must both resolve and the file must lie inside the folder: a link pointing out of it is refused, and so is anything that does not resolve. At most 32 MiB; 1D LUTs, a `DOMAIN` that is not finite or narrower than 1/1024, table lines before the size and more than size³ entries are refused. A path that fails the text check leaves the whole preset out of the list; a path that passes but whose file is missing or refused loads the preset without its LUT, with a log line. For LUT authors: the lookup's input is the finished picture's sRGB-encoded display value (after tonemapping, each channel held to 1), and the LUT's output values are held to 0…1 |
 | `strength` | 0 … 1 | 1 | Blend weight between the ungraded picture (`0`) and the 3D LUT (`1`). Applied post-tonemap before `ImageSpaceGrade` so Pip-Boy screen pixels, IMAD fades, VATS, and letterbox bars stay intact; with HDR output a channel above `1.0` is held to 1 for the lookup (the LUT is read at 1 on that axis) and the part above 1 is added back unchanged: a LUT that maps white to off-white tints highlights as well. Continuous at `1.0`; like `ImageSpaceGrade` the LUT works on the picture held to 1 (with SDR output nothing is above 1). Zero GPU work when absent or `0` |
 
 All values and ranges are `[design]`.
@@ -274,12 +274,12 @@ calibration or performance settings.
 
 ## The file
 
-One preset per file, in `<NVForever home>\Tonemapping\<name>.toml`
+One preset per file, in `<F3Forever home>\Tonemapping\<name>.toml`
 (`docs/design/install-layout.md`; never the game's folders), human-readable and editable by
 hand:
 
 ```toml
-# NVForever visual preset (docs/design/tonemapping-presets.md)
+# F3Forever visual preset (docs/design/tonemapping-presets.md)
 format = 1
 name = "Warm dusk"
 author = "Example"
@@ -318,7 +318,7 @@ film_grain = 0.03
   them (the values, above).
 
 The active preset is the settings row `tonemap-preset` (Graphics › Lighting and Effects),
-kept in `NVForever.ini` by its name, so the look comes back after a restart. A name no
+kept in `F3Forever.ini` by its name, so the look comes back after a restart. A name no
 longer on disk falls back to Default.
 
 ## Live reload and A/B toggle
@@ -332,7 +332,7 @@ longer on disk falls back to Default.
   look stays, one warning is logged, and the file is read again at each check until it
   can be, so the save is not lost.
   (Renaming a preset's `name` inside the file updates the active session immediately; pick
-  it again in Settings if the new name should also be saved to `NVForever.ini`.)
+  it again in Settings if the new name should also be saved to `F3Forever.ini`.)
 - **Instant A/B toggle**: **Toggle Visual Preset** (Controls › Additional Features, unbound
   by default [design]) switches live between the active preset and **Default** for quick
   side-by-side comparison. Picking a preset on the settings page clears bypass. Toggling
@@ -355,7 +355,7 @@ longer on disk falls back to Default.
 ## Stages
 
 1. **The shareable preset file, live apply, live reload, and A/B toggle**: presets read
-   from `<NVForever home>\Tonemapping\`, built-in opt-in looks, tonemapping/grading +
+   from `<F3Forever home>\Tonemapping\`, built-in opt-in looks, tonemapping/grading +
    bloom/halation + post effects applied live, hot-reload on save, and an unbound A/B
    comparison binding.
 2. **Time-of-day and interior/exterior lighting & atmosphere** (this page's `[lighting]`,

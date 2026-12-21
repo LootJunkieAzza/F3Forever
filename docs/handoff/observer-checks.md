@@ -160,7 +160,7 @@ engine if needed, and delete the item here.
    hypothesis. Pinned by a synthetic 200-Health player test (#1345).
    Still open: **how does the original choose the part on the player's capsule,
    and what condition and Health do blows take?** Record base Health, hit point,
-   facing, GetHitLocation and all six conditions around shots and blows. NVForever's
+   facing, GetHitLocation and all six conditions around shots and blows. F3Forever's
    capsule bands and unchanged melee Health multiplier are [hypothesis]
    (combat-rules.md §12). The lead-pipe trooper never landed a blow in 0.15 h
    [observed: o17_air], so that run gave no melee data.
@@ -945,7 +945,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
 ## Added 2026-10-31 (the Pip-Boy Glove and outfit gloves, issue #1067)
 
 55. **Which left hand the player shows in an outfit with gloves** (P3: the player's own
-    hand in every outfit with glove addons). NVForever lets the Pip-Boy Glove give way to
+    hand in every outfit with glove addons). F3Forever lets the Pip-Boy Glove give way to
     an outfit's glove addon (leather, metal, raider, ranger armour, power armour) and a
     vault suit's bare-hand addon give way to the Pip-Boy Glove. To check: the player in
     Leather Armor and in T-45d Power Armor, first and third person: is the left hand the
@@ -970,7 +970,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
 ## Added 2026-10-31 (idles that hold their actor in place, issue #1072)
 
 57. **Whether an idle with leg tracks holds its actor in place** (P2: every scripted
-    idle on a patrol or walk). NVForever holds an NPC still while an idle asked for by a
+    idle on a patrol or walk). F3Forever holds an NPC still while an idle asked for by a
     script, a package or a dialogue line shows whose leg tracks outrank the walk clip's
     (not Upper Body), and breaks out of it (fading it out) as soon as its AI has
     somewhere to go (owner 2026-10-31). To check: Nipton, Oliver Swanick (vNiptonSurvivorREF 0x001349B6)
@@ -983,7 +983,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
 ## Added 2026-10-31 (coyotes' warning and charge, issue #1073)
 
 58. **What a warning coyote plays, and how it bites on the run** (P3: every coyote and
-    dog fight). NVForever plays the dog folder's `h2hequip.kf` then holds `h2haim.kf`
+    dog fight). F3Forever plays the dog folder's `h2hequip.kf` then holds `h2haim.kf`
     while a coyote warns the player, puts it away when it attacks, and shows a blow
     begun on the run on the head and neck only, over the run. To check: VERGSCoyote6REF
     (0x00157B38) at its warning spot, the player 600-700 units off: `GetAnimAction` and
@@ -998,7 +998,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
 ## Added 2026-10-31 (robots' talking lights, issue #1081)
 
 59. **What sets a robot's `Talking` sequence while it speaks** (P3: Victor, Yes Man, Mr.
-    House's screen, protectrons). NVForever plays `talking.kf` while a line is said with
+    House's screen, protectrons). F3Forever plays `talking.kf` while a line is said with
     the sequence's time taken from the line's `.lip` (the widest mouth shape now, 0 to 1
     of the 0.17 s), so Victor's chest light (`##VoiceBox_talk:0`) flickers with the
     words and goes dark between lines (lipsync.md §6.1). To check: Goodsprings, talk to
@@ -1012,7 +1012,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
 
 60. **How close a fight comes before a spectator runs, and what it does then** (P3: the
     806 packages with Observe Combat [observed: esm-audit-2026-10-25.md]; the wiki says
-    only "run away if they get too close"). NVForever runs a spectator from the nearest
+    only "run away if they get too close"). F3Forever runs a spectator from the nearest
     fighter within 600 units [design: stand-in], by the combat flee's spot search, out
     of a combat state, and brings it back to its package once no fighter is within
     1,500 (packages.md §7.6b). To check: Goodsprings by day, Easy Pete (EasyPeteRef) on
@@ -1033,7 +1033,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
 ## Added 2026-10-31 (melee knockback, issue #1070)
 
 61. **How far a melee blow pushes a living actor, and for how long** (P2: every melee
-    fight). NVForever reads the Melee Knockback Formula's force (fKnockbackDamageMult 10,
+    fight). F3Forever reads the Melee Knockback Formula's force (fKnockbackDamageMult 10,
     fKnockbackDamageBase 50, fKnockbackAgilMult -0.008, fKnockbackAgilBase 1, at most
     fKnockbackForceMax 512) as a speed in units/s that falls evenly to rest over
     fKnockbackTime (1 s), so a blow pushes force / 2 units: a Sledgehammer blow of 14
@@ -1062,7 +1062,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
     Width is 960 × window width/height, height 960 and `resolutionconverter` 960 /
     window height [observed: hud_menus capture 2026-10-31, three window sizes:
     1280 x 720, 1920 x 1080 and 1280 x 1024]. The capture read `screen()` through
-    copied traits. NVForever keeps those units gated on a switched-on T15 menu
+    copied traits. F3Forever keeps those units gated on a switched-on T15 menu
     (`MessageMenu` or `QuantityMenu`); applying them unconditionally is a follow-up
     [design: preserve default play].
     ([menu-xml §4.2](../spec-notes/menu-xml.md), [message-menu §5a](../spec-notes/message-menu.md))
@@ -1104,7 +1104,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
 
 65. **What a line with both follow-ups and choices offers after its follow-up** (P2: 15
     lines of FalloutNV.esm, e.g. INFO 0x00158A3D of Topic056, whose choice Topic068 is
-    otherwise never offered). NVForever passes over a follow-up with the Goodbye flag
+    otherwise never offered). F3Forever passes over a follow-up with the Goodbye flag
     when the line has choices and offers the choices (Topic067, whose line is that
     Goodbye follow-up, and Topic068); other follow-ups are said first [design, issue
     #964]. To check: at Yes Man's final report (VStoryEventSecuritronsFort 1) pick
@@ -1122,7 +1122,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
 ## Added 2026-10-31 (the note notice, issue #1163)
 
 67. **Does the original name a note in the corner when a script gives it?** (P3: every
-    AddNote and AddItem of a note in quest scripts.) NVForever shows its own corner line,
+    AddNote and AddItem of a note in quest scripts.) F3Forever shows its own corner line,
     "Note: <the note's name>", for every note the player gets the first time: picked up,
     taken from a container, AddItem, AddNote, a terminal's Add Note item
     [hypothesis for the script-given ones]. To check: with a note the player lacks,
@@ -1132,7 +1132,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
 
 ## Added 2026-11-01 (actors at their place on arrival, issue #1208)
 
-68. **Where the destination's actors are on arrival** (P2, issue #1208). NVForever puts
+68. **Where the destination's actors are on arrival** (P2, issue #1208). F3Forever puts
     every actor not in the loaded area before a fast travel or a load door at the end of
     its package's walk (on its furniture, seated) behind the loading screen, and moves
     nobody that was loaded [hypothesis, packages.md §8]. To check, with nvf_capture
@@ -1145,7 +1145,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
 ## Added 2026-11-01 (MCM's shorthands, issue #976)
 
 69. **Where MCM's shorthands point** (P3, issue #976; menu-xml.md §8 item 11, §10).
-    NVForever reads `GetMCMFloat child grandchild` as the `MCM` rect's children counted
+    F3Forever reads `GetMCMFloat child grandchild` as the `MCM` rect's children counted
     from 1 in file order, 0 stopping at the level above [hypothesis, from MCM's files],
     while its `*:N` counts from the last child [observed on the HUD]. With MCM and one
     MCM mod installed, its page open and the pointer on the first row: GetUIFloat
@@ -1156,7 +1156,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
 ## Added 2026-11-01 (Speech Successes and Failures, issue #967)
 
 70. **Do New Vegas skill checks count Speech Successes / Speech Failures** (P3, issue
-    #967). NVForever counts stat 12 when the player picks a Speech check's pass line
+    #967). F3Forever counts stat 12 when the player picks a Speech check's pass line
     and stat 31 for its fail line, and nothing for checks of other skills or perks
     [hypothesis: by the stats' names; `Game::choose`, misc-stats.md §3]. To check, with
     nvf_capture reading `GetPCMiscStat "Speech Successes"` and `"Speech Failures"` just
@@ -1169,7 +1169,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
 ## Added 2026-11-01 (combat groups, issue #972)
 
 71. **Does a fighter keep a hidden target while a member of its group detects it?** (P2,
-    issue #972). NVForever keeps a target neither lost nor forgotten while a comrade in
+    issue #972). F3Forever keeps a target neither lost nor forgotten while a comrade in
     Combat with the same target detects it [hypothesis, combat-groups.md §3, from
     observer-jip-audit §3.3: five Fiends fought a hidden player for half an hour while
     often only 1 or 2 detected it]. To check, with nvf_capture recording IsInCombat,
@@ -1188,7 +1188,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
     its end script sets vNiptonVulpes 100, which stops the quest). Every line Kilborn has
     as a fixed speaker is vNiptonVulpes' [observed: `fnvtool dialogue lines --speaker
     vMOSgtKilborn`], and talked to again he greets with 0x001754C6 and offers nothing.
-    NVForever closes the conversation when the line ends (dialogue.md "When a line ends":
+    F3Forever closes the conversation when the line ends (dialogue.md "When a line ends":
     with nothing to offer the conversation ends [hypothesis]). Does the original close it,
     or does the menu stay open with nothing but a way out? — answered 2026-11-26
     (o34_72_kilborn, save nvftest, #1113): **it closes by itself.** Started on Topic003 by
@@ -1202,7 +1202,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
     T11). MCM's script shows MCM only when `GetUIFloat
     "StartMenu/NOGLOW_BRANCH/main_container/childcount"` is 8, and places its trigger from
     main_container's `x`, `y`, `width` and `_alpha`, all written by the game's code (the
-    file leaves them unset). NVForever's pause column is hand-built and writes none of
+    file leaves them unset). F3Forever's pause column is hand-built and writes none of
     them; no rule is guessed. In the original, with the pause menu open (no MCM), and
     again from the main menu: GetUIFloat `StartMenu/NOGLOW_BRANCH/main_container/childcount`,
     `…/x`, `…/y`, `…/width`, `…/_alpha`, `…/_enabled`, and `StartMenu/_isPauseMenu`; then
@@ -1219,7 +1219,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
 74. **How much of a blast reaches each limb, at stock Health and on the player?** (P2;
     crippled-limbs.md §5.) Answered in part 2026-11-06 (o25_limbs) [observed]: on Ringo at
     `SetAV Health 5000` the torso lost 1/30 of the Health damage and the legs 0.24 of it,
-    nothing else; NVForever takes those as condition points. Still open: rerun on an NPC at
+    nothing else; F3Forever takes those as condition points. Still open: rerun on an NPC at
     its stock Health (100–200) and once on the player, to tell condition points straight
     off the condition from a share of the limb's pool (of maximum Health), and whether the
     player's limbs take `fCombatPlayerLimbDamageMult`.
@@ -1228,7 +1228,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
 
 77. **Does an animated activator's collision move with it, keep its pose after a load,
     and push the player?** (P3; activators.md §5.3, Collision follows the drawn model.)
-    NVForever now poses the keyframed bodies a sequence moves from the group the object
+    F3Forever now poses the keyframed bodies a sequence moves from the group the object
     plays, keeps them solid while they move [engine choice], and after a load shows and
     poses the last group a script asked of it (a group played once at its end) [design].
     In the original, find an activator gate or lift a script opens with `PlayGroup` (one
@@ -1240,8 +1240,8 @@ The numbers above stay put so links to them hold; each item here gives its own p
 ## Added 2026-11-03 (localized installs' code page, issue #1439)
 
 78. **What code page and glyphs does a Russian install use?** (P3; fonts.md §2.1, needs a
-    Russian install, not the English one.) NVForever reads all 8-bit text in one code page
-    per run (`[Text] CodePage=` in NVForever.ini, or `NVF_CODE_PAGE`; 1252 by default) and
+    Russian install, not the English one.) F3Forever reads all 8-bit text in one code page
+    per run (`[Text] CodePage=` in F3Forever.ini, or `NVF_CODE_PAGE`; 1252 by default) and
     draws a letter with the glyph at its code in it. In a Russian install: the bytes of a
     few `FULL` names and dialogue lines (Windows-1251 or something else?); whether its
     `.fnt` files are still 14 632 bytes with Cyrillic glyphs at their 1251 codes; whether
@@ -1252,7 +1252,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
 ## Added 2026-11-03 (sounds decoded on worker threads, issue #1428)
 
 82. **Does `PlaySound X; StopSound X` in one frame play anything?** (P3; audio.md §11.5.)
-    NVForever reads a sound's file on a worker, and a StopSound covers the sounds of X
+    F3Forever reads a sound's file on a worker, and a StopSound covers the sounds of X
     asked for before it, also in the same frame, so the pair plays nothing; `StopSound X;
     PlaySound X` plays X [hypothesis]. In the original (`nvfstrip`, a probe like sound1):
     one script block that runs `PlaySound` then `StopSound` of a short one-shot never
@@ -1273,7 +1273,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
     (linear), lower (a decibel curve), or 0.61 throughout (the menu ignores the slider).
     The same at a place whose music type names a shipped file (Kimble's hail,
     `special\mus_hailchief.mp3`, −5.36 dB; console `PlayMusic` did not start it over the
-    cell's music) gives the in-game level against NVForever's.
+    cell's music) gives the in-game level against F3Forever's.
 ## Added 2026-11-03 (JIP Script Runner, issue #1460)
 
 80. **When does each Script Runner prefix run, and in what order?** (P2;
@@ -1286,7 +1286,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
     quit; the order of `gr_a` and `gr_b` (and with a capital letter in one name); whether
     `gr_` runs again on a load from the pause menu; and whether `gl_` and `ln_` run before
     or after a LoadGame/PostLoadGame handler. Also: does a lambda handler a `gr_` file
-    registered still fire after a save is loaded? The answers fix NVForever's moments
+    registered still fire after a save is loaded? The answers fix F3Forever's moments
     (`fnv_game::script_runner::Prefix`). The files go in the original game's Data, so the
     owner places them (sessions don't write into the game folder).
 
@@ -1294,7 +1294,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
 
 81. **Does the extender's compiler drop arguments past those a call line's function takes,
     and does it read them first?** (P3; ext-script-runner.md §6, `xcall_line` in
-    `crates/fnv-script/src/compile/gen.rs`.) NVForever drops them with a
+    `crates/fnv-script/src/compile/gen.rs`.) F3Forever drops them with a
     `surplus_arguments` warning, as the vanilla compiler drops them, but still fails the
     line when a dropped one cannot be read. Since then, a function whose catalogue lists
     too few parameters loses a real argument with only a warning, where it used to be an
@@ -1317,14 +1317,14 @@ The numbers above stay put so links to them hold; each item here gives its own p
     list's row scrolled out, in a menu with `list_box.xml`).
 83. **Does a picture's `alpha` reach the tiles inside it?** (P3; tutorial-menu.md §5.) The
     tutorial menu's content under its background of alpha 193.8 reads full strength, so
-    NVForever marks that one tile; other tiles still multiply through a picture. A menu or
+    F3Forever marks that one tile; other tiles still multiply through a picture. A menu or
     a test tile with a text inside a half-alpha picture answers whether this holds for
     pictures generally.
 84. **The tutorial menu with two pages.** (P3; tutorial-menu.md §4, §5.) Answered (private
     capture hud_tutorial_more, 1280 x 720) [observed]: a second `ShowTutorialMenu` replaces the
     first, `TM_page` stays hidden, Next and Previous stay hidden and not targets, and
     `ClickMenuButton` on them returned 1 with the text unchanged. The keys A and S were not
-    tried: the job taps them only when that call returns 0. NVForever's pages differ;
+    tried: the job taps them only when that call returns 0. F3Forever's pages differ;
     owner-review.md item 45 asks which to keep. Close's text reads alpha 255 and brightness 255
     [observed], which rules out those two traits of its own for its (206, 147, 53), not an
     opacity from above it or the compositing; font 2's texels [hypothesis].
@@ -1332,7 +1332,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
 ## Added 2026-11-05 (items without a name, issue #1603)
 
 85. **Does the original list an item that has no name?** (P3; engine/nvf-play/src/menu/model.rs,
-    `shown`.) NVForever leaves an item out of every inventory list (the player's, containers,
+    `shown`.) F3Forever leaves an item out of every inventory list (the player's, containers,
     barter) when its record has no FULL or a blank one [hypothesis]. The vanilla
     DONOTUSEBookGeneric07 (0x000199BB, BOOK, no FULL) is in SublistBooks100, under the
     household and library clutter lists. A capture: `player.additem 000199BB 1`, then open the
@@ -1358,7 +1358,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
       `fnvtool` over the record], so this no may be the flag and not the creature; the dogs and mutants above, whose furniture has no XIBS,
       carry the question.
 
-    **Pending**: a person sandboxing near an empty cross. NVForever
+    **Pending**: a person sandboxing near an empty cross. F3Forever
     keeps a creature off furniture the tree gives it no clip for, and leaves crosses out of a
     sandbox's choices [design]. If a creature does use furniture, say which, on what, and
     with which clip: the rule in §9 changes.
@@ -1368,7 +1368,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
 87. **Does a placed reference's scale size its particles?** (P2; particles.md §7.7, #3673.) The
     Ultra-Luxe fountain's ULFountainFX (0x0016566E) is placed at scale 0.5. Take a frame of the
     original at hour 12 from about (1176, -700, 1080), facing north, and the same frame in
-    NVForever. Check the size of the drops against the basin, how high the spray goes, and
+    F3Forever. Check the size of the drops against the basin, how high the spray goes, and
     whether it comes out of the spout. If the original's spray is the file's full size, the
     rule in §7.7 is wrong and the cause of the misplaced spray lies elsewhere.
     Also compare placed smoke in FalloutNV.esm (#3673): `dlc03fxdarksmoke.nif` at scale
@@ -1381,7 +1381,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
 ## Added 2026-11-05 (leveled rolls and locks, issue #1567)
 
 88. **Does a leveled door lock change with the player's level?** (P3; simulation.md §5,
-    `fnv_sim::World::lock_read_level`.) NVForever hardens a leveled lock only from a level
+    `fnv_sim::World::lock_read_level`.) F3Forever hardens a leveled lock only from a level
     fixed at its cell's load, so a door keeps its authored level [design]; the GECK tutorial
     calls the checkbox deprecated [documented, encounter-zones.md §7], and nothing says the
     original hardens at all [hypothesis]. The 26 leveled locks are all in the add-ons (Dead
@@ -1393,7 +1393,7 @@ The numbers above stay put so links to them hold; each item here gives its own p
 ## Added 2026-11-05 (DamageActorValue past zero, issue #1568)
 
 89. **Does DamageAV past zero kill at all, and what of the player, an essential actor and the
-    kill's credit?** (P3; unconscious.md §2.2.) NVForever kills [hypothesis]. Check 22's two
+    kill's credit?** (P3; unconscious.md §2.2.) F3Forever kills [hypothesis]. Check 22's two
     super mutants died after DamageAV 300 with NCR troopers firing, no GetDead read and their
     Health not read, so it does not isolate the cause. In the original, first: a lone
     non-essential NPC with nobody shooting, `getav health`, `damageav health 9999`, `getdead`
@@ -1416,13 +1416,13 @@ The numbers above stay put so links to them hold; each item here gives its own p
 90. **The container menu: what the reads could not show.** (P3; barter-menu.md §8; the capture
     `hud_container_*`, parts c, d and g retaken since, with shots.) With a long list on both
     sides at 1280 x 720: (a) does a selected row show a faint fill beside its lines, and how
-    faint against NVForever's `_NVFHotrectFill`? (b) DAM and DPS on a weapon's card: do they
+    faint against F3Forever's `_NVFHotrectFill`? (b) DAM and DPS on a weapon's card: do they
     fade into each other at one place, how fast, and is DPS ever above DAM? (c) what does
     `CNDArrows` (`repair_meter_pips.dds`) show at a weapon's and armour's condition, and does it
     move with it? (d) keys: do the arrow keys and W/S move a row, A the Take All only?
     (e) the wheel: does `_wheelmoved` move the list and not the selection, and by what? (f)
     the marker's drag: `dragstarty`, `dragy` and `dragoffsety` through a drag and after it.
-    (g) how dark is the backing at 193.8 compared with NVForever's at that value?
+    (g) how dark is the backing at 193.8 compared with F3Forever's at that value?
 
 ## Added 2026-11-06 (the trait menu from its file, issue #1519)
 
@@ -1451,7 +1451,7 @@ north-north-west until they rest; wind.md §2). Open:
     detection.md §3.) `player.GetActorLightAmount` at noon under a roof outdoors (the
     Goodsprings gas station's canopy, SCOLgsGasStation at (-75584, 4562)), and indoors
     at set distances from one lamp of known radius (a dark interior such as
-    SLGoodspringsCaveINT, which reads 36.08 away from its lamps). NVForever gives a
+    SLGoodspringsCaveINT, which reads 36.08 away from its lamps). F3Forever gives a
     shaded target the weather's ambient and adds the lamps' brightest channel ×
     (1 − (d/r)²) [hypothesis].
     Lamp answered [observed: job o29_light, 2026-11-08]: a RedLight of radius 384 reads 100
@@ -1502,26 +1502,26 @@ to the decoded file by cross-correlation and a per-band transfer estimate.
 98. **A planted explosive: who dies, who panics, who sees.** (P3; pickpocket.md §5.)
     Reverse-pickpocket while sneaking and unseen, each in its own run from a fresh load: (a)
     a Pulse Grenade on an ordinary NPC (a Goodsprings settler): does it die? Note its
-    Health before and after; NVForever keeps it alive [hypothesis]. (b) The same on a
+    Health before and after; F3Forever keeps it alive [hypothesis]. (b) The same on a
     robot (a Protectron or Mister Handy): does it die? (c) A Frag Grenade on a child (Freeside
     or Westside) and on an essential NPC (Sunny Smiles before Back in the Saddle, or Doc
     Mitchell): does it go live (GetPlantedExplosive 1 after 0.1 s) and go off? Is it still
-    in their inventory afterwards? NVForever: neither goes live. (d) During the panic,
+    in their inventory afterwards? F3Forever: neither goes live. (d) During the panic,
     stand within 2 m in view with Sneak low: does the victim detect the player
     (`GetDetected` on it, then hostility after the blast)? (e) The panic on a creature that
     can be pickpocketed (a giant rat): does it play anything, does it stop, or does it go
     on walking? (f) Seen by a third NPC halfway through the fuse, then hidden at the blast:
-    does that NPC turn hostile? NVForever counts it as a witness. (g) The live item
+    does that NPC turn hostile? F3Forever counts it as a witness. (g) The live item
     (#1640 item 5): plant one Frag Grenade on an NPC who already carries Frag Grenades,
     then reopen the pocket before the blast. Is the planted one a row of its own, and what
     does that row say? Does the count of the victim's own row change? Can the player take
-    the planted one back, and does that roll? NVForever: a separate "(Armed)" row, refused,
+    the planted one back, and does that roll? F3Forever: a separate "(Armed)" row, refused,
     no roll. (h) During the fuse, run `<victim>.RemoveItem <grenade> 1`, `<victim>.Drop
     <grenade> 1` and `<victim>.EquipItem <grenade>` from the console, then
     `GetItemCount`: which unit goes, the planted one or the victim's own? Does the blast
-    still happen? NVForever: only the victim's own units move; the blast takes the planted
+    still happen? F3Forever: only the victim's own units move; the blast takes the planted
     unit. (i) The same NPC with the planted grenade its only grenade, in combat with
-    someone else during the fuse: does it throw the planted one? NVForever: no.
+    someone else during the fuse: does it throw the planted one? F3Forever: no.
 
 ## Added 2026-11-06 (the power fist's hand, issue #1586)
 
@@ -1529,14 +1529,14 @@ to the decoded file by cross-correlation and a per-band transfer estimate.
     `pf_h2h_rest3` (nvfairport, Veronica at her placed spot at the 188, power fist drawn
     with SetAlert, AI off, first-person camera 110 units off in front, to her right and to
     her side; brass knuckles the same way): the gauntlet sits on the forearm where
-    NVForever puts it. At its front the original shows the weapon's metal hand (the WEAP's
+    F3Forever puts it. At its front the original shows the weapon's metal hand (the WEAP's
     BIPL addon `ARMAPowerfist`), not her bare hand. Still to look at: the same with the
     weapon holstered, and in the player's first person.
 
 ## Added 2026-11-06 (burning in first person, issue #1772)
 
 100. **What does burning draw on the first-person arms?** (P2; effect-shaders.md §4.)
-    NVForever puts shader overlays only on the third-person body and leaves the
+    F3Forever puts shader overlays only on the third-person body and leaves the
     first-person arms alone [design: `effect_shaders.rs::play`]. Whether the original
     puts Flames01's membrane, flames or add-on models on the arms is unconfirmed
     [hypothesis]. Capture the same first-person view before and during
@@ -1550,7 +1550,7 @@ to the decoded file by cross-correlation and a per-band transfer estimate.
 ## Added 2026-11-07 (interior light direction, issue #1645)
 
 101. **Interior lighting: which way does the cell's directional light point, and does it
-    cast shadows?** (P3; world.md §8 "Interior cells".) NVForever reads XCLL's pitch as
+    cast shadows?** (P3; world.md §8 "Interior cells".) F3Forever reads XCLL's pitch as
     the direction the light shines in (270 straight down) [hypothesis, from the templates'
     values]; the azimuth's zero and sense are unknown, and whether the original draws
     shadows from it at all is too (outdoors it casts no sun shadows from the world, world.md
@@ -1569,7 +1569,7 @@ to the decoded file by cross-correlation and a per-band transfer estimate.
     forms (literal inputs, float or int output variables, `let fA :=`, `let aR :=`, a bare
     statement) and HudBarSetValueScriptVar in 7 (GameHour, a literal, a local float, 2 or 3
     arguments, a quest variable, a missing bar) [observed: probe set jg7 and two
-    diagnostic sets, 2026-11-08]. NVForever's compiler takes all of them, so their answers
+    diagnostic sets, 2026-11-08]. F3Forever's compiler takes all of them, so their answers
     (channel rounding, hue in degrees, whether the bar follows the variable) are still
     [hypothesis]. They need a script compiled into an ESP (the GECK, or NVFExtProbe.esp's
     next version): for HSVtoRGB 120 0.5 0.5 and RGBtoHSV 0 0 255 and 64 128 64, print the
@@ -1601,7 +1601,7 @@ to the decoded file by cross-correlation and a per-band transfer estimate.
 104. **Does a walking Securitron's wheel roll on smoothly, or jump back once a cycle?**
     (P3; animation.md §9.12.) The walk `nvsecuritron\locomotion\mtforward.kf` turns
     `Bip01 Wheel` 661° in its 2.67 s loop with a `BSRotAccumTransfInterpolator`, so its
-    last key is 59° on from its first. NVForever adds that turn up from cycle to cycle
+    last key is 59° on from its first. F3Forever adds that turn up from cycle to cycle
     [hypothesis, from the name and the keys]; played as an ordinary loop the wheel would
     snap back 59° every 2.67 s. Record Victor walking beside the player out of Goodsprings
     (the wheel side on, 30 fps or better, 10 s or more) and step through the frames at
@@ -1610,7 +1610,7 @@ to the decoded file by cross-correlation and a per-band transfer estimate.
 ## Added 2026-11-11 (Mr. House's screen, issue #2150)
 
 105. **Does Mr. House's screen enter combat, and does it ever turn?** (P3; packages.md
-     §7.1b.) NVForever keeps an Immobile creature with a Turning Speed of 0 at its placed
+     §7.1b.) F3Forever keeps an Immobile creature with a Turning Speed of 0 at its placed
      heading always [hypothesis for the rule; the owner saw the original's screen stay
      still]. Not observed: whether the original's `Lucky38MrHouseREF` (0x001264C5) takes
      a combat target at all when a fight starts in the penthouse or it is shot
@@ -1620,7 +1620,7 @@ to the decoded file by cross-correlation and a per-band transfer estimate.
 ## Added 2026-11-11 (a regenerating weapon's ammo counter)
 
 106. **What do the HUD counter's two figures show with a Recharger Rifle out?** (P3;
-    hud.md §5, #2170.) NVForever shows the weapon's charge as the first figure and the
+    hud.md §5, #2170.) F3Forever shows the weapon's charge as the first figure and the
     carried count of its ammo type, with nothing taken off, as the second [hypothesis].
     Equip a Recharger Rifle, screenshot the counter at full charge, after three shots and
     again once it has recharged; the same with a Recharger Pistol and the MF Hyperbreeder
@@ -1629,7 +1629,7 @@ to the decoded file by cross-correlation and a per-band transfer estimate.
 
 ## Added 2026-11-12 (Continue During Combat in combat, issue #2155)
 
-Asked by #2155: NVForever read the package flag as "the actor stays on its package in
+Asked by #2155: F3Forever read the package flag as "the actor stays on its package in
 every combat state", so a melee fighter on such a package never reached its enemy. What
 does the original do? Measured 2026-11-11 and 12 with the AI observer
 (`tools/capture/observe/cdc_leash.campaign.json`, `cdc_lanius.campaign.json`; private
@@ -1839,7 +1839,7 @@ Fallout Behavior, Weapon Drawn, Continue During Combat).
 112. **Attacked, does a Use Weapon package's actor with Continue During Combat keep firing at
     its package's target, or turn on its attacker?** (P3; use-weapon.md §3, spec note.) The
     GECK wiki's Use Weapon Package page says the actor "will continue to fire and stand at the
-    designated position, even during Combat" [documented], not at whom. NVForever keeps it at
+    designated position, even during Combat" [documented], not at whom. F3Forever keeps it at
     its stand firing the package's volleys at the package's target, ignoring its attacker,
     while the use is one the shooter can act on (in place, its target among the drawn
     standing actors); when it is not (a marker target, a target not drawn, not yet at its
@@ -1861,7 +1861,7 @@ Fallout Behavior, Weapon Drawn, Continue During Combat).
     the original reported no EAT procedure: GoodspringsSettler01Ref
     (GSSettlerAAMSandbox6x16) and GoodspringsSettler03Ref (GSSettlerSandbox) over 24 game
     hours from 06:00 (AI observer, 2026-11-09), and none in about 240 actor-hours under
-    Sandbox records (npc-behaviour-compare.md §6a) [observed]. NVForever now takes a
+    Sandbox records (npc-behaviour-compare.md §6a) [observed]. F3Forever now takes a
     sandbox meal only on a free seat and otherwise goes on with its choices [design,
     #2011]. Put an eating-allowed sandboxer whose area has a free chair (an interior with
     a table, e.g. the Prospector Saloon's sandboxers) through its breakfast, lunch and
@@ -1873,7 +1873,7 @@ Fallout Behavior, Weapon Drawn, Continue During Combat).
 ## Added 2026-11-11 (a sandbox's only object, issue #1505)
 
 114. **Does a sandboxer with one seat and nothing else to use sit on it again, and when?**
-    (P3; actor-behaviour.md §5.5, "The only object, used again"; packages.md §3.) NVForever
+    (P3; actor-behaviour.md §5.5, "The only object, used again"; packages.md §3.) F3Forever
     lets the object just used come back once it is the only one open and the actor has
     stood or wandered for 60 s [design, #1505]. The GECK wiki documents
     `iSandBoxPreventRepeatedActionTime`, default 30: no repeated action on the same object
@@ -1893,7 +1893,7 @@ Fallout Behavior, Weapon Drawn, Continue During Combat).
     GECK wiki, Guard Package]. The 2026-11-10 capture (issue #2027) saw two placed
     GSSettlerAAM on DefaultGuardStayAtPosition01 (radius 128) moving in 20 % and 39 % of
     the samples, one walking 4,212 units in 317 s, spread 235 × 206 units, at most 152 from
-    its average spot [observed]. NVForever wanders as a sandbox does: a random point of the
+    its average spot [observed]. F3Forever wanders as a sandbox does: a random point of the
     navmesh within the radius, a walk there, a pause of 4 to 12 s, the walk not kept inside
     the circle [design, #2027]. Record a placed (editor-located) settler given that package,
     10:00 to 13:00, sampling position and IsMoving every 10 game loops: the pauses' lengths,
@@ -1904,7 +1904,7 @@ Fallout Behavior, Weapon Drawn, Continue During Combat).
 ## Added 2026-11-11 (fidgets with the weapon away, issue #2026)
 
 116. **How often does the original ask its idle tree for a standing NPC's fidget, and
-    what cuts one short?** (P2; idles.md §11.4, §11.3.) NVForever asks every 2 s
+    what cuts one short?** (P2; idles.md §11.4, §11.3.) F3Forever asks every 2 s
     [design, not calibrated]; with `NPCGeneralIdles`' random < 1 that gives a general
     fidget about every 200 s, where the 2026-11-10 capture saw a travelling merchant
     (GeneralIdleFaction only) begin 3 in 360 real s [observed]. The GECK wiki says an
@@ -1920,7 +1920,7 @@ Fallout Behavior, Weapon Drawn, Continue During Combat).
 ## Added 2026-11-11 (NPCs at doors and the extender's OnActivate, issue #2123)
 
 117. **Which doors fire the extender's OnActivate for an NPC, and in which order?** (P3;
-    doors.md §5.2.) NVForever dispatches it at every door an NPC walks through, before the
+    doors.md §5.2.) F3Forever dispatches it at every door an NPC walks through, before the
     door's block, once per asking [documented: NVSE Event Handling; design for the rest].
     With an unfiltered OnActivate handler logging both references and the time: (a) a door
     with no script at all on a resident's way (the Goodsprings gas station's door, base
@@ -1929,7 +1929,7 @@ Fallout Behavior, Weapon Drawn, Continue During Combat).
     per try? (c) at a door whose block calls `Activate` for NPCs, one event or two? (d) a
     `Begin OnActivate player` door (IndDoorSmAnim01): does the block run for the NPC (a
     variable it sets), as the GECK wiki's OnActivate page (Bugs) has it, or not, as
-    NVForever does?
+    F3Forever does?
 
 ## Added 2026-11-12 (MCM's list functions, issue #976)
 
@@ -1938,15 +1938,15 @@ Fallout Behavior, Weapon Drawn, Continue During Combat).
      ArrowUp's, though ArrowUp is MCM_Options' 37th child in MCM.xml, while MCM's own
      `5 24 33` reaches MCM_ModList's 24th to 33rd children [observed: job mcm976e;
      hypothesis: the function counts only children of the first row's kind, or its range
-     stops at a row without the trait]. NVForever counts every child. To check, with the
+     stops at a row without the trait]. F3Forever counts every child. To check, with the
      pause menu and MCM's window open: `SetMCMFloatMass 1 37 38 "depth" 33` and `1 36 37
      "visible" 0`, reading ArrowUp, ArrowDown and Option36 before and after in one script;
      and `5 23 24 "_enable" 1` reading Mod23 and SubMenu1.
 
 ## Added 2026-11-12 (the versions the built-in extender plugins report)
 
-119. **What do GetPluginVersion and IsDLLLoaded answer for the plugins NVForever builds
-    but never read a version of?** (P2; ext-version.md §5, §6.) NVForever now reports SUP,
+119. **What do GetPluginVersion and IsDLLLoaded answer for the plugins F3Forever builds
+    but never read a version of?** (P2; ext-version.md §5, §6.) F3Forever now reports SUP,
     JIP PP LN, AnhNVSE, NX, UIO, CacheUI and hNVSE as installed, the first five at a
     placeholder version (9999) because no page names one and none was read [design]. With
     each plugin installed, one runtime query per name: `GetPluginVersion "SUP NVSE Plugin"`,
@@ -1960,7 +1960,7 @@ Fallout Behavior, Weapon Drawn, Continue During Combat).
 ## Added 2026-11-12 (created actors' editor location, issue #2278)
 
 120. **Where is a created actor's editor location?** (P2; crates/fnv-ai/src/goal.rs
-     `editor_place_of`.) NVForever takes the cell and position where a PlaceAtMe'd or
+     `editor_place_of`.) F3Forever takes the cell and position where a PlaceAtMe'd or
      spawned reference was created as its editor location [hypothesis], so its packages
      near the editor location (DefaultSandboxEditorLocation256/512, the player reports'
      spawned coyotes and Legion recruits) have a place. To check: PlaceAtMe a CrCoyote
@@ -1973,7 +1973,7 @@ Fallout Behavior, Weapon Drawn, Continue During Combat).
 
 121. **Does the original keep the camera on the speaker throughout dialogue, and can
      the mouse turn the view?** (P2; dialogue-play.md §8.) Players report a locked camera
-     [hypothesis: player reports, not captured]. NVForever's dialogue zoom locks the view
+     [hypothesis: player reports, not captured]. F3Forever's dialogue zoom locks the view
      and follows the face; without the zoom the player looks around freely [owner
      decision 2026-11-13, #2254]; the split stays whatever the answer, which informs the
      zoom's framing and follow. Record a conversation held beyond five seconds, first with
@@ -2008,7 +2008,7 @@ heading 75) with NVFExtProbe.esp loaded, as the jip-probes sets run.
      jip-hit-info.md §2, #2131.) The jip-hits set registers eleven SetOnHitEventHandler
      lambdas on the player, then `player.PlaceAtMe MineFragExplosion` (0x7078B). In the
      2026-11-08 capture (the golden) nothing fired and Health stayed 1200; on 2026-10-26 the
-     same explosion fired twice and took 100 [observed]. NVForever: one hit, about 75 damage.
+     same explosion fired twice and took 100 [observed]. F3Forever: one hit, about 75 damage.
      To check: Health and OnHit right after and 60 frames later; then the same explosion
      placed from a marker beside the player instead of from the player [hypothesis: who
      places the explosion owns it, or it went off after the job's 35 frames].
@@ -2018,7 +2018,7 @@ heading 75) with NVFExtProbe.esp loaded, as the jip-probes sets run.
      right after loading, with no input; then after SetAngle X 80 and SetAngle X −80 [hypothesis:
      the camera's pitch is kept outside the place record, or SetAngle X is clamped].
 125. **What did GetP2PRayCastRange pass through above the runway?** (P3; #2135.) From 100
-     above the player to 1000 below, it read 998 in the original; NVForever hits the runway
+     above the player to 1000 below, it read 998 in the original; F3Forever hits the runway
      (100). To check: the same cast 200 units off the runway over plain ground [hypothesis:
      the cast leaves out the runway's static as it leaves out terrain, engine1].
 126. **The case of GetPlayingAnimSequencePaths' paths** (P3; #2133.) On the player the
@@ -2097,7 +2097,7 @@ heading 75) with NVFExtProbe.esp loaded, as the jip-probes sets run.
 
 ## Added 2026-11-14 (a script moving the clock, issue #2353)
 
-132. **Where are actors after a script sets GameHour?** (P2; packages.md §9.) NVForever,
+132. **Where are actors after a script sets GameHour?** (P2; packages.md §9.) F3Forever,
      on a script's GameHour write of more than an hour, has everybody choose its package
      at once and puts the actors out of sight at their new package's place; those in view
      walk there [design, #2353]. To check, the issue's way: on a new game skip Doc
@@ -2156,7 +2156,7 @@ heading 75) with NVFExtProbe.esp loaded, as the jip-probes sets run.
 ## Added 2026-11-14 (blasts on corpses, #2346)
 
 136. **Does a blast beside a settled corpse take its parts, and how many?** (P2; #2346,
-     dismemberment.md §4.2.) NVForever now lets a blast reach a corpse whose ragdoll has been
+     dismemberment.md §4.2.) F3Forever now lets a blast reach a corpse whose ragdoll has been
      built and judges the one part facing it by the weapon's On Hit [design]. Two gates
      stand: a placed explosion or a mine with no actor owner has no source weapon and rolls
      nothing (`nvf_play::mines` keeps the weapon only for an actor-owned mine); an
@@ -2213,7 +2213,7 @@ heading 75) with NVFExtProbe.esp loaded, as the jip-probes sets run.
      links them to anything [observed]; the Power audio template's run sound
      (`FOLArmorPowerRun`) names `fx\fol\powerarmor_walkrun\`, a folder no archive of
      the base game, its DLCs or the Blue Moon list holds [observed: archive listings,
-     2026-11-14]. NVForever plays the ground's footstep and the template's `(Armor)`
+     2026-11-14]. F3Forever plays the ground's footstep and the template's `(Armor)`
      rustle and nothing for the missing folder. Walk and run in T-45d power armour on
      dirt and on concrete, first and third person, and record which SOUN records play
      at each footfall (the sound log): does `FSTArmorPowerWalkL`/`R` play, instead of
@@ -2378,7 +2378,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
 ## Added 2026-11-14 (actors at thin walls, #2511)
 
 166. **Which thin walls can a person-sized actor and a small creature cross?** (P2;
-     #2511, physics.md §6.9.2.) [design] NVForever uses a 56° actor slope limit, below
+     #2511, physics.md §6.9.2.) [design] F3Forever uses a 56° actor slope limit, below
      the cone face's roughly 57.7°, to cross a 24-unit zero-thickness wall and block
      25/26/28, with the same 24-unit step height for people and small creatures.
      Original actors blocking the higher walls is [hypothesis]. To check: in a
@@ -2397,7 +2397,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
      attack and show it during reload; the third-person launcher aim has no round
      track. [hypothesis] The original retains the attack's hidden state through aim
      until reload shows it, and restores the model default on equip/holster.
-     [design: #2512 settled owner decision] NVForever implements that provisional
+     [design: #2512 settled owner decision] F3Forever implements that provisional
      rule. Record an NPC firing and reloading each weapon, then interrupt before
      reload, wait in aim, and holster/draw again. Capture when the round disappears
      and returns, including a weapon redrawn before reload. No original capture was
@@ -2410,7 +2410,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
      Fallout - Meshes.bsa] `VHDGeneralOliver` 0x001300A9 carries `NVGenOliverCap`
      0x00134490; its worn `GenOliverCap.NIF` is unskinned, identity-root, with no
      bone-naming extra data and vertices centred about +13 along X. [hypothesis]
-     It is authored in `Bip01 Head`'s local frame. [design, #2529] NVForever preserves
+     It is authored in `Bip01 Head`'s local frame. [design, #2529] F3Forever preserves
      that frame when the bounds pass `BONE_LOCAL_HEAD_ALIGNMENT` (0.9), retaining
      skeleton-axis attachment for other layouts. Check the original while Oliver is
      idle, entering conversation, looking sideways/up/down while speaking, and leaving
@@ -2425,7 +2425,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
 169. **Do bloatfly side darts move the actor, and do wings beat under combat clips?**
      (P2; #2352, actors.md §§8.2–8.3.) [documented: supplied issue #2352 clip-root
      survey] `mtleft.kf`/`mtright.kf` reach 225/243 units sideways before returning
-     to net travel 100. [hypothesis] NVForever provisionally removes the full drawn
+     to net travel 100. [hypothesis] F3Forever provisionally removes the full drawn
      root x/y excursion for moves past a 1.5 peak/net ratio; whether the original
      moves the actor by that root is unknown. [design] Capture a bloatfly fighting
      for about 20 seconds, including sideways movement, aim, firing and hover/special
@@ -2433,7 +2433,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
      does the actor follow the outward and return root motion, or does the body stay
      at the actor while it strafes? Also compare wing beats during ordinary idle,
      forward flight, aim, attack and hover, especially bones absent from the upper
-     clip. [hypothesis] NVForever keeps the set's idle on bones the active clips omit;
+     clip. [hypothesis] F3Forever keeps the set's idle on bones the active clips omit;
      confirm whether those beats continue and whether their phase restarts on a
      transition. Record clip names/times with the capture where available.
 
@@ -2442,7 +2442,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
 170. **How do cloaked Nightkin and nightstalkers look and change state?** (P2; #2557,
      refraction.md section 5.) [observed: owner's 2026-11-14 REPCONN playtest, issue #2557
      comment] Nightkin there were drawn plain even as their uncloak sound/effect played.
-     [design, #2557] NVForever now refracts loaded living actors at Chameleon >= 1,
+     [design, #2557] F3Forever now refracts loaded living actors at Chameleon >= 1,
      restoring the body, outfit and weapon when the value drops or the actor dies.
      [hypothesis] The player's existing 0.03 screen shift and 2 s shimmer provisionally
      apply to other actors. To check in the original: at REPCONN and in the caves near
@@ -2484,7 +2484,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
      result, with actual feet and view. Is the top usable from the deck, only from
      a narrow angle, or not there at all? Compare with activating the lower
      teleporting member as a control. [design, #2528] Do not infer original
-     behavior from NVForever's successful teleport smoke scenarios.
+     behavior from F3Forever's successful teleport smoke scenarios.
 
 ## Added 2026-11-15 (a script's Disable of the player, #2617)
 
@@ -2533,7 +2533,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
      the Securitrons. If neither flag is set, the original sets no faction enemy on
      murder and only the witnesses turn. **Answered by check 203** [observed, 2026-11-15]:
      both flags are set by the murder and both clear by themselves about 0.18 game hours
-     later; the Strip part was not run. NVForever now flags every crime-tracking faction
+     later; the Strip part was not run. F3Forever now flags every crime-tracking faction
      for 0.18 game hours (#2498).
 
 ## Added 2026-11-15 (Anders's head on the cross, #2471)
@@ -2686,7 +2686,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
 
 ## Added 2026-11-12 (the player's marker on the compass)
 
-187. **How does the compass show the custom map marker?** (P3; hud.md §11.) NVForever
+187. **How does the compass show the custom map marker?** (P3; hud.md §11.) F3Forever
     marks it only in the player's own interior or worldspace, holds it at the band's
     end when it is off the band (as a quest target), and draws it over the quest marks
     [hypothesis]. Place a marker on the Local Map 20 m behind the player, close the
@@ -2697,7 +2697,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
 ## Added 2026-11-13 (companions on the World Map)
 
 188. **From how far does the World Map name a companion?** (P3; `pipboy::data::map_companions`.)
-    NVForever writes a teammate's name where it stands on the World Map, in font 2, only
+    F3Forever writes a teammate's name where it stands on the World Map, in font 2, only
     4096 units (a cell) or more from the player, and not while it is knocked out
     [documented: Stewie's Tweaks' readme says there is a minimum distance, font 2 and no
     knocked-out companions; hypothesis: the distance, and that companions indoors are not
@@ -2707,7 +2707,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
 
 ## Added 2026-11-13 (weapon poisons)
 
-189. **How do weapon poisons work?** (P3; `fnv_game::weapon_poison`.) NVForever puts a poison
+189. **How do weapon poisons work?** (P3; `fnv_game::weapon_poison`.) F3Forever puts a poison
     (an aid item whose effects are all Hostile and Detrimental [documented: GECK wiki
     Ingestible]) on a Melee Weapons or Unarmed weapon in hand for 5 landed hits, the same
     poison used twice to confirm [hypothesis: which weapons, how many hits; the question
@@ -2717,14 +2717,14 @@ already talking takes over at once, same topic or another; nothing is queued or 
     card). Try it with a pistol in hand too: refused (sPoisonNoWeaponMessage) or not?
 190. **Where does the grenade indicator stand?** (P3; `nvf_play::grenade_indicator`.) The menu
     files give its picture (`template_explosive_indicator`, an arc with a point) and an
-    empty `Explosive_positioning_rect` the game's code moves [documented]. NVForever puts
+    empty `Explosive_positioning_rect` the game's code moves [documented]. F3Forever puts
     it on the grenade upright while the grenade is in view, else on the view's edge
     turned to point at it, for a grenade whose blast radius + 64 reaches the player
     [hypothesis: all of it]. Throw a frag grenade near your feet, then one behind you, and
     take a frame of each: where is the mark, is it turned, does it show for one landing
     far off, and does it show for your own grenade?
 191. **What does the idle vanity camera do?** (P3; `nvf_play::vanity`.) The master sets
-    `fVanityModeAutoDelay` to 120 [observed]; NVForever takes it as the seconds without
+    `fVanityModeAutoDelay` to 120 [observed]; F3Forever takes it as the seconds without
     input before the camera circles the player, turning 0.15 rad/s, ended by any input
     with the view left in third person [hypothesis: all of it]. Stand still in first
     person for two minutes: does the camera circle, how fast (time a full turn), which way,
@@ -2732,24 +2732,24 @@ already talking takes over at once, same topic or another; nothing is queued or 
     third person afterwards?
 192. **When does the low-health heartbeat play?** (P3; `nvf_play::heartbeat`.) The master has
     two looping heartbeats, `UIHealthHeartbeatALP` and `UIHealthHeartbeatBLP` [observed].
-    NVForever plays A while the player's health is under 25 % [hypothesis: the threshold,
+    F3Forever plays A while the player's health is under 25 % [hypothesis: the threshold,
     and that B is not used]. Take damage down slowly (falls): at what health share does
     a heartbeat start, does a second, faster one take over lower down, and does it stop
     the moment health rises past the line?
 193. **Does the Pip-Boy mark the loaded ammo?** (P3; `nvf_play::menu::model`, `Row::loaded`.)
-    NVForever now gives the ammo the equipped weapon loads the equipped square in the
+    F3Forever now gives the ammo the equipped weapon loads the equipped square in the
     Pip-Boy's ammo list [hypothesis: as the original; Stewie's Tweaks' bContainersShowEquippedAmmo
     speaks of "equipped ammos" in containers]. With a 10mm pistol in hand, open the
     Pip-Boy's AMMO list: does 10mm Round have the filled square, and does it move to JHP
     after switching ammo?
 194. **Which need messages show when?** (P3; `fnv_game::needs`.) FalloutNV.esm holds
     sDehydrationIncrease / Decrease / NotSick and the same three for Sleep Deprivation
-    [observed]. NVForever shows Increase when the stage goes up (from none too), Decrease
+    [observed]. F3Forever shows Increase when the stage goes up (from none too), Decrease
     when it goes down to another stage, NotSick when it leaves the last [hypothesis]; hunger
     and radiation say nothing (no such settings). In Hardcore, let dehydration rise past a
     stage and drink back down: which lines show, and is there one for hunger or rads?
 195. **How does a border region stop the player?** (P3; `fnv_game::borders`,
-    `nvf_play::borders`.) NVForever reads REGN header flag 0x40 (Border Region
+    `nvf_play::borders`.) F3Forever reads REGN header flag 0x40 (Border Region
     [documented: GECK wiki form flags]) as the area the player is kept inside, puts a
     player who steps out back where they last stood inside and shows
     `sPlayerLeavingBorderRegion` as a corner message, at most every 3 s [hypothesis: all
@@ -2759,7 +2759,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
     or a message box, and how often does it repeat? Does Edge Fall-off (RPLI) move the
     edge?
 197. **What does a resurrected actor carry?** (P2; `fnv_game::resurrect`,
-    `fnv_sim::World::restock_inventory`, issue #2683.) NVForever makes the items of a
+    `fnv_sim::World::restock_inventory`, issue #2683.) F3Forever makes the items of a
     dead actor's own item list up again when it is resurrected (rolled anew; only what
     it has fewer of is added) and keeps everything else it carries [hypothesis; capture
     rs1 only showed that a given Stimpak stays and looted given ones do not come back].
@@ -2876,7 +2876,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
      `NeoclassicalSconce:9` (ONE / ONE, no texture, vertex colour 0.34 at the bowl to
      black on its outline) adds its colour in display values, fog only dimming it; next
      to the bowl it is about 100 grey levels over the wall, near the outline 10 to 25
-     [observed in NVForever; hypothesis for the game]. In Gomorrah03 by any hour, stand
+     [observed in F3Forever; hypothesis for the game]. In Gomorrah03 by any hour, stand
      at 5900, 2250, 6384 facing east (heading 90, level) towards the sconce 0x0011A90A,
      take one frame, then one from heading 50; note the wall's grey level beside the
      glow, the glow's level next to the bowl and halfway up, and whether an outline of
@@ -2971,7 +2971,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
      "no side": the Cove murder flagged ArmorVCaesarsLegionFaction too. Karl stays calm in
      the original because that flag was gone within about 11 game minutes, long before
      anyone could reach Red Rock, and not because it was never set. The armour flag is
-     enough to turn him while it is up. NVForever keeps a crime's flag for
+     enough to turn him while it is up. F3Forever keeps a crime's flag for
      iCoolDownTimerSetting (3) days (crime-karma.md §3.7), so it flags the armour faction
      and keeps it, and Karl fights; that is what #2467 saw. Not checked: a murder by the
      player's own shot (only the scripted Kill worked here), travel on foot or by fast
@@ -2987,7 +2987,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
      `REPCONLowerKey` 0x000810E8 that no ghoul carries); `REPCONTopIntercomTrigger`
      (0x000CD683) by the door out of Top moves every actor entering it to the basement
      while `nightkinquest` is 3 [observed: the data]. Ours: no walk starts, since the
-     whole way is not open, so they never reach the trigger [observed in NVForever,
+     whole way is not open, so they never reach the trigger [observed in F3Forever,
      `fnvtool ai run --force Ghoul5=REPCONGhoulRocketWalkPACKAGE`]. In RocketLabTop
      during Come Fly With Me, once the Nightkin are dealt with (`nightkinquest` 3,
      before the player opens the basement door), watch Ghoul5 (0x00087AEF):
@@ -3027,13 +3027,13 @@ already talking takes over at once, same topic or another; nothing is queued or 
      does the beam land? Capture a finite script use at an XMarker: do its shots fire
      and does ED-E resume the next package without ResetAI? In G.I. Blues, do the
      barkers keep firing at VFSPacerBusShelterREF while their Repeat Fire package
-     holds, including during combat? [hypothesis] NVForever aims at placed position
+     holds, including during combat? [hypothesis] F3Forever aims at placed position
      plus OBND centre (marker: position alone), counts misses toward finite uses, and
      dispatches harmless object hits with the shooter. Check that placement on an
      asymmetric or rotated object as well. [documented: #2652 w4 supplied world refs]
      The barkers and Pacer stand in FreesideNorthWorld, while the shelter belongs
      to FreesideWorld; both have parent WastelandNV and share coordinates.
-     [hypothesis, #2652] NVForever treats a non-actor placed Use Weapon / UseWeapon
+     [hypothesis, #2652] F3Forever treats a non-actor placed Use Weapon / UseWeapon
      target in a sibling worldspace (same nonempty immediate parent) as coordinates
      in the shooter's worldspace, with its OBND centre added. Capture whether the
      barkers turn and shoot at this shelter from the fight markers, and compare an
@@ -3059,14 +3059,14 @@ already talking takes over at once, same topic or another; nothing is queued or 
      also capture VNovacDoctorMerc2 from those angles. Does Roy retain the
      record's hair with the same gap, wear the old-head version, or wear the
      race default? Does the second case retain its hair or use a default when
-     no old version exists? [hypothesis, #2714] NVForever provisionally keeps
+     no old version exists? [hypothesis, #2714] F3Forever provisionally keeps
      the record's model and its own EGM; a young-head model on an old head
      could explain the reported gap. Resolve this before changing hair selection.
 
 ## Added 2026-11-15 (Mick secret door, #2716)
 
 206. **Does an NPC path through an open locked door in the original?** (P2;
-    `fnv_nav::NavGraph::door_tri_open`.) [hypothesis, #2716] NVForever treats an
+    `fnv_nav::NavGraph::door_tri_open`.) [hypothesis, #2716] F3Forever treats an
     open in-place door as no barrier to any actor, even while locked. [documented:
     issue #2716, spooknik comment 2026-11-15, supplied record findings] In
     `FreesideMickandRalphs`, Mick reaches `SecretDoorMarkerREF`; his Travel end script
@@ -3086,7 +3086,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
     [documented: #2715 issue comment, supplied record findings]. With VMS19 ncrfight
     at 1, watch Pacer from the start for at least 120 seconds without talking or
     starting combat. Does he ever stand upright between cower loops? Save while
-    he cowers, reload, and measure the time until he cowers again. NVForever reuses
+    he cowers, reload, and measure the time until he cowers again. F3Forever reuses
     the sole marker at each timer expiry when every other behaviour is disabled
     [design, #2715: `Allowed::only_idle_markers`, `Sandbox::next`]; continuous cower
     in the original is provisional [hypothesis]. This leaves the general sole-object
@@ -3103,7 +3103,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
     the door and load: is it still held? Both setters say the weather will not change
     until release [documented: offline GECK wiki ForceWeather / SetWeather /
     ReleaseWeatherOverride, snapshot 2026-10-28]; keeping it across a worldspace door
-    is provisional [hypothesis]. NVForever carries it without destination filtering
+    is provisional [hypothesis]. F3Forever carries it without destination filtering
     [design: `sky.rs::SkyState::carry_weather_from`].
 
 ## Added 2026-11-16 (controller hotkey assignment, #2312)
@@ -3116,7 +3116,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
     test D-pad taps/holds and both sticks in cardinal and diagonal directions. Record
     which box is chosen on opening, whether selection points spatially or steps,
     whether it wraps/repeats, and whether A assigns and B cancels. Include Ammo Swap
-    and an occupied slot. [design, #2312] NVForever provisionally opens at slot 1,
+    and an occupied slot. [design, #2312] F3Forever provisionally opens at slot 1,
     steps right/down forward and left/up backward through eight slots with wrapping,
     assigns with A (closing on success), and cancels with B; Ammo Swap refuses items.
 
@@ -3138,7 +3138,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
     [documented: #2526 writer brief, main session's fnvtool ai show of FalloutNV.esm]
     `VHDSpeechNPC01REF` (0012FCDC) and `VHDSpeechNPC02REF` (0012FCE2) have Travel
     `VHDCivilianIdlePackage` (00133EC3), near editor location, radius 0.
-    [hypothesis, #2526] NVForever makes Travel and standing Guard at an editor location
+    [hypothesis, #2526] F3Forever makes Travel and standing Guard at an editor location
     below the existing 16-unit guard-wander cutoff face their placed z rotation.
     In the original, during Kimball's speech at Hoover Dam cell 16,5, record one crowd
     member's current package, position and z angle against its placed position/rotation.
@@ -3154,7 +3154,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
      0x001438E8 lacks Allow Falls and starts at VLegateCampRangerRunMarker01REF
      (0x001438D3), then 02 (0x001438D4), 03 (0x001438D1), 04 (0x001438D2), 05
      (form ID not supplied). [hypothesis, #2532] An authored downward link within
-     fJumpFallHeightMin is safe without Allow Falls; NVForever now uses that rule
+     fJumpFallHeightMin is safe without Allow Falls; F3Forever now uses that rule
      if the ordinary route is unavailable (packages.md; actor-jumps.md). In the
      original, sample both rangers' packages, positions and procedures from enable
      through marker 01; record where they leave the ledge, land and enter combat.
@@ -3173,9 +3173,9 @@ already talking takes over at once, same topic or another; nothing is queued or 
     target-change rules until these checks settle them. The bottom enemy bar during
     playback is implemented under item 3; the wider playback comparison stays open.
 
-    6. **AP meter while queueing.** NVForever takes the reserved AP off the HUD's AP bar as attacks are queued. In the original's pictures (1280 wide) the bar did not visibly drop with four .357 attacks queued on 80 AP; a closer capture (a crop of the bar, or `GetUIFloatAlt` reads of the AP meter's tiles before and after each queue) should say whether it drops, dims a share or stays.
-    7. **AP cost of a shot.** The original queued four .357 shots on 80 AP, so 20 AP or less each; NVForever charges 26 AP a shot (`vats mode: on (WeapNV357Revolver, 26 AP a shot ...)`) and allows three. The capture's save (a level 1 character) may have perks or stats that lower the cost; that was not checked. Compare `GetCalculatedAPCost` [documented: GECK wiki] in the original with NVForever's `shot_ap_cost` for the same character.
-    8. **Playback HUD.** In the original, the whole HUD but the enemy bar (bottom centre) is hidden while the queued attacks play, and comes back after with the XP gained. NVForever's playback was not shot in this pass.
+    6. **AP meter while queueing.** F3Forever takes the reserved AP off the HUD's AP bar as attacks are queued. In the original's pictures (1280 wide) the bar did not visibly drop with four .357 attacks queued on 80 AP; a closer capture (a crop of the bar, or `GetUIFloatAlt` reads of the AP meter's tiles before and after each queue) should say whether it drops, dims a share or stays.
+    7. **AP cost of a shot.** The original queued four .357 shots on 80 AP, so 20 AP or less each; F3Forever charges 26 AP a shot (`vats mode: on (WeapNV357Revolver, 26 AP a shot ...)`) and allows three. The capture's save (a level 1 character) may have perks or stats that lower the cost; that was not checked. Compare `GetCalculatedAPCost` [documented: GECK wiki] in the original with F3Forever's `shot_ap_cost` for the same character.
+    8. **Playback HUD.** In the original, the whole HUD but the enemy bar (bottom centre) is hidden while the queued attacks play, and comes back after with the XP gained. F3Forever's playback was not shot in this pass.
     9. **After a target change.** The original showed the new target with no part boxes at once (the capture moves no pointer); whether they come with the pointer on the body, or after a moment, was not settled.
 
 ## Added 2026-11-15 (L'il Devil's crown, issue #2350)
@@ -3193,15 +3193,15 @@ already talking takes over at once, same topic or another; nothing is queued or 
      have at most 1% there. The `_hl` texture carries strands there: 2,084 of the
      2,506 black, opaque diffuse texels have `_hl` luma above 0.08; crown-region
      luma is about 0.17 against diffuse 0.001, with overall luma correlation 0.97.
-     NVForever multiplies the diffuse by doubled HCLR and draws the model's solid
+     F3Forever multiplies the diffuse by doubled HCLR and draws the model's solid
      core at alpha ≥ 0.8 [design; `engine/nvforever/src/actors.rs::part_uses`,
      `engine/nvf-assets/src/nif_spawn.rs::hair_model_cut_out`; provisional tint
-     hypothesis in actors.md §3]. The issue has no reproduction in NVForever or
+     hypothesis in actors.md §3]. The issue has no reproduction in F3Forever or
      observation of the original [documented: #2350]. The original may take crown
      colour or brightness from `_hl` [hypothesis, #2350]. In the original's face
      editor at Doc Mitchell's, select L'il Devil and capture the crown at two very
      different hair colours, keeping the view and lighting fixed; compare with
-     NVForever at the same colours and view. Does the crown tint with the strands,
+     F3Forever at the same colours and view. Does the crown tint with the strands,
      or stay black? Record both colours and frames in nif.md §6. Consider a shader
      change only if the original tints it; then compare three or four other hairs
      before choosing a rule [design, #2350].
@@ -3349,9 +3349,9 @@ already talking takes over at once, same topic or another; nothing is queued or 
      MegatonWorld squares (-1, -7) and (1, -6), ParadiseFalls (-9, 15) and (-9, 16),
      GNRroofWorld (flat at about 12,280 over the parent's ground at about 10,700). Stand
      in each and read the player's z on the ground (`player.GetPos Z`): the child's
-     height or the parent's. NVForever takes the parent's LAND on every square where the
+     height or the parent's. F3Forever takes the parent's LAND on every square where the
      parent has one, the child's own too (#3755; before, it kept the child's own). Also: per-cell water in ParadiseFalls (Use Water
-     Data), which NVForever does not take from the parent's cells.
+     Data), which F3Forever does not take from the parent's cells.
 226. **What do SetStage and the objective functions do on a quest already completed or
      failed?** (P2; #2958; `crates/fnv-game/src/game.rs` `set_stage`, `set_objective`.)
      Answered [observed, base game, four jobs]: SetStage marks the stage done and runs its
@@ -3455,9 +3455,9 @@ already talking takes over at once, same topic or another; nothing is queued or 
      of the player stop a Legion Assault lunge (a forward power attack's clip carrying
      the player), or does the player pass or push it? Ours: the creature's BBX circle
      stops the lunge after about 25 of its 332 units [observed: the main session's
-     runs of NVForever, 2026-11-18, smoke `perk-legion-lunge` with fiend dogs rushing
+     runs of F3Forever, 2026-11-18, smoke `perk-legion-lunge` with fiend dogs rushing
      the player, 4 runs of 6; on main, with the narrower block, 0 of 6].
-     [observed: the main session's runs of NVForever, 2026-11-15, reproduction on
+     [observed: the main session's runs of F3Forever, 2026-11-15, reproduction on
      Searchlight Airport's runway: the Radscorpion + Giant Radscorpion pair against
      a god-mode player who backs away from 16 s to 28 s; pair distance read once
      a second; three runs of upstream main 99faa23b7 and six of this branch]
@@ -3558,7 +3558,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
 ## Added 2026-11-21 (the angles SetNifBlockRotation sets on a drawn node, #3135, #3138)
 
 250. **Which way does SetNifBlockRotation turn a drawn node?** (P3; #3138,
-     [nif-blocks](../design/nif-blocks.md) Conventions.) NVForever takes a node's angles
+     [nif-blocks](../design/nif-blocks.md) Conventions.) F3Forever takes a node's angles
      as those of the transpose of the rotation it is drawn with [observed: the 10mm
      pistol's ProjectileNode reads 90 0 90 in GetNifBlockRotation, its file matrix's rows
      taken as columns], and so draws a set angle turned the other way from the plain
@@ -3566,7 +3566,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
      along X and turns its nodes -18° about Y, a roll right only so]. In the original,
      with a pistol drawn in first person, read `player.GetNifBlockTranslationAlt "Bip01 R
      Hand" x y z 1 2` (the world place), run `player.SetNifBlockRotation "Bip01 Translate"
-     0 0 30 0 2`, wait a frame and read it again; do the same in NVForever from the same
+     0 0 30 0 2`, wait a frame and read it again; do the same in F3Forever from the same
      place and heading. The hand moving the same way in both settles it. The reading
      back, `player.GetNifBlockRotation "Bip01 Translate" "Z" 0 2`, should be 30 in both.
 
@@ -3689,7 +3689,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
      trigger. Say whether he greets again on the way out (where: in the doorway, past the
      reset trigger, not at all), whether the player is walked back towards the doorway
      or held, and whether coming back into the doorway greets again. If he greets past
-     the reset trigger without walking the player back, NVForever's 30 s rule matches;
+     the reset trigger without walking the player back, F3Forever's 30 s rule matches;
      if he never greets on the way out, the activate distance or sight is read
      differently by the original.
 
@@ -3771,8 +3771,8 @@ already talking takes over at once, same topic or another; nothing is queued or 
 
 264. **Does the world show through the HUD's weapon condition bar in the original?** (P3;
      #3309, hud.md §4, §14.3 and §14.7.) A player report says the original draws the bar
-     with transparent parts and NVForever's is solid. The report's screenshot is
-     NVForever's: its fill reads (175, 125, 45) and its ground (100, 71, 26) over a bright
+     with transparent parts and F3Forever's is solid. The report's screenshot is
+     F3Forever's: its fill reads (175, 125, 45) and its ground (100, 71, 26) over a bright
      sky [observed: the screenshot attached to #3309]; that both are opaque there is
      inferred from the colours they are drawn with and the sky beside them [hypothesis].
      Static evidence, which does not prove the original never shows the bar translucent:
@@ -3780,7 +3780,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
      `alpha` trait [documented: hudtemplates.xml], and the fill's picture `vats_bar.dds`
      has an opaque block [documented: the texture]. On the private shots `hud_corners2` c0
      and c4 the original's fill reads 175/255 and its ground 100/255 of the HUD's colour
-     [observed: hud.md §14.7]. Both NVForever drawings draw that. A fill translucent over
+     [observed: hud.md §14.7]. Both F3Forever drawings draw that. A fill translucent over
      an opaque ground reads the same whatever lies behind the bar, so one background is
      not enough. At 1280 x 720, a weapon at about three quarters' condition:
      - four frames: the bright sky behind the bottom right corner and dark ground there,
@@ -3801,7 +3801,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
 
 265. **How deep is the original's parallax on shapes with a slot-3 height map, and is it one
      offset or stepped?** (P2; #2979, nif.md §6 "Parallax height maps", pbr-materials.md
-     "The game's own height maps".) What NVForever implements since #2979 [design]: a lit
+     "The game's own height maps".) What F3Forever implements since #2979 [design]: a lit
      shape with BSShaderFlags bit 11 and a slot-3 texture draws it as parallax, on by
      default, at 0.015 UV units, with relief mapping (at most 8 layers, then 4 refinement
      steps), the step's divisor held at a view steepness of at least 0.15 (about 81 degrees
@@ -3814,7 +3814,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
      the seven `_p` texture sets nif.md §6 "Normal maps" lists), each at a steep view
      (looking almost straight down), a shallow one (eye height, the surface running away
      from the camera) and a grazing one (the eye a few centimetres above the floor, looking
-     along it), close (under 2 m) and far (about 15 m). Compare with NVForever at the same
+     along it), close (under 2 m) and far (about 15 m). Compare with F3Forever at the same
      views, once at the default and once with `NVF_GAME_PARALLAX_DEPTH=0` (flat). Read: how
      far a stone's edge moves between the steep and shallow frames (in texels of the floor
      texture), whether stones hide the grout behind them at the shallow view (stepped or
@@ -3850,7 +3850,7 @@ already talking takes over at once, same topic or another; nothing is queued or 
 ## Added 2026-11-21 (relief on the landscape's texture layers, #3322)
 
 268. **Does the original draw any parallax or relief on the landscape's texture layers?**
-     (P3; #3322, pbr-materials.md "Terrain layers: parallax".) NVForever's terrain
+     (P3; #3322, pbr-materials.md "Terrain layers: parallax".) F3Forever's terrain
      parallax is an addition of its own until this is answered; ours assumes the original
      draws none, as no landscape texture set is known to name a height texture
      [hypothesis]. Outside Goodsprings at noon, stand on a stony layer (gravel or rocks
@@ -4350,7 +4350,7 @@ capture setup, so every part of a check that needs an interior is still open.
      same way. Capture a frame aimed down the Red Glare (`NVDLC04WeapRedGlare`) in daylight
      or a lit interior (and optionally the K9000/FIDO and Gauss Rifle) and confirm the
      window shape, red tint strength, reticle colour/opacity, and edge framing.
-     In NVForever, stand beside reflective water with clouds visible in its mirror.
+     In F3Forever, stand beside reflective water with clouds visible in its mirror.
      Note the water and reflected clouds before aiming, then aim the Red Glare with
      the water and sky in view. Verify the tint is confined to the scope overlay:
      the water reflection itself receives zero `SuperRedFilter:0` tint and no
@@ -4375,7 +4375,7 @@ capture setup, so every part of a check that needs an interior is still open.
      `RingoRef.GetTrespassWarningLevel` every 5 s: (a) before talking to him (VMS16 not
      started), (b) after his greeting (VMS16 at stage 10), (c) after leaving and coming
      back in through the door. Record any GuardTrespass line, weapon draw and attack.
-     The smoke scenario `ringo-gas-station-owned` is the same set-up in NVForever.
+     The smoke scenario `ringo-gas-station-owned` is the same set-up in F3Forever.
 
 ## Added 2026-12-09 (Tab at a line's own choices, #7006)
 

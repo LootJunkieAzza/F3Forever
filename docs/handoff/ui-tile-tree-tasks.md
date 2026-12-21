@@ -10,7 +10,7 @@ into the spec.
 Checks for every task: `fnvtool ui menus` over the vanilla Data folder still gives 49
 menus (smoke `ui-menus`). Run it with the owner's MCM, Clean Vanilla HUD and Vanilla UI
 Plus folders as `--overlay` when a task touches loading. A task that changes what is drawn
-leaves before and after pictures of NVForever (main and the branch, same scene and size,
+leaves before and after pictures of F3Forever (main and the branch, same scene and size,
 e.g. smoke `NVF_PLAY_TEST_SHOTS`) in the ignored `pr-pictures/<branch>/` folder, for the
 owner to add to its pull request or issue (owner, 2026-10-29).
 
@@ -220,7 +220,7 @@ owner to add to its pull request or issue (owner, 2026-10-29).
      sizes, depth order from the traits), then Bevy nodes for rect, image (filename +
      texatlas), text (fnv-font, justify, wrap), alpha, visible, colour, clips;
    - draw only the tiles mods added to `HUDMainMenu` (injected, or not in the vanilla
-     file) over NVForever's HUD;
+     file) over F3Forever's HUD;
    - test with a tile injected through the console in smoke (vanilla data), then a HUD
      mod from a Viva New Vegas `mods` folder (JAM's meters through UIO after T6).
 
@@ -289,7 +289,7 @@ owner to add to its pull request or issue (owner, 2026-10-29).
      placing, the engine's text measure): menu-xml.md §9. SetUITexOffset and
      SetUIAlphaMap are drawn since #1833 (`tiles/texmod.rs`).
 6. **T10. The game strings table.** The 145 `&-sName;` names of the vanilla files: the
-   load order's GMST first; where the plugins have none, an English label NVForever
+   load order's GMST first; where the plugins have none, an English label F3Forever
    writes itself from the setting's name and the menu's purpose (`sCloseButton` →
    "Close"). Not transcribed from screenshots or read out of the original with
    `GetGameSetting` (LEGAL.md; owner decision 2026-10-30). An observer dump may still
@@ -309,7 +309,7 @@ owner to add to its pull request or issue (owner, 2026-10-29).
      case (both spellings of `sOK` and `sQuit` read alike); 141 of the 143 names have
      text (`sMorphine` from its record); `sModffects` and `sReputationSwap` are empty
      there too. Only which names read text is used; what they read is not recorded and
-     not used (the rule above). NVForever matches: unknown names read empty, lookups
+     not used (the rule above). F3Forever matches: unknown names read empty, lookups
      (including `MemSource`'s) ignore case.
    - **T10b done** 2026-10-30 (`claude/t10-strings-table`): `BUILT_IN` holds 140
      entries (name, label, where the label came from), every name the vanilla files read
@@ -320,13 +320,13 @@ owner to add to its pull request or issue (owner, 2026-10-29).
      `strings::tests::the_shipped_table_is_one_labelled_entry_per_name`,
      `the_load_order_wins_over_the_shipped_table`. Smoke `ui-tree-in-game` expects one
      name without text at start (`sModffects`).
-7. **T11. MCM drawn.** MCM's page from tiles inside NVForever's pause menu (design §7,
+7. **T11. MCM drawn.** MCM's page from tiles inside F3Forever's pause menu (design §7,
     after the owner's ruling), mouse and keys through T8. Done when an MCM mod's
     settings change in game.
     - **Plan** (2026-11-01, after T7; issue #976 stays open for it). In order, each
       with a smoke scenario on the owner's MCM install (vanilla Data has MCM's ESP and
       files, not in the load order by default):
-      1. Scripts under the pause menu: while NVForever's pause menu is open with a mod
+      1. Scripts under the pause menu: while F3Forever's pause menu is open with a mod
          that added tiles to `StartMenu`, `Game::menu` is `menus::START` and the
          MenuMode blocks run (`nvf_play::script` skips scripts while paused today;
          `game::menus::START` says "not reported"). Whether every `Begin MenuMode`
@@ -642,7 +642,7 @@ owner to add to its pull request or issue (owner, 2026-10-29).
         original's]; the hand-built meter keeps the owner's place 104 down.
       - Rules kept hand-built [design]: when it shows (`hud_breath::shown`) and the share
         of the breath used, written only while the switch is on (`vanilla::write_breath`:
-        `alpha` 255/0 [hypothesis], `_NVFSequenceFraction`, NVForever's own trait), the
+        `alpha` 255/0 [hypothesis], `_NVFSequenceFraction`, F3Forever's own trait), the
         pieces set each frame by `model::animate` without new nodes; the hand-built root
         hidden (`vanilla::BreathRoot`).
       - Tests: `tiles::model` (4), `tiles::vanilla` (2 new). Smoke `tiles-hud-breath`
@@ -778,7 +778,7 @@ owner to add to its pull request or issue (owner, 2026-10-29).
     - **Pip-Boy, ITEMS built** 2026-11-07, tests, clippy and its smoke scenarios pass (`pipboy-items-1513`, issues #1513 and
       #1468; stands on the barter draft): the ITEMS page from `inventory_menu.xml` behind
       `[UI] TileMenus=InventoryMenu` (`tiles/inventory_menu.rs`, pipboy.md §5.2.1), in the image
-      as the first slice below. Its tabs are template rows, its words NVForever's own; its
+      as the first slice below. Its tabs are template rows, its words F3Forever's own; its
       `usable` asks only of the rows inside the list's window. The repair list and the mod
       menu stay hand-built over it. Unit fixtures are synthetic; the `tiles-items*` smoke
       scenarios check structure and hits on the real file. Not closed: the capture list at the

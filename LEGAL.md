@@ -1,6 +1,6 @@
 # Legal notice
 
-NVForever is a free, open-source project: a clean-room reimplementation of the engine
+F3Forever is a free, open-source project: a clean-room reimplementation of the engine
 behaviour of *Fallout: New Vegas*, written from scratch in Rust. It is an engine only. To
 do anything with it you need the data files of your own lawfully purchased copy of the
 game.
@@ -9,18 +9,18 @@ This page describes how the project is run. It is not legal advice.
 
 ## Independence
 
-NVForever is an independent, non-commercial project made by volunteers. It is not
+F3Forever is an independent, non-commercial project made by volunteers. It is not
 affiliated with, endorsed by, sponsored by or otherwise connected to Bethesda Softworks,
 ZeniMax Media, Microsoft, Obsidian Entertainment, Valve, or any other company involved in
 making or publishing *Fallout: New Vegas* or the middleware it uses.
 
-- NVForever contains no code from the original game, from its editor (the G.E.C.K.) or
+- F3Forever contains no code from the original game, from its editor (the G.E.C.K.) or
   from the Gamebryo engine.
-- NVForever is not a replacement for buying the game. It does not run without the
+- F3Forever is not a replacement for buying the game. It does not run without the
   original data files and does not help anyone obtain them.
-- NVForever does not circumvent copy protection. The Steam executable's code section is
+- F3Forever does not circumvent copy protection. The Steam executable's code section is
   encrypted and the project does not unpack it.
-- NVForever does not modify the original game. It never writes into the game folder or
+- F3Forever does not modify the original game. It never writes into the game folder or
   into `Documents\My Games\FalloutNV`; the game's `Data` folder is read-only input
   ([docs/design/install-layout.md](docs/design/install-layout.md)).
 
@@ -33,14 +33,13 @@ and/or other countries. *Fallout: New Vegas* was developed by Obsidian Entertain
 Gamebryo, Havok, SpeedTree, FaceGen, Bink, Steam, Windows and all other product and
 company names mentioned in this repository are trademarks of their respective owners.
 
-NVForever's logo (the "NVF" gear and padlock: `engine/nvforever/assets/icon.png`,
-`nvforever.ico` and `crates/nvf-launcher/assets/`) is the project's own, made by the owner
-with Google Gemini (owner, 2026-11-18, #3006). It uses no Fallout or Bethesda mark, art or
-game asset.
+F3Forever's placeholder logo (the green "F3 FOREVER" tile: `engine/nvforever/assets/icon.png`,
+`f3forever.ico`, `crates/nvf-launcher/assets/` and the Android launcher icons) was supplied by
+the owner (2026-12-20). It uses no Fallout or Bethesda mark, art or game asset.
 
-These names are used only to say what NVForever is compatible with and which file formats
+These names are used only to say what F3Forever is compatible with and which file formats
 and behaviours it describes. Their use does not imply any affiliation or endorsement, and
-the project claims no rights in them. The name "NVForever" refers to this project only.
+the project claims no rights in them. The name "F3Forever" refers to this project only; NVForever is the sister project it starts from.
 
 ## No game files distributed
 
@@ -54,7 +53,7 @@ This repository and its releases contain no content from the game:
   quest-objective text and no record field values. Code, tests and notes name a record by
   its FormID or EditorID and describe what it does in our own words (#6538).
 
-The engine also adds no game content of its own. What NVForever adds that the game does
+The engine also adds no game content of its own. What F3Forever adds that the game does
 not have (a perk, an item, a minigame) is shipped as a code mod that registers it, not
 hard-coded in the engine (#6538).
 
@@ -86,7 +85,7 @@ may be:
   kept privately) and checked in game (maintainer's decision, 2026-12-03, #5560);
 - otherwise the project's own wording.
 
-Where the original's wording names a brand from the game's fiction, NVForever uses its own
+Where the original's wording names a brand from the game's fiction, F3Forever uses its own
 wording instead.
 
 What is never used is text read out of the program itself: string tables or text pulled
@@ -97,7 +96,7 @@ time from your game's files and are not in this repository.
 
 ## How we learnt the game's behaviour and recreated it
 
-NVForever follows a clean-room process, in the spirit of OpenMW.
+F3Forever follows a clean-room process, in the spirit of OpenMW.
 
 **Sources we use**
 
@@ -113,7 +112,7 @@ NVForever follows a clean-room process, in the spirit of OpenMW.
    `schemas/script/functions.json` (names, numbers and types only, cited as `xedit_index`
    or `xedit_param_types`), which the compiler's parameter table reads. That is the
    definitions used as documentation, in data, not their code (owner decision 2026-11-18,
-   #3006). Mod Organizer 2's source code (GPL-3.0, the same licence as NVForever) may also
+   #3006). Mod Organizer 2's source code (GPL-3.0, the same licence as F3Forever) may also
    be read as documentation for how MO2 lays out its instance and profile files; no code
    from it is copied, and any claim taken from it cites the MO2 file or function
    (maintainer decision 2026-12-10, #7251).
@@ -161,7 +160,7 @@ off under the [Developer Certificate of Origin](https://developercertificate.org
 
 ## Mods we reimplement, with permission
 
-NVForever plays three minigames from other authors' mods, all by
+F3Forever plays three minigames from other authors' mods, all by
 [Luke2172](https://www.nexusmods.com/newvegas/users/523258) ([Ko-fi](https://ko-fi.com/luke2172)):
 
 | Mod | Version | Nexus Mods page |
@@ -182,36 +181,36 @@ with their records, models and sounds. The credit is in those notes.
 
 ## Licence
 
-NVForever is free software, licensed under the **GNU General Public License, version 3 or
+F3Forever is free software, licensed under the **GNU General Public License, version 3 or
 (at your option) any later version** (`GPL-3.0-or-later`). The full text is in
-[LICENSE](LICENSE). Copyright belongs to the NVForever contributors.
+[LICENSE](LICENSE). Copyright belongs to the F3Forever contributors and, for the code it starts from, the NVForever contributors.
 
 The program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
 without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
-This licence covers NVForever's own code, schemas and documentation. It does not cover,
+This licence covers F3Forever's own code, schemas and documentation. It does not cover,
 and grants no rights in, *Fallout: New Vegas* or its data files, which remain the property
 of their owners and subject to the terms under which you bought the game.
 
-Third-party Rust crates that NVForever depends on keep their own licences (MIT,
+Third-party Rust crates that F3Forever depends on keep their own licences (MIT,
 Apache-2.0 and similar permissive licences, and a few MPL-2.0 crates). The allowed set is
 enforced by `cargo deny` ([deny.toml](deny.toml),
 [docs/design/dependencies.md](docs/design/dependencies.md)). Every release archive
 carries `THIRD-PARTY-LICENSES.txt`: each package the programs are built from, its
 licence and where its source is, and the licence texts the packages ship.
 
-The launcher (`nvforever-launcher`) carries egui's fallback fonts (`epaint_default_fonts`:
+The launcher (`f3forever-launcher`) carries egui's fallback fonts (`epaint_default_fonts`:
 Hack, Ubuntu-Light, Noto Emoji and two icon fonts), unmodified, under their own licences,
 among them the SIL Open Font Licence 1.1 and the Ubuntu Font Licence 1.0. They are font data shipped beside the program,
-not part of NVForever's code, and keep their own licences; the owner allowed them on
+not part of F3Forever's code, and keep their own licences; the owner allowed them on
 2026-11-15 (the exception in [deny.toml](deny.toml)). Their texts are in
 `THIRD-PARTY-LICENSES.txt`.
 
 `crates/nvf-dlss-files/src/nvngx_dlss.license.txt` is NVIDIA's licence text for
 its DLSS files, copied unchanged from NVIDIA's Streamline 2.14.16 release archive. It is
-NVIDIA's text, not under NVForever's licence, and is included only so that a player can read
+NVIDIA's text, not under F3Forever's licence, and is included only so that a player can read
 and accept it in the game or the launcher before choosing to download NVIDIA's files from NVIDIA's own
-release (Download DLSS…, [docs/dlss.md](docs/dlss.md)). NVForever ships no NVIDIA binary:
+release (Download DLSS…, [docs/dlss.md](docs/dlss.md)). F3Forever ships no NVIDIA binary:
 the files come from NVIDIA's release on the player's request, and nothing of them is hosted,
 mirrored or bundled by the project.
 
@@ -220,7 +219,7 @@ player's explicit acceptance ([owner decision 2026-12-01, #5046](https://github.
 exception in its [v2.4.0 licence](https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/blob/v2.4.0/docs/license.md).
 The launcher shows AMD's applicable text verbatim from
 `crates/nvf-dlss-files/src/ffx/amd-fidelityfx.license.txt`. The files come from AMD's
-own release repository on the player's request. NVForever ships no AMD DLLs.
+own release repository on the player's request. F3Forever ships no AMD DLLs.
 
 The capture plugin `nvf_capture` is a separate program that runs inside the original
 game. It is under the same licence with an additional permission under GPLv3 section 7

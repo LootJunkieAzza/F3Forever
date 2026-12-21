@@ -21,6 +21,7 @@
 //! container version is bumped if it changes encoding.
 
 pub mod fos;
+pub mod passport;
 pub mod nvse;
 
 use serde::{Deserialize, Serialize};
@@ -49,9 +50,9 @@ pub const SYSTEM_NAME: &str = "systemsave";
 pub enum SaveError {
     #[error("{0}: {1}")]
     Io(PathBuf, std::io::Error),
-    #[error("{0}: not an NVForever save")]
+    #[error("{0}: not an F3Forever save")]
     NotASave(PathBuf),
-    #[error("{0}: container version {1}, this NVForever reads {CONTAINER_VERSION}")]
+    #[error("{0}: container version {1}, this F3Forever reads {CONTAINER_VERSION}")]
     Version(PathBuf, u32),
     #[error("{0}: {1}")]
     Json(PathBuf, serde_json::Error),
@@ -739,7 +740,7 @@ fn de_magnitude<'de, D: serde::Deserializer<'de>>(d: D) -> Result<f32, D::Error>
 
 fn de_remaining_secs<'de, D: serde::Deserializer<'de>>(d: D) -> Result<f32, D::Error> {
     let v = f32::deserialize(d)?;
-    if !v.is_finite() || v < 0.0 || v > 86_400.0 * 7.0 {
+    if !v.is_finite() || !(0.0..=86_400.0 * 7.0).contains(&v) {
         return Err(serde::de::Error::custom(format!("invalid saved effect remaining_secs {v}")));
     }
     Ok(v)
@@ -747,7 +748,7 @@ fn de_remaining_secs<'de, D: serde::Deserializer<'de>>(d: D) -> Result<f32, D::E
 
 fn de_tick_accum<'de, D: serde::Deserializer<'de>>(d: D) -> Result<f32, D::Error> {
     let v = f32::deserialize(d)?;
-    if !v.is_finite() || v < 0.0 || v > 86_400.0 {
+    if !v.is_finite() || !(0.0..=86_400.0).contains(&v) {
         return Err(serde::de::Error::custom(format!("invalid saved effect tick_accum {v}")));
     }
     Ok(v)
@@ -1360,6 +1361,7 @@ pub enum Remapped {
 /// position in it, docs/spec-notes/save-files.md §4, §6.3].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PluginRemap {
+    dual_wasteland: bool,
     /// Per saved index: the current index, or `None` for a plugin no longer loaded.
     map: Vec<Option<u8>>,
     /// The save's plugin names, by saved index.
@@ -1378,7 +1380,7 @@ impl PluginRemap {
             .iter()
             .map(|p| current.iter().position(|c| c.eq_ignore_ascii_case(&p.name)).and_then(|i| u8::try_from(i).ok()).filter(|&i| i < DYNAMIC_INDEX))
             .collect();
-        PluginRemap { map, saved: saved.iter().map(|p| p.name.clone()).collect() }
+        PluginRemap { dual_wasteland: false, map, saved: saved.iter().map(|p| p.name.clone()).collect() }
     }
 
     /// Every saved form ID means what it meant (same list, or plugins only appended).
@@ -1405,7 +1407,7 @@ impl PluginRemap {
     /// stay; an ID whose index the save's list does not have (one already gone) is gone.
     pub fn form(&self, id: u32) -> Remapped {
         let index = (id >> 24) as u8;
-        if id == 0 || index == DYNAMIC_INDEX || is_codemod_runtime_form(id) {
+        if id == 0 || index == DYNAMIC_INDEX || is_codemod_runtime_form(id) || (self.dual_wasteland && passport::is_cross_game_form(id)) {
             return Remapped::Kept(id);
         }
         match self.map.get(index as usize).copied().flatten() {

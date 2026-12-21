@@ -6,7 +6,7 @@ written as JSON. Whatever the game answers is written to a text file, one JSON o
 per line. A job can run with nobody at the keyboard: the plugin can load a save from the
 main menu, run every pending job and quit the game.
 
-It was written for [NVForever](https://github.com/LootJunkieAzza/NVForever), an
+It was written for [F3Forever](https://github.com/LootJunkieAzza/F3Forever), an
 open-source reimplementation of the game's engine, to record how the original game
 behaves (item counts after an action, quest stages, positions over time, what NPCs are
 doing, reference screenshots). Nothing in it is specific to that project: use it for any
@@ -236,7 +236,7 @@ Only `label`, `every` and `max_samples` are required.
 - The step ends when `until` returns non-zero, after `max_samples` samples, or when End
   is pressed; it writes an `observed` line with the reason.
 - `drive` runs once per game loop until it returns non-zero or `drive_frames` loops have
-  passed (0: no limit), then `drive_end` runs once. NVForever uses it to walk the player
+  passed (0: no limit), then `drive_end` runs once. F3Forever uses it to walk the player
   somewhere while the samples are taken.
 - A hook's `then` runs once whenever its `when` has returned non-zero at `after` samples
   in a row; with `once` (version 9) only the first time (a scene action at a set
@@ -281,7 +281,7 @@ without anyone at the keyboard:
 ahead, so that a file left over from a launch that never happened cannot turn a later
 play session into an unattended one. (The example's value is the year 2100.)
 
-NVForever's repository has a launcher that does all of this and reports the outcome
+F3Forever's repository has a launcher that does all of this and reports the outcome
 (`tools/capture/capture_run.py`), and generators for larger jobs.
 
 ## Things to know before running jobs
@@ -307,8 +307,8 @@ under section 7 of that licence, so that it may be loaded into the game and xNVS
 conveyed with them; see `LICENSE-EXCEPTION.txt`. There is no warranty. The licences of
 the Rust libraries built into the DLL are in `THIRD-PARTY-LICENSES.txt`.
 
-The source is in the NVForever repository under `tools/capture/nvf_capture`
-(<https://github.com/LootJunkieAzza/NVForever>); `BUILD-INFO.txt` names the exact commit
+The source is in the F3Forever repository under `tools/capture/nvf_capture`
+(<https://github.com/LootJunkieAzza/F3Forever>); `BUILD-INFO.txt` names the exact commit
 a release was built from, and each release has a source archive next to it. To build:
 
 ```
@@ -324,13 +324,13 @@ runs the step runner's tests without the game. Release archives are made by
 The crate has one feature, `plugin`, on by default: the xNVSE entry points, the
 screenshots and everything that needs Windows. Without it (`default-features = false`)
 the crate is the job runner and the short script form alone, which build on any target;
-NVForever's engine uses it that way to run the same job files itself
+F3Forever's engine uses it that way to run the same job files itself
 (`docs/spec-notes/ai-observer.md` §16).
 
 How the plugin interface is used, the protocol and everything observed about the in-game
 compiler: `docs/spec-notes/xnvse-capture.md` in the repository; the observer:
 `docs/spec-notes/ai-observer.md`.
 
-NVForever and this plugin are not affiliated with or endorsed by Bethesda Softworks,
+F3Forever and this plugin are not affiliated with or endorsed by Bethesda Softworks,
 ZeniMax Media, Obsidian Entertainment or the xNVSE team. *Fallout* and *Fallout: New
 Vegas* are trademarks of their owners.

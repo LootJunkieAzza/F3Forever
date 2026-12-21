@@ -2,7 +2,7 @@
 
 `cyberware_core.glb` is an original, procedurally generated clean-room primitive
 glTF 2.0 showcase mesh (titanium chassis, cyan neuro core, and amber trim
-primitive geometry with flat PBR materials) created specifically for NVForever's
+primitive geometry with flat PBR materials) created specifically for F3Forever's
 Code Mods `0.3` Pillar 6 (`ui-menus`) 3D turntable preview showcase.
 
 - **Provenance:** Generated procedurally from scratch by the committed

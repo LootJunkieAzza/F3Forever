@@ -133,16 +133,43 @@ impl Game<'_> {
     /// Weapon damage condition multiplier with [`Game::condition_damage_penalty`] and
     /// Stewie's `no_condition_damage_penalty` / `no_condition_damage_buffer` tweaks
     /// (matching `fnv_combat::damage` and `engine/nvf-play/src/combat.rs`).
+    /// In native Fallout 3, uses Fallout 3's linear
+    /// `fDamageGunWeapCondBase + fDamageGunWeapCondMult * c` (`0.66 + 0.34 * c`); the JIP/PN
+    /// penalty overrides shape New Vegas's curve only, as in combat [design].
     pub fn weapon_condition_mult(&self, condition: f32) -> f32 {
+        self.weapon_condition_mult_for(condition, false)
+    }
+
+    /// [`Self::weapon_condition_mult`] selecting gun vs melee/unarmed linear GMSTs in
+    /// native Fallout 3 (`fDamageMeleeWeapCondBase` / `Mult` = `0.50` / `0.50` for melee).
+    pub fn weapon_condition_mult_for(&self, condition: f32, melee: bool) -> f32 {
         if self.tweaks.no_condition_damage_penalty {
             return 1.0;
+        }
+        let c = condition.clamp(0.0, 1.0);
+        // Native Fallout 3 always uses the linear curve, as `fnv_combat::damage` does (it
+        // takes `CombatTuning::linear_condition` whatever the JIP penalty overrides say), so
+        // the figure reported here is the one combat deals.
+        if self.is_fallout3() {
+            let (base, mult) = if melee {
+                (
+                    self.world.setting_f32("fDamageMeleeWeapCondBase").unwrap_or(0.50),
+                    self.world.setting_f32("fDamageMeleeWeapCondMult").unwrap_or(0.50),
+                )
+            } else {
+                (
+                    self.world.setting_f32("fDamageGunWeapCondBase").unwrap_or(0.66),
+                    self.world.setting_f32("fDamageGunWeapCondMult").unwrap_or(0.34),
+                )
+            };
+            return (base + mult * c).max(0.0);
         }
         let threshold = if self.tweaks.no_condition_damage_buffer {
             1.0
         } else {
             fnv_sim::inventory::CONDITION_DAMAGE_THRESHOLD
         };
-        (1.0 - (threshold - condition.clamp(0.0, 1.0)).max(0.0) * self.condition_damage_penalty().max(0.0)).max(0.0)
+        (1.0 - (threshold - c).max(0.0) * self.condition_damage_penalty().max(0.0)).max(0.0)
     }
 
     /// A hit on `target`: whether post-DT/DR damage exceeded the 20% armour floor

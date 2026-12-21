@@ -14,6 +14,7 @@ use crate::theme;
 use crate::tools::{self, Tool};
 use crate::update::{self, Msg, Phase};
 
+mod dual_wasteland;
 mod pictures;
 mod themes;
 use nvf_settings_layout::menu;
@@ -55,7 +56,7 @@ enum NewsState {
     Failed(String),
 }
 
-/// The Game folder page's NVForever.ini keys (#3483): the keys this launcher reads that are not
+/// The Game folder page's F3Forever.ini keys (#3483): the keys this launcher reads that are not
 /// rows of the game's menu, the new game's start among them (#4313). `[Game] Path` has its own
 /// box and Save on that page.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -209,8 +210,8 @@ fn new_folders_listed_message(count: usize) -> Option<String> {
 }
 
 /// On a start with no game folder set (#2938): at the launcher's start, and on Play.
-const NEEDS_FOLDER: &str = "Set your Fallout: New Vegas or Fallout 3 folder here, then Save: the game needs it to start.";
-const NEEDS_FOLDER_FIRST: &str = "Set your Fallout: New Vegas or Fallout 3 folder first (here, then Save): the game cannot start without it.";
+const NEEDS_FOLDER: &str = "Set your Fallout 3 folder here, then Save: the game needs it to start.";
+const NEEDS_FOLDER_FIRST: &str = "Set your Fallout 3 folder first (here, then Save): the game cannot start without it.";
 
 #[derive(Clone)]
 struct NewestSave {
@@ -232,7 +233,7 @@ pub struct App {
     tabs: Vec<String>,
     tab_labels: Vec<String>,
     tab: usize,
-    /// The Game folder page's NVForever.ini keys as edited ([`IniForm`]).
+    /// The Game folder page's F3Forever.ini keys as edited ([`IniForm`]).
     ini: IniForm,
     /// `[Launcher] Scanlines`: the terminal themes' scanlines (docs/design/launcher-themes.md).
     scanlines: theme::Scanlines,
@@ -248,12 +249,17 @@ pub struct App {
     edits: BTreeMap<String, String>,
     // Game folder.
     game_edit: String,
+    /// Native TTW (Dual Wasteland) setup and plugin tab state.
+    dual_wasteland: crate::dual_wasteland::DualWastelandUiState,
+    /// The paired installs as last resolved, with the INI text they came from: the Game
+    /// and Mods pages ask several times a frame, and resolving opens both installs.
+    dual_installs_cache: std::cell::RefCell<Option<(String, Option<fnv_install::DualWastelandInstalls>)>>,
     /// The Home folder row's move waiting for the player's Move or Cancel (#6080).
     home_pending: Option<home_folder::Pending>,
     /// A home move running off the UI thread: its target and its answer.
     home_job: Option<(PathBuf, Receiver<Result<fnv_install::home_location::CopyReport, String>>)>,
     /// The start card's Custom… window, open while `Some`: the quest and film as typed there,
-    /// put into the NVForever.ini card's start by its OK (#4288, #4313).
+    /// put into the F3Forever.ini card's start by its OK (#4288, #4313).
     start_custom: Option<crate::start::Fields>,
     // Mods.
     mods: Option<plugins::PluginList>,
@@ -743,10 +749,14 @@ enum PathFor {
     ToolEditPath(usize),
     /// The tool editor's Start in box, guarded as `ToolEditPath`.
     ToolEditWorkdir(usize),
-    /// The NVForever.ini card's Game program box.
+    /// The F3Forever.ini card's Game program box.
     IniExe,
     /// The Game page's game folder box.
     GameFolder,
+    /// The Native TTW card's Fallout: New Vegas folder box (off Windows).
+    DualFalloutNVFolder,
+    /// The Native TTW card's Fallout 3 folder box (off Windows).
+    DualFallout3Folder,
     /// The Game page's Home folder row: the folder to move the home to (#6080).
     HomeFolder,
     /// The Game page's program row: written to `[Launcher] Exe` at once.
@@ -1008,6 +1018,8 @@ impl App {
             stored: BTreeMap::new(),
             edits: BTreeMap::new(),
             game_edit: String::new(),
+            dual_wasteland: crate::dual_wasteland::DualWastelandUiState::default(),
+            dual_installs_cache: std::cell::RefCell::new(None),
             home_pending: None,
             home_job: None,
             start_custom: None,
@@ -1270,7 +1282,7 @@ impl App {
             match a.to_str().unwrap_or_default() {
                 home_folder::MOVED_ARG => {
                     if let Some(h) = &app.home {
-                        app.message = Some((format!("NVForever's home folder is now {}.", h.root.display()), false));
+                        app.message = Some((format!("F3Forever's home folder is now {}.", h.root.display()), false));
                     }
                 }
                 "--updated" | "--rolled-back" => {
@@ -1286,7 +1298,7 @@ impl App {
                     app.message = Some((
                         match Channel::this() {
                             Channel::Nightly => format!("This is {}, the experimental build. Its saves are kept apart from Stable's; the Game folder page switches back.", shown_version(version())),
-                            Channel::Stable => format!("This is NVForever {} (Stable).", shown_version(version())),
+                            Channel::Stable => format!("This is F3Forever {} (Stable).", shown_version(version())),
                         },
                         false,
                     ));
@@ -1335,6 +1347,7 @@ impl App {
         self.edits.clear();
         self.reload_settings_menu();
         self.game_edit = Config::from_ini(&self.ini_text).game_dir.map(|p| p.display().to_string()).unwrap_or_default();
+        self.reload_dual_wasteland_state();
         self.resolve_theme();
         self.scanlines = theme::Scanlines::from_ini(ini_get(&self.ini_text, LAUNCHER, "Scanlines").as_deref());
         // None set: the box starts on Steam's usual folder when the game is there; it is
@@ -1377,12 +1390,12 @@ impl App {
     }
 
     fn base_master(&self) -> &'static str {
-        self.game().map_or("FalloutNV.esm", |g| g.kind.base_master())
+        self.active_plugin_kind().base_master()
     }
 
     /// Whether the game would find its folder when started now ([`launch::folder_known`]).
     fn folder_known(&self) -> bool {
-        launch::folder_known(self.game().is_some(), fnv_install::mo2::usvfs_loaded(), std::env::var_os("NVFOREVER_DATA").as_deref())
+        launch::folder_known(self.game().is_some(), fnv_install::mo2::usvfs_loaded(), std::env::var_os("F3FOREVER_DATA").as_deref())
     }
 
     fn write_ini(&self, edit: impl FnOnce(String) -> String) -> Result<(), String> {
@@ -1592,8 +1605,8 @@ impl App {
         let mut said = false;
         for (file, body) in [("mod-order.txt", Self::modlist_text(&rows)), (HOME_LOCKS, Self::locks_text(&rows))] {
             let path = home.root.join(file);
-            if let Err(e) = guard_write(&path, self.game().as_ref()).and_then(|()| write_whole(&path, body.as_bytes())) {
-                self.message = Some((e.to_string(), true));
+            if let Err(e) = crate::dual_wasteland::guard_dual_write(&path, &self.guarded_games()).and_then(|()| write_whole(&path, body.as_bytes()).map_err(|e| e.to_string())) {
+                self.message = Some((e, true));
                 said = true;
             }
         }
@@ -1994,8 +2007,8 @@ impl eframe::App for App {
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let title = match &self.profile_pick {
-            Some(name) if self.page == Page::Mods => format!("NVForever Launcher — {name}"),
-            _ => "NVForever Launcher".into(),
+            Some(name) if self.page == Page::Mods => format!("F3Forever Launcher — {name}"),
+            _ => "F3Forever Launcher".into(),
         };
         ui.ctx().send_viewport_cmd(egui::ViewportCommand::Title(title));
         let ctx = &ui.ctx().clone();
@@ -2197,7 +2210,7 @@ impl App {
                 ui.add(egui::Image::from_bytes("bytes://nvf-logo.png", LOGO).fit_to_exact_size(Vec2::splat(44.0)));
                 ui.vertical(|ui| {
                     ui.add_space(2.0);
-                    ui.label(RichText::new("NVForever").font(crate::fonts::title(22.0)).color(theme::p().accent_text));
+                    ui.label(RichText::new("F3Forever").font(crate::fonts::title(22.0)).color(theme::p().accent_text));
                     ui.horizontal(|ui| {
                         ui.label(RichText::new("Launcher").small().color(theme::p().weak));
                         self.theme_picker(ui);
@@ -2206,7 +2219,7 @@ impl App {
                 self.countdown(ui);
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if let Some(h) = &self.home {
-                        if ui.small_button("Open folder").on_hover_text("Open NVForever's folder (settings, saves, logs)").clicked() {
+                        if ui.small_button("Open folder").on_hover_text("Open F3Forever's folder (settings, saves, logs)").clicked() {
                             launch::open_folder(&h.root);
                         }
                     }
@@ -2335,9 +2348,9 @@ impl App {
         let Some(n) = &self.next else { return };
         let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
         let (lead, time) = match n.at {
-            Some(at) if at > now => (format!("NVForever {} releases in", n.version), Some(news::countdown_text(at - now))),
+            Some(at) if at > now => (format!("F3Forever {} releases in", n.version), Some(news::countdown_text(at - now))),
             Some(_) => return,
-            None => (format!("NVForever {} is coming soon", n.version), None),
+            None => (format!("F3Forever {} is coming soon", n.version), None),
         };
         // The middle of the whole bar, not of what the row has left after the logo.
         let rect = ui.clip_rect();
@@ -2382,13 +2395,13 @@ impl App {
             ui.add_space(6.0);
             ui.separator();
             ui.add_space(6.0);
-            if nav_button(ui, "WEBSITE", false).on_hover_text(news::SITE).clicked() {
+            if news::HAS_SITE && nav_button(ui, "WEBSITE", false).on_hover_text(news::SITE).clicked() {
                 launch::open_url(news::SITE);
             }
             if nav_button(ui, "GITHUB", false).on_hover_text(REPO).clicked() {
                 launch::open_url(REPO);
             }
-            if nav_button(ui, "INTRODUCTION", self.intro.is_some()).on_hover_text("What NVForever adds and where to find it").clicked() {
+            if nav_button(ui, "INTRODUCTION", self.intro.is_some()).on_hover_text("What F3Forever adds and where to find it").clicked() {
                 self.open_intro();
             }
             });
@@ -2428,6 +2441,7 @@ impl App {
                                 self.start(ctx, Start::NewGame);
                                 ui.close();
                             }
+                            self.dual_new_game_menu_items(ctx, ui);
                             if ui.button("Main menu").clicked() {
                                 self.start(ctx, Start::MainMenu);
                                 ui.close();
@@ -2483,7 +2497,7 @@ impl App {
     }
 }
 
-const REPO: &str = "https://github.com/LootJunkieAzza/NVForever";
+const REPO: &str = "https://github.com/LootJunkieAzza/F3Forever";
 
 /// A drop that did not come with a real path (the name only). The bytes are written
 /// aside and installed from there, so a name alone never becomes an empty mod folder.
@@ -2504,7 +2518,7 @@ const COOP_START: Start = Start::MainMenu;
 const COOP_ABOUT: &str = "Play the Mojave with friends: one player hosts a lobby and the others join it with its code. Co-op is off until you turn it on in the game's Settings, under Gameplay, with the Co-op row. The host then loads a game, opens the pause menu's Co-op and picks Create Lobby; friends (they turn Co-op on too) pick Join Lobby on their main menu and type the code.";
 
 /// The Benchmark page's words (#5085): our own, in English as the rest of the launcher.
-const BENCH_ABOUT: &str = "Measures how smoothly NVForever runs on this PC: a camera flies the same route through each scene while every frame's time is recorded. Close other programs first.";
+const BENCH_ABOUT: &str = "Measures how smoothly F3Forever runs on this PC: a camera flies the same route through each scene while every frame's time is recorded. Close other programs first.";
 /// The fixed look: the benchmark's own window (engine `--size`'s default, checked by a test).
 const BENCH_FIXED: &str = "The same on every PC, in the benchmark's 1280×800 window: compare results between PCs and builds.";
 /// The fixed look's Quality choice (engine `--benchmark-quality`): the game folder's quality
@@ -2512,7 +2526,7 @@ const BENCH_FIXED: &str = "The same on every PC, in the benchmark's 1280×800 wi
 /// Quality); and the line instead of the choice when the folder has none of the files.
 const BENCH_QUALITY: &str = "Quality applies one of the game folder's quality presets (low.ini to VeryHigh.ini) over the look: the rows the Quality preset row sets in Settings › Graphics. Results compare only at the same quality.";
 const BENCH_NO_QUALITY: &str = "The game folder has no quality presets (low.ini to VeryHigh.ini), so the fixed look runs at its own settings.";
-const BENCH_MINE: &str = "Your Graphics and Display settings from NVForever.ini, in a window of your window size, or, with Full screen on, filling the main display at its own resolution. Compares only with runs of the same settings.";
+const BENCH_MINE: &str = "Your Graphics and Display settings from F3Forever.ini, in a window of your window size, or, with Full screen on, filling the main display at its own resolution. Compares only with runs of the same settings.";
 /// The stock scenes clear the mod folders and load the base game (engine `Job::builtin`).
 const BENCH_BASE_ONLY: &str = "The New Vegas scenes load the base game only: your mods are not used.";
 const BENCH_TTW_MODS: &str = "The Tale of Two Wastelands scenes use your load order and mods.";
@@ -2523,7 +2537,7 @@ const BENCH_STARTED: &str = "The benchmark is starting…";
 /// Sending a result (#5090, engine `reports::bench_upload`): the checkbox, its note, and the
 /// line instead of them while reports are off (the launcher's Settings page has the game's
 /// Bug Reports rows under Gameplay; nvf-settings-layout).
-const BENCH_UPLOAD: &str = "Send the result to NVForever's results";
+const BENCH_UPLOAD: &str = "Send the result to F3Forever's results";
 const BENCH_UPLOAD_NOTE: &str = "For each run of the press, sent with your reports' install ID. A result from a build that is not an official release is stored as a modified build and kept out of the shared figures. The game decides at the end whether it can send, and what it says is shown with the result.";
 const BENCH_UPLOAD_OFF: &str = "Sending a result needs reports turned on (Settings › Gameplay › Bug Reports).";
 const BENCH_NO_CLOSE: &str = "A benchmark is running: close its window to stop it, then close the launcher.";
@@ -3239,7 +3253,7 @@ impl App {
                     self.fetch_news(ui.ctx());
                 }
                 let mut fetch = on;
-                if ui.checkbox(&mut fetch, RichText::new("Fetch news").small()).on_hover_text("Ask nv-forever.com (and GitHub) for the news when the launcher opens").changed() {
+                if ui.checkbox(&mut fetch, RichText::new("Fetch news").small()).on_hover_text("Ask GitHub for F3Forever's release notes when the launcher opens").changed() {
                     self.set_launcher_key("News", if fetch { "1" } else { "0" });
                     if fetch {
                         self.fetch_news(ui.ctx());
@@ -3250,7 +3264,7 @@ impl App {
                 let note = match &self.news_state {
                     NewsState::Off => "news fetching is off".to_string(),
                     NewsState::Loading => "fetching…".to_string(),
-                    NewsState::Shown(Source::Site) => format!("{} posts from nv-forever.com", self.news.len()),
+                    NewsState::Shown(Source::Site) => format!("{} posts from f3-forever.com", self.news.len()),
                     NewsState::Shown(Source::Releases) => format!("{} releases from GitHub", self.news.len()),
                     NewsState::Shown(Source::Cache) => "saved posts".to_string(),
                     NewsState::Failed(_) => "offline: showing saved posts".to_string(),
@@ -3267,7 +3281,7 @@ impl App {
                 card(ui, |ui| {
                     ui.set_width(ui.available_width());
                     ui.label(RichText::new("No news yet").size(20.0).color(theme::p().accent_text));
-                    ui.label("Posts from nv-forever.com and the release notes show here once the launcher has fetched them.");
+                    ui.label("F3Forever's release notes show here once the launcher has fetched them.");
                 });
             }
             for i in 0..self.news.len() {
@@ -3335,7 +3349,7 @@ impl App {
             });
         });
         ui.label(
-            RichText::new("The game's own settings page, kept in NVForever.ini. A row the game has not written yet shows its default once you change it in the game.")
+            RichText::new("The game's own settings page, kept in F3Forever.ini. A row the game has not written yet shows its default once you change it in the game.")
                 .small()
                 .color(theme::p().weak),
         );
@@ -3422,14 +3436,14 @@ impl App {
     }
 
 
-    /// The NVForever.ini card's `[Launcher] Exe` box.
+    /// The F3Forever.ini card's `[Launcher] Exe` box.
     fn exe_row(&mut self, ui: &mut egui::Ui) {
         ui.horizontal_wrapped(|ui| {
             ui.label(RichText::new("Game program").small()).on_hover_text("[Launcher] Exe. Empty uses the program beside the launcher.");
             ui.add(egui::TextEdit::singleline(&mut self.ini.exe).hint_text("beside the launcher").desired_width((ui.available_width() - 160.0).max(120.0)));
             if ui.button("Choose…").clicked() {
                 if cfg!(windows) {
-                    if let Some(f) = pick_file("nvforever") {
+                    if let Some(f) = pick_file("f3forever") {
                         self.ini.exe = f.display().to_string();
                     }
                 } else {
@@ -3442,29 +3456,29 @@ impl App {
         }
     }
 
-    /// The Game folder page's NVForever.ini card: the new game's start (#4313), the `[Launcher]`
+    /// The Game folder page's F3Forever.ini card: the new game's start (#4313), the `[Launcher]`
     /// keys this launcher reads, the game-written input device, the file's place, and the
     /// card's Save.
     fn ini_card(&mut self, ui: &mut egui::Ui) {
         if self.home.is_none() {
-            ui.label("No home folder was found, so NVForever.ini cannot be written.");
+            ui.label("No home folder was found, so F3Forever.ini cannot be written.");
             return;
         }
         let ttw = self.ttw_active();
         card(ui, |ui| {
             ui.set_width(ui.available_width());
             self.start_row(ui, ttw);
-            ui.checkbox(&mut self.ini.news, "Fetch news").on_hover_text("[Launcher] News. Ask nv-forever.com (and GitHub) for the news when the launcher opens.");
+            ui.checkbox(&mut self.ini.news, "Fetch news").on_hover_text("[Launcher] News. Ask GitHub for F3Forever's release notes when the launcher opens.");
             ui.checkbox(&mut self.ini.close, "Close the launcher when the game starts").on_hover_text("[Launcher] CloseOnPlay.");
             self.exe_row(ui);
             let device = ini_get(&self.ini_text, "Controls", "Input Device").filter(|s| !s.is_empty()).unwrap_or_else(|| "not set".into());
             ui.label(RichText::new(format!("Input device: {device}")).small().color(theme::p().weak)).on_hover_text("[Controls] Input Device. The game writes this. It is not changed here.");
             if let Some(path) = self.ini_path() {
-                ui.label(RichText::new(path.display().to_string()).small().color(theme::p().weak)).on_hover_text("The file these values are saved in. Its folder is NVFOREVER_HOME when that is set, else Documents\\My Games\\NVForever on Windows, ~/Library/Application Support/NVForever on macOS, and ~/.local/share/nvforever (or $XDG_DATA_HOME/nvforever) on Linux.");
+                ui.label(RichText::new(path.display().to_string()).small().color(theme::p().weak)).on_hover_text("The file these values are saved in. Its folder is F3FOREVER_HOME when that is set, else Documents\\My Games\\F3Forever on Windows, ~/Library/Application Support/F3Forever on macOS, and ~/.local/share/f3forever (or $XDG_DATA_HOME/f3forever) on Linux.");
             }
             let dirty = self.ini_form_dirty();
             ui.horizontal(|ui| {
-                if ui.add_enabled(dirty, gold_button("Save", dirty)).on_hover_text("Writes the values you changed into NVForever.ini.").clicked() {
+                if ui.add_enabled(dirty, gold_button("Save", dirty)).on_hover_text("Writes the values you changed into F3Forever.ini.").clicked() {
                     let ctx = ui.ctx().clone();
                     self.save_ini_form(&ctx);
                 }
@@ -3482,7 +3496,7 @@ impl App {
         use crate::start;
         let kind = self.game().map_or(fnv_install::GameKind::FalloutNV, |g| g.kind);
         ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new("New game start").strong()).on_hover_text("For mods that start somewhere else (their install guide gives the values). Saved to NVForever.ini's [General].");
+            ui.label(RichText::new("New game start").strong()).on_hover_text("For mods that start somewhere else (their install guide gives the values). Saved to F3Forever.ini's [General].");
             if kind == fnv_install::GameKind::Fallout3 {
                 let is_fo3_default = self.ini.start == start::Fields::fallout3();
                 if ui.small_button("Fallout 3 default").on_hover_text("Quest 0001F388 (Vault 101) and Fallout INTRO Vsk.bik. Save to keep it.").clicked() {
@@ -3520,7 +3534,7 @@ impl App {
         if self.mods.is_none() {
             if let Some(home) = &self.home {
                 // Read once: no file is an empty list (TTW not in it), not a read every frame.
-                let text = std::fs::read_to_string(home.plugins_file()).unwrap_or_default();
+                let text = std::fs::read_to_string(self.active_plugins_file(home)).unwrap_or_default();
                 self.mods = Some(plugins::PluginList::parse(&text));
             }
         }
@@ -3558,7 +3572,7 @@ impl App {
         // page, which the reload after a write would otherwise drop unseen.
         let pending = self.edits.clone();
         let folder = self.game_edit.clone();
-        self.after_write(r, Some("NVForever.ini saved."));
+        self.after_write(r, Some("F3Forever.ini saved."));
         if ok {
             self.edits = pending;
             self.game_edit = folder;
@@ -3603,7 +3617,7 @@ impl App {
                         return;
                     }
                     let Some(v) = value else {
-                        ui.label(RichText::new("game default").small().color(theme::p().weak)).on_hover_text("Not in NVForever.ini yet: change it once on the game's settings page");
+                        ui.label(RichText::new("game default").small().color(theme::p().weak)).on_hover_text("Not in F3Forever.ini yet: change it once on the game's settings page");
                         return;
                     };
                     // Not a value: the game shows what was sent and offers "Delete them now"; the
@@ -3756,7 +3770,7 @@ impl App {
             ui.set_width(460.0);
             ui.label(RichText::new("Delete your reports?").size(20.0).strong().color(theme::p().accent_text));
             ui.add_space(8.0);
-            ui.label("NVForever's report server is asked to delete every report this PC sent; it removes them within 7 days. Reports not sent yet are deleted here. Later reports get a new ID, not linked to these.");
+            ui.label("F3Forever's report server is asked to delete every report this PC sent; it removes them within 7 days. Reports not sent yet are deleted here. Later reports get a new ID, not linked to these.");
             ui.add_space(4.0);
             ui.label(RichText::new("This cannot be undone.").color(theme::p().bad));
             if running {
@@ -3809,7 +3823,7 @@ impl App {
         card(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.label(RichText::new("NVIDIA DLSS").strong().size(17.0));
-            ui.label(RichText::new("An optional upscaler beside FSR 3.1 (and DLSS frame generation on RTX 40 or newer). NVForever ships no NVIDIA file: the four upscaling and four frame generation files come from NVIDIA's own Streamline release, under NVIDIA's licence.").small().color(theme::p().weak));
+            ui.label(RichText::new("An optional upscaler beside FSR 3.1 (and DLSS frame generation on RTX 40 or newer). F3Forever ships no NVIDIA file: the four upscaling and four frame generation files come from NVIDIA's own Streamline release, under NVIDIA's licence.").small().color(theme::p().weak));
             ui.add_space(6.0);
             let os_words = if s.windows { "Windows".to_string() } else { "Windows. The DLSS files are the Windows build, so this stays off here.".to_string() };
             need(ui, s.windows, os_words);
@@ -3925,7 +3939,7 @@ impl App {
                 let hint = if !self.default_network {
                     "Disabled by --no-default-network."
                 } else if self.exe.is_none() {
-                    "Choose the NVForever executable in the Game tab first."
+                    "Choose the F3Forever executable in the Game tab first."
                 } else {
                     "Review AMD's licence and confirm the download."
                 };
@@ -3947,7 +3961,7 @@ impl App {
             ui.set_width(640.0);
             ui.label(RichText::new("AMD FSR SDK 2.4.0").size(20.0).strong().color(theme::p().accent_text));
             ui.add_space(6.0);
-            ui.label("Download two Vulkan upscaling DLLs (about 35 MiB) from AMD's official GitHub repository. NVForever checks their SHA-256 hashes and AMD signatures before installing them in the ffx folder beside the selected NVForever executable.");
+            ui.label("Download two Vulkan upscaling DLLs (about 35 MiB) from AMD's official GitHub repository. F3Forever checks their SHA-256 hashes and AMD signatures before installing them in the ffx folder beside the selected F3Forever executable.");
             ui.add_space(6.0);
             Frame::new().fill(theme::p().bg).corner_radius(theme::p().radius(4)).inner_margin(Margin::same(10)).show(ui, |ui| {
                 egui::ScrollArea::vertical().max_height(320.0).auto_shrink([false, false]).show(ui, |ui| {
@@ -3958,7 +3972,7 @@ impl App {
             ui.horizontal(|ui| {
                 if ui.add(gold_button("Accept and download", true)).clicked_by(egui::PointerButton::Primary) {
                     self.ffx_licence = false;
-                    let result = self.exe.as_ref().ok_or_else(|| "Choose the NVForever executable first.".to_string()).and_then(|exe| {
+                    let result = self.exe.as_ref().ok_or_else(|| "Choose the F3Forever executable first.".to_string()).and_then(|exe| {
                         let exe = std::path::absolute(exe).map_err(|e| e.to_string())?;
                         let dir = exe.parent().ok_or("The executable has no program folder.")?;
                         guard_write(&dir.join(ffx::FOLDER_NAME), self.game().as_ref()).map_err(|e| e.to_string())?;
@@ -3996,7 +4010,7 @@ impl App {
             Err(TryRecvError::Empty) => return,
             Err(TryRecvError::Disconnected) => ("The AMD FSR SDK download stopped.".into(), true),
             Ok(Err(why)) => (format!("The AMD FSR SDK download failed. {why}"), true),
-            Ok(Ok(())) => ("AMD FSR SDK verified and installed. Restart NVForever if it is already running.".into(), false),
+            Ok(Ok(())) => ("AMD FSR SDK verified and installed. Restart F3Forever if it is already running.".into(), false),
         });
         self.ffx_rx = None;
     }
@@ -4105,20 +4119,16 @@ impl App {
         self.mods_dirty = false;
         self.mod_drag = None;
         let Some(home) = self.home.clone() else { return };
-        if let Some(game) = self.game() {
-            match plugins::sync(&home, &game) {
-                Ok(synced) => {
-                    self.mods_present = synced.present.into_iter().map(|s| s.to_ascii_lowercase()).collect();
-                }
-                Err(e) => {
-                    self.message = Some((e.to_string(), true));
-                    self.mods_present.clear();
-                }
+        let (dual_active, guarded) = (self.dual_active(), self.guarded_games());
+        if let Some(game) = self.active_plugin_game() {
+            match crate::dual_wasteland::sync_plugin_tab(&home, &game, dual_active, &guarded) {
+                Ok(synced) => self.mods_present = synced.present.into_iter().map(|s| s.to_ascii_lowercase()).collect(),
+                Err(e) => { self.message = Some((e, true)); self.mods_present.clear(); }
             }
         } else {
             self.mods_present.clear();
         }
-        self.mods = std::fs::read_to_string(home.plugins_file()).ok().map(|t| plugins::PluginList::parse(&t));
+        self.mods = std::fs::read_to_string(self.active_plugins_file(&home)).ok().map(|t| plugins::PluginList::parse(&t));
         self.mod_rows = load_mod_rows(&home);
         let known: HashSet<String> = self.mod_rows.iter().map(|r| r.name.clone()).collect();
         self.mod_selected.retain_known(&known);
@@ -4199,12 +4209,12 @@ impl App {
             return;
         }
         let mods = self.home.as_ref().map(|h| h.mods());
-        let game = self.game();
+        let game = self.active_plugin_game();
         let elsewhere = |plugin: &str| {
             mods.as_ref().and_then(|m| fnv_install::child_ci(m, plugin)).is_some_and(|p| p.is_file()) || game.as_ref().is_some_and(|g| g.data_file(plugin).is_some())
         };
         let owned = only_in_off_folders(&self.plugin_home, &off, &self.plugin_folders, elsewhere);
-        let base_master = game.as_ref().map_or("FalloutNV.esm", |g| g.kind.base_master());
+        let base_master = game.as_ref().map_or("Fallout3.esm", |g| g.kind.base_master());
         let Some(list) = self.mods.as_mut() else { return };
         for entry in &mut list.entries {
             if entry.name.eq_ignore_ascii_case(base_master) {
@@ -4218,7 +4228,7 @@ impl App {
 
     /// A folder that is off does not turn off a plugin already in the game Data folder.
     fn keep_data_plugins(&mut self) {
-        let Some(game) = self.game() else { return };
+        let Some(game) = self.active_plugin_game() else { return };
         let off: HashSet<String> = self.mod_rows.iter().filter(|r| !r.on).map(|r| r.name.clone()).collect();
         if off.is_empty() {
             return;
@@ -4328,12 +4338,12 @@ impl App {
             }
         }
         let text = crate::modlist::mod_plugins_text(&record);
-        if text != recorded && guard_write(&record_path, self.game().as_ref()).is_ok() {
+        if text != recorded && crate::dual_wasteland::guard_dual_write(&record_path, &self.guarded_games()).is_ok() {
             if let Err(e) = write_whole(&record_path, text.as_bytes()) {
                 self.message = Some((e.to_string(), true));
             }
         }
-        self.data_plugins = self.game().map(|g| data_plugin_files(&g.data)).unwrap_or_default();
+        self.data_plugins = self.active_plugin_game().map(|g| data_plugin_files(&g.data)).unwrap_or_default();
         self.master_cache.clear();
         self.notes_gen = self.notes_gen.wrapping_add(1);
         self.recompute_clashes();
@@ -4375,12 +4385,12 @@ impl App {
     fn master_checks_from_disk(&mut self) {
         let Some(home) = self.home.clone() else { return };
         let rows = load_mod_rows(&home);
-        let data = self.game().map(|g| data_plugin_files(&g.data)).unwrap_or_default();
+        let data = self.active_plugin_game().map(|g| data_plugin_files(&g.data)).unwrap_or_default();
         let mods = home.mods();
         let files = master_sources(Some(&mods), &rows, &data);
         let masters: HashMap<String, plugins::Masters> = files.iter().map(|(key, path)| (key.clone(), plugins::read_masters(path))).collect();
         if self.mods.is_none() {
-            let text = std::fs::read_to_string(home.plugins_file()).unwrap_or_default();
+            let text = std::fs::read_to_string(self.active_plugins_file(&home)).unwrap_or_default();
             self.mods = Some(plugins::PluginList::parse(&text));
         }
         let order: Vec<(String, bool)> = self.mods.iter().flat_map(|l| l.entries.iter()).map(|e| (e.name.clone(), e.active)).collect();
@@ -4423,7 +4433,7 @@ impl App {
         let dir = match origin {
             Origin::Mod(name) | Origin::Off(name) => Self::one_name(name).ok().and_then(|_| self.home.as_ref().map(|h| h.mods().join(name))),
             Origin::ModsFolder => self.home.as_ref().map(|h| h.mods()),
-            Origin::Data => self.game().map(|g| g.data),
+            Origin::Data => self.active_plugin_game().map(|g| g.data),
         };
         match dir {
             Some(dir) if dir.is_dir() => launch::open_folder(&dir),
@@ -4654,7 +4664,7 @@ impl App {
                 egui::ScrollArea::vertical().id_salt("profile-tab").auto_shrink([false, false]).show(ui, |ui| self.profile_row(ui));
             }
             TAB_FAQ => coming_tab(ui, "Short answers about the mod list, load order and installs."),
-            TAB_RESOURCES => coming_tab(ui, "Links to guides and tools for New Vegas and Fallout 3 mods."),
+            TAB_RESOURCES => coming_tab(ui, "Links to guides and tools for Fallout 3 mods."),
             _ => self.plugin_column(ui),
         }
     }
@@ -5099,7 +5109,7 @@ impl App {
             .show(ctx, |ui| {
                 ui.set_min_width(380.0);
                 ui.label(format!("{} may change files in the game's Data folder.", tool.name));
-                ui.label(RichText::new("That is up to the program you picked: NVForever itself writes nothing there, and it cannot undo what the program changes. Keep a copy of Data if you want to go back.").small().color(theme::p().weak));
+                ui.label(RichText::new("That is up to the program you picked: F3Forever itself writes nothing there, and it cannot undo what the program changes. Keep a copy of Data if you want to go back.").small().color(theme::p().weak));
                 ui.label(RichText::new("Asked once for each program. A tool moved to another path asks again.").small().color(theme::p().weak));
                 ui.horizontal(|ui| {
                     if ui.button("Run it").clicked() {
@@ -5903,6 +5913,7 @@ impl App {
     }
 
     fn plugin_column(&mut self, ui: &mut egui::Ui) {
+        self.dual_plugin_tabs(ui);
         self.backup_row(ui);
         self.ensure_master_checks();
         let folders = self.plugin_folders.clone();
@@ -5931,7 +5942,7 @@ impl App {
         }
         let in_data: HashSet<String> = {
             let names: Vec<String> = self.mods.as_ref().map(|l| l.entries.iter().map(|e| e.name.clone()).collect()).unwrap_or_default();
-            self.game().map(|g| names.into_iter().filter(|name| g.data_file(name).is_some()).map(|name| name.to_ascii_lowercase()).collect()).unwrap_or_default()
+            self.active_plugin_game().map(|g| names.into_iter().filter(|name| g.data_file(name).is_some()).map(|name| name.to_ascii_lowercase()).collect()).unwrap_or_default()
         };
         // Each entry's origin, in load order; the view order, which a sort changes and nothing else.
         let origins_now: Vec<Option<Origin>> = self
@@ -6365,6 +6376,8 @@ impl App {
             PathFor::ToolEditWorkdir(_) => {}
             PathFor::IniExe => self.ini.exe = path.display().to_string(),
             PathFor::GameFolder => self.game_edit = path.display().to_string(),
+            PathFor::DualFalloutNVFolder => self.dual_wasteland.fallout_nv_path = path.display().to_string(),
+            PathFor::DualFallout3Folder => self.dual_wasteland.fallout3_path = path.display().to_string(),
             PathFor::HomeFolder => self.home_pending = Some(home_folder::Pending { to: path, copy: true }),
             PathFor::LauncherExe => self.set_launcher_key("Exe", &path.display().to_string()),
         }
@@ -6439,10 +6452,10 @@ impl App {
             }
         }
         if self.mods.is_none() {
-            let text = std::fs::read_to_string(home.plugins_file()).unwrap_or_default();
+            let text = std::fs::read_to_string(self.active_plugins_file(&home)).unwrap_or_default();
             self.mods = Some(plugins::PluginList::parse(&text));
         }
-        let game_kind = self.game().map_or(fnv_install::GameKind::FalloutNV, |g| g.kind);
+        let game_kind = self.active_plugin_kind();
         if let Some(list) = &mut self.mods {
             let names: Vec<String> = found.iter().map(|(n, _)| n.clone()).collect();
             let added = list.add_new_for(game_kind, &names);
@@ -8306,18 +8319,17 @@ impl App {
     /// Gives every plugin the mods now hold a line, and drops the lines of plugins whose files
     /// are gone (not those of a missing mod).
     fn adopt_listed_plugins(&mut self, home: &EngineHome) {
-        let present: Vec<String> = match self.game() {
-            Some(game) => match plugins::sync(home, &game) {
+        let (dual_active, guarded) = (self.dual_active(), self.guarded_games());
+        let present: Vec<String> = match self.active_plugin_game() {
+            Some(game) => match crate::dual_wasteland::sync_plugin_tab(home, &game, dual_active, &guarded) {
                 Ok(synced) => synced.present,
-                Err(e) => {
-                    self.message = Some((e.to_string(), true));
-                    return;
-                }
+                Err(e) => { self.message = Some((e, true)); return; }
             },
             None => return,
         };
+        let kind = self.active_plugin_kind();
         if let Some(list) = &mut self.mods {
-            list.add_new(&present);
+            list.add_new_for(kind, &present);
         }
         self.mods_present = present.into_iter().map(|s| s.to_ascii_lowercase()).collect();
         self.drop_gone_plugins();
@@ -9319,7 +9331,7 @@ impl App {
 
 
     /// The start's Custom… window (#4288): a mod's own start quest and intro film, for a start
-    /// that is neither TTW's nor the base game's. OK puts them on the NVForever.ini card, whose
+    /// that is neither TTW's nor the base game's. OK puts them on the F3Forever.ini card, whose
     /// Save writes them (#4313); Cancel, Escape or a click outside leaves the card as it was.
     fn start_custom_window(&mut self, ctx: &egui::Context) {
         let kind = self.game().map_or(fnv_install::GameKind::FalloutNV, |g| g.kind);
@@ -9369,10 +9381,8 @@ impl App {
         // The live plugins.txt is written here. A dated backup is only made when the
         // player presses Save backup. Turning a mod on or off does not make one.
         let (Some(home), Some(list)) = (&self.home, &self.mods) else { return Err("no plugin list".into()) };
-        let path = home.plugins_file();
-        let body = list.to_text();
-        guard_write(&path, self.game().as_ref()).map_err(|e| e.to_string())?;
-        write_whole(&path, body.as_bytes()).map_err(|e| e.to_string())?;
+        let (dual_active, kind, guarded) = (self.dual_active(), self.active_plugin_kind(), self.guarded_games());
+        crate::dual_wasteland::save_plugin_tab(home, kind, dual_active, list, &guarded)?;
         self.write_mod_order()
     }
 
@@ -9496,7 +9506,7 @@ impl App {
 
     fn game_page(&mut self, ui: &mut egui::Ui) {
         ui.heading(theme::heading_text("Game folder"));
-        ui.label(RichText::new("Your Fallout: New Vegas or Fallout 3 folder, the one holding Data. NVForever only reads it.").small().color(theme::p().weak));
+        ui.label(RichText::new("Your Fallout 3 folder, the one holding Data. F3Forever only reads it.").small().color(theme::p().weak));
         ui.add_space(8.0);
         card(ui, |ui| {
             ui.set_width(ui.available_width());
@@ -9506,16 +9516,16 @@ impl App {
                 ui.add(egui::TextEdit::singleline(&mut self.game_edit).desired_width(ui.available_width() - reserve));
                 if ui.button("Browse…").clicked() {
                     if cfg!(windows) {
-                        if let Some(d) = pick_folder("Your Fallout: New Vegas or Fallout 3 folder") {
+                        if let Some(d) = pick_folder("Your Fallout 3 folder") {
                             self.game_edit = d.display().to_string();
                         }
                     } else {
-                        self.ask_path(PathBox::new("Your Fallout: New Vegas or Fallout 3 folder", PathKind::Folder, PathFor::GameFolder).with_text(&self.game_edit));
+                        self.ask_path(PathBox::new("Your Fallout 3 folder", PathKind::Folder, PathFor::GameFolder).with_text(&self.game_edit));
                     }
                 }
                 if !cfg!(windows) && ui.button("Find game folder").clicked() {
                     match Self::game_folders().as_slice() {
-                        [] => self.message = Some(("No Fallout: New Vegas or Fallout 3 folder in Steam, GOG, or Epic.".into(), true)),
+                        [] => self.message = Some(("No Fallout 3 folder in Steam, GOG, or Epic.".into(), true)),
                         [one] => {
                             self.game_edit = one.0.display().to_string();
                             self.message = Some((format!("Filled in {} from {}.", one.0.display(), one.1), false));
@@ -9540,7 +9550,7 @@ impl App {
                 Ok(g) => {
                     let missing = g.missing_files();
                     if missing.is_empty() {
-                        ui.label(RichText::new(format!("Detected {}: every game file NVForever needs is there.", g.kind.display_name())).color(theme::p().good));
+                        ui.label(RichText::new(format!("Detected {}: every game file F3Forever needs is there.", g.kind.display_name())).color(theme::p().good));
                     } else {
                         ui.label(RichText::new(format!("Detected {}. Missing from Data: {}", g.kind.display_name(), missing.join(", "))).color(theme::p().bad));
                     }
@@ -9554,6 +9564,7 @@ impl App {
             }
         });
         ui.add_space(12.0);
+        self.dual_wasteland_section(ui);
         ui.label(RichText::new("PROGRAM").small().strong().color(theme::p().gold_text));
         card(ui, |ui| {
             ui.set_width(ui.available_width());
@@ -9563,7 +9574,7 @@ impl App {
             };
             if ui.button("Choose the game program…").clicked() {
                 if cfg!(windows) {
-                    if let Some(f) = pick_file("nvforever") {
+                    if let Some(f) = pick_file("f3forever") {
                         self.set_launcher_key("Exe", &f.display().to_string());
                     }
                 } else {
@@ -9573,14 +9584,14 @@ impl App {
             }
         });
         ui.add_space(12.0);
-        ui.label(RichText::new("NVFOREVER.INI").small().strong().color(theme::p().gold_text));
+        ui.label(RichText::new("F3FOREVER.INI").small().strong().color(theme::p().gold_text));
         self.ini_card(ui);
         ui.add_space(12.0);
         ui.label(RichText::new("VERSION").small().strong().color(theme::p().gold_text));
         card(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
-                ui.label(format!("NVForever {}", shown_version(version())));
+                ui.label(format!("F3Forever {}", shown_version(version())));
                 if Channel::this() == Channel::Nightly {
                     nightly_badge(ui, 12.0);
                 }
@@ -9627,7 +9638,7 @@ impl App {
             });
         }
         // The profile row is on the Mods page's Profile tab (#4659); the new game's start is in
-        // the NVForever.ini card above (#4313).
+        // the F3Forever.ini card above (#4313).
     }
 
     /// The Home folder row (#6080): where NVForever's settings, load order, saves, logs, mods
@@ -9643,7 +9654,7 @@ impl App {
         let mut act: Option<HomeAct> = None;
         card(ui, |ui| {
             ui.set_width(ui.available_width());
-            ui.label(RichText::new("Where NVForever keeps its settings, load order, saves, logs, mods and screenshots.").small().color(theme::p().weak));
+            ui.label(RichText::new("Where F3Forever keeps its settings, load order, saves, logs, mods and screenshots.").small().color(theme::p().weak));
             ui.label(home_folder::source_line(&choice));
             if let Some(m) = home_folder::missing_line(&choice) {
                 ui.label(RichText::new(m).color(theme::p().bad));
@@ -9683,12 +9694,12 @@ impl App {
         match act {
             Some(HomeAct::Change) => {
                 if cfg!(windows) {
-                    if let Some(d) = pick_folder("NVForever's home folder") {
+                    if let Some(d) = pick_folder("F3Forever's home folder") {
                         self.home_pending = Some(home_folder::Pending { to: d, copy: true });
                     }
                 } else {
                     let shown = choice.root.display().to_string();
-                    self.ask_path(PathBox::new("NVForever's home folder", PathKind::Folder, PathFor::HomeFolder).with_text(&shown));
+                    self.ask_path(PathBox::new("F3Forever's home folder", PathKind::Folder, PathFor::HomeFolder).with_text(&shown));
                 }
             }
             Some(HomeAct::Reset) if choice.source == fnv_install::home_location::HomeSource::Chosen => {
@@ -9764,7 +9775,7 @@ impl App {
             }),
             Err(e) => Err(e.to_string()),
         };
-        // The NVForever.ini card's changes not saved yet stay, as its Save keeps this box's.
+        // The F3Forever.ini card's changes not saved yet stay, as its Save keeps this box's.
         let pending = self.ini.clone();
         let ok = r.is_ok();
         self.after_write(r, Some("Game folder saved."));
@@ -10255,7 +10266,7 @@ impl App {
         // shrinks to its text and wraps the notes into a narrow column.
         let width = (ctx.content_rect().width() - 160.0).clamp(320.0, 760.0);
         let notes_h = (ctx.viewport_rect().height() * 0.4).clamp(80.0, 320.0);
-        egui::Window::new(format!("NVForever {}", shown_version(&l.version)))
+        egui::Window::new(format!("F3Forever {}", shown_version(&l.version)))
             .collapsible(false)
             .resizable(false)
             .constrain(true)
@@ -10271,7 +10282,7 @@ impl App {
             .show(ctx, |ui| {
                 ui.set_width(width);
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(format!("NVForever {}", shown_version(&l.version))).size(22.0).strong().color(theme::p().accent_text));
+                    ui.label(RichText::new(format!("F3Forever {}", shown_version(&l.version))).size(22.0).strong().color(theme::p().accent_text));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if ui.add(egui::Button::new(RichText::new("×").size(24.0).color(theme::p().weak)).frame(false)).on_hover_text("Close").clicked() {
                             open = false;
@@ -10586,7 +10597,7 @@ mod tests {
     fn play_coop_starts_the_plain_game_at_its_main_menu() {
         assert_eq!(COOP_START.args(), Start::MainMenu.args());
         assert!(COOP_START.args().iter().all(|a| !a.contains("coop") && a != "--host" && a != "--join"));
-        assert!(launch::GAME_EXE == "nvforever.exe" || launch::GAME_EXE == "nvforever");
+        assert!(launch::GAME_EXE == "f3forever.exe" || launch::GAME_EXE == "f3forever");
     }
 
     /// #8237 review: Play lists hand-copied folders off, so it says so instead of starting
@@ -10667,14 +10678,14 @@ mod tests {
         }
     }
 
-    /// #3483: the Game folder page's NVForever.ini card writes only the keys it changed, keeps
+    /// #3483: the Game folder page's F3Forever.ini card writes only the keys it changed, keeps
     /// every other line (`[Game] Path` among them), and checks only a changed program, so a
     /// saved one that went missing does not stop the other keys being saved.
     #[test]
     fn the_ini_card_writes_only_what_changed() {
-        let text = "; mine\n[Game]\nPath=F:\\FNV\n\n[Launcher]\nExe=D:\\gone\\nvforever.exe\n\n[Settings]\nhud-colour=Amber\n";
+        let text = "; mine\n[Game]\nPath=F:\\FNV\n\n[Launcher]\nExe=D:\\gone\\f3forever.exe\n\n[Settings]\nhud-colour=Amber\n";
         let was = IniForm::read(text);
-        assert_eq!(was, IniForm { start: crate::start::Fields::original(), exe: "D:\\gone\\nvforever.exe".into(), news: true, close: false });
+        assert_eq!(was, IniForm { start: crate::start::Fields::original(), exe: "D:\\gone\\f3forever.exe".into(), news: true, close: false });
         let no = |_: &str| false;
         let yes = |_: &str| true;
         // Nothing changed: nothing checked, the text as it was.
@@ -10685,13 +10696,13 @@ mod tests {
         assert!(close.check(&was, no).is_ok());
         assert_eq!(
             close.apply(&was, text),
-            "; mine\n[Game]\nPath=F:\\FNV\n\n[Launcher]\nExe=D:\\gone\\nvforever.exe\nCloseOnPlay=1\n\n[Settings]\nhud-colour=Amber\n"
+            "; mine\n[Game]\nPath=F:\\FNV\n\n[Launcher]\nExe=D:\\gone\\f3forever.exe\nCloseOnPlay=1\n\n[Settings]\nhud-colour=Amber\n"
         );
         // A changed program must be a file; an empty one clears the key.
-        let exe = IniForm { exe: " C:\\NVF\\nvforever.exe ".into(), ..was.clone() };
+        let exe = IniForm { exe: " C:\\NVF\\f3forever.exe ".into(), ..was.clone() };
         assert!(exe.check(&was, no).is_err());
         assert!(exe.check(&was, yes).is_ok());
-        assert!(exe.apply(&was, text).contains("\nExe=C:\\NVF\\nvforever.exe\n"));
+        assert!(exe.apply(&was, text).contains("\nExe=C:\\NVF\\f3forever.exe\n"));
         let cleared = IniForm { exe: String::new(), ..was.clone() };
         assert!(cleared.check(&was, no).is_ok());
         assert!(cleared.apply(&was, text).contains("\nExe=\n"));

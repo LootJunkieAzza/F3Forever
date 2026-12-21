@@ -18,18 +18,18 @@ builds. Two runs show observed variance.
 ## Run it
 
 ```text
-nvforever --benchmark default --benchmark-out bench-a --size 1920x1080
-nvforever --benchmark strip-night --benchmark-screenshots --benchmark-out strip
-nvforever --benchmark all --benchmark-presets vanilla,enhanced --benchmark-out presets
-nvforever --benchmark ttw --benchmark-out capital
-nvforever --benchmark torture --benchmark-screenshots --benchmark-out stress
-nvforever --benchmark my-route.toml --benchmark-actors --benchmark-out route
-nvforever --benchmark all --benchmark-process shared --benchmark-out one-process
-nvforever --benchmark default --benchmark-upload
-nvforever --benchmark all --benchmark-settings stored --benchmark-out my-settings
-nvforever --benchmark default --benchmark-presets vanilla,enhanced --benchmark-quality low --benchmark-out low
-nvforever --benchmark default --benchmark-overlay off --benchmark-out no-overlay
-nvforever --benchmark-compare bench-a/benchmark.json bench-b/benchmark.json
+f3forever --benchmark default --benchmark-out bench-a --size 1920x1080
+f3forever --benchmark strip-night --benchmark-screenshots --benchmark-out strip
+f3forever --benchmark all --benchmark-presets vanilla,enhanced --benchmark-out presets
+f3forever --benchmark ttw --benchmark-out capital
+f3forever --benchmark torture --benchmark-screenshots --benchmark-out stress
+f3forever --benchmark my-route.toml --benchmark-actors --benchmark-out route
+f3forever --benchmark all --benchmark-process shared --benchmark-out one-process
+f3forever --benchmark default --benchmark-upload
+f3forever --benchmark all --benchmark-settings stored --benchmark-out my-settings
+f3forever --benchmark default --benchmark-presets vanilla,enhanced --benchmark-quality low --benchmark-out low
+f3forever --benchmark default --benchmark-overlay off --benchmark-out no-overlay
+f3forever --benchmark-compare bench-a/benchmark.json bench-b/benchmark.json
 ```
 
 - [design] `default` and `all` select the same eight scenes in the order below (stock
@@ -65,7 +65,7 @@ nvforever --benchmark-compare bench-a/benchmark.json bench-b/benchmark.json
 - [design] `--benchmark-screenshots` saves a PNG per scene and preset, at the last key
   after timing ends. Capture is optional and outside the measured interval. The picture
   leaves out the performance overlay ([Overlay](#overlay)).
-- [design, #5090] `--benchmark-upload` sends the finished result once to NVForever's
+- [design, #5090] `--benchmark-upload` sends the finished result once to F3Forever's
   report server after `benchmark complete`: written first to the engine home's
   `reports/pending` folder, then sent, never during the measurement. It needs reports
   turned on (Settings > Gameplay > Bug Reports; the result carries the install ID). Without
@@ -219,7 +219,7 @@ What the job sets in that process:
 | The view | The free camera (the console's `tfc`), held by the benchmark: each frame it takes the route's pose, and keys and mouse move nothing (input is held for the whole run). The player is seen from outside, out of the picture |
 | Detection, HUD, messages | Nobody detects the player (`tdetect`'s state), the HUD is hidden (`tm`'s state), no message boxes. The game's own states, not the test aids, which the driver strips |
 | Clock and sky | The game clock starts at the scene's hour and runs for the AI; the sky stays at that hour and weather |
-| The player's home | No save of any kind (every autosave off, no saves folder) and nothing written into the player's `NVForever.ini` or mods folder; the INI is read only as every benchmark reads it ([Stored settings](#stored-settings)), and the process creates only the home's logs and cache folders |
+| The player's home | No save of any kind (every autosave off, no saves folder) and nothing written into the player's `F3Forever.ini` or mods folder; the INI is read only as every benchmark reads it ([Stored settings](#stored-settings)), and the process creates only the home's logs and cache folders |
 
 [design, #5421] The staging, on the first frame of warm-up, once the cells are loaded:
 each side's fighters are put down in a block of rows 140 units apart, across the way to
@@ -320,12 +320,12 @@ the pair: their `benchmark.md` tables are compared by hand.
 ## Stored settings
 
 [design, #5085, #5229] `--benchmark-settings flags` (the default) draws with the preset
-and the command line alone; no `NVForever.ini` is read, as before the option existed. The
+and the command line alone; no `F3Forever.ini` is read, as before the option existed. The
 one difference: each scene logs `benchmark <id>: multisampling Nx, settings from the
 command line` (a stored run's says `settings stored (N rows)`).
 `--benchmark-settings stored` measures the game as the player has set it up: each engine
 process registers the renderer's settings rows and applies the values stored in
-`[Settings]` of the player's `NVForever.ini` (the engine home's, or `NVFOREVER_HOME`'s) over
+`[Settings]` of the player's `F3Forever.ini` (the engine home's, or `F3FOREVER_HOME`'s) over
 the preset, by the rows' own rules, as the play mode's start does (`apply_stored`). The
 rows that are decided before the renderer exists (authored materials and their
 reflections, physical lighting, subsurface scattering, the upscaler, occlusion culling)
@@ -390,7 +390,7 @@ without `--data` it can store a chosen game folder in the INI, as any start can.
 field of view is not a Graphics or Display row and keeps the command line's. The CPU
 placement is decided before the rows, in both modes: in the player's own home it keeps the
 command line's (the driver's measuring aid makes the process unattended); with
-`NVFOREVER_HOME` set it reads `cpu-cache-placement` from that home's INI, as any
+`F3FOREVER_HOME` set it reads `cpu-cache-placement` from that home's INI, as any
 unattended run there does.
 
 [design] Each scene's conditions record `settings`: every row the run read, as the INI
@@ -440,7 +440,7 @@ its job (the scene processes run without any `NVF_PLAY_TEST_*` variable, so they
 see the test aid's folder); each reads the files again as the game does.
 
 [design: #5085] How a scene process applies it: it registers the same Graphics and Display
-rows as a stored run, with no `NVForever.ini` at all (`settings.rs`
+rows as a stored run, with no `F3Forever.ini` at all (`settings.rs`
 `register_for_benchmark_quality`): none is read, none can be written. At `PostStartup` it
 sets the preset's rows (`quality::apply_preset`) and logs `benchmark: quality preset Low:
 N rows: key=value, ...`, each row as the INI would keep it. A row whose switch is given on
@@ -478,10 +478,10 @@ either run's plan and measures nothing: which rows are changed, to which values,
 order, and which are left out and why.
 
 ```text
-nvforever --benchmark-sweep
-nvforever --benchmark-sweep --benchmark-sweep-rows bloom,anti-aliasing --benchmark-out sweep-1
-nvforever --benchmark-sweep --benchmark-sweep-plan
-nvforever --benchmark-sweep long --benchmark-sweep-plan --benchmark-sweep-baseline stored
+f3forever --benchmark-sweep
+f3forever --benchmark-sweep --benchmark-sweep-rows bloom,anti-aliasing --benchmark-out sweep-1
+f3forever --benchmark-sweep --benchmark-sweep-plan
+f3forever --benchmark-sweep long --benchmark-sweep-plan --benchmark-sweep-baseline stored
 ```
 
 `--benchmark-sweep-rows KEY,...` limits a run (or a plan) to the rows named by their
@@ -504,10 +504,10 @@ or out of reach (DLSS, SGSR 2, latency reduction) is the renderer's answer on th
 [design] `--benchmark-sweep-baseline` names the values the variants change from:
 `defaults` (the default), a fresh install's (the preset, vanilla unless `--graphics` names
 another, and the command line; no INI is read), so that tables from several machines
-compare (#5197); or `stored`, the player's `NVForever.ini` rows, only read, as a stored run
+compare (#5197); or `stored`, the player's `F3Forever.ini` rows, only read, as a stored run
 reads them, for a player's own question. A sweep of the defaults reads no settings row of
 the INI, not even those decided before the renderer exists. What every benchmark reads
-there still is read: with `NVFOREVER_HOME` set the CPU placement row
+there still is read: with `F3FOREVER_HOME` set the CPU placement row
 ([Stored settings](#stored-settings)), and without `--data` the game folder.
 
 [design] What is swept: every row of the Graphics tab, and of the Display tab only the
@@ -812,7 +812,7 @@ scene and the look.
 this run: the long run; rows that take effect at the next start (each needs a process of its
 own, which comes with the long run, and is listed `needs a restart; measured in the long
 run`); uploading the report (#5090); a launcher entry. A run never writes the player's
-`NVForever.ini` (the rows are registered with no file to write, `setup_rows_only`) and never
+`F3Forever.ini` (the rows are registered with no file to write, `setup_rows_only`) and never
 sends a player report (the job's process runs with `NVF_REPORTS=0`, and the driver sends
 nothing).
 
@@ -928,14 +928,14 @@ schema 1 file, `.toml` or `.json`, the same format as the stock scenes
 
 ### Where they go and how to run them
 
-- **One file, by its path**: `nvforever --benchmark my-scenes.toml` runs every scene in it.
-- **The scene folder**: put files in `benchmark-scenes` in NVForever's home
-  (`Documents\My Games\NVForever\benchmark-scenes\` on Windows, or under `NVFOREVER_HOME`;
+- **One file, by its path**: `f3forever --benchmark my-scenes.toml` runs every scene in it.
+- **The scene folder**: put files in `benchmark-scenes` in F3Forever's home
+  (`Documents\My Games\F3Forever\benchmark-scenes\` on Windows, or under `F3FOREVER_HOME`;
   docs/design/install-layout.md). Make the folder yourself: the engine only reads it and
-  never creates or writes it. `nvforever --benchmark custom` runs every valid scene of
+  never creates or writes it. `f3forever --benchmark custom` runs every valid scene of
   every file there, files in name order (whatever their case), scenes in file order; the
   driver says `benchmark: N scene(s) from the scene folder (a.toml, b.toml); scenes the
-  load order cannot run are skipped`. `nvforever --benchmark my-view` runs the folder's
+  load order cannot run are skipped`. `f3forever --benchmark my-view` runs the folder's
   scene `my-view` alone, when no built-in scene has that id.
 - **Your load order**: scene files are custom routes, so they use the regular load order
   and mods (plugins, Mod Organizer 2, mod layers), unlike the stock scenes. A scene may

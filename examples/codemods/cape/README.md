@@ -47,7 +47,7 @@ git: write a standalone copy with `python examples/codemods/cape/make_fixture.py
 or stage a small armor plugin and the NIF in a fresh test home. It writes only
 to the requested destination.
 
-Build NVForever with cargo quick --features dev-aids and build the cape
+Build F3Forever with cargo quick --features dev-aids and build the cape
 component in place using the steps above. Stage a new home with
 python examples/codemods/cape/make_fixture.py --stage-home PATH,
 set NVF_SMOKE_CODEMOD_CAPE_HOME to its absolute path, then run

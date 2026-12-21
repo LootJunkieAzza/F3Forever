@@ -183,11 +183,11 @@ before a query). Held by furniture or flying with ToggleCollision the steps stil
 ### Many cells, each option, and the stored settings (#1375)
 
 - **Stored settings win over the command line** [documented: `settings.rs` module notes]:
-  `NVForever.ini` `[Settings]` (the settings page) sets the resolution, the anti-aliasing,
+  `F3Forever.ini` `[Settings]` (the settings page) sets the resolution, the anti-aliasing,
   sun shadows and every enhanced key after the arguments are read, so `--size`, `--msaa`,
   `--no-sun-shadows` and `--graphics` are silently overruled there. [observed 2026-11-02]
   On the desktop the stored `resolution=1920x1080;desktop` and `anti-aliasing=0.50` (8x
-  MSAA) held every run. Measure with `NVFOREVER_HOME` set to a home whose `NVForever.ini`
+  MSAA) held every run. Measure with `F3FOREVER_HOME` set to a home whose `F3Forever.ini`
   is a copy without `[Settings]` (with `plugins.txt`); `--graphics-cycle` steps switch at
   run time and hold either way. Test runs (`--run-seconds`) default to `--graphics vanilla`.
   Since #1382 a switch given on the command line of a test run (`--run-seconds`,
@@ -395,7 +395,7 @@ slow frames slow.
 
 ```
 cd engine; cargo build --release -p nvforever --features nvforever/profile --target-dir F:/nvf-target/profile
-python tools/profile/campaign.py run --exe F:/nvf-target/profile/release/nvforever.exe --data <Data> [--only …] [--group …]
+python tools/profile/campaign.py run --exe F:/nvf-target/profile/release/f3forever.exe --data <Data> [--only …] [--group …]
 python tools/profile/campaign.py report --reparse target/profile-campaign/<run>   # after a parser change
 ```
 
@@ -578,7 +578,7 @@ so the wall time is about the longest one.
 | opaque pass | 0.69 | 0.68 |
 | GPU culling and indirect parameters (4 compute encoders) | 1.59 | 1.46 or more (one below the list) |
 | Bevy's bloom | 0.37 | below 0.25 |
-| NVForever's passes (eye mask, bright pass, ambient occlusion, sun shafts, bloom and sharpen, grade) | below 0.25 each | below 0.25 each |
+| F3Forever's passes (eye mask, bright pass, ambient occlusion, sun shafts, bloom and sharpen, grade) | below 0.25 each | below 0.25 each |
 
 What this says:
 
@@ -588,7 +588,7 @@ What this says:
   slowed by something else on the machine (frames near 17 ms), so only its split is used.
   The opaque phases are already only 17-22 multi-drawn sets. The shadow encoder covers 4
   views.
-- **None of NVForever's passes records when it has nothing to do.** Each returns before
+- **None of F3Forever's passes records when it has nothing to do.** Each returns before
   asking for an encoder (sun off screen, Bright Scale 0, no modifier), or Bevy skips it
   for a view without its component. Merging passes into fewer encoders would mean
   changing Bevy's encoder-per-system design: a patched `bevy_render`, not engine code.
@@ -774,7 +774,7 @@ the whole CPU by about 28 % and the small domain alone gained nothing, more than
 lead of under 10 % could give back [hypothesis for those parts; needs one of them].
 `off` is there for a player who measures otherwise.
 
-**Setting.** `cpu-cache-placement=auto|off` in `[Settings]` of NVForever.ini (default
+**Setting.** `cpu-cache-placement=auto|off` in `[Settings]` of F3Forever.ini (default
 `auto`, read at start only); `--cpu-cache-placement auto|off` wins over it for one run,
 for A/B runs. The start logs one line, e.g. `cpu placement: L3 domains 96 MiB (16 LPs),
 32 MiB (16 LPs); restricted to the 96 MiB domain (16 LPs), task pools 16`, or `cpu
@@ -1164,7 +1164,7 @@ owner's (SMAA, Sun shadows on Performance) unless said otherwise.
 
 The encoder-span aid now also reports `zz:wall` (the frame's first encoder to its last),
 `zz:gaps` (the time inside that no encoder covers) and `zz:between_frames` (the last
-encoder of one frame to the first of the next) [vendored bevy_render, `NVForever encoder
+encoder of one frame to the first of the next) [vendored bevy_render, `F3Forever encoder
 gaps`]. Inside a frame the encoders leave 0.04-0.06 ms uncovered; the missing time was
 between frames: 0.60-0.65 ms when the GPU holds the frame (Primm, 8x multisampling,
 `profile` build), whether windowed or borderless and at 2560 × 1400 as at full screen.
@@ -1183,7 +1183,7 @@ between frames: 0.60-0.65 ms when the GPU holds the frame (Primm, 8x multisampli
   again every frame whether they changed or not. Each is a copy with its own barrier in
   the frame's submission, before its first pass.
 
-Change: `RawBufferVec::write_buffer_if_changed` (vendored bevy_render, `NVForever
+Change: `RawBufferVec::write_buffer_if_changed` (vendored bevy_render, `F3Forever
 unchanged uploads`) skips a write whose bytes match the last write into the same buffer,
 used for those three, which the compute shaders only read. Writes 395 → 73 a frame, GPU
 time between frames 0.60 → 0.12 ms, Primm at 8x 11.52 → 10.83 ms (`profile` build). With
@@ -1413,7 +1413,7 @@ change: `sun shadows: cascades far bounds [700, 2000, 5000, 8000] texels [..] un
 ## 13. Graphics pass at 4K with DLSS: every setting's cost, Bevy backports (2026-11-24)
 
 Asked for: go over each graphics setting and feature, find what costs frame time or GPU time
-for what it shows, and what Bevy users do that NVForever does not yet.
+for what it shows, and what Bevy users do that F3Forever does not yet.
 
 [observed 2026-11-23/24 throughout unless said otherwise: Ryzen 9 9950X3D (the game placed
 on the V-cache CCD, cpu_placement.rs), RTX 5090 (Vulkan), 3840 × 2160 borderless, DLSS
@@ -1475,7 +1475,7 @@ said. The bench made an INI from the owner's with those values and kept the game
    gpu_occlusion.rs; bevy#26239 backported, bevy_core_pipeline vendored for it). Without
    bevy#26239 it culled visible rocks, posts and plants under DLSS: Bevy built the depth
    pyramid from the whole display-size depth texture while the main pass draws only the
-   render rectangle, and NVForever's upscaler glue copies the expanded depth back over that
+   render rectangle, and F3Forever's upscaler glue copies the expanded depth back over that
    texture (upscaler/prep.rs). With it, screenshots against a run without differ only where
    actors moved. Novac: GPU 5.30 → 4.58 ms (prepass 0.59 → 0.30, opaque 1.07 → 0.75), but the
    late culling phase costs the CPU: frames 7.24 → 7.49 ms. Not on by default: it pays on a
@@ -1589,7 +1589,7 @@ world is fully drawn (`main_opaque_pass_3d` within 10 % of the run's last three 
 launch starts with no pipeline cache, and on the first launches the opaque pass grew for 20-45 s
 after the loading screen went down while pipelines were still compiling (Goodsprings, Very High
 + enhanced: 4 → 22 ms), so the windows before that understate the frame. Launches with fewer
-than five such windows were run again for 90 s. No other session ran on the machine. Each config was a complete NVForever.ini in the launch's own home:
+than five such windows were run again for 90 s. No other session ran on the machine. Each config was a complete F3Forever.ini in the launch's own home:
 the Low, Medium and High rows as the install's low.ini, medium.ini and high.ini set them
 (written by a launch that picked the preset on the settings page; a fresh install already
 reads Very High), every other row at a fresh install's value (4x MSAA, the effects off). Two

@@ -7,7 +7,7 @@ script run from the console (below); a person at the keyboard; the console outpu
 Spec: issue #7915; docs/spec-notes/scripts.md §7.7 "Menus, message boxes and dialogue
 lines".
 
-**What NVForever does now.** No script runs while the Esc pause menu is up: no GameMode
+**What F3Forever does now.** No script runs while the Esc pause menu is up: no GameMode
 and no MenuMode block, no quest script, and an extender event queued before it waits
 until the game resumes (`nvf_play::script::run_scripts`) [decision: no MenuMode code of
 the original's pause menu is known, so script time stops there]. The one exception is the
@@ -39,5 +39,5 @@ to notice the pause menu sees nothing here.
 5. If the quest has a timer (`fQuestDelayTime` set to 1 and a counter in MenuMode):
    report whether game time (`GameDaysPassed`) moves while the pause menu is up.
 
-The answer decides whether NVForever runs the start menu's MenuMode blocks (code 1013)
+The answer decides whether F3Forever runs the start menu's MenuMode blocks (code 1013)
 under the whole pause menu, not only its Mods page, and what code they read.

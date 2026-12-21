@@ -1,6 +1,6 @@
 # Rust SDK authoring
 
-Use the `fnvtool` that ships with an NVForever build supporting the Rust SDK
+Use the `fnvtool` that ships with an F3Forever build supporting the Rust SDK
 and API `0.1`, `0.2`, `0.3`, or `0.3.1`.
 
 ## Create and build a project
@@ -19,7 +19,7 @@ and API `0.1`, `0.2`, `0.3`, or `0.3.1`.
 4. Run `fnvtool codemod build .`. The tool builds the Rust `cdylib`, writes
    `mod.wasm`, and checks the component's imports and lifecycle. To repeat just
    the check, run `fnvtool codemod check .`.
-5. Start NVForever with `--codemod <absolute-project-folder>` for development,
+5. Start F3Forever with `--codemod <absolute-project-folder>` for development,
    or install and enable the packaged mod. In the console, run
    `Mod_my_mod_Add 2 3` to get `5`.
 6. Run `fnvtool codemod watch .` in a separate terminal while editing. After a
@@ -29,11 +29,11 @@ and API `0.1`, `0.2`, `0.3`, or `0.3.1`.
    `--out <path-outside-project>`. Install the ZIP in Mod Organizer 2.
    It makes no ZIP when a packed file is one of the game's own: every file is
    compared by content with the official game and add-on archives. The game is
-   found from `--data`, then `NVFOREVER_DATA`, then `NVForever.ini`; without one
+   found from `--data`, then `F3FOREVER_DATA`, then `F3Forever.ini`; without one
    it reports `game files not checked`. Edited or converted copies are not
    recognised. `codemod check --game-files` does the same over a whole folder:
    run it before committing to a public repository.
-   Run `fnvtool codemod list --home <NVForever-home>` to inspect load order
+   Run `fnvtool codemod list --home <F3Forever-home>` to inspect load order
    and disabled reasons.
 
 After the starter works, adjust the permissions to match the guest's imports.

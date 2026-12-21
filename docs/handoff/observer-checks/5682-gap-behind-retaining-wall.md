@@ -34,7 +34,7 @@ away from its face]:
   it does not depend on how the original splits its squares. The reported spot is
   0x000EC9DD's (x -461, y 290), right behind this stretch.
 
-NVForever now: draws a dark V-shaped slit between the wall's top and the ground along
+F3Forever now: draws a dark V-shaped slit between the wall's top and the ground along
 that stretch, the same with Smooth terrain on and off and with Blend meshes into ground
 on and off (smoothing moves the ground at most 8 units, the blend only colours meshes
 near the ground) [observed: frames from (-26 664, 50 621, 4 345), heading 255, pitch

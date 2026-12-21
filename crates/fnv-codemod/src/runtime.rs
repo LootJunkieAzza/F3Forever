@@ -1046,7 +1046,7 @@ impl Host {
             };
             let (interface, version) = name
                 .split_once('@')
-                .context("NVForever import has no API version")?;
+                .context("F3Forever import has no API version")?;
             let version = Version::parse(version)?;
             ensure!(
                 version.pre.is_empty(),
@@ -2919,6 +2919,11 @@ impl Host {
         callee_fuel_budget: u64,
         game: Option<&mut Game<'_>>,
     ) -> (std::result::Result<Vec<u8>, types::Error>, u64) {
+        if target_mod_id == v03::DUAL_TARGET {
+            let result = v03::dual_call(game, &caller_mod_id, &fn_name, &payload)
+                .map_err(|message| gameplay::error(ErrorCode::Failed, message));
+            return (result, callee_fuel_budget.min(crate::phase3d::MIN_INTEROP_CALL_FUEL));
+        }
         if caller_mod_id == target_mod_id {
             return (
                 Err(gameplay::error(

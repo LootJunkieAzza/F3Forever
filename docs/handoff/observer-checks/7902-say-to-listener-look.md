@@ -8,7 +8,7 @@ Spec: #7902 (register rule `say-to-no-target-look`, [contested-rules.md](../cont
 [dialogue-play.md](../../design/dialogue-play.md) §9.2; check 218 in
 [observer-checks.md](../observer-checks.md); #2796.
 
-What NVForever does (`crates/fnv-game/src/functions/misc.rs` `say_to`, `Game::facings`):
+What F3Forever does (`crates/fnv-game/src/functions/misc.rs` `say_to`, `Game::facings`):
 the speaker turns its head and body to the target with the flag as without it [observed:
 check 218, o31_218_sayto_flag, o31_218b_sayto_flag]. The target looks at the speaker (head
 only) without the flag, and is not made to look with flag 1 [documented: GECK wiki SayTo,

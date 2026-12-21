@@ -1,18 +1,18 @@
-# NVIDIA DLSS in NVForever
+# NVIDIA DLSS in F3Forever
 
 DLSS Super Resolution is an optional upscaler beside FSR 3.1: the world is drawn at a lower
 resolution and DLSS rebuilds the picture at the window's size, so the game runs faster for a
-picture close to native. It is off by default, and NVForever plays the same without it.
+picture close to native. It is off by default, and F3Forever plays the same without it.
 
 DLSS needs:
 
 - Windows;
 - an NVIDIA RTX graphics card with a current driver;
-- the Vulkan renderer, which is NVForever's default;
+- the Vulkan renderer, which is F3Forever's default;
 - four of NVIDIA's files, which the game can download from NVIDIA's own release once you
   accept NVIDIA's licence, or which you copy yourself (below).
 
-NVForever ships no NVIDIA file. NVIDIA's files come under NVIDIA's own licence terms.
+F3Forever ships no NVIDIA file. NVIDIA's files come under NVIDIA's own licence terms.
 
 ## Getting the files from the launcher
 
@@ -23,7 +23,7 @@ folder holds), **Download DLSS…**, **Open dlss folder**, NVIDIA's release page
 again**. Download DLSS… shows NVIDIA's licence first and runs the very download the game's
 dialog runs (below; the code is shared, `crates/nvf-dlss-files`): nothing goes online before
 **I accept** is clicked with the mouse, the same eight files, pins and signature checks, and
-the same `dlss` folder beside `nvforever.exe`. The card shows its progress (Cancel download
+the same `dlss` folder beside `f3forever.exe`. The card shows its progress (Cancel download
 stops it with nothing written); the game uses DLSS from its next start.
 
 ## Getting the files from the settings: Download DLSS…
@@ -58,13 +58,13 @@ Choosing it changes nothing in the row; it opens a dialog:
    stops a download that is still running (each of them starts the game anew), with nothing
    written; choose Download DLSS… again afterwards.
 3. **The checks.** Each file must be exactly the file of that release (its size and SHA-256,
-   pinned in NVForever), its ZIP CRC-32 must match, and `sl.interposer.dll`, `nvngx_dlss.dll`
+   pinned in F3Forever), its ZIP CRC-32 must match, and `sl.interposer.dll`, `nvngx_dlss.dll`
    and `nvngx_dlssg.dll` must pass the signature checks described below. The files are unpacked
    into a temporary folder beside the `dlss`
    folder and moved in only when all the fetched files passed; on any failure or cancel nothing is written
    in the `dlss` folder and the temporary folder is removed. `nvngx_update.exe` is never
    written, and a file of yours already in the `dlss` folder is never overwritten.
-4. **The result.** "DLSS is ready: restart NVForever to use it." The restart is needed once,
+4. **The result.** "DLSS is ready: restart F3Forever to use it." The restart is needed once,
    because NVIDIA's Streamline must be loaded before the game's renderer starts; after it,
    every switch is live (below). If the download failed, the dialog says why (no answer from
    GitHub, an error from GitHub, a file that did not match, a folder that holds a file of its
@@ -87,7 +87,7 @@ download phase changes. Other loader refusals and a successful download in this 
 suppress the offer before probing. If the folder cannot be resolved, the download stays
 offered only when the loader reports missing files, so its dialog can explain the folder error.
 
-The files go into the `dlss` folder beside `nvforever.exe` (or the folder `NVF_DLSS_DIR`
+The files go into the `dlss` folder beside `f3forever.exe` (or the folder `NVF_DLSS_DIR`
 names), never into the game folder. The game downloads only when you choose Download DLSS…
 and accept: there are no automatic updates and no checks in the background.
 
@@ -99,7 +99,7 @@ guard; a refusal creates nothing and the log says why
 
 [design] The download's test aids, `NVF_PLAY_TEST_DLSS_DOWNLOAD` (including automatic
 acceptance, cancellation and clearing smoke files) and `NVF_DLSS_DOWNLOAD_URL` (a loopback
-server), work only in developer runs with `--data` or `NVFOREVER_DATA`. A normal player run
+server), work only in developer runs with `--data` or `F3FOREVER_DATA`. A normal player run
 ignores them with one warning in the log.
 
 ## Getting the files by hand
@@ -107,7 +107,7 @@ ignores them with one warning in the log.
 1. From NVIDIA's Streamline repository on GitHub
    ([NVIDIA-RTX/Streamline, releases](https://github.com/NVIDIA-RTX/Streamline/releases)),
    download the release **2.14.16**, the archive `streamline-sdk-v2.14.16.zip`. Other
-   versions are not tested with NVForever.
+   versions are not tested with F3Forever.
 2. Open the archive's `bin\x64` folder and take these eight files
    [design: `nvf-dlss-files` `download/files.rs`]:
    - `sl.interposer.dll`
@@ -118,12 +118,12 @@ ignores them with one warning in the log.
    - `nvngx_dlssg.dll`
    - `sl.reflex.dll`
    - `sl.pcl.dll`
-3. Make a folder named `dlss` next to `nvforever.exe` (in the folder NVForever was unpacked
+3. Make a folder named `dlss` next to `f3forever.exe` (in the folder F3Forever was unpacked
    to, not the game folder) and copy the eight files into it:
 
    ```
-   NVForever\
-     nvforever.exe
+   F3Forever\
+     f3forever.exe
      dlss\
        sl.interposer.dll
        sl.common.dll
@@ -142,32 +142,32 @@ loads that file only as a fallback [documented: #2317; Streamline 2.14.16 Reflex
 `reflexEntry.cpp` and `vknvll2.cpp`; see
 [Streamline notes](spec-notes/streamline.md#dlss-frame-generation)].
 
-Copy only these files. **Do not copy `nvngx_update.exe`**: NVForever refuses to use a `dlss`
+Copy only these files. **Do not copy `nvngx_update.exe`**: F3Forever refuses to use a `dlss`
 folder that holds a file of that name, because NVIDIA's code would start it without checking
 it.
 
 ### What is checked, and by whom
 
-- **NVForever** checks `sl.interposer.dll` before it loads it: it must carry NVIDIA's
+- **F3Forever** checks `sl.interposer.dll` before it loads it: it must carry NVIDIA's
   signature, and it must be exactly the file of Streamline 2.14.16 (its SHA-256 is compared).
   Anything it imports is looked up only in the `dlss` folder and in Windows' System32 folder.
-- **NVForever** also checks every other DLL in the `dlss` folder before Streamline starts,
+- **F3Forever** also checks every other DLL in the `dlss` folder before Streamline starts,
   because Streamline loads every `sl.*.dll` it finds there: each `sl.*.dll` (and
   `NvLowLatencyVk.dll`) must be exactly the file of Streamline 2.14.16's `bin\x64`, compared by
   SHA-256, and the only other DLLs allowed are NVIDIA's `nvngx_*.dll`, each of which must be
   signed by NVIDIA Corporation (Windows checks the signature), so a newer DLSS from NVIDIA works.
   So copying the whole `bin\x64` folder works too, while any other DLL in the folder keeps DLSS
   off.
-- **Kept as checked.** From its check until the game quits, NVForever keeps every checked file
+- **Kept as checked.** From its check until the game quits, F3Forever keeps every checked file
   in the `dlss` folder open so that no other program can change, rename or delete it: the files'
   contents cannot be swapped while the game runs. The `dlss` folder must be a real folder and
   each DLL in it a real file, not a link (a symbolic link or junction), or DLSS stays off. The
-  folder is your own, beside `nvforever.exe` and outside the game folder; the folders above it
+  folder is your own, beside `f3forever.exe` and outside the game folder; the folders above it
   are not checked.
 - **NVIDIA's Streamline** then checks the plugins it loads (`sl.common.dll`, `sl.dlss.dll`) for
   NVIDIA's signature and refuses unsigned ones. The game's log shows it, in lines such as
   "File 'sl.common.dll' is signed by NVIDIA and the signature was verified".
-- **NVIDIA's NGX**, part of the driver, loads `nvngx_dlss.dll`. NVForever does not compare its
+- **NVIDIA's NGX**, part of the driver, loads `nvngx_dlss.dll`. F3Forever does not compare its
   hash, so a newer DLSS can be used, but checks that it is signed by NVIDIA Corporation (above).
   Whether NGX checks that file itself is not shown in the log, so this page makes no claim about
   it.
@@ -227,7 +227,7 @@ DLSS draws (it is dimmed with "DLSS only" otherwise) and takes effect at once.
 
 The letters are the ones NVIDIA gives these presets. NVIDIA's other presets are left out: some
 are withdrawn and the rest fall back to the default. On the command line: `--dlss-model default`
-(or `k`, `l`, `m`, `j`). It is saved as `dlss-model=` in `NVForever.ini` (`dlss-model=K`; the
+(or `k`, `l`, `m`, `j`). It is saved as `dlss-model=` in `F3Forever.ini` (`dlss-model=K`; the
 earlier spelling `dlss-model=Preset K` still loads); a value that is not one of the five loads
 as Default.
 
@@ -235,14 +235,14 @@ While DLSS is on:
 
 - the anti-aliasing row reads "Off (upscaling active)": DLSS does the anti-aliasing, and the
   saved anti-aliasing comes back when Upscaler is Off;
-- the Sharpening switch drives NVForever's ordinary sharpening pass;
+- the Sharpening switch drives F3Forever's ordinary sharpening pass;
 - FSR 3.1's frame generation is not available (its choice reads "Not with DLSS"); DLSS Frame
   Generation is (below).
 
 Whenever the files are in the `dlss` folder, NVIDIA's driver may update DLSS in the background,
-as it does for other games that use DLSS, whichever upscaler is chosen: NVForever loads NVIDIA's
+as it does for other games that use DLSS, whichever upscaler is chosen: F3Forever loads NVIDIA's
 Streamline at every start the files are there, so that DLSS can be switched to without a
-restart. NVForever cannot switch the driver's updates off. With the files there, FSR 3.1 runs
+restart. F3Forever cannot switch the driver's updates off. With the files there, FSR 3.1 runs
 through Streamline too; remove the folder to keep NVIDIA's code out altogether.
 
 ## DLSS Frame Generation
@@ -267,7 +267,7 @@ It needs:
   shows each frame as it comes; that is the choice for a G-Sync screen. A frame now and then
   still comes in a little early and tears near the bottom of the screen; to stop that, set
   **Vertical sync: On** for the game in the NVIDIA Control Panel (Manage 3D settings >
-  Program settings > `nvforever.exe`). The driver's vsync works with frame generation where
+  Program settings > `f3forever.exe`). The driver's vsync works with frame generation where
   the game's own cannot;
 - the game's window in front: while another window is in front, no frames are generated.
 
@@ -294,15 +294,15 @@ the upscaler you chose, the game then draws without upscaling; an FSR 3.1 choice
 as before, and FSR 3.1 or Off can still be chosen, taking effect at once. A DLSS choice already
 saved stays saved, so it is tried again at every start: fix what the reason says and start the
 game again. The log
-(`Documents\My Games\NVForever\logs`) has the details in its lines starting `DLSS:`.
+(`Documents\My Games\F3Forever\logs`) has the details in its lines starting `DLSS:`.
 
 | Reason shown | What it means |
 |---|---|
 | DLSS needs Windows | DLSS runs on Windows only. Elsewhere, FSR 3.1 is the upscaler. |
 | DLSS needs the Vulkan renderer | The game was started with another renderer (the `WGPU_BACKEND` variable, for example `dx12`). Start it with Vulkan, the default. |
-| DLSS files missing: choose Download DLSS… in this list, or put them in the dlss folder beside nvforever.exe, then restart | The `dlss` folder is not next to `nvforever.exe`, or one of the four files is not in it. The log names the missing files. Download DLSS… in the same list gets them (above), or copy them by hand. Once all four are there, DLSS reads DLSS (restart). |
+| DLSS files missing: choose Download DLSS… in this list, or put them in the dlss folder beside f3forever.exe, then restart | The `dlss` folder is not next to `f3forever.exe`, or one of the four files is not in it. The log names the missing files. Download DLSS… in the same list gets them (above), or copy them by hand. Once all four are there, DLSS reads DLSS (restart). |
 | The dlss folder holds NVIDIA's updater (nvngx_update.exe): remove it, then restart | Delete `nvngx_update.exe` from the `dlss` folder. This is also shown when the folder could not be read. |
-| A file in the dlss folder is not from the tested NVIDIA release (Streamline 2.14.16) | A DLL in the `dlss` folder did not pass NVForever's checks. Every `sl.*.dll` (and `NvLowLatencyVk.dll`) must be exactly the file of Streamline 2.14.16's `bin\x64`, and `sl.interposer.dll` must also carry NVIDIA's signature; besides those, only NVIDIA's `nvngx_*.dll` files may be there, signed by NVIDIA Corporation. Another version, a changed file, an `nvngx_*.dll` without NVIDIA's signature, a DLL that is a link, or any other DLL is refused. The log names the file, and its SHA-256 or signer. Download release 2.14.16 again from NVIDIA's page, copy its files unchanged, and remove any other DLL from the folder. |
+| A file in the dlss folder is not from the tested NVIDIA release (Streamline 2.14.16) | A DLL in the `dlss` folder did not pass F3Forever's checks. Every `sl.*.dll` (and `NvLowLatencyVk.dll`) must be exactly the file of Streamline 2.14.16's `bin\x64`, and `sl.interposer.dll` must also carry NVIDIA's signature; besides those, only NVIDIA's `nvngx_*.dll` files may be there, signed by NVIDIA Corporation. Another version, a changed file, an `nvngx_*.dll` without NVIDIA's signature, a DLL that is a link, or any other DLL is refused. The log names the file, and its SHA-256 or signer. Download release 2.14.16 again from NVIDIA's page, copy its files unchanged, and remove any other DLL from the folder. |
 | DLSS did not start (the log says why) | NVIDIA's Streamline would not load or start. The log's `DLSS:` lines say where it stopped. This is also shown when the `dlss` folder itself is a link (a symbolic link or junction) rather than a real folder, or a DLL in it could not be read. |
 | A graphics card the game may use cannot run DLSS | A graphics card Vulkan can see lacks what DLSS needs. This is typical on laptops whose built-in graphics also show up in Vulkan beside the NVIDIA card: the game checks every card Vulkan shows, since it could end up starting on any of them. DLSS stays off rather than risk a crash at start. The log names the card. When the other card is another maker's (a CPU's graphics, an AMD card), the game looks again with only NVIDIA's Vulkan driver and runs with that; Windows' Vulkan loader does not allow that for a program started as administrator, see [Started as administrator](#started-as-administrator). |
 | Not on this GPU or driver (DLSS needs an NVIDIA RTX card) | DLSS does not run on this graphics card or driver. It needs an NVIDIA RTX card; updating the driver may help. |
@@ -312,7 +312,7 @@ game again. The log
 
 [documented: Vulkan-Loader `docs/LoaderInterfaceArchitecture.md`, "Elevated Privilege
 Caveats"] Vulkan's loader reads its environment variables only through its secure lookup in a
-program that runs elevated, so NVForever's second look with only NVIDIA's driver
+program that runs elevated, so F3Forever's second look with only NVIDIA's driver
 (`VK_LOADER_DRIVERS_SELECT`) shows every card again, and DLSS stays greyed out on a PC with an
 NVIDIA card beside another maker's [observed 2026-12-04: Windows 11 with UAC off, loader
 1.4.363, RTX 5060 Ti beside a Radeon RX 9060 XT and Microsoft's Direct3D 12 mapping layers;
@@ -322,7 +322,7 @@ administrator console, or always when User Account Control is turned off
 (`EnableLUA=0`). The log's `DLSS:` line about NVIDIA's driver alone then says the process
 runs elevated.
 
-Either start NVForever without elevation (on a PC with UAC off: turn UAC back on and restart
+Either start F3Forever without elevation (on a PC with UAC off: turn UAC back on and restart
 Windows), or give the loader the same filter through a loader settings file, which it reads
 even when elevated [documented: Vulkan-Loader `loader/settings.c`, `settings_array` and
 `app_keys`; observed 2026-12-04 on the PC above: DLSS and DLSS Frame Generation then passed the
@@ -332,8 +332,8 @@ device check]. As administrator:
    `C:\Windows\System32\DriverStore\FileRepository\nv_dispi.inf_amd64_…` folder of the
    installed driver.
 2. Save this as `vk_loader_settings.json` (the file must have exactly that name) in a folder
-   of your own, for example `C:\ProgramData\NVForever-vk`, with the two paths changed to yours.
-   `app_keys` must be `nvforever.exe`'s full path exactly as it is started, letter case
+   of your own, for example `C:\ProgramData\F3Forever-vk`, with the two paths changed to yours.
+   `app_keys` must be `f3forever.exe`'s full path exactly as it is started, letter case
    included; other programs, and the AMD card's Vulkan for them, are not affected:
 
    ```json
@@ -341,7 +341,7 @@ device check]. As administrator:
      "file_format_version": "1.0.1",
      "settings_array": [
        {
-         "app_keys": ["D:\\NVForever\\nvforever.exe"],
+         "app_keys": ["D:\\F3Forever\\f3forever.exe"],
          "additional_drivers": [
            { "path": "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nv_dispi.inf_amd64_<id>\\nv-vk64.json" }
          ],
@@ -352,10 +352,10 @@ device check]. As administrator:
    ```
 
 3. Register it: `reg add "HKLM\SOFTWARE\Khronos\Vulkan\LoaderSettings" /v
-   "C:\ProgramData\NVForever-vk\vk_loader_settings.json" /t REG_DWORD /d 0 /f`.
+   "C:\ProgramData\F3Forever-vk\vk_loader_settings.json" /t REG_DWORD /d 0 /f`.
 
 NVIDIA's driver folder changes name with each driver update; update the path then, or
-NVForever sees no graphics card at all. To undo it, delete the registry value and the file.
+F3Forever sees no graphics card at all. To undo it, delete the registry value and the file.
 
 ## NVIDIA's attribution
 
@@ -363,7 +363,7 @@ While the four files are in the `dlss` folder (downloaded or copied by hand), th
 finish with a short plain-text line naming NVIDIA DLSS: upscaling by NVIDIA Corporation, through
 NVIDIA Streamline. NVIDIA's licence asks for attribution in the credits (its supplement,
 section 7.1(b)). The licence also says that NVIDIA's marks it names (NVIDIA RTX, GeForce RTX and
-Quadro RTX) and NVIDIA's logos need NVIDIA's prior written approval (section 7.2(c)); NVForever
+Quadro RTX) and NVIDIA's logos need NVIDIA's prior written approval (section 7.2(c)); F3Forever
 has no such approval and uses none of them, in the game or in its pages beyond naming them here.
 
 ## Removing it
@@ -374,9 +374,9 @@ is deleted while DLSS is still chosen, the next start draws without upscaling an
 
 ## Settings saved by an earlier build
 
-Earlier builds kept the upscaler in one row, `fsr-upscaling` in `NVForever.ini` (for example
+Earlier builds kept the upscaler in one row, `fsr-upscaling` in `F3Forever.ini` (for example
 `fsr-upscaling=DLSS Balanced` or `fsr-upscaling=Quality`). Such a line still loads into the two
 rows; once a row is changed, the two rows are saved as `upscaler=` and `upscaler-quality=`, and
 those win over the older line.
 
-How DLSS is built into NVForever: [design/dlss-upscaling.md](design/dlss-upscaling.md).
+How DLSS is built into F3Forever: [design/dlss-upscaling.md](design/dlss-upscaling.md).

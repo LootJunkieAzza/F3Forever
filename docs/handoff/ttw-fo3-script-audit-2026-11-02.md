@@ -1,6 +1,6 @@
 # TTW and Fallout 3 script audit, 2026-11-02
 
-What the scripts of Tale of Two Wastelands 3.4 call that NVForever does not run yet. Base
+What the scripts of Tale of Two Wastelands 3.4 call that F3Forever does not run yet. Base
 New Vegas has no stubs left (`tools/smoke/expected/script-stubs.toml`), but that audit
 covers the ten New Vegas masters only; this one covers the eighteen TTW masters
 [observed: fnvtool built from main of 2026-11-02, nothing built for the audit].
@@ -28,7 +28,7 @@ fnvtool ext scan         <TTW Data> <the 18 masters> --schema schemas/fnv
   vanilla registry only; extender functions are dispatched by name (`nvse*.rs`). Checked by
   name against main, 110 of the 164 are built; 54 (about 437 calls) are not.
 - `ext scan`: 328 units use the extender (TaleOfTwoWastelands 313, YUPTTW 13, Fallout3 2);
-  every one has source text, so NVForever compiles them from source. 7 units have no
+  every one has source text, so F3Forever compiles them from source. 7 units have no
   source; none of them uses the extender.
 - Counts include Fallout3.esm units and TaleOfTwoWastelands.esm's overrides of the same
   units, so many vanilla counts are roughly double the distinct uses.

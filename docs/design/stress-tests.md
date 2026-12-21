@@ -11,7 +11,7 @@ game locks as smoke runs do, so a stress run and a smoke run wait for each other
 
 ```
 python tools/stress list
-python tools/stress run cells  --exe <engine target>/release/nvforever.exe --data <Data> --fnvtool <root target>/release/fnvtool.exe [options]
+python tools/stress run cells  --exe <engine target>/release/f3forever.exe --data <Data> --fnvtool <root target>/release/fnvtool.exe [options]
 python tools/stress run tour   ... [--laps N]
 python tools/stress run battle ... [--per-side 10|25|50] [--third N] [--seconds S]
 python tools/stress run soak   ... [--towns ...] [--event-every S] [--aid NVF_PLAY_TEST_PROFILE=5]
@@ -31,8 +31,8 @@ optional caller-supplied `--build-label TEXT`. Repetitions run serially in `run-
   `NVF_PLAY_TEST_STRESS=1` (§2) and `NVF_PLAY_TEST_MUTE=1` (the output device plays silence
   while the sound runs on as heard, as in every smoke game; engine/nvf-play/src/audio_out.rs).
   The test adds its own aids on top.
-- **Its own home.** Each launch gets its own NVForever home, `<run>/<launch>.home`
-  (`NVFOREVER_HOME`). Its run log and any crash reports
+- **Its own home.** Each launch gets its own F3Forever home, `<run>/<launch>.home`
+  (`F3FOREVER_HOME`). Its run log and any crash reports
   (`logs/crash-*.txt`, engine/nvforever/src/crash.rs) stay with it.
 - **Watched for progress.** Each test says which log lines count as progress. When no
   such line comes for `--hang` seconds, the run counts as hung: every thread's stack goes
@@ -354,7 +354,7 @@ Start with `report.md`.
   time.
 - **battle.** Numbers to compare between builds and with npc-behaviour-compare.md's rows.
 - **Slowest frames by span.** With a build that has the spans (`cargo build --release -p
-  nvforever --features nvforever/profile`, in a target folder of its own: it rebuilds
+  f3forever --features nvforever/profile`, in a target folder of its own: it rebuilds
   Bevy) and `--aid NVF_PLAY_TEST_PROFILE=5`, every frame of 100 ms or more logs its own
   spans (`profile hitch:`, nvforever profile.rs). Tour and battle reports list the ten
   slowest with their costliest spans: read each row down to the first span that explains
@@ -386,7 +386,7 @@ fighters at once (`ai::draw_and_place`, about 130 ms), which play does not.
 [design] `compare tour`, `compare battle` and `compare soak` use four measured launches per side in ABBA order after one discarded warm-up each, with separate homes, metadata, early frame captures and retained coarse metrics (`tools/stress/stress/comparison.py:1`). The versioned `comparison.json` and `comparison.md` retain every launch and explain exclusions, spread and verdicts. See [reproducible stress comparisons](stress-comparisons.md) for the ten-second settle, thirty-second window, validation rules, accepted thresholds and the pending scene and continuous-movement coverage; captures cover only the first sixty seconds, so later laps retain coarse results. `compare soak` refuses before launching when `--event-every` is not above the settle plus the measurement (the defaults, 20 s against 10 + 30 s): its events interrupt the gameplay, so no launch would have a window [observed: #3276, all eight launches excluded].
 
 ```powershell
-python tools/stress compare battle --exe-base '<base.exe>' --exe-candidate '<candidate.exe>' --base-label base --candidate-label candidate --data '<Data>' --ini '<NVForever.ini>' --name battle-abba --per-side 10 --seconds 90 --repetitions 4 --order ABBA --warmup 1 --settle-seconds 10 --measure-seconds 30 --telemetry-seconds 60
+python tools/stress compare battle --exe-base '<base.exe>' --exe-candidate '<candidate.exe>' --base-label base --candidate-label candidate --data '<Data>' --ini '<F3Forever.ini>' --name battle-abba --per-side 10 --seconds 90 --repetitions 4 --order ABBA --warmup 1 --settle-seconds 10 --measure-seconds 30 --telemetry-seconds 60
 ```
 
 ## 7. Adding a test

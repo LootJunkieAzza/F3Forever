@@ -4637,6 +4637,17 @@ pub fn shown_dt(c: &Combat, mut script: Option<&mut ScriptState>, sim: &mut SimS
     with_world(rt, sim, |rt| shown_dt_of(&mut rt.game, target, dt))
 }
 
+/// The Damage Resistance the Pip-Boy shows for `target` in Fallout 3 mode: worn armour DR
+/// (scaled by Fallout 3's linear `fArmorRatingBase..=fArmorRatingMax` curve when in native
+/// Fallout 3) plus the actor's own DamageResist (AV 18), capped at `fMaxArmorRating` (85%).
+pub fn shown_dr(c: &Combat, script: Option<&mut ScriptState>, sim: &mut SimState, target: FormId) -> f32 {
+    let cap = script.as_deref().and_then(|s| s.rt.as_ref())
+        .filter(|rt| rt.game.is_fallout3())
+        .map(|rt| rt.game.world.setting_f32("fMaxArmorRating").unwrap_or(85.0).max(0.0));
+    let dr = target_armor(c, script, sim, target).1;
+    cap.map_or(dr, |limit| dr.clamp(0.0, limit))
+}
+
 /// [`blast_entry_ops`] in the played world; without a script runtime, none.
 fn blast_perks(script: Option<&mut ScriptState>, sim: &mut SimState, cause: Option<Cause>, target: FormId) -> (damage::EntryOps, damage::EntryOps) {
     let Some(rt) = script.and_then(|s| s.rt.as_mut()) else { return Default::default() };
@@ -5478,7 +5489,7 @@ pub(crate) fn fire(
                     // The player's tweak: no jams in god mode [design: docs/design/tweaks.md].
                     let no_jam = god && script.as_ref().and_then(|s| s.rt.as_ref()).is_some_and(|rt| rt.game.tweaks.god_mode_no_jams);
                     let jams = !no_jam && !fresh && vats_shot.is_none() && c.ammo.is_some() && c.rng.next_f32() < condition::jam_chance(&c.tuning, item_condition(&sim, FormId::PLAYER_REF, id));
-                    let points = condition::weapon_wear(&c.rules, &w, &effects);
+                    let points = condition::weapon_wear_in_vats(&c.rules, &w, &effects, c.tuning.linear_condition && vats_shot.is_some());
                     if wear_weapon(&c.forms, &mut sim, &mut stats, hud.as_deref_mut(), None, script.as_deref_mut(), FormId::PLAYER_REF, id, points, None).is_some_and(|w| w.broke) {
                         break;
                     }
@@ -5512,6 +5523,23 @@ pub(crate) fn fire(
             }
             Event::Reloaded { taken } => {
                 stats.reloads += 1;
+                if taken > 0 && c.tuning.reload_jam_chance_max > 0.0
+                    && !(god && script.as_ref().and_then(|s| s.rt.as_ref()).is_some_and(|rt| rt.game.tweaks.god_mode_no_jams))
+                    && c.rng.next_f32() < condition::reload_jam_chance(&c.tuning, item_condition(&sim, FormId::PLAYER_REF, id))
+                {
+                    let at_reload_pace = script.as_ref().and_then(|s| s.rt.as_ref()).is_some_and(|rt| rt.game.tweaks.jam_at_reload_pace);
+                    let secs = jam_duration(anim.timing.jam_len, w.jam_time, c.tuning.jam_fallback, anim.reload_rate, at_reload_pace);
+                    cycle.jam(secs);
+                    anim.jams += 1;
+                    stats.jams += 1;
+                    info!(
+                        "combat: {} jammed on reload at {}% condition (clip {}, {secs:.2} s)",
+                        w.edid.as_deref().unwrap_or("?"),
+                        condition::percent(item_condition(&sim, FormId::PLAYER_REF, id)),
+                        anim.jam.as_deref().unwrap_or("none")
+                    );
+                    break;
+                }
                 c.fresh_reload = true;
                 info!("combat: reloaded {taken}, magazine {}", cycle.magazine);
             }
@@ -5596,8 +5624,8 @@ pub(crate) fn target_armor_for_zone(c: &Combat, mut script: Option<&mut ScriptSt
     let localized = zone.filter(|_| c.localized_dt_dr);
     let worn = worn_armor(&c.forms, sim, target);
     let armor_for = |pen: f32| match localized {
-        Some(z) => c.forms.armor_values_worn_in_zone_with(&worn, pen, z),
-        None => c.forms.armor_values_worn_with(&worn, pen),
+        Some(z) => c.forms.armor_values_worn_in_zone_for(&c.rules, &c.tuning, &worn, pen, z, |id| c.forms.armor.get(&id).cloned()),
+        None => c.forms.armor_values_worn_for(&c.rules, &c.tuning, &worn, pen, |id| c.forms.armor.get(&id).cloned()),
     };
     let (dt, dr) = armor_for(penalty);
     // The player's tweaks: an NPC's armour keeps its whole DR or DT however worn [design: docs/design/tweaks.md].
@@ -5611,7 +5639,7 @@ pub(crate) fn target_armor_for_zone(c: &Combat, mut script: Option<&mut ScriptSt
     // The actor's own Damage Threshold (76) and Damage Resistance (18) actor values:
     // nothing until a script changes them (abilities are not applied yet).
     let own_dt = actor_av(script.as_deref_mut(), sim, target, 76).unwrap_or(0.0);
-    let own_dr = actor_av(script, sim, target, 18).unwrap_or(0.0);
+    let own_dr = actor_av(script, sim, target, fnv_game::actor_values::DAMAGE_RESISTANCE).unwrap_or(0.0);
     (dt + own_dt, dr + own_dr)
 }
 
@@ -11490,7 +11518,7 @@ mod tests {
             let dir = std::env::temp_dir().join(format!("nvf-localized-dt-dr-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             std::fs::create_dir_all(&dir).unwrap();
-            let path = dir.join("NVForever.ini");
+            let path = dir.join("F3Forever.ini");
 
             let make_app = |ini_path: &std::path::Path| {
                 let mut app = App::new();
@@ -11511,18 +11539,18 @@ mod tests {
             let row = &app.world().resource::<crate::settings::Settings>().list()[idx];
             assert_eq!(crate::settings::note_over_budget(row.note), None, "note must fit within 200-char budget");
 
-            // Live sync propagates to Combat when flipped on and writes NVForever.ini.
+            // Live sync propagates to Combat when flipped on and writes F3Forever.ini.
             app.insert_resource(make_combat_with(CombatForms::default()));
             assert_eq!(crate::settings::flip(app.world_mut(), idx), Some(true));
             app.world_mut().run_system_once(sync_localized_dt_dr).unwrap();
             assert!(app.world().resource::<LocalizedDtDr>().0);
             assert!(app.world().resource::<Combat>().localized_dt_dr);
             let ini = std::fs::read_to_string(&path).unwrap();
-            assert!(ini.contains("localized-dt-dr=1"), "persisted to NVForever.ini: {ini}");
+            assert!(ini.contains("localized-dt-dr=1"), "persisted to F3Forever.ini: {ini}");
 
-            // 2. Next start restores ON from NVForever.ini.
+            // 2. Next start restores ON from F3Forever.ini.
             let mut reloaded = make_app(&path);
-            assert!(reloaded.world().resource::<LocalizedDtDr>().0, "restored from NVForever.ini");
+            assert!(reloaded.world().resource::<LocalizedDtDr>().0, "restored from F3Forever.ini");
 
             // 3. Flipping back off writes 0 and restores off on next start.
             let idx2 = reloaded.world().resource::<crate::settings::Settings>().index("localized-dt-dr").unwrap();
@@ -11530,7 +11558,7 @@ mod tests {
             let ini_off = std::fs::read_to_string(&path).unwrap();
             assert!(ini_off.contains("localized-dt-dr=0"), "off persisted: {ini_off}");
             let reloaded_off = make_app(&path);
-            assert!(!reloaded_off.world().resource::<LocalizedDtDr>().0, "off restored from NVForever.ini");
+            assert!(!reloaded_off.world().resource::<LocalizedDtDr>().0, "off restored from F3Forever.ini");
 
             let _ = std::fs::remove_dir_all(&dir);
         }
@@ -12365,4 +12393,25 @@ mod undrawn_death_drop_tests {
         assert_eq!(fo3.tuning.dt_floor, 0.0);
         assert_eq!(fo3.tuning.grenade_restitution, CombatTuning::fallout3().grenade_restitution);
     }
+}
+
+#[cfg(test)]
+#[test]
+fn fallout3_combat_hud_and_pipboy_agree_on_worn_dr() {
+    let player = FormId::PLAYER_REF;
+    let id = FormId(8119);
+    let mut sim = crate::sim::test_world::sim(vec![crate::sim::test_world::item_base(id.0)], vec![]);
+    sim.world.inventory_mut(player).unwrap().add_extra(id, 1, fnv_sim::inventory::Extra {
+        condition: Some(0.5), equipped: true, ..Default::default()
+    });
+    let mut data = CombatForms::default();
+    data.armor.insert(id, fnv_combat::data::ArmorStats {
+        edid: None, name: None, health: 10, dt: 0.0, dr_raw: 2000, slots: 4,
+    });
+    let c = Combat::from_forms_for(data, true);
+    let combat = target_armor_for_zone(&c, None, &mut sim, player, None).1;
+    let hud = target_armor(&c, None, &mut sim, player).1;
+    let heading = shown_dr(&c, None, &mut sim, player);
+    let card = crate::pipboy::items::card_dr_fo3(&c.forms.armor[&id], 0.5, c.rules.armor_rating_base, c.rules.armor_rating_max);
+    assert_eq!([combat, hud, heading, card], [12.0; 4]);
 }

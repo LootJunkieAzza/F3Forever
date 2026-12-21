@@ -1,4 +1,4 @@
-"""Unit tests for the zero-dependency NVForever Code Mods MCP server."""
+"""Unit tests for the zero-dependency F3Forever Code Mods MCP server."""
 
 from __future__ import annotations
 
@@ -290,7 +290,7 @@ class McpServerTests(unittest.TestCase):
             }
         )
         assert read is not None
-        self.assertIn("NVForever Code Mods", read["result"]["contents"][0]["text"])
+        self.assertIn("F3Forever Code Mods", read["result"]["contents"][0]["text"])
 
     def test_stdio_content_length_and_newline_framing(self) -> None:
         req1 = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "ping"}).encode("utf-8")

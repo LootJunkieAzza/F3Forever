@@ -318,3 +318,48 @@ fn fixture() -> (fnv_sim::FormStore, fnv_sim::RefTable, GameData) {
     let data = GameData::build(&lo, &schema, table, &json, &refs);
     (forms, refs, data)
 }
+
+#[test]
+fn single_game_temp_refs_and_game_kind_stay_native() {
+    use fnv_install::GameKind;
+    use fnv_save::passport::{CROSS_GAME_FORM_BASE, CROSS_GAME_FORM_END};
+    let (forms, refs, mut data) = fixture();
+    for kind in [GameKind::Fallout3, GameKind::FalloutNV] {
+        data.load_order = vec![kind.base_master().to_string()];
+        for dual in [false, true] {
+            let mut g = Game::new(&data, World::new(&forms, &refs, Default::default()), Default::default());
+            if dual {
+                g.begin_dual_session("paired-test").unwrap();
+            } else {
+                assert!(serde_json::to_value(&g.player).unwrap().get("dual_playthrough_id").is_none());
+                assert!(g.export_passport(vec![], vec![]).is_err());
+            }
+            assert_eq!(g.is_fallout3(), kind == GameKind::Fallout3);
+            assert_eq!(g.data.is_fallout3(), g.is_fallout3());
+            g.temp_refs.push((FormId(CROSS_GAME_FORM_BASE - 1), (FormId(8101), FormId(8102))));
+            let pair = (FormId(8103), FormId(8104));
+            let id = g.temp_ref(pair.0, pair.1);
+            assert_eq!(id.0, if dual { CROSS_GAME_FORM_END } else { CROSS_GAME_FORM_BASE });
+            assert_eq!(g.temp_item(id), Some(pair));
+            assert!(!g.is_inactive_inventory_handle(FormId(CROSS_GAME_FORM_BASE)));
+        }
+    }
+}
+
+#[test]
+fn portable_companion_stay_preserves_aggression_and_failed_talk_is_refused() {
+    use crate::companion_wheel::{Command, Outcome};
+    let (forms, refs, data) = fixture();
+    let mut g = Game::new(&data, World::new(&forms, &refs, Default::default()), Default::default());
+    g.begin_dual_session("paired-test").unwrap();
+    let actor = FormId(8317);
+    g.extra.entry(actor).or_default().teammate = true;
+    assert!(!g.is_passive_teammate(actor));
+    g.bind_portable_companion(actor, &fnv_save::passport::PortableCompanion {
+        origin: fnv_install::GameKind::Fallout3, key: "sample-helper".into(), waiting: false, aggressive: None, items: vec![],
+    }).unwrap();
+    g.wheel_command_on(actor, Command::StayFollow).unwrap();
+    assert!(g.companions.dual_wheel_states[&actor].waiting);
+    assert!(!g.is_passive_teammate(actor));
+    assert!(matches!(g.wheel_command_on(actor, Command::Talk), Ok(Outcome::Refused)));
+}

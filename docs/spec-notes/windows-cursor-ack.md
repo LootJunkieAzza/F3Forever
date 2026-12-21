@@ -2,7 +2,7 @@
 
 ## Observed failure
 
-[observed: NVForever 060d69dd, actual Windows startup and Save 11 restore logs,
+[observed: F3Forever 060d69dd, actual Windows startup and Save 11 restore logs,
 2026-11-17] Two native cursor-position calls failed with OS error 6. The first
 preceded the first rendered frame; the second followed state restoration in the
 replacement process. The logs do not establish teardown, a persistent input

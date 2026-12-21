@@ -45,7 +45,7 @@ the wrong bit 2, editor-only about 44. By rank: H 2, M 27, the rest L or mod.
 **Record types the engine never loads**: CAMS and CPTH (kill and death cameras), RGDL
 (ragdoll feedback and pose matching; decoded only), LGTM (lighting templates: read through
 CELL LTMP, so nothing is lost [observed: lighting.rs]), LSCT (loading-screen layout;
-NVForever's own design).
+F3Forever's own design).
 
 ## 2. Ranked gaps
 
@@ -61,7 +61,7 @@ NVForever's own design).
 | 8 | **The HDR tracks of scripted image-space modifiers are not read** (`image_modifier.rs:279-280`, "not read yet"). Lost: the flash-bang whiteout, the eye adaptation on entering caves, bright-scale fades. IMGS is mostly stored only too (clamps, luminance ramps, grass and tree dimmers, Eye Adapt Speed; `eye_adapt.rs:121` uses a fixed 3 EV/s). | IMAD, IMGS | 134 / 91 | ignored / stored only | **M** |
 | 9 | **IMAD RDSD/RDSI sounds** are not in the schema and never play: poison sting, Stealth Suit on/off, Battle Brew heartbeat, cave wind. That they are the start and end sounds is a [hypothesis]. | IMAD | 21 | ignored | **M** |
 | 10 | **No VATS kill cameras or death cameras**: CAMS/CPTH are never loaded. | CAMS, CPTH | 276 / 418 | ignored | **M** |
-| 11 | **Special VATS attacks.** WEAP `VATS` (AP, damage multiplier, Mod Required) and VANM (attack name, e.g. Machete "Back Slash") are not read. VATS here is NVForever's own design (vats.rs:1). | WEAP | 88 / 86 | ignored | **M** |
+| 11 | **Special VATS attacks.** WEAP `VATS` (AP, damage multiplier, Mod Required) and VANM (attack name, e.g. Machete "Back Slash") are not read. VATS here is F3Forever's own design (vats.rs:1). | WEAP | 88 / 86 | ignored | **M** |
 | 12 | **Power-attack clip override** (DNAM `power_attack_animation_override`) is not read; power attacks pick their clip by direction only. | WEAP | 105 | ignored | **M** |
 | 13 | **Third-person grip** (DNAM `grip_animation`, HandGrip1–3) is not read; only the Land Mine's grip is hard-coded (`player_body.rs:1395`). | WEAP | 32 | ignored | **M** |
 | 14 | **Embedded-weapon node** (WEAP NNAM) is not read. Shots from creatures without a ProjectileNode leave from the eyes (`npc_combat.rs:47`). | WEAP | 103 | ignored | **M** |
@@ -121,7 +121,7 @@ Found in the consumers of these records (file:line on 9bb10a60):
 
 ## 4. Mod risk: zero in every master and not read
 
-ESPs can set these, and NVForever would ignore them:
+ESPs can set these, and F3Forever would ignore them:
 
 - **Items:** the LVLI and CONT entry owner global or rank (COED); ARMA value, weight and DT; ALCH and INGR EFIT area.
 - **Actors and logic:** barter gold, training level and teaches on NPC_, CREA and CLAS; RACE skill boosts; ECZN owner and rank; LVLO count > 1 and "Calculate for each item"; GLOB Constant and type; QUST "Allow repeated topics"; INFO and DIAL order (PNAM, INOM).

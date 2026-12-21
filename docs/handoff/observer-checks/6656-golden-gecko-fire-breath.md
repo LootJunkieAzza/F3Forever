@@ -4,7 +4,7 @@ Priority: P2
 Needs: any save with open ground around the player (tgm on); unattended; a short video or screenshots during each fight; the combat log lines if the capture plugin records hits.
 Spec: #6656; docs/spec-notes/creature-weapon-list.md §3
 
-NVForever now: a creature fights only with the weapons its weapon list (CREA LNAM) holds, so golden geckos, which carry the fire geckos' breath (`WeapNVFireGeckoYoungFlame` 0x0014F474 on the young one, `WeapNVFireGeckoFlame` 0x00113248 on the adult) but have no list, bite and never breathe fire; the fire ant queen, whose list `EmbeddedWeapons` lacks its `MS04FireAntQueenFlame2HL`, does not breathe fire either [hypothesis, fitted to the data: the DLCs' scripts add their creatures' weapons to `EmbeddedWeapons` one by one, spec §2]. Before #6656 golden geckos breathed fire [observed: player report R-FGQMHEH5, flamer hits by `VERT3CrescentGeckoSmallHunter01REF` near Crescent Canyon].
+F3Forever now: a creature fights only with the weapons its weapon list (CREA LNAM) holds, so golden geckos, which carry the fire geckos' breath (`WeapNVFireGeckoYoungFlame` 0x0014F474 on the young one, `WeapNVFireGeckoFlame` 0x00113248 on the adult) but have no list, bite and never breathe fire; the fire ant queen, whose list `EmbeddedWeapons` lacks its `MS04FireAntQueenFlame2HL`, does not breathe fire either [hypothesis, fitted to the data: the DLCs' scripts add their creatures' weapons to `EmbeddedWeapons` one by one, spec §2]. Before #6656 golden geckos breathed fire [observed: player report R-FGQMHEH5, flamer hits by `VERT3CrescentGeckoSmallHunter01REF` near Crescent Canyon].
 
 In the original:
 

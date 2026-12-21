@@ -235,7 +235,9 @@ impl Custom {
     pub fn from_json(folder: &str, text: &str) -> Result<Custom, String> {
         let v: Value = serde_json::from_str(text).map_err(|e| format!("theme.json is not readable: {e}"))?;
         let Value::Object(mut o) = v else { return Err("theme.json is not a JSON object".into()) };
-        let based_on = builtin(o.get("based_on").and_then(Value::as_str).unwrap_or_default()).id;
+        // Classic, not the launcher's default, so a file that names no base looks as it did.
+        let named = o.get("based_on").and_then(Value::as_str).unwrap_or_default();
+        let based_on = THEMES.iter().find(|t| t.id == named).unwrap_or(&THEMES[0]).id;
         let mut palette = builtin(based_on).palette;
         let version = o.get("version").and_then(Value::as_u64).unwrap_or(0);
         let mut filled = false;
@@ -391,7 +393,7 @@ pub enum Lookup<'a> {
 }
 
 /// The theme `id` names: `custom:<folder>` (the folder compared ignoring case) or a built-in
-/// (exact spelling; anything else is Classic).
+/// (exact spelling; anything else is the default, `theme::DEFAULT_ID`).
 pub fn lookup<'a>(customs: &'a [Custom], id: &str) -> Lookup<'a> {
     match id.strip_prefix(PREFIX) {
         Some(folder) => match customs.iter().find(|c| c.folder.to_lowercase() == folder.to_lowercase()) {
@@ -593,8 +595,8 @@ mod tests {
         assert_eq!(lookup(&all, "custom:hot pink"), Lookup::Custom(&all[0]));
         assert_eq!(lookup(&all, "custom:Gone"), Lookup::Missing("Gone".into()));
         assert_eq!(lookup(&all, "phosphor"), Lookup::Builtin(&THEMES[2]));
-        assert_eq!(lookup(&all, "Hot Pink"), Lookup::Builtin(&THEMES[0]));
-        assert_eq!(lookup(&all, ""), Lookup::Builtin(&THEMES[0]));
+        assert_eq!(lookup(&all, "Hot Pink"), Lookup::Builtin(crate::theme::default_theme()));
+        assert_eq!(lookup(&all, ""), Lookup::Builtin(crate::theme::default_theme()));
         // The INI keeps what Save & Apply writes.
         let ini = fnv_install::ini_set("", "Launcher", "Theme", &t.id());
         assert_eq!(fnv_install::ini_get(&ini, "Launcher", "Theme").as_deref(), Some("custom:Hot Pink"));

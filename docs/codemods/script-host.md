@@ -1,6 +1,6 @@
 # Script Host authoring
 
-Use an NVForever build and `fnvtool` that ship the bundled script host, plus
+Use an F3Forever build and `fnvtool` that ship the bundled script host, plus
 a plain text editor. Copy [hello-script](../../examples/codemods/hello-script/)
 to a folder named `hello-script`. For the first run, keep the manifest ID
 `hello-script` and `function-prefix = "HelloScript_"`. The example registers
@@ -32,8 +32,8 @@ are unstable until a named release freezes them.
 1. Run `fnvtool codemod check <folder>` to check manifest fields (including
    `script-permissions` against `permissions`) and compile Luau syntax in the
    bundled component before `init`.
-2. For development, run NVForever with `--codemod <absolute-folder>`. For
-   installation, copy the folder to `<NVForever-home>/codemods/<id>/` or run
+2. For development, run F3Forever with `--codemod <absolute-folder>`. For
+   installation, copy the folder to `<F3Forever-home>/codemods/<id>/` or run
    `fnvtool codemod package <folder>` and install the ZIP with Mod Organizer 2.
    `package` refuses the game's own files (see [the Rust SDK guide](rust-sdk.md)).
 3. Enable the mod and approve the permissions. For the unchanged example,
@@ -64,7 +64,7 @@ list order before `on_init()`. Put registrations and subscriptions in
   plus the applicable context fields. A `"barter-price"` hook receives
   `vendor`, `item`, and `buying`. Return a number for the next hook or
   `nil` to keep the current value.
-- `on_config_changed(key)` receives the key changed by NVForever.
+- `on_config_changed(key)` receives the key changed by F3Forever.
 
 Luau runs in sandbox mode (`table`, `string`, `math`, `bit32`, `utf8`, `buffer`, `pairs`,
 `ipairs`, `next`, `pcall`, `xpcall`, `select`, `unpack`, `assert`, `error`, `type`, `typeof`,
@@ -91,7 +91,7 @@ initializing the mod or retiring an active guest on reload, failing with a
 diagnostic naming any missing permission. Installed mods still require matching
 approval in `codemods.ini` (`[CodeMods]` and `[CodeModPermissions]`), while
 `--codemod` loads the explicit development folder directly. Because Luau is
-dynamic and NVForever does not scan arbitrary Lua source, undeclared dynamic
+dynamic and F3Forever does not scan arbitrary Lua source, undeclared dynamic
 calls are not preflighted at load and remain enforced per call at runtime in the
 mod's store (`Denied: permission <token> is required`; this is not equivalent to
 Wasm link-time import completeness).
