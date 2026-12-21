@@ -312,11 +312,10 @@ mod tests {
         let pair = parsed.resolve_dual_wasteland(None).unwrap().unwrap();
         assert_eq!(pair.active, GameKind::Fallout3);
         assert_eq!(pair.other(pair.active).kind, GameKind::FalloutNV);
-        crate::remember_game(&pair.fallout_nv);
-        pair.protect();
-        assert!(crate::protected_folders().contains(&pair.fallout3.root));
-        assert!(crate::guard_write(&fo3.join("blocked"), None).is_err());
-        assert!(crate::guard_write(&fnv.join("blocked"), None).is_err());
+        // Process-wide OnceLock registration is covered in tests/dual_guard_nv_primary.rs
+        // so unit tests in --lib do not race with remembered_game_refuses_writes_without_a_game_at_hand.
+        assert!(crate::guard_write(&fo3.join("blocked"), Some(&pair.fallout3)).is_err());
+        assert!(crate::guard_write(&fnv.join("blocked"), Some(&pair.fallout_nv)).is_err());
         std::fs::remove_dir_all(t).unwrap();
     }
 }
