@@ -99,9 +99,11 @@ pub fn armor_mult(condition: f32) -> f32 {
     armor_mult_with(condition, ARMOR_CONDITION_PENALTY)
 }
 
-/// Fallout 3 linear armour condition floor (`fArmorRatingBase`, 0.20 in `Fallout3.esm`).
+/// Fallout 3 linear armour condition floor when the masters carry no `fArmorRatingBase`
+/// [observed: `Fallout3.esm` `fArmorRatingBase = 0.20`].
 pub const FO3_ARMOR_RATING_BASE: f32 = 0.20;
-/// Fallout 3 linear armour condition ceiling (`fArmorRatingMax`, 1.0 in `Fallout3.esm`).
+/// Fallout 3 linear armour condition ceiling when the masters carry no `fArmorRatingMax`
+/// [observed: `Fallout3.esm` `fArmorRatingMax = 1.0`].
 pub const FO3_ARMOR_RATING_MAX: f32 = 1.0;
 
 /// [`armor_mult`] with another `penalty` in place of the hard-coded 1.0

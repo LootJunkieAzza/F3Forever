@@ -260,10 +260,7 @@ pub fn card_dt(a: &fnv_combat::data::ArmorStats, condition: f32, penalty: f32) -
     a.dt * fnv_combat::condition::armor_mult_with(condition, penalty)
 }
 
-/// Fallout 3 default `fArmorRatingBase` / `fArmorRatingMax` linear condition scaling
-/// [observed: `Fallout3.esm` GMSTs `fArmorRatingBase = 0.20`, `fArmorRatingMax = 1.0`].
-pub const FO3_ARMOR_RATING_BASE: f32 = 0.20;
-pub const FO3_ARMOR_RATING_MAX: f32 = 1.0;
+pub use fnv_combat::condition::{FO3_ARMOR_RATING_BASE, FO3_ARMOR_RATING_MAX};
 
 /// The DR on an armour's card in native Fallout 3: linear `base + (max - base) * condition`.
 pub fn card_dr_fo3(a: &fnv_combat::data::ArmorStats, condition: f32, base: f32, max: f32) -> f32 {

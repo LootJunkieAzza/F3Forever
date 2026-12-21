@@ -6261,6 +6261,12 @@ mod tests {
     /// tagging `BIG_GUNS` (33), `GUNS`/Small Guns (41), and `REPAIR` (39), a `bit 22`
     /// spent-skill list containing `BIG_GUNS` (33), zero `REPU` and zero `CHAL` records.
     fn fo3_save(av_entries: usize) -> Vec<u8> {
+        fo3_save_with_form_version(av_entries, 27)
+    }
+
+    /// [`fo3_save`] with the plugin table's form-version byte chosen: 27 is the New Vegas
+    /// layout, 15 the native Fallout 3 one ([`Fos::is_fallout3_save`]).
+    fn fo3_save_with_form_version(av_entries: usize, form_version: u8) -> Vec<u8> {
         let fids = [
             0x0001_F388u32, // [1] CG00 quest
             0x0002_8138,    // [2] Vault101d interior cell
@@ -6306,7 +6312,7 @@ mod tests {
         for name in plugins {
             pl.s(name).bar();
         }
-        b.push(27); // NV layout even with Fallout3.esm present
+        b.push(form_version); // 27: NV layout even with Fallout3.esm present
         b.extend((pl.b.len() as u32).to_le_bytes());
         b.extend(&pl.b);
         let table_at = b.len();
@@ -6604,6 +6610,21 @@ mod tests {
         assert_eq!(p.tag_skills, [33, 41, 39]);
         assert!(f.reputations().is_empty());
         assert!(f.challenges().is_empty());
+    }
+
+    /// A native Fallout 3 save (form version 15) whose AV block fits neither the 217- nor the
+    /// 232-entry layout takes the last fallback and still fails soft.
+    #[test]
+    fn native_fallout3_fos_with_truncated_av_array_fails_soft_keeping_tags_and_place() {
+        for entries in [100, 150] {
+            let f = Fos::parse(&fo3_save_with_form_version(entries, 15)).expect("truncated native FO3 AV array still parses container");
+            assert!(f.is_fallout3_save());
+            let p = f.player().expect("player fails soft on truncated native FO3 AV array");
+            assert!(!p.av_parsed, "{entries} entries must not parse as an AV block");
+            assert_eq!(p.place.map(|(at, _, _)| at), Some(0x0002_8138));
+            assert_eq!(p.special, Some([5, 6, 5, 5, 7, 5, 6]));
+            assert_eq!(p.tag_skills, [33, 41, 39]);
+        }
     }
 
     #[test]

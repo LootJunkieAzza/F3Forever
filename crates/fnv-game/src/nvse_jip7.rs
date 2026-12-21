@@ -793,9 +793,11 @@ impl Game<'_> {
     ///   `1 - (0.5 - condition) * penalty.max(0.0) * 0.8` clamped at 0.0
     ///   (`fnv_combat::condition::armor_mult_with`, whose 0.8 is the original's observed
     ///   slope, #7272), reading [`Self::armor_condition_penalty`].
-    /// - Native Fallout 3 (when no JIP/tweak penalty override is active): linear
+    /// - Native Fallout 3: linear
     ///   `fArmorRatingBase + (fArmorRatingMax - fArmorRatingBase) * condition`
-    ///   (`0.20 + 0.80 * c` in `Fallout3.esm`).
+    ///   (`0.20 + 0.80 * c` in `Fallout3.esm`). SetArmorConditionPenalty and the
+    ///   armour-penalty tweak shape New Vegas's curve only and have no effect here, the same
+    ///   as in combat (`fnv_combat::condition::armor_mult_for`) [design].
     pub fn armor_condition_mult(&self, condition: f32) -> f64 {
         let c = f64::from(condition).clamp(0.0, 1.0);
         if self.is_fallout3() {

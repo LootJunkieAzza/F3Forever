@@ -205,7 +205,7 @@ fn perk_cadence_and_max_level_follow_fo3_defaults_and_gmst_overrides() {
         ("PointLookout.esm", [tes4()].concat()),
         ("Zeta.esm", [tes4()].concat()),
     ]);
-    let g_fo3 = Game::new(&fo3.data, World::new(&fo3.forms, &fo3.refs, SimConfig::default()), GameConfig::default());
+    let mut g_fo3 = Game::new(&fo3.data, World::new(&fo3.forms, &fo3.refs, SimConfig::default()), GameConfig::default());
     assert!(levelup::perk_due(&g_fo3, 2));
     assert!(levelup::perk_due(&g_fo3, 3));
     assert!(levelup::perk_due(&g_fo3, 4));
@@ -478,6 +478,12 @@ fn fallout3_game_condition_curves_and_rock_it_launcher_rearm() {
     assert!((g_fo3.armor_condition_mult(0.5) - 0.60).abs() < 1e-5);
     assert!((g_fo3.armor_condition_mult(0.0) - 0.20).abs() < 1e-5);
     assert_eq!(g_fo3.accepted_ammo(FormId(ROCK_IT)), vec![FormId(TIN_CAN)]);
+    // The JIP penalty overrides shape New Vegas's curves only: Fallout 3's readouts stay
+    // linear, matching what combat deals.
+    g_fo3.other.jip11.condition_penalty = Some(1.0);
+    g_fo3.other.jip7.armor_condition_penalty = Some(2.0);
+    assert!((g_fo3.weapon_condition_mult(0.5) - 0.83).abs() < 1e-5);
+    assert!((g_fo3.armor_condition_mult(0.5) - 0.60).abs() < 1e-5);
 
     // Control: FNV keeps 75%/50% buffers.
     let fnv = build_fixture(&[("FalloutNV.esm", fnv_master(&[]))]);
@@ -493,6 +499,9 @@ fn fallout3_esm_v094_shorter_subrecords_decode_cleanly() {
     // [hypothesis] Exercise shorter Fallout 3 v0.94 subrecords (P2-3):
     // CELL.XCLL (36B), INFO.DATA (3B), INFO.TRDT (16B), PACK.PKDD (12B), PACK.PTDT (12B),
     // WEAP.DNAM (120B & 124B), NPC_.DATA (25B), DOBJ.DATA (84B = 21 FormIDs).
+    // This checks that a master holding them loads and that the records around them still
+    // decode (WEAP value, INFO present); it does not read the short payloads' fields back,
+    // which are all zero here.
     let mut master = fo3_master(&[]);
     let cell = record(
         b"CELL",

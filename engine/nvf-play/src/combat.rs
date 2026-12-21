@@ -5527,9 +5527,17 @@ pub(crate) fn fire(
                     && !(god && script.as_ref().and_then(|s| s.rt.as_ref()).is_some_and(|rt| rt.game.tweaks.god_mode_no_jams))
                     && c.rng.next_f32() < condition::reload_jam_chance(&c.tuning, item_condition(&sim, FormId::PLAYER_REF, id))
                 {
-                    cycle.jam(jam_duration(anim.timing.jam_len, w.jam_time, c.tuning.jam_fallback, anim.reload_rate, false));
+                    let at_reload_pace = script.as_ref().and_then(|s| s.rt.as_ref()).is_some_and(|rt| rt.game.tweaks.jam_at_reload_pace);
+                    let secs = jam_duration(anim.timing.jam_len, w.jam_time, c.tuning.jam_fallback, anim.reload_rate, at_reload_pace);
+                    cycle.jam(secs);
                     anim.jams += 1;
                     stats.jams += 1;
+                    info!(
+                        "combat: {} jammed on reload at {}% condition (clip {}, {secs:.2} s)",
+                        w.edid.as_deref().unwrap_or("?"),
+                        condition::percent(item_condition(&sim, FormId::PLAYER_REF, id)),
+                        anim.jam.as_deref().unwrap_or("none")
+                    );
                     break;
                 }
                 c.fresh_reload = true;

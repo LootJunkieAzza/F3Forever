@@ -133,8 +133,9 @@ impl Game<'_> {
     /// Weapon damage condition multiplier with [`Game::condition_damage_penalty`] and
     /// Stewie's `no_condition_damage_penalty` / `no_condition_damage_buffer` tweaks
     /// (matching `fnv_combat::damage` and `engine/nvf-play/src/combat.rs`).
-    /// In native Fallout 3 (without an explicit JIP/PN penalty override), uses Fallout 3's
-    /// linear `fDamageGunWeapCondBase + fDamageGunWeapCondMult * c` (`0.66 + 0.34 * c`).
+    /// In native Fallout 3, uses Fallout 3's linear
+    /// `fDamageGunWeapCondBase + fDamageGunWeapCondMult * c` (`0.66 + 0.34 * c`); the JIP/PN
+    /// penalty overrides shape New Vegas's curve only, as in combat [design].
     pub fn weapon_condition_mult(&self, condition: f32) -> f32 {
         self.weapon_condition_mult_for(condition, false)
     }
@@ -146,7 +147,10 @@ impl Game<'_> {
             return 1.0;
         }
         let c = condition.clamp(0.0, 1.0);
-        if self.is_fallout3() && self.other.jip11.pn_condition_penalty.is_none() && self.other.jip11.condition_penalty.is_none() {
+        // Native Fallout 3 always uses the linear curve, as `fnv_combat::damage` does (it
+        // takes `CombatTuning::linear_condition` whatever the JIP penalty overrides say), so
+        // the figure reported here is the one combat deals.
+        if self.is_fallout3() {
             let (base, mult) = if melee {
                 (
                     self.world.setting_f32("fDamageMeleeWeapCondBase").unwrap_or(0.50),
