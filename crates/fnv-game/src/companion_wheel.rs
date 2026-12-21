@@ -542,8 +542,8 @@ Stimpak {}", now.max(0.0).ceil(), full, carried.map_or(0, |(_, n)| n)));
             Command::Talk => {
                 self.close_companion_wheel();
                 match self.start_dialogue(c, None) {
-                    Ok(info) if info.0 != 0 => Ok(Outcome::Talk { info }),
-                    Ok(_) => Ok(Outcome::Refused),
+                    Ok(info) => Ok(Outcome::Talk { info }),
+                    // A transferred companion with no line here declines instead of failing.
                     Err(_) if self.companions.dual_wheel_states.contains_key(&c) => Ok(Outcome::Refused),
                     Err(error) => Err(error),
                 }

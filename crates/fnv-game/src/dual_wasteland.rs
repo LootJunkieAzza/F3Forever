@@ -58,6 +58,8 @@ impl Game<'_> {
             return Err("unknown skill code".into());
         }
         SpecialSheet::new(p.special).apply(self);
+        // Points in a skill the destination does not use (Big Guns in New Vegas) are kept
+        // as they are, unused there, so they are still there on the way back [design].
         self.player.skill_points.clone_from(&p.skills);
         self.player.level = Some(p.level);
         self.world.set_player_level(p.level as u16);

@@ -59,7 +59,11 @@ impl CharacterPassport {
             || self.level > i32::from(u16::MAX)
             || !self.xp.is_finite()
             || self.xp < 0.0
-            || self.skills.values().any(|v| !v.is_finite())
+            // Base S.P.E.C.I.A.L. is 1-10 in both games; skill points spent on one skill
+            // can never pass the skill's cap of 100. An edited file outside these is refused
+            // rather than shifting the player's sheet by whatever it says.
+            || self.special.iter().any(|v| !(1..=10).contains(v))
+            || self.skills.values().any(|v| !v.is_finite() || !(0.0..=100.0).contains(v))
             || self.companions.iter().any(|c| c.key.trim().is_empty())
             || self
                 .items
@@ -253,6 +257,14 @@ mod tests {
         assert_eq!(CharacterPassport::read(&home, "case-1").unwrap(), p);
         p.xp = f64::NAN;
         assert!(p.write(&home, "case-1").is_err());
+        p.xp = 83.5;
+        for special in [[0, 6, 2, 8, 3, 4, 7], [3, 6, 2, 8, 3, 4, 11], [3, -1, 2, 8, 3, 4, 7]] {
+            assert!(CharacterPassport { special, ..p.clone() }.validate().is_err(), "{special:?}");
+        }
+        for points in [-0.5, 100.5] {
+            assert!(CharacterPassport { skills: BTreeMap::from([(17, points)]), ..p.clone() }.validate().is_err(), "{points}");
+        }
+        assert!(p.validate().is_ok());
         std::fs::remove_dir_all(home.root).unwrap();
     }
 }
