@@ -9,9 +9,21 @@ impl App {
     }
 
     pub(super) fn dual_installs(&self) -> Option<fnv_install::DualWastelandInstalls> {
+        if let Some((text, pair)) = self.dual_installs_cache.borrow().as_ref() {
+            if *text == self.ini_text {
+                return pair.clone();
+            }
+        }
         let cfg = Config::from_ini(&self.ini_text);
-        let primary = self.game();
-        cfg.resolve_dual_wasteland(primary.as_ref()).ok().flatten()
+        // Off (the usual case) needs no install opened.
+        let pair = if cfg.dual_wasteland.enabled {
+            let primary = self.game();
+            cfg.resolve_dual_wasteland(primary.as_ref()).ok().flatten()
+        } else {
+            None
+        };
+        *self.dual_installs_cache.borrow_mut() = Some((self.ini_text.clone(), pair.clone()));
+        pair
     }
 
     pub(super) fn dual_active(&self) -> bool {
@@ -55,11 +67,11 @@ impl App {
         if !self.dual_active() {
             return;
         }
-        if ui.button("New game (FO3)").clicked() {
+        if ui.button("New game (Fallout 3)").clicked() {
             self.start(ctx, Start::NewGameIn(fnv_install::GameKind::Fallout3));
             ui.close();
         }
-        if ui.button("New game (FNV)").clicked() {
+        if ui.button("New game (Fallout: New Vegas)").clicked() {
             self.start(ctx, Start::NewGameIn(fnv_install::GameKind::FalloutNV));
             ui.close();
         }
@@ -74,7 +86,7 @@ impl App {
             for tab in [GameKind::FalloutNV, GameKind::Fallout3] {
                 let selected = self.dual_wasteland.active_plugin_tab == tab;
                 if ui
-                    .selectable_label(selected, tab.wasteland_slug())
+                    .selectable_label(selected, tab.display_name())
                     .clicked()
                     && !selected
                 {
@@ -96,18 +108,20 @@ impl App {
     }
 
     pub(super) fn dual_wasteland_section(&mut self, ui: &mut egui::Ui) {
-        ui.heading("Dual wasteland");
+        ui.label(RichText::new("PAIRED GAMES").small().strong().color(theme::p().gold_text));
+        card(ui, |ui| {
+        ui.set_width(ui.available_width());
         ui.add_enabled_ui(self.child.is_none(), |ui| {
             let state = &mut self.dual_wasteland;
             ui.checkbox(&mut state.enabled, "Enable paired play");
             for (label, path, target) in [
                 (
-                    "FO3 folder",
+                    "Fallout 3 folder",
                     &mut state.fallout3_path,
                     PathFor::DualFallout3Folder,
                 ),
                 (
-                    "FNV folder",
+                    "Fallout: New Vegas folder",
                     &mut state.fallout_nv_path,
                     PathFor::DualFalloutNVFolder,
                 ),
@@ -115,7 +129,7 @@ impl App {
                 ui.horizontal(|ui| {
                     ui.label(label);
                     ui.text_edit_singleline(path);
-                    if ui.button("Browse...").clicked() {
+                    if ui.button("Browse…").clicked() {
                         if cfg!(windows) {
                             if let Some(d) = pick_folder(label) {
                                 *path = d.display().to_string();
@@ -140,8 +154,9 @@ impl App {
             }
             ui.horizontal(|ui| {
                 ui.label("Active wasteland");
-                ui.selectable_value(&mut state.active, GameKind::Fallout3, "fo3");
-                ui.selectable_value(&mut state.active, GameKind::FalloutNV, "fnv");
+                for kind in [GameKind::Fallout3, GameKind::FalloutNV] {
+                    ui.selectable_value(&mut state.active, kind, kind.display_name());
+                }
             });
             if ui.button("Save paired settings").clicked() {
                 let next = state.clone();
@@ -166,5 +181,7 @@ impl App {
                 }
             }
         });
+        });
+        ui.add_space(12.0);
     }
 }

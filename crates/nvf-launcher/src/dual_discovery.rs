@@ -1,6 +1,8 @@
 //! Read-only installation discovery on explicit request.
 use std::path::{Path, PathBuf};
-const STEAM_FO3_GAMES: [&str; 2] = ["Fallout 3 goty", "Fallout 3"];
+/// New Vegas's folder inside a Steam library [hypothesis: the folder name Steam gives the
+/// game]. Fallout 3's are `launch::STEAM_GAMES`.
+const STEAM_FNV_GAME: &str = "Fallout New Vegas";
 
 /// Parse extra Steam library roots from `steamapps/libraryfolders.vdf` text.
 pub fn parse_steam_library_folders(vdf: &str) -> Vec<PathBuf> {
@@ -65,7 +67,11 @@ fn push_unique_path(out: &mut Vec<PathBuf>, path: PathBuf) {
 }
 
 /// Collect candidate game directories from default Steam/GOG/Epic/Heroic paths plus
-/// `libraryfolders.vdf` and store manifests (read-only).
+/// `libraryfolders.vdf` and store manifests (read-only). The stores' default folders and
+/// manifest locations below (Steam's libraries, Epic's `Manifests\*.item`, the
+/// legendary, Heroic and minigalaxy JSON files) are where those programs are commonly
+/// found [hypothesis: not checked against each store's documentation]; a candidate is only
+/// offered when it opens as a game install.
 pub fn discover_game_candidates(home: Option<&Path>, windows: bool) -> Vec<PathBuf> {
     let mut candidates = Vec::new();
     let mut steam_roots = Vec::new();
@@ -95,8 +101,8 @@ pub fn discover_game_candidates(home: Option<&Path>, windows: bool) -> Vec<PathB
     }
     for lib in libs {
         let common = lib.join("steamapps").join("common");
-        push_unique_path(&mut candidates, common.join("Fallout New Vegas"));
-        for game in STEAM_FO3_GAMES {
+        push_unique_path(&mut candidates, common.join(STEAM_FNV_GAME));
+        for game in crate::launch::STEAM_GAMES {
             push_unique_path(&mut candidates, common.join(game));
         }
     }

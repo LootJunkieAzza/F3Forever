@@ -113,7 +113,9 @@ mod tests {
         std::fs::remove_dir_all(root).unwrap();
     }
     #[test]
-    fn single_game_fo3_discovery_activates_its_master() {
+    /// `add_new_for` (what `App::adopt_listed_plugins` calls for the tab's game) turns on
+    /// the game's own master and leaves an optional plugin off.
+    fn add_new_for_turns_on_the_games_master_only() {
         let kind = GameKind::Fallout3;
         let mut list = plugins::PluginList::default();
         list.add_new_for(

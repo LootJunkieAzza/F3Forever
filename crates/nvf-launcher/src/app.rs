@@ -251,6 +251,9 @@ pub struct App {
     game_edit: String,
     /// Native TTW (Dual Wasteland) setup and plugin tab state.
     dual_wasteland: crate::dual_wasteland::DualWastelandUiState,
+    /// The paired installs as last resolved, with the INI text they came from: the Game
+    /// and Mods pages ask several times a frame, and resolving opens both installs.
+    dual_installs_cache: std::cell::RefCell<Option<(String, Option<fnv_install::DualWastelandInstalls>)>>,
     /// The Home folder row's move waiting for the player's Move or Cancel (#6080).
     home_pending: Option<home_folder::Pending>,
     /// A home move running off the UI thread: its target and its answer.
@@ -1016,6 +1019,7 @@ impl App {
             edits: BTreeMap::new(),
             game_edit: String::new(),
             dual_wasteland: crate::dual_wasteland::DualWastelandUiState::default(),
+            dual_installs_cache: std::cell::RefCell::new(None),
             home_pending: None,
             home_job: None,
             start_custom: None,
