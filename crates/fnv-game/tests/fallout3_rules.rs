@@ -478,6 +478,17 @@ fn fallout3_game_condition_curves_and_rock_it_launcher_rearm() {
     assert!((g_fo3.armor_condition_mult(0.5) - 0.60).abs() < 1e-5);
     assert!((g_fo3.armor_condition_mult(0.0) - 0.20).abs() < 1e-5);
     assert_eq!(g_fo3.accepted_ammo(FormId(ROCK_IT)), vec![FormId(TIN_CAN)]);
+    let mut game = g_fo3;
+    game.tweaks.armor_condition_penalty = 2.0;
+    assert!((game.armor_condition_mult(0.25) - 0.6).abs() < 1e-5);
+    game.other.jip7.armor_condition_penalty = Some(1.0);
+    assert!((game.armor_condition_mult(0.25) - 0.8).abs() < 1e-5);
+    game.other.jip11.condition_penalty = Some(2.0);
+    assert_eq!(game.weapon_condition_mult(0.5), 0.5);
+    game.other.jip11.pn_condition_penalty = Some(1.0);
+    assert_eq!(game.weapon_condition_mult_for(0.5, true), 0.75);
+    game.tweaks.no_condition_damage_penalty = true;
+    assert_eq!(game.weapon_condition_mult(0.5), 1.0);
 
     // Control: FNV keeps 75%/50% buffers.
     let fnv = build_fixture(&[("FalloutNV.esm", fnv_master(&[]))]);
@@ -488,6 +499,14 @@ fn fallout3_game_condition_curves_and_rock_it_launcher_rearm() {
 
 #[test]
 fn fallout3_esm_v094_shorter_subrecords_decode_cleanly() {
+    use fnv_sim::FormId;
+
+    fn field(len: usize, offset: usize, value: u32) -> Vec<u8> {
+        let mut bytes = vec![0; len];
+        bytes[offset..offset + 4].copy_from_slice(&value.to_le_bytes());
+        bytes
+    }
+
     use common::group;
 
     // [hypothesis] Exercise shorter Fallout 3 v0.94 subrecords (P2-3):
@@ -498,7 +517,7 @@ fn fallout3_esm_v094_shorter_subrecords_decode_cleanly() {
         b"CELL",
         0,
         0x0000_0F01,
-        &[sub(b"EDID", z("Fo3ShortXcll")), sub(b"DATA", vec![1]), sub(b"XCLL", vec![0u8; 36])],
+        &[sub(b"EDID", z("Fo3ShortXcll")), sub(b"DATA", vec![1]), sub(b"XCLL", field(36, 0, 0x030201))],
     );
     let mut cell_block = cell;
     cell_block.extend(group(0x0000_0F01u32.to_le_bytes(), 6, &[]));
@@ -506,17 +525,17 @@ fn fallout3_esm_v094_shorter_subrecords_decode_cleanly() {
     master.extend(top(
         b"WEAP",
         &[
-            record(b"WEAP", 0, 0x0000_0F02, &[sub(b"EDID", z("Fo3Weap120")), sub(b"DATA", { let mut bytes = vec![0; 15]; bytes[0] = 37; bytes }), sub(b"DNAM", vec![0; 120])]),
-            record(b"WEAP", 0, 0x0000_0F03, &[sub(b"EDID", z("Fo3Weap124")), sub(b"DATA", { let mut bytes = vec![0; 15]; bytes[0] = 37; bytes }), sub(b"DNAM", vec![0; 124])]),
+            record(b"WEAP", 0, 0x0000_0F02, &[sub(b"EDID", z("Fo3Weap120")), sub(b"DATA", { let mut bytes = vec![0; 15]; bytes[0] = 37; bytes }), sub(b"DNAM", field(120, 0, 3))]),
+            record(b"WEAP", 0, 0x0000_0F03, &[sub(b"EDID", z("Fo3Weap124")), sub(b"DATA", { let mut bytes = vec![0; 15]; bytes[0] = 37; bytes }), sub(b"DNAM", field(124, 0, 4))]),
         ]
         .concat(),
     ));
     master.extend(top(
         b"PACK",
-        &record(b"PACK", 0, 0x0000_0F04, &[sub(b"EDID", z("Fo3ShortPack")), sub(b"PKDD", vec![0; 12]), sub(b"PTDT", vec![0; 12])]),
+        &record(b"PACK", 0, 0x0000_0F04, &[sub(b"EDID", z("Fo3ShortPack")), sub(b"PKDD", field(12, 0, 42f32.to_bits())), sub(b"PTDT", field(12, 8, 13))]),
     ));
-    master.extend(top(b"NPC_", &record(b"NPC_", 0, 0x0000_0F05, &[sub(b"EDID", z("Fo3Npc25")), sub(b"DATA", vec![0; 25])])));
-    master.extend(top(b"DOBJ", &record(b"DOBJ", 0, 0x0000_0F06, &[sub(b"DATA", vec![0; 84])])));
+    master.extend(top(b"NPC_", &record(b"NPC_", 0, 0x0000_0F05, &[sub(b"EDID", z("Fo3Npc25")), sub(b"DATA", field(25, 0, 91))])));
+    master.extend(top(b"DOBJ", &record(b"DOBJ", 0, 0x0000_0F06, &[sub(b"DATA", field(84, 80, 0xF05))])));
     let dial = record(b"DIAL", 0, 0x0000_0F07, &[sub(b"EDID", z("Fo3ShortDial"))]);
     let info = record(
         b"INFO",
@@ -528,7 +547,20 @@ fn fallout3_esm_v094_shorter_subrecords_decode_cleanly() {
     dial_block.extend(group(0x0000_0F07u32.to_le_bytes(), 7, &info));
     master.extend(top(b"DIAL", &dial_block));
 
+    let plugin = Plugin::parse(&master, "Fallout3.esm".into()).unwrap();
+    let plugins = [plugin];
+    let lo = LoadOrder::new(&plugins).unwrap();
+    let schema = Schema::load_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../../schemas/fnv")).unwrap();
+    assert_eq!(fnv_world::lighting::cell_lighting(&lo, &schema, 0xF01).unwrap().ambient, [1, 2, 3]);
+
     let f = build_fixture(&[("Fallout3.esm", master)]);
+    let pack = &f.data.package_defs[&FormId(0xF04)];
+    assert_eq!(pack.dialogue.as_ref().unwrap().fov, 42.0);
+    assert_eq!(pack.target.as_ref().unwrap().count_distance, 13);
+    assert_eq!(f.data.weapon_anim_types[&FormId(0xF02)], 3);
+    assert_eq!(f.data.weapon_anim_types[&FormId(0xF03)], 4);
+    assert_eq!(f.data.actors[&FormId(0xF05)].base_health, 91);
+    assert_eq!(f.data.default_objects[20], Some(FormId(0xF05)));
     assert!(f.data.is_fallout3());
     assert_eq!(f.forms.item(fnv_sim::FormId(0x0000_0F02)).unwrap().value, Some(37));
     assert_eq!(f.forms.item(fnv_sim::FormId(0x0000_0F03)).unwrap().value, Some(37));
