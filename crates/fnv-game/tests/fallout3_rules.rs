@@ -205,7 +205,7 @@ fn perk_cadence_and_max_level_follow_fo3_defaults_and_gmst_overrides() {
         ("PointLookout.esm", [tes4()].concat()),
         ("Zeta.esm", [tes4()].concat()),
     ]);
-    let mut g_fo3 = Game::new(&fo3.data, World::new(&fo3.forms, &fo3.refs, SimConfig::default()), GameConfig::default());
+    let g_fo3 = Game::new(&fo3.data, World::new(&fo3.forms, &fo3.refs, SimConfig::default()), GameConfig::default());
     assert!(levelup::perk_due(&g_fo3, 2));
     assert!(levelup::perk_due(&g_fo3, 3));
     assert!(levelup::perk_due(&g_fo3, 4));
@@ -471,7 +471,7 @@ fn fallout3_game_condition_curves_and_rock_it_launcher_rearm() {
     fo3_bytes.extend(top(b"WEAP", &weap));
 
     let fo3 = build_fixture(&[("Fallout3.esm", fo3_bytes)]);
-    let g_fo3 = Game::new(&fo3.data, World::new(&fo3.forms, &fo3.refs, SimConfig::default()), GameConfig::default());
+    let mut g_fo3 = Game::new(&fo3.data, World::new(&fo3.forms, &fo3.refs, SimConfig::default()), GameConfig::default());
 
     assert!((g_fo3.weapon_condition_mult(0.5) - 0.83).abs() < 1e-5);
     assert!((g_fo3.weapon_condition_mult_for(0.5, true) - 0.75).abs() < 1e-5);
