@@ -4637,6 +4637,17 @@ pub fn shown_dt(c: &Combat, mut script: Option<&mut ScriptState>, sim: &mut SimS
     with_world(rt, sim, |rt| shown_dt_of(&mut rt.game, target, dt))
 }
 
+/// The Damage Resistance the Pip-Boy shows for `target` in Fallout 3 mode: worn armour DR
+/// (scaled by Fallout 3's linear `fArmorRatingBase..=fArmorRatingMax` curve when in native
+/// Fallout 3) plus the actor's own DamageResist (AV 18), capped at `fMaxArmorRating` (85%).
+pub fn shown_dr(c: &Combat, script: Option<&mut ScriptState>, sim: &mut SimState, target: FormId) -> f32 {
+    let cap = script.as_deref().and_then(|s| s.rt.as_ref())
+        .filter(|rt| rt.game.is_fallout3())
+        .map(|rt| rt.game.world.setting_f32("fMaxArmorRating").unwrap_or(85.0).max(0.0));
+    let dr = target_armor(c, script, sim, target).1;
+    cap.map_or(dr, |limit| dr.clamp(0.0, limit))
+}
+
 /// [`blast_entry_ops`] in the played world; without a script runtime, none.
 fn blast_perks(script: Option<&mut ScriptState>, sim: &mut SimState, cause: Option<Cause>, target: FormId) -> (damage::EntryOps, damage::EntryOps) {
     let Some(rt) = script.and_then(|s| s.rt.as_mut()) else { return Default::default() };
@@ -12374,4 +12385,25 @@ mod undrawn_death_drop_tests {
         assert_eq!(fo3.tuning.dt_floor, 0.0);
         assert_eq!(fo3.tuning.grenade_restitution, CombatTuning::fallout3().grenade_restitution);
     }
+}
+
+#[cfg(test)]
+#[test]
+fn fallout3_combat_hud_and_pipboy_agree_on_worn_dr() {
+    let player = FormId::PLAYER_REF;
+    let id = FormId(8119);
+    let mut sim = crate::sim::test_world::sim(vec![crate::sim::test_world::item_base(id.0)], vec![]);
+    sim.world.inventory_mut(player).unwrap().add_extra(id, 1, fnv_sim::inventory::Extra {
+        condition: Some(0.5), equipped: true, ..Default::default()
+    });
+    let mut data = CombatForms::default();
+    data.armor.insert(id, fnv_combat::data::ArmorStats {
+        edid: None, name: None, health: 10, dt: 0.0, dr_raw: 2000, slots: 4,
+    });
+    let c = Combat::from_forms_for(data, true);
+    let combat = target_armor_for_zone(&c, None, &mut sim, player, None).1;
+    let hud = target_armor(&c, None, &mut sim, player).1;
+    let heading = shown_dr(&c, None, &mut sim, player);
+    let card = crate::pipboy::items::card_dr_fo3(&c.forms.armor[&id], 0.5, c.rules.armor_rating_base, c.rules.armor_rating_max);
+    assert_eq!([combat, hud, heading, card], [12.0; 4]);
 }
