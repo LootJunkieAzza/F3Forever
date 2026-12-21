@@ -534,3 +534,31 @@ fn fallout3_esm_v094_shorter_subrecords_decode_cleanly() {
     assert_eq!(f.forms.item(fnv_sim::FormId(0x0000_0F03)).unwrap().value, Some(37));
     assert!(f.data.infos.contains_key(&fnv_sim::FormId(0x0000_0F08)));
 }
+
+#[test]
+fn passport_carries_player_progress_between_synthetic_masters() {
+    let fixture = |kind: fnv_install::GameKind, attributes: [u8; 7]| {
+        let data = [137i32.to_le_bytes().to_vec(), attributes.to_vec()].concat();
+        let actor = record(b"NPC_", 0, fnv_sim::FormId::PLAYER_BASE.0, &[
+            sub(b"EDID", z("SampleActor")), sub(b"DATA", data),
+        ]);
+        build_fixture(&[(kind.base_master(), [tes4(), top(b"NPC_", &actor)].concat())])
+    };
+    let source = fixture(fnv_install::GameKind::Fallout3, [3, 6, 2, 8, 3, 4, 7]);
+    let target = fixture(fnv_install::GameKind::FalloutNV, [6, 3, 8, 2, 4, 7, 3]);
+    let mut a = Game::new(&source.data, World::new(&source.forms, &source.refs, Default::default()), Default::default());
+    let mut b = Game::new(&target.data, World::new(&target.forms, &target.refs, Default::default()), Default::default());
+    a.begin_dual_session("sample").unwrap();
+    set_player_int(&mut a, 8);
+    a.player.level = Some(13);
+    a.player.xp = 172.25;
+    a.player.skill_points.insert(fnv_game::actor_values::BARTER, 17.75);
+    let passport = a.export_passport(vec![], vec![]).unwrap();
+    assert!(b.apply_passport(&passport).is_err());
+    b.begin_dual_session("sample").unwrap();
+    b.apply_passport(&passport).unwrap();
+    assert_eq!(SpecialSheet::of_player(&mut b).values, passport.special);
+    assert_eq!(b.player.skill_points, passport.skills);
+    assert_eq!(b.player.level, Some(13));
+    assert_eq!(b.player.xp, 172.25);
+}

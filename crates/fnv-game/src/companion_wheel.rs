@@ -181,6 +181,8 @@ pub struct State {
 /// What a command did.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub enum Outcome {
+    /// A transferred teammate accepted a command without a dialogue line.
+    Applied,
     /// The companion says this line of the command's topic (its results run).
     Said { topic: FormId, info: FormId },
     /// The command's topic has no line the companion can say: nothing happens.
@@ -223,6 +225,8 @@ pub struct Companions {
     pub trading: Option<FormId>,
     /// Code Mod 0.2 companions registered via `ai-patrols.set-companion(actor, true)`.
     pub mod_companions: BTreeMap<FormId, ModCompanionState>,
+    /// Resolved transfers only. Never inferred from names or actor type.
+    pub(crate) dual_wheel_states: BTreeMap<FormId, ModCompanionState>,
 }
 
 impl Game<'_> {
@@ -254,7 +258,7 @@ impl Game<'_> {
     /// [documented: SetPlayerTeammate enables the Companion Wheel].
     pub fn has_companion_wheel(&self, actor: FormId) -> bool {
         // Fallout 3 has no Companion Wheel: followers are commanded through dialogue.
-        if self.is_fallout3() {
+        if self.is_fallout3() && !self.companions.dual_wheel_states.contains_key(&actor) {
             return false;
         }
         // SetWheelDisabled switches it off [documented: GetWheelDisabled, "whether the
@@ -366,7 +370,9 @@ impl Game<'_> {
     pub fn wheel_buttons(&mut self, companion: FormId) -> Vec<State> {
         // Native vanilla teammates retain their authored companion wheel; mod-only
         // companions without persistent `extra.teammate` use the synthetic mod wheel.
-        let mod_state = if self.extra.get(&companion).is_some_and(|e| e.teammate) {
+        let mod_state = if let Some(state) = self.companions.dual_wheel_states.get(&companion) {
+            Some(state.clone())
+        } else if self.extra.get(&companion).is_some_and(|e| e.teammate) {
             None
         } else {
             self.companions.mod_companions.get(&companion).cloned()
@@ -535,8 +541,12 @@ Stimpak {}", now.max(0.0).ceil(), full, carried.map_or(0, |(_, n)| n)));
         match command {
             Command::Talk => {
                 self.close_companion_wheel();
-                let info = self.start_dialogue(c, None)?;
-                Ok(Outcome::Talk { info })
+                match self.start_dialogue(c, None) {
+                    Ok(info) if info.0 != 0 => Ok(Outcome::Talk { info }),
+                    Ok(_) => Ok(Outcome::Refused),
+                    Err(_) if self.companions.dual_wheel_states.contains_key(&c) => Ok(Outcome::Refused),
+                    Err(error) => Err(error),
+                }
             }
             Command::BackUp => {
                 self.companions.back_ups.insert(c, self.time);
@@ -568,7 +578,9 @@ Stimpak {}", now.max(0.0).ceil(), full, carried.map_or(0, |(_, n)| n)));
             }
             _ => {
                 let native = self.extra.get(&c).is_some_and(|e| e.teammate);
-                if let Some(ms) = self.companions.mod_companions.get_mut(&c).filter(|_| !native) {
+                let portable = self.companions.dual_wheel_states.get_mut(&c);
+                let transferred = portable.is_some();
+                if let Some(ms) = portable.or_else(|| self.companions.mod_companions.get_mut(&c).filter(|_| !native)) {
                     match command {
                         Command::StayFollow => ms.waiting = !ms.waiting,
                         Command::AggressivePassive => ms.aggressive = !ms.aggressive,
@@ -579,6 +591,9 @@ Stimpak {}", now.max(0.0).ceil(), full, carried.map_or(0, |(_, n)| n)));
                             self.teammate_containers.push(c);
                         }
                         _ => {}
+                    }
+                    if transferred {
+                        return Ok(Outcome::Applied);
                     }
                     return Ok(Outcome::Said { topic: FormId(0), info: FormId(0) });
                 }
@@ -637,7 +652,10 @@ Stimpak {}", now.max(0.0).ceil(), full, carried.map_or(0, |(_, n)| n)));
     /// A teammate set passive: `FollowerSwitchAggressive` declared and 0 [hypothesis: a
     /// companion whose script lacks the variable fights as before].
     pub fn is_passive_teammate(&self, actor: FormId) -> bool {
-        self.is_teammate(actor) && self.ref_var_named(actor, var::AGGRESSIVE).is_some_and(|v| v == 0.0)
+        self.is_teammate(actor) && self.companions.dual_wheel_states.get(&actor).map_or_else(
+            || self.ref_var_named(actor, var::AGGRESSIVE).is_some_and(|v| v == 0.0),
+            |state| !state.aggressive,
+        )
     }
 
     /// Whether `other` fights the player or one of the player's teammates now: in a combat
