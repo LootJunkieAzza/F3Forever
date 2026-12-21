@@ -722,7 +722,22 @@ impl PluginList {
 
 impl EngineHome {
     pub fn plugins_file(&self) -> std::path::PathBuf {
-        self.root.join(PLUGINS_FILE)
+        self.configured_plugins_file().unwrap_or_else(|_| self.root.join(PLUGINS_FILE))
+    }
+
+    fn configured_plugins_file(&self) -> Result<std::path::PathBuf, InstallError> {
+        let cfg = crate::Config::load(self)?;
+        if !cfg.dual_wasteland.enabled {
+            return Ok(self.root.join(PLUGINS_FILE));
+        }
+        let kind = match cfg.dual_wasteland.active {
+            Some(kind) => kind,
+            None => {
+                let root = cfg.game_dir.ok_or_else(|| InstallError::Config("No primary or active wasteland".into()))?;
+                GameInstall::open(&root)?.kind
+            }
+        };
+        Ok(self.plugins_file_for(kind, true))
     }
 }
 
@@ -730,7 +745,7 @@ impl EngineHome {
 /// editor mode does for a plugin it saved into the mods folder. Returns whether the list
 /// changed.
 pub fn turn_on(home: &EngineHome, name: &str) -> Result<bool, InstallError> {
-    let path = home.plugins_file();
+    let path = home.configured_plugins_file()?;
     let mut list = match std::fs::read_to_string(&path) {
         Ok(t) => PluginList::parse(&t),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => PluginList::default(),
@@ -778,7 +793,7 @@ pub fn sync_for(home: &EngineHome, game: &GameInstall, dual_wasteland: bool) -> 
 
 /// Reads the home's plugin list (`plugins.txt`) for single-game or classic MPI TTW runs.
 pub fn sync(home: &EngineHome, game: &GameInstall) -> Result<PluginSync, InstallError> {
-    sync_for(home, game, false)
+    sync_for(home, game, crate::Config::load(home)?.dual_wasteland.enabled)
 }
 
 #[cfg(test)]
@@ -1294,6 +1309,19 @@ mod layer_tests {
         assert_eq!(s_fnv.load, [crate::GameKind::FalloutNV.base_master()]);
         assert!(home.root.join("plugins-fo3.txt").is_file());
         assert!(home.root.join("plugins-fnv.txt").is_file());
+        std::fs::write(home.config_file(), "[DualWasteland]\nEnabled=1\n").unwrap();
+        assert!(super::turn_on(&home, "Ambiguous.esp").is_err());
+        std::fs::write(home.config_file(), format!("[Game]\nPath={}\n[DualWasteland]\nEnabled=1\n", fnv_dir.display())).unwrap();
+        assert_eq!(home.plugins_file(), home.root.join("plugins-fnv.txt"));
+        for (active, name) in [("fo3", "Capital.esp"), ("fnv", "Mojave.esp")] {
+            std::fs::write(home.config_file(), format!("[DualWasteland]\nEnabled=1\nActiveWasteland={active}\n")).unwrap();
+            assert_eq!(home.plugins_file(), home.root.join(format!("plugins-{active}.txt")));
+            assert!(super::turn_on(&home, name).unwrap());
+        }
+        let capital = std::fs::read_to_string(home.root.join("plugins-fo3.txt")).unwrap();
+        let mojave = std::fs::read_to_string(home.root.join("plugins-fnv.txt")).unwrap();
+        assert!(capital.contains("*Capital.esp") && !capital.contains("Mojave.esp"));
+        assert!(mojave.contains("*Mojave.esp") && !mojave.contains("Capital.esp"));
         assert!(!home.root.join("plugins.txt").exists(), "dual mode must not collide on plugins.txt");
 
         std::fs::remove_dir_all(&t).ok();
