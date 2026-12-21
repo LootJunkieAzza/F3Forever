@@ -5,6 +5,8 @@
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 
+use crate::dual_launch::games_from_ini;
+
 pub(crate) fn game_from_ini(text: &str) -> Option<fnv_install::GameInstall> {
     fnv_install::Config::from_ini(text).game_dir.and_then(|path| fnv_install::GameInstall::open(path).ok())
 }
@@ -27,11 +29,11 @@ pub(crate) fn write_ini(
     if text == now {
         return Ok(());
     }
-    let game = game_from_ini(&now);
-    fnv_install::guard_write(&path, game.as_ref()).map_err(|e| e.to_string())?;
+    let games = games_from_ini(&now);
+    crate::dual_launch::guard_write_all(&path, &games)?;
     if backup && path.is_file() {
         let bak = path.with_file_name("F3Forever.ini.bak");
-        fnv_install::guard_write(&bak, game.as_ref()).map_err(|e| e.to_string())?;
+        crate::dual_launch::guard_write_all(&bak, &games)?;
         std::fs::copy(&path, &bak).map_err(|e| format!("{}: {e}", bak.display()))?;
     }
     std::fs::create_dir_all(&home.root).map_err(|e| format!("{}: {e}", home.root.display()))?;
@@ -52,7 +54,7 @@ pub enum Start {
     MainMenu,
     /// The newest save, or the one given.
     Load(PathBuf),
-    /// Straight into the opening at Doc Mitchell's.
+    /// Start a new game.
     NewGame,
     /// The free-camera explorer.
     Explorer,
