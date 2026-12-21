@@ -1,7 +1,8 @@
 //! Read-only installation discovery on explicit request.
 use std::path::{Path, PathBuf};
-const STEAM_FO3_GAMES: [&str; 2] = ["Fallout 3 goty", "Fallout 3"];
+use crate::launch::STEAM_GAMES;
 
+/// [hypothesis] Extra Steam roots use the path key in the VDF.
 /// Parse extra Steam library roots from `steamapps/libraryfolders.vdf` text.
 pub fn parse_steam_library_folders(vdf: &str) -> Vec<PathBuf> {
     let mut out = Vec::new();
@@ -21,6 +22,7 @@ pub fn parse_steam_library_folders(vdf: &str) -> Vec<PathBuf> {
     out
 }
 
+/// [hypothesis] Store-specific spelling and nesting of the four install keys.
 /// Extract install locations from Epic/Heroic/GOG JSON manifests (read-only).
 fn install_paths_in_json(text: &str) -> Vec<PathBuf> {
     let Ok(value) = serde_json::from_str::<serde_json::Value>(text) else {
@@ -68,6 +70,7 @@ fn push_unique_path(out: &mut Vec<PathBuf>, path: PathBuf) {
 /// `libraryfolders.vdf` and store manifests (read-only).
 pub fn discover_game_candidates(home: Option<&Path>, windows: bool) -> Vec<PathBuf> {
     let mut candidates = Vec::new();
+    // [hypothesis] Default Steam roots, library layout and game folder names.
     let mut steam_roots = Vec::new();
     if windows {
         for key in ["ProgramFiles(x86)", "ProgramFiles"] {
@@ -96,7 +99,7 @@ pub fn discover_game_candidates(home: Option<&Path>, windows: bool) -> Vec<PathB
     for lib in libs {
         let common = lib.join("steamapps").join("common");
         push_unique_path(&mut candidates, common.join("Fallout New Vegas"));
-        for game in STEAM_FO3_GAMES {
+        for game in STEAM_GAMES {
             push_unique_path(&mut candidates, common.join(game));
         }
     }
@@ -105,6 +108,7 @@ pub fn discover_game_candidates(home: Option<&Path>, windows: bool) -> Vec<PathB
     }
 
     if windows {
+        // [hypothesis] Epic launcher .item manifests and GOG Games directory.
         if let Some(program_data) = std::env::var_os("ProgramData").filter(|s| !s.is_empty()) {
             let manifests = PathBuf::from(program_data)
                 .join("Epic")
@@ -140,6 +144,7 @@ pub fn discover_game_candidates(home: Option<&Path>, windows: bool) -> Vec<PathB
             }
         }
     } else if let Some(home) = home {
+        // [hypothesis] Heroic, Legendary and Minigalaxy manifest locations.
         for rel in [
             ".config/legendary/installed.json",
             ".config/heroic/legendaryConfig/legendary/installed.json",

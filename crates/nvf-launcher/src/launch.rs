@@ -166,7 +166,7 @@ pub fn check_command_line(exe: &Path, args: &[String], mod_layers: &[PathBuf], w
 
 /// The game's folder inside a Steam library: the Game of the Year edition's first, then
 /// the original release's [hypothesis: the folder names Steam gives the two editions].
-const STEAM_GAMES: [&str; 2] = ["Fallout 3 goty", "Fallout 3"];
+pub(crate) const STEAM_GAMES: [&str; 2] = ["Fallout 3 goty", "Fallout 3"];
 
 /// Where the game usually is, most likely first, to fill the Game folder box with when
 /// none is set [our choice, #2938: Steam's default library, and GOG's default folder on

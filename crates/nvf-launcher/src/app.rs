@@ -251,6 +251,7 @@ pub struct App {
     game_edit: String,
     /// Native TTW (Dual Wasteland) setup and plugin tab state.
     dual_wasteland: crate::dual_wasteland::DualWastelandUiState,
+    dual_cache: std::cell::OnceCell<Option<fnv_install::DualWastelandInstalls>>,
     /// The Home folder row's move waiting for the player's Move or Cancel (#6080).
     home_pending: Option<home_folder::Pending>,
     /// A home move running off the UI thread: its target and its answer.
@@ -992,10 +993,13 @@ impl App {
         if let Some(z) = std::env::var("NVF_LAUNCHER_ZOOM").ok().and_then(|z| z.parse::<f32>().ok()).filter(|z| (0.3..=3.0).contains(z)) {
             cc.egui_ctx.set_zoom_factor(z);
         }
-        let home = EngineHome::user();
+        Self::start_window(Self::initial_state(EngineHome::user()), cc)
+    }
+
+    fn initial_state(home: Option<EngineHome>) -> App {
         let menu = Catalog::load(home.as_ref().map(EngineHome::config_file).as_deref());
         let backup_max = read_backup_max(home.as_ref());
-        let mut app = App {
+        App {
             page: Page::Home,
             code_mods: crate::codemods::view::Browser::default(),
             home,
@@ -1016,6 +1020,7 @@ impl App {
             edits: BTreeMap::new(),
             game_edit: String::new(),
             dual_wasteland: crate::dual_wasteland::DualWastelandUiState::default(),
+            dual_cache: Default::default(),
             home_pending: None,
             home_job: None,
             start_custom: None,
@@ -1189,7 +1194,10 @@ impl App {
             shot: std::env::var_os("NVF_LAUNCHER_SHOT").map(|p| (PathBuf::from(p), 0)),
             shot_wait: 0,
             intro: None,
-        };
+        }
+    }
+
+    fn start_window(mut app: App, cc: &eframe::CreationContext<'_>) -> App {
         app.page = match std::env::var("NVF_LAUNCHER_PAGE").as_deref() {
             Ok("settings") => Page::Settings,
             Ok("mods") => Page::Mods,
@@ -6372,8 +6380,8 @@ impl App {
             PathFor::ToolEditWorkdir(_) => {}
             PathFor::IniExe => self.ini.exe = path.display().to_string(),
             PathFor::GameFolder => self.game_edit = path.display().to_string(),
-            PathFor::DualFalloutNVFolder => self.dual_wasteland.fallout_nv_path = path.display().to_string(),
-            PathFor::DualFallout3Folder => self.dual_wasteland.fallout3_path = path.display().to_string(),
+            PathFor::DualFalloutNVFolder => { self.dual_cache.take(); self.dual_wasteland.fallout_nv_path = path.display().to_string(); }
+            PathFor::DualFallout3Folder => { self.dual_cache.take(); self.dual_wasteland.fallout3_path = path.display().to_string(); }
             PathFor::HomeFolder => self.home_pending = Some(home_folder::Pending { to: path, copy: true }),
             PathFor::LauncherExe => self.set_launcher_key("Exe", &path.display().to_string()),
         }
