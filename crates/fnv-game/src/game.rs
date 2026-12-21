@@ -2118,6 +2118,9 @@ pub(crate) struct PlacedScripted<'a> {
 }
 
 pub struct Game<'a> {
+    /// [design] Runtime capabilities installed only by an enabled paired session.
+    pub dual_home: Option<fnv_install::EngineHome>,
+    pub dual_travel_requested: bool,
     pub data: &'a GameData,
     pub(crate) code_mod_events: Option<crate::code_mod::State>,
     pub(crate) codemod_companion_deaths: BTreeSet<FormId>,
@@ -4200,6 +4203,8 @@ impl<'a> Game<'a> {
             handler_seq: 0,
             jip: Default::default(),
             debug_plugins: BTreeSet::new(),
+            dual_home: None,
+            dual_travel_requested: false,
             temp_refs: Vec::new(),
             list_edits: std::collections::HashMap::new(),
             delayed: Vec::new(),

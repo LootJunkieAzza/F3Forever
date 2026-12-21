@@ -265,7 +265,7 @@ fn ask(home: &EngineHome, problem: Option<String>) -> Result<GameInstall, String
 
 /// The plugins to load, in order, from the home's `plugins.txt` (made or given new lines
 /// here); says what the player may want to know about it.
-pub fn plugin_list(game: &GameInstall) -> Result<Vec<String>, String> {
+pub fn plugin_list(game: &GameInstall, paired: bool) -> Result<Vec<String>, String> {
     // Started from Mod Organizer 2: its profile's plugins, and the home's list is left alone.
     if let Some((file, s)) = fnv_install::mo2::sync(game).map_err(|e| e.to_string())? {
         eprintln!("setup: Mod Organizer 2 start: plugins from its profile ({})", file.display());
@@ -279,8 +279,8 @@ pub fn plugin_list(game: &GameInstall) -> Result<Vec<String>, String> {
         return Ok(s.load);
     }
     let home = EngineHome::user().ok_or("no folder for F3Forever's settings and saves could be found (set F3FOREVER_HOME)")?;
-    let file = home.plugins_file();
-    let s = fnv_install::plugins::sync(&home, game).map_err(|e| e.to_string())?;
+    let file = home.plugins_file_for(game.kind, paired);
+    let s = fnv_install::plugins::sync_for(&home, game, paired).map_err(|e| e.to_string())?;
     if s.written {
         eprintln!("setup: plugin list written: {}", file.display());
     }

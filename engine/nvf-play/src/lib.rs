@@ -169,6 +169,7 @@ pub mod lobby;
 pub mod lobby_settings;
 pub mod split_screen;
 pub mod main_menu;
+pub mod dual_wasteland;
 pub mod menu_scale;
 pub mod menu_readability;
 pub mod location_markers;
