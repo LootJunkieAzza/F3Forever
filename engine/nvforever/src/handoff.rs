@@ -541,7 +541,7 @@ pub fn with_run_seconds(args: &mut [String], left: f32) {
 
 /// Build successor arguments for a Native TTW wasteland transition, stripping the
 /// departing wasteland's `--data`, `--plugins`, `--wasteland`, `--dual-passport`,
-/// `--playthrough`, and `--ruleset` flags before inserting the destination's.
+/// `--playthrough`, and `--transit-banner` flags before inserting the destination's.
 pub fn wasteland_run_args(
     keep: &[String],
     req: &WastelandHandoffRequest,
@@ -555,7 +555,7 @@ pub fn wasteland_run_args(
         let name = a.split('=').next().unwrap_or(a);
         if matches!(
             name,
-            "--data" | "--wasteland" | "--dual-passport" | "--playthrough" | "--ruleset" | "--transit-banner"
+            "--data" | "--wasteland" | "--dual-passport" | "--playthrough" | "--transit-banner"
         ) {
             i += if a.contains('=') { 1 } else { 2 };
             continue;
@@ -1816,11 +1816,11 @@ mod tests {
     #[test]
     fn wasteland_restart_drops_one_shot_flags() {
         let keep = ["--play", "--wasteland=fo3", "--playthrough", "old", "--dual-passport=old.json",
-            "--transit-banner", "old", "--ruleset=old"].map(String::from);
+            "--transit-banner", "old"].map(String::from);
         let ready = Path::new("sample.ready");
         for load in [None, Some(LoadRequest { path: "sample.nvfsave".into() })] {
             let args = new_run_args(&keep, load.as_ref(), None, ready);
-            assert_eq!(args, new_run_args(&["--play".into()], load.as_ref(), None, ready));
+            assert_eq!(args, new_run_args(&["--play", "--wasteland=fo3", "--playthrough", "old"].map(String::from), load.as_ref(), None, ready));
         }
         let req = WastelandHandoffRequest {
             destination: fnv_install::GameKind::FalloutNV,

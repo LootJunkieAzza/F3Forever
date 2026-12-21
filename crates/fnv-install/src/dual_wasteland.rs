@@ -54,7 +54,7 @@ impl EngineHome {
     /// dual-wasteland mode so Fallout 3 and Fallout: New Vegas DLC lists never collide.
     pub fn plugins_file_for(&self, kind: GameKind, dual_wasteland: bool) -> PathBuf {
         if !dual_wasteland {
-            return self.plugins_file();
+            return self.root.join(crate::plugins::PLUGINS_FILE);
         }
         match kind {
             GameKind::Fallout3 => self.root.join("plugins-fo3.txt"),
@@ -152,7 +152,11 @@ impl DualWastelandConfig {
     }
 
     pub(crate) fn write_to_ini(&self, mut text: String) -> String {
-        if self == &Self::default() && ini_get(&text, "DualWasteland", "Enabled").is_none() {
+        // [design] Preserve legacy [Game] aliases without creating a disabled section.
+        if !self.enabled && self.active.is_none()
+            && ini_get(&text, "DualWasteland", "Enabled").is_none()
+            && self == &Self::from_ini(&text)
+        {
             return text;
         }
         for (name, value) in [
@@ -251,8 +255,10 @@ impl Config {
 impl DualWastelandInstalls {
     /// Register both read-only roots when starting the selected session.
     pub fn protect(&self) {
-        crate::remember_game(self.for_kind(self.active));
-        remember_secondary_game(self.other(self.active));
+        // Startup may already have registered the primary before the active
+        // wasteland was selected. OnceLock retains that first registration.
+        let primary = crate::GAME_IN_USE.get_or_init(|| self.for_kind(self.active).clone());
+        remember_secondary_game(self.other(primary.kind));
     }
 }
 
@@ -266,6 +272,17 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
+    }
+
+    #[test]
+    fn legacy_linked_paths_round_trip_without_enabling_or_migrating() {
+        let raw = "[Game]\nLinkedFallout3Path=FO3\nLinkedFalloutNVPath=NV\n";
+        let cfg = Config::from_ini(raw);
+        let saved = cfg.to_ini(raw);
+        assert!(!saved.contains("[DualWasteland]"));
+        assert_eq!(cfg.dual_wasteland.fallout3_dir, Some("FO3".into()));
+        assert_eq!(cfg.dual_wasteland.fallout_nv_dir, Some("NV".into()));
+        assert_eq!(Config::from_ini(&saved).dual_wasteland, cfg.dual_wasteland);
     }
 
     #[test]
@@ -295,10 +312,11 @@ mod tests {
         let pair = parsed.resolve_dual_wasteland(None).unwrap().unwrap();
         assert_eq!(pair.active, GameKind::Fallout3);
         assert_eq!(pair.other(pair.active).kind, GameKind::FalloutNV);
-        remember_secondary_game(&pair.fallout3);
+        crate::remember_game(&pair.fallout_nv);
+        pair.protect();
         assert!(crate::protected_folders().contains(&pair.fallout3.root));
         assert!(crate::guard_write(&fo3.join("blocked"), None).is_err());
-        assert!(crate::guard_write(&fnv.join("blocked"), Some(&pair.fallout_nv)).is_err());
+        assert!(crate::guard_write(&fnv.join("blocked"), None).is_err());
         std::fs::remove_dir_all(t).unwrap();
     }
 }

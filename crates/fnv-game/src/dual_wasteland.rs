@@ -58,6 +58,8 @@ impl Game<'_> {
             return Err("unknown skill code".into());
         }
         SpecialSheet::new(p.special).apply(self);
+        // [design] Preserve inactive Big Guns in New Vegas (and Survival in FO3)
+        // for the return trip. Never add those points to a different active skill.
         self.player.skill_points.clone_from(&p.skills);
         self.player.level = Some(p.level);
         self.world.set_player_level(p.level as u16);

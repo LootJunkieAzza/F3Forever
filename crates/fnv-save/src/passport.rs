@@ -59,7 +59,10 @@ impl CharacterPassport {
             || self.level > i32::from(u16::MAX)
             || !self.xp.is_finite()
             || self.xp < 0.0
-            || self.skills.values().any(|v| !v.is_finite())
+            // [design] Bound imported permanent attributes and skill investments
+            // before applying them. Match the level-up ceiling (fnv-game SKILL_MAX).
+            || self.special.iter().any(|v| !(1..=10).contains(v))
+            || self.skills.values().any(|v| !(0.0..=100.0).contains(v))
             || self.companions.iter().any(|c| c.key.trim().is_empty())
             || self
                 .items
@@ -125,6 +128,10 @@ fn paired_path(home: &EngineHome, id: &str, leaf: &str) -> Result<PathBuf, Strin
 pub struct SharedStash(BTreeMap<String, BTreeMap<String, u32>>);
 
 impl SharedStash {
+    // [design] Per owner, 48 rows of at most 64 ASCII key bytes, '=', ten
+    // decimal u32 digits and a newline fit in 3648 bytes (interop limit 8192).
+    const MAX_KEYS: usize = 48;
+
     pub fn open(home: &EngineHome, id: &str) -> Result<Self, String> {
         let path = paired_path(home, id, "stash.json")?;
         match std::fs::read(path) {
@@ -159,6 +166,9 @@ impl SharedStash {
         if count == 0 {
             entries.remove(key);
         } else {
+            if !entries.contains_key(key) && entries.len() >= Self::MAX_KEYS {
+                return Err("stash key limit reached".into());
+            }
             entries.insert(key.into(), count);
         }
         let path = paired_path(home, id, "stash.json")?;
@@ -174,6 +184,24 @@ impl SharedStash {
 #[cfg(test)]
 mod stash_tests {
     use super::*;
+
+    #[test]
+    fn stash_is_bounded_per_owner_and_full_stashes_remain_editable() {
+        let home = EngineHome::new(std::env::temp_dir().join(format!("stash-bound-{}", std::process::id())));
+        for n in 0..SharedStash::MAX_KEYS {
+            SharedStash::set(&home, "case", "first", &format!("{n:064}"), u32::MAX).unwrap();
+        }
+        let stash = SharedStash::open(&home, "case").unwrap();
+        let payload = stash.entries("first").map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("\n");
+        assert!(payload.len() < 4096);
+        assert!(SharedStash::set(&home, "case", "first", "extra", 1).is_err());
+        SharedStash::set(&home, "case", "second", "extra", 1).unwrap();
+        let key = "0".repeat(64);
+        SharedStash::set(&home, "case", "first", &key, 2).unwrap();
+        SharedStash::set(&home, "case", "first", &key, 0).unwrap();
+        SharedStash::set(&home, "case", "first", "extra", 1).unwrap();
+        std::fs::remove_dir_all(home.root).unwrap();
+    }
 
     #[test]
     fn corrupt_stash_survives_a_failed_update() {
@@ -215,6 +243,31 @@ mod tests {
             for id in [CROSS_GAME_FORM_BASE - 1, CROSS_GAME_FORM_END, 8181] {
                 assert_eq!(single.map(id), dual.map(id));
             }
+        }
+    }
+
+    #[test]
+    fn passport_bounds_every_attribute_and_skill() {
+        let mut p = CharacterPassport {
+            origin: GameKind::Fallout3,
+            special: [1, 10, 5, 5, 5, 5, 5],
+            skills: BTreeMap::from([(33, 0.0), (34, 100.0)]),
+            level: 1,
+            xp: 0.0,
+            items: vec![],
+            companions: vec![],
+        };
+        p.validate().unwrap();
+        for i in 0..7 {
+            for bad in [0, -1, 11, 1000] {
+                p.special[i] = bad;
+                assert!(p.validate().is_err());
+            }
+            p.special[i] = 5;
+        }
+        for bad in [-0.1, 100.1, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            p.skills.insert(34, bad);
+            assert!(p.validate().is_err());
         }
     }
 

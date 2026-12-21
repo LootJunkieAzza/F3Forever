@@ -1722,21 +1722,34 @@ fn take_transit_banner(key: &str) -> Option<String> {
     value
 }
 
-fn dual_wasteland_installs(args: &Args, benchmark: bool) -> Result<Option<fnv_install::DualWastelandInstalls>, String> {
-    if args.data.is_some() || benchmark || !args.play { return Ok(None); }
-    let home = fnv_install::EngineHome::user().ok_or("missing engine home")?;
-    let cfg = fnv_install::Config::load(&home).map_err(|e| e.to_string())?;
-    let Some(mut pair) = cfg.resolve_dual_wasteland(None).map_err(|e| e.to_string())? else {
-        return if args.wasteland.is_some() { Err("selecting a wasteland requires two enabled installs".into()) } else { Ok(None) };
+/// [design] Pairing is optional. Standard setup has already adopted the home,
+/// resolved the primary installation and validated its separation.
+fn dual_wasteland_installs(
+    args: &Args,
+    home: &fnv_install::EngineHome,
+    primary: &fnv_install::GameInstall,
+) -> Option<fnv_install::DualWastelandInstalls> {
+    let resolve = || -> Result<_, String> {
+        let cfg = fnv_install::Config::load(home).map_err(|e| e.to_string())?;
+        if !cfg.dual_wasteland.enabled && args.wasteland.is_none() {
+            return Ok(None);
+        }
+        let mut pair = cfg.resolve_dual_wasteland(Some(primary)).map_err(|e| e.to_string())?
+            .ok_or("two enabled installs are required")?;
+        if let Some(kind) = args.wasteland.as_deref() {
+            pair.active = if kind == "fo3" { fnv_install::GameKind::Fallout3 } else { fnv_install::GameKind::FalloutNV };
+        }
+        pair.check_all_files().map_err(|e| e.to_string())?;
+        let overlap = pair.check_separation(home, std::env::current_exe().ok().as_deref());
+        if !overlap.is_empty() {
+            return Err(fnv_install::InstallError::Overlap(overlap).to_string());
+        }
+        Ok(Some(pair))
     };
-    if let Some(kind) = args.wasteland.as_deref() {
-        pair.active = if kind == "fo3" { fnv_install::GameKind::Fallout3 } else { fnv_install::GameKind::FalloutNV };
-    }
-    pair.check_all_files().map_err(|e| e.to_string())?;
-    let overlap = pair.check_separation(&home, std::env::current_exe().ok().as_deref());
-    if !overlap.is_empty() { return Err(fnv_install::InstallError::Overlap(overlap).to_string()); }
-    pair.protect();
-    Ok(Some(pair))
+    resolve().unwrap_or_else(|e| {
+        eprintln!("warning: dual setup unavailable ({e}). Continuing with the single game selected by setup.");
+        None
+    })
 }
 
 fn run_with_args(line: Vec<String>) -> AppExit {
@@ -1841,17 +1854,26 @@ fn run_with_args(line: Vec<String>) -> AppExit {
         eprintln!("warning: language file skipped: {problem}");
     }
     // The game's folder: `--data`, F3Forever.ini or asked for; its files checked (setup.rs).
-    let dual = match dual_wasteland_installs(&args, benchmarking) {
-        Ok(pair) => pair,
-        Err(e) => { eprintln!("dual setup: {e}"); return AppExit::error(); }
-    };
-    let selected = dual.as_ref().map(|pair| pair.for_kind(pair.active).root.as_path());
-    let install = match setup::game_install(args.data.as_deref().or(selected), benchmarking) {
+    let primary = match setup::game_install(args.data.as_deref(), benchmarking) {
         Ok(g) => g,
         Err(e) => {
             eprintln!("error: {e}");
             return AppExit::error();
         }
+    };
+    // Explicit Data and mod-manager launches keep the install selected by setup.
+    let dual = if args.play && !benchmarking && args.data.is_none() && args.mo2.is_none()
+        && fnv_install::mo2::game_dir().is_none()
+    {
+        fnv_install::EngineHome::user().and_then(|home| dual_wasteland_installs(&args, &home, &primary))
+    } else {
+        None
+    };
+    let install = if let Some(pair) = &dual {
+        pair.protect();
+        pair.for_kind(pair.active).clone()
+    } else {
+        primary
     };
     args.data = Some(install.data.clone());
     nvf_play::ui_colour::apply_game_kind_defaults(install.kind);
@@ -4137,7 +4159,7 @@ fn start_days(day: Option<f32>, sky_day: Option<f32>, plugins: Option<f32>) -> (
 /// the window, and one-time lobby requests (with the co-op follower). An active host carries its lobby separately.
 fn restart_args(args: &[String]) -> Vec<String> {
     const VALUED: &[&str] = &[
-        "--wasteland", "--playthrough", "--dual-passport", "--transit-banner", "--ruleset",
+        "--dual-passport", "--transit-banner",
         "--load", "--load-refused", "--cell", "--pos", "--heading", "--pitch", "--hour", "--weather",
         #[cfg(any(test, debug_assertions, feature = "dev-aids"))]
         "--preview-weather",
@@ -4684,7 +4706,36 @@ mod tests {
         assert_eq!(take_transit_banner(key), None);
         let args = parse(&["--play", "--new-game", "--wasteland", "fo3", "--playthrough", "sample", "--dual-passport", "sample.json", "--data", "fixture"]);
         assert_eq!(args.wasteland.as_deref(), Some("fo3"));
-        assert!(dual_wasteland_installs(&args, false).unwrap().is_none());
+        let keep = restart_args(&["--play", "--wasteland", "fo3", "--playthrough=sample",
+            "--dual-passport", "sample.json", "--transit-banner=once"].map(String::from));
+        assert_eq!(keep, ["--play", "--wasteland", "fo3", "--playthrough=sample"]);
+    }
+
+    #[test]
+    fn wasteland_setup_falls_back_on_bad_paths_and_selects_valid_pair() {
+        use fnv_install::{EngineHome, GameInstall, GameKind};
+        let root = std::env::temp_dir().join(format!("pair-start-{}", std::process::id()));
+        let home = EngineHome::new(root.join("home"));
+        std::fs::create_dir_all(&home.root).unwrap();
+        let install = |kind: GameKind| {
+            let dir = root.join(kind.wasteland_slug());
+            std::fs::create_dir_all(dir.join("Data")).unwrap();
+            for name in kind.required_data_files() {
+                std::fs::write(dir.join("Data").join(name), b"fixture").unwrap();
+            }
+            GameInstall::open(&dir).unwrap()
+        };
+        let primary = install(GameKind::FalloutNV);
+        let secondary = install(GameKind::Fallout3);
+        let args = parse(&["--play", "--wasteland", "fo3"]);
+        for key in ["Fallout3Path", "FalloutNVPath"] {
+            std::fs::write(home.config_file(), format!("[DualWasteland]\nEnabled=1\n{key}={}\n", root.join("missing").display())).unwrap();
+            assert!(dual_wasteland_installs(&args, &home, &primary).is_none());
+        }
+        std::fs::write(home.config_file(), format!("[DualWasteland]\nEnabled=1\nFallout3Path={}\n", secondary.root.display())).unwrap();
+        let pair = dual_wasteland_installs(&args, &home, &primary).unwrap();
+        assert_eq!(pair.for_kind(pair.active).root, secondary.root);
+        std::fs::remove_dir_all(root).unwrap();
     }
 
     fn parse(a: &[&str]) -> Args {

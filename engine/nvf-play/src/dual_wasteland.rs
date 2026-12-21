@@ -34,6 +34,7 @@ pub fn install(app: &mut App, session: DualWastelandSession) {
 }
 
 fn connect(
+    mut failed: Local<bool>,
     mut session: ResMut<DualWastelandSession>,
     script: Option<ResMut<crate::script::ScriptState>>,
     sim: Option<ResMut<crate::sim::SimState>>,
@@ -42,7 +43,7 @@ fn connect(
         return;
     };
     let Some(mut sim) = sim else { return };
-    if rt.game.dual_home.is_some() {
+    if *failed || rt.game.dual_home.is_some() {
         return;
     }
     let id = rt
@@ -52,6 +53,7 @@ fn connect(
         .clone()
         .unwrap_or_else(|| session.id.clone());
     if let Err(e) = rt.game.begin_dual_session(&id) {
+        *failed = true;
         warn!("dual session unavailable: {e}");
         return;
     }
@@ -59,6 +61,7 @@ fn connect(
         if let Err(e) =
             crate::script::with_world(rt, &mut sim, |rt| rt.game.apply_passport(passport))
         {
+            *failed = true;
             warn!("passport import failed: {e}");
             return;
         }
