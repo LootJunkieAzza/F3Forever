@@ -674,10 +674,11 @@ fn discard_disabled(p: &mut Programme, enabled: bool) -> bool {
 
 /// Queue a script's `StartRadioConversation` on `station_ref` only when the placed
 /// transmitter is currently enabled (neither `initially_disabled` without a runtime
-/// `Enable`, nor runtime-`Disable`d) [observed: Fallout 3 GOTY `Anchorage.esm`
-/// `DLC02OutcastRadioSignalREF` (`0x010013FE`, `initially_disabled = true`) is polled by
-/// `DLC02OA1QuestScript` before the player leaves Vault 101 and must not dispatch until
-/// enabled].
+/// `Enable`, nor runtime-`Disable`d) [observed in the data, as the contributor read it:
+/// Fallout 3 GOTY `Anchorage.esm` `DLC02OutcastRadioSignalREF` (`0x010013FE`) is
+/// `initially_disabled`, and `DLC02OA1QuestScript` can start a conversation on it before
+/// the player leaves Vault 101; hypothesis: the original does not dispatch one until the
+/// station is enabled].
 fn queue_radio_conversation(sim: &SimState, places: &RadioPlaces, radio: &mut Radio, station_ref: FormId, topic: Option<FormId>) -> bool {
     let Some(base) = places.base_of(station_ref.0) else {
         warn!("radio: StartRadioConversation on {station_ref}, which is not a placed station");
@@ -1043,7 +1044,9 @@ fn play(
             let Some(&sref) = places.station_ref.get(&st) else { continue };
             let station_ref = FormId(sref);
             let station_enabled = enabled(&sim, &places, sref);
-            let broadcasting = station_enabled && with_world(rt, &mut sim, |rt| rt.game.broadcasting(station_ref));
+            // A disabled station's continuous programme keeps advancing unheard (`received`
+            // gates what plays); only a conversation a script asked for is dropped.
+            let broadcasting = with_world(rt, &mut sim, |rt| rt.game.broadcasting(station_ref));
             for _ in 0..8 {
                 let p = radio.programmes.entry(st).or_default();
                 if discard_disabled(p, station_enabled) {
