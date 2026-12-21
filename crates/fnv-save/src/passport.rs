@@ -59,7 +59,10 @@ impl CharacterPassport {
             || self.level > i32::from(u16::MAX)
             || !self.xp.is_finite()
             || self.xp < 0.0
-            || self.skills.values().any(|v| !v.is_finite())
+            // [design] Bound imported permanent attributes and skill investments
+            // before applying them. Match the level-up ceiling (fnv-game SKILL_MAX).
+            || self.special.iter().any(|v| !(1..=10).contains(v))
+            || self.skills.values().any(|v| !(0.0..=100.0).contains(v))
             || self.companions.iter().any(|c| c.key.trim().is_empty())
             || self
                 .items
@@ -136,6 +139,31 @@ mod tests {
             for id in [CROSS_GAME_FORM_BASE - 1, CROSS_GAME_FORM_END, 8181] {
                 assert_eq!(single.map(id), dual.map(id));
             }
+        }
+    }
+
+    #[test]
+    fn passport_bounds_every_attribute_and_skill() {
+        let mut p = CharacterPassport {
+            origin: GameKind::Fallout3,
+            special: [1, 10, 5, 5, 5, 5, 5],
+            skills: BTreeMap::from([(33, 0.0), (34, 100.0)]),
+            level: 1,
+            xp: 0.0,
+            items: vec![],
+            companions: vec![],
+        };
+        p.validate().unwrap();
+        for i in 0..7 {
+            for bad in [0, -1, 11, 1000] {
+                p.special[i] = bad;
+                assert!(p.validate().is_err());
+            }
+            p.special[i] = 5;
+        }
+        for bad in [-0.1, 100.1, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            p.skills.insert(34, bad);
+            assert!(p.validate().is_err());
         }
     }
 

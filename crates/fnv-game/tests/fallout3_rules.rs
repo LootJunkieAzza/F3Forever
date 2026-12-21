@@ -585,12 +585,17 @@ fn passport_carries_player_progress_between_synthetic_masters() {
     a.player.level = Some(13);
     a.player.xp = 172.25;
     a.player.skill_points.insert(fnv_game::actor_values::BARTER, 17.75);
+    a.player.skill_points.insert(BIG_GUNS, 21.5);
     let passport = a.export_passport(vec![], vec![]).unwrap();
     assert!(b.apply_passport(&passport).is_err());
     b.begin_dual_session("sample").unwrap();
     b.apply_passport(&passport).unwrap();
     assert_eq!(SpecialSheet::of_player(&mut b).values, passport.special);
     assert_eq!(b.player.skill_points, passport.skills);
+    assert!(!av::is_active_skill(BIG_GUNS, b.is_fallout3()));
+    let returning = b.export_passport(vec![], vec![]).unwrap();
+    assert_eq!(returning.skills[&BIG_GUNS], 21.5);
+    assert!(!returning.skills.contains_key(&GUNS));
     assert_eq!(b.player.level, Some(13));
     assert_eq!(b.player.xp, 172.25);
 }
