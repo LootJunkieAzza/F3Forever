@@ -52,6 +52,13 @@ pub(super) fn host() -> Host {
 }
 
 #[test]
+fn engine_dual_is_reserved_before_component_loading() {
+    let manifest = Manifest::parse(&MANIFEST.replace("hello", "engine-dual")).unwrap();
+    let error = host().load(&manifest, &[]).unwrap_err();
+    assert!(error.to_string().contains("engine-dual is reserved"), "{error:#}");
+}
+
+#[test]
 fn refuses_ungranted_interface_before_execution() {
     let component = fixture(
         r#"(import "nvforever:api/storage@0.1.0" (instance))"#,

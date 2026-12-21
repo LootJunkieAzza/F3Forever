@@ -1367,6 +1367,7 @@ impl Host {
         acquire: impl FnOnce(&Engine) -> Result<TickerLease<'static>>,
     ) -> Result<()> {
         let id = &manifest.id;
+        ensure!(id != v03::DUAL_TARGET, "code mod id {id} is reserved for the engine");
         let existing = self.mods.iter().position(|module| module.id == *id);
         ensure!(
             replace || existing.is_none(),

@@ -10,7 +10,10 @@ ordinary plugin list and literal asset paths.
   in plugins-fo3.txt and plugins-fnv.txt.
 - [x] Mount secondary archives below primary archives and loose files. Explicit
   crossgame paths are available only after a fallback archive mounts.
-- [x] Connect session selection to startup and travel.
+- [x] Select an installed wasteland at startup.
+- [ ] Save the departing world before travel and resume the destination's latest
+  save for this playthrough. Current travel starts a new game in the destination.
+  Save manually before leaving or unsaved world progress will be lost.
 
 Stations, perks, dropboxes, follower limits and balance belong in a companion
 Code Mod. The engine supplies no gameplay presets.
@@ -31,12 +34,16 @@ Code Mod. The engine supplies no gameplay presets.
 
 ## Session handoff [design]
 
-Desktop play resolves the enabled pair unless an explicit --data override or
-benchmark selects an independent run. New game offers both installs. A switch
+Desktop play resolves the enabled pair after standard game setup. Explicit
+--data, Mod Organizer 2 and benchmark starts keep the selected single install.
+An invalid pair logs a warning and falls back to the primary game. New game
+offers both installs when pairing succeeds. A switch
 starts the current executable with --wasteland and --playthrough. Travel also
 passes --dual-passport for the checked passport in that playthrough. Import
 restores progress and carries descriptor metadata forward. Ordinary restarts
-discard these arguments, legacy ruleset flags and one-shot banners.
+keep --wasteland and --playthrough and discard the one-shot passport and banner.
+The engine reserves engine-dual. Each mod may store 48 stash keys per
+playthrough, keeping the complete listing below 4096 bytes [design].
 
 API 0.3 mods with interop.call, game.read and save can call engine-dual through
 mod_interop.call_mod during paired play. Empty travel queues a switch to the

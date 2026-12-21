@@ -128,6 +128,10 @@ fn paired_path(home: &EngineHome, id: &str, leaf: &str) -> Result<PathBuf, Strin
 pub struct SharedStash(BTreeMap<String, BTreeMap<String, u32>>);
 
 impl SharedStash {
+    // [design] Per owner, 48 rows of at most 64 ASCII key bytes, '=', ten
+    // decimal u32 digits and a newline fit in 3648 bytes (interop limit 8192).
+    const MAX_KEYS: usize = 48;
+
     pub fn open(home: &EngineHome, id: &str) -> Result<Self, String> {
         let path = paired_path(home, id, "stash.json")?;
         match std::fs::read(path) {
@@ -162,6 +166,9 @@ impl SharedStash {
         if count == 0 {
             entries.remove(key);
         } else {
+            if !entries.contains_key(key) && entries.len() >= Self::MAX_KEYS {
+                return Err("stash key limit reached".into());
+            }
             entries.insert(key.into(), count);
         }
         let path = paired_path(home, id, "stash.json")?;
@@ -177,6 +184,24 @@ impl SharedStash {
 #[cfg(test)]
 mod stash_tests {
     use super::*;
+
+    #[test]
+    fn stash_is_bounded_per_owner_and_full_stashes_remain_editable() {
+        let home = EngineHome::new(std::env::temp_dir().join(format!("stash-bound-{}", std::process::id())));
+        for n in 0..SharedStash::MAX_KEYS {
+            SharedStash::set(&home, "case", "first", &format!("{n:064}"), u32::MAX).unwrap();
+        }
+        let stash = SharedStash::open(&home, "case").unwrap();
+        let payload = stash.entries("first").map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("\n");
+        assert!(payload.len() < 4096);
+        assert!(SharedStash::set(&home, "case", "first", "extra", 1).is_err());
+        SharedStash::set(&home, "case", "second", "extra", 1).unwrap();
+        let key = "0".repeat(64);
+        SharedStash::set(&home, "case", "first", &key, 2).unwrap();
+        SharedStash::set(&home, "case", "first", &key, 0).unwrap();
+        SharedStash::set(&home, "case", "first", "extra", 1).unwrap();
+        std::fs::remove_dir_all(home.root).unwrap();
+    }
 
     #[test]
     fn corrupt_stash_survives_a_failed_update() {
