@@ -541,7 +541,8 @@ pub fn with_run_seconds(args: &mut [String], left: f32) {
 
 /// Build successor arguments for a Native TTW wasteland transition, stripping the
 /// departing wasteland's `--data`, `--plugins`, `--wasteland`, `--dual-passport`,
-/// `--playthrough`, and `--ruleset` flags before inserting the destination's.
+/// `--playthrough`, `--transit-banner` and `--load` flags before inserting the
+/// destination's: its travel save (`--load`) when it has one, else `--new-game`.
 pub fn wasteland_run_args(
     keep: &[String],
     req: &WastelandHandoffRequest,
@@ -555,7 +556,7 @@ pub fn wasteland_run_args(
         let name = a.split('=').next().unwrap_or(a);
         if matches!(
             name,
-            "--data" | "--wasteland" | "--dual-passport" | "--playthrough" | "--ruleset" | "--transit-banner"
+            "--data" | "--wasteland" | "--dual-passport" | "--playthrough" | "--transit-banner" | "--load"
         ) {
             i += if a.contains('=') { 1 } else { 2 };
             continue;
@@ -572,7 +573,12 @@ pub fn wasteland_run_args(
     }
     args.extend(["--wasteland".into(), req.destination.wasteland_slug().into()]);
     args.extend(["--playthrough".into(), req.playthrough_id.clone()]);
-    args.push("--new-game".into());
+    // The destination's own game goes on from its last travel save in this playthrough;
+    // the first visit starts a new game there.
+    match &req.resume {
+        Some(save) => args.extend(["--load".into(), save.display().to_string()]),
+        None => args.push("--new-game".into()),
+    }
     if let Some(path) = &req.passport_path {
         args.extend(["--dual-passport".into(), path.display().to_string()]);
     }
@@ -1816,18 +1822,27 @@ mod tests {
     #[test]
     fn wasteland_restart_drops_one_shot_flags() {
         let keep = ["--play", "--wasteland=fo3", "--playthrough", "old", "--dual-passport=old.json",
-            "--transit-banner", "old", "--ruleset=old"].map(String::from);
+            "--transit-banner", "old"].map(String::from);
         let ready = Path::new("sample.ready");
+        // An ordinary restart stays in the same game and playthrough; only the passport
+        // and the banner are dropped.
         for load in [None, Some(LoadRequest { path: "sample.nvfsave".into() })] {
             let args = new_run_args(&keep, load.as_ref(), None, ready);
-            assert_eq!(args, new_run_args(&["--play".into()], load.as_ref(), None, ready));
+            let same = ["--play", "--wasteland=fo3", "--playthrough", "old"].map(String::from);
+            assert_eq!(args, new_run_args(&same, load.as_ref(), None, ready));
         }
-        let req = WastelandHandoffRequest {
+        let mut req = WastelandHandoffRequest {
             destination: fnv_install::GameKind::FalloutNV,
-            playthrough_id: "sample".into(), passport_path: Some("sample.json".into()),
+            playthrough_id: "sample".into(), passport_path: Some("sample.json".into()), resume: None,
         };
         let args = wasteland_run_args(&keep, &req, None, ready);
         assert_eq!(args, ["--play", "--wasteland", "fnv", "--playthrough", "sample",
             "--new-game", "--dual-passport", "sample.json", "--handoff", "sample.ready"]);
+        // A destination visited before goes on from its travel save.
+        req.resume = Some("travel.nvfsave".into());
+        let with_load = [keep.to_vec(), vec!["--load".into(), "old.nvfsave".into()]].concat();
+        let args = wasteland_run_args(&with_load, &req, None, ready);
+        assert_eq!(args, ["--play", "--wasteland", "fnv", "--playthrough", "sample",
+            "--load", "travel.nvfsave", "--dual-passport", "sample.json", "--handoff", "sample.ready"]);
     }
 }

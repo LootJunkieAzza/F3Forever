@@ -123,6 +123,11 @@ fn paired_path(home: &EngineHome, id: &str, leaf: &str) -> Result<PathBuf, Strin
     Ok(path)
 }
 
+/// The most keys one Code Mod keeps in the shared stash [design]: a whole listing
+/// (`stash_open`, keys of up to 64 characters with their counts) then stays inside the
+/// 8 KiB interop payload limit, so a mod can always read its stash back.
+pub const MAX_STASH_KEYS: usize = 100;
+
 /// [design] Per-Code-Mod portable counts. Only an absent file starts empty.
 /// The game thread serializes edits. A malformed existing file is never replaced.
 #[derive(Default, Serialize, Deserialize)]
@@ -162,6 +167,8 @@ impl SharedStash {
         let entries = stash.0.entry(owner.into()).or_default();
         if count == 0 {
             entries.remove(key);
+        } else if !entries.contains_key(key) && entries.len() >= MAX_STASH_KEYS {
+            return Err(format!("the shared stash holds {MAX_STASH_KEYS} kinds of item for this mod already"));
         } else {
             entries.insert(key.into(), count);
         }
@@ -193,6 +200,13 @@ mod stash_tests {
         std::fs::write(&path, b"{damaged").unwrap();
         assert!(SharedStash::set(&home, "sample", "demo", "parcel", 9).is_err());
         assert_eq!(std::fs::read(&path).unwrap(), b"{damaged");
+        std::fs::remove_file(&path).unwrap();
+        for n in 0..MAX_STASH_KEYS {
+            SharedStash::set(&home, "sample", "demo", &format!("parcel-{n}"), 1).unwrap();
+        }
+        assert!(SharedStash::set(&home, "sample", "demo", "one-more", 1).is_err());
+        SharedStash::set(&home, "sample", "demo", "parcel-0", 4).unwrap();
+        SharedStash::set(&home, "sample", "other", "parcel", 1).unwrap();
         std::fs::remove_dir_all(home.root).unwrap();
     }
 }

@@ -1389,7 +1389,7 @@ mod tests {
         app.add_message::<WastelandHandoffRequest>();
         install(&mut app, DualWastelandSession {
             active: GameKind::FalloutNV, home: EngineHome::new(std::env::temp_dir()),
-            id: "sample".into(), incoming: None, banner: None,
+            id: "sample".into(), incoming: None, banner: None, departing: None,
         });
         app.world_mut().spawn(MenuRoot);
         for (key_code, logical_key) in [(KeyCode::Enter, Key::Enter), (KeyCode::Digit1, Key::Character("1".into()))] {

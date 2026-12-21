@@ -1843,7 +1843,10 @@ fn run_with_args(line: Vec<String>) -> AppExit {
     // The game's folder: `--data`, F3Forever.ini or asked for; its files checked (setup.rs).
     let dual = match dual_wasteland_installs(&args, benchmarking) {
         Ok(pair) => pair,
-        Err(e) => { eprintln!("dual setup: {e}"); return AppExit::error(); }
+        // A travel or a chosen game (`--wasteland`) needs the pair; an ordinary start
+        // with a broken pairing plays the single game instead of not starting at all.
+        Err(e) if args.wasteland.is_some() => { eprintln!("dual setup: {e}"); return AppExit::error(); }
+        Err(e) => { eprintln!("warning: dual setup: {e}; starting the single game"); None }
     };
     let selected = dual.as_ref().map(|pair| pair.for_kind(pair.active).root.as_path());
     let install = match setup::game_install(args.data.as_deref().or(selected), benchmarking) {
@@ -2215,7 +2218,7 @@ fn run_with_args(line: Vec<String>) -> AppExit {
             }
         } else { None };
         let banner = args.transit_banner.take().or(inherited_banner);
-        Some(nvf_play::dual_wasteland::DualWastelandSession { active: install.kind, home, id, incoming, banner })
+        Some(nvf_play::dual_wasteland::DualWastelandSession { active: install.kind, home, id, incoming, banner, departing: None })
     } else { None };
     // What a mod manager (Vortex) left in Data that changes what loads, in plain words
     // (#7951): a base archive replaced by a mod's copy, a linked one, plugins Vortex
@@ -4137,7 +4140,10 @@ fn start_days(day: Option<f32>, sky_day: Option<f32>, plugins: Option<f32>) -> (
 /// the window, and one-time lobby requests (with the co-op follower). An active host carries its lobby separately.
 fn restart_args(args: &[String]) -> Vec<String> {
     const VALUED: &[&str] = &[
-        "--wasteland", "--playthrough", "--dual-passport", "--transit-banner", "--ruleset",
+        // A paired session's `--wasteland` and `--playthrough` stay: a restart (a load, the
+        // main menu, a setting) comes back in the same game. Only the passport and the
+        // banner are one-shot; travel replaces the rest (handoff::wasteland_run_args).
+        "--dual-passport", "--transit-banner",
         "--load", "--load-refused", "--cell", "--pos", "--heading", "--pitch", "--hour", "--weather",
         #[cfg(any(test, debug_assertions, feature = "dev-aids"))]
         "--preview-weather",

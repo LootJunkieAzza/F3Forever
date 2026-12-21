@@ -36,7 +36,16 @@ benchmark selects an independent run. New game offers both installs. A switch
 starts the current executable with --wasteland and --playthrough. Travel also
 passes --dual-passport for the checked passport in that playthrough. Import
 restores progress and carries descriptor metadata forward. Ordinary restarts
-discard these arguments, legacy ruleset flags and one-shot banners.
+(a load, the main menu, a setting) keep --wasteland and --playthrough, so they
+come back in the same game, and drop only the passport and the one-shot banner.
+
+Before travel the departing game is saved to its own travel save,
+saves/dual/<id>/travel-fo3 or travel-fnv; the handoff waits until it is on disk,
+and a save that cannot be made (not now, or failed) cancels the travel. The
+destination goes on from its own travel save in that playthrough (--load), so its
+world is kept; only its first visit starts a new game there. An ordinary start
+with a broken pairing plays the single game; a start that names a wasteland
+stops with the reason.
 
 API 0.3 mods with interop.call, game.read and save can call engine-dual through
 mod_interop.call_mod during paired play. Empty travel queues a switch to the
