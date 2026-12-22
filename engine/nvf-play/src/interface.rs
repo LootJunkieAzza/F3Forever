@@ -57,7 +57,8 @@ pub const BACKGROUND_FILL_ALPHA: f32 = 32.0 / 255.0;
 /// [`AMBER`] as 0 to 255 per channel: the default of both interface colours for Fallout: New Vegas.
 pub const AMBER_RGB: [u8; 3] = [255, 182, 66];
 
-/// Vault-Tec Green as 0 to 255 per channel: the default of both interface colours for Fallout 3.
+/// Green as 0 to 255 per channel: the default of both interface colours for Fallout 3
+/// `[design]`: the Fallout 3 default reuses the existing Green preset.
 pub const GREEN_RGB: [u8; 3] = [26, 255, 128];
 
 /// The default HUD and Pip-Boy RGB for `kind`.

@@ -17,8 +17,9 @@ use fnv_sim::{FormId, FormStore, RefTable, SimConfig, World};
 use serde_json::Value as Json;
 use std::path::Path;
 
-const CG00: u32 = 0x0001_F388;
-const VAULT101D: u32 = 0x0002_8138;
+// Made-up FormIDs: nothing under test keys on them.
+const TEST_QUEST: u32 = 0x0001_0100;
+const TEST_CELL: u32 = 0x0001_0200;
 const BS_QUEST: u32 = 0x0300_1234;
 const BAR: u8 = 0x7C;
 const AV_COUNT: usize = 77;
@@ -59,35 +60,35 @@ fn build_fo3_plugins() -> Vec<Plugin> {
     let mut base = fo3_tes4(&[]);
     base.extend(top(
         b"CLAS",
-        &record(b"CLAS", 0, PLAYER_CLASS, &[sub(b"EDID", z("PlayerClass")), sub(b"FULL", z("Vault Dweller"))]),
+        &record(b"CLAS", 0, PLAYER_CLASS, &[sub(b"EDID", z("PlayerClass")), sub(b"FULL", z("Test Title"))]),
     ));
     base.extend(top(
         b"NPC_",
-        &record(b"NPC_", 0, PLAYER_BASE, &[sub(b"EDID", z("Player")), sub(b"FULL", z("Lone Wanderer"))]),
+        &record(b"NPC_", 0, PLAYER_BASE, &[sub(b"EDID", z("Player")), sub(b"FULL", z("Test Player"))]),
     ));
-    // Interior cell Vault101d (DATA bit 0 = interior)
+    // A made-up interior cell (DATA bit 0 = interior)
     let cell_rec = record(
         b"CELL",
         0,
-        VAULT101D,
-        &[sub(b"EDID", z("Vault101d")), sub(b"FULL", z("Vault 101")), sub(b"DATA", vec![1])],
+        TEST_CELL,
+        &[sub(b"EDID", z("TestCellA")), sub(b"FULL", z("Test Cell")), sub(b"DATA", vec![1])],
     );
     let mut cell_block = cell_rec;
-    cell_block.extend(group(VAULT101D.to_le_bytes(), 6, &[]));
+    cell_block.extend(group(TEST_CELL.to_le_bytes(), 6, &[]));
     base.extend(top(b"CELL", &group(0i32.to_le_bytes(), 2, &group(0i32.to_le_bytes(), 3, &cell_block))));
-    // CG00 quest with stage 100 and objective 10
+    // A made-up quest with stage 100 and objective 10
     base.extend(top(
         b"QUST",
         &record(
             b"QUST",
             0,
-            CG00,
+            TEST_QUEST,
             &[
-                sub(b"EDID", z("CG00")),
+                sub(b"EDID", z("TestQuestA")),
                 sub(b"INDX", 100i16.to_le_bytes().to_vec()),
                 sub(b"QSDT", vec![0]),
                 sub(b"QOBJ", 10i32.to_le_bytes().to_vec()),
-                sub(b"NNAM", z("Escape Vault 101")),
+                sub(b"NNAM", z("Sample objective")),
             ],
         ),
     ));
@@ -192,7 +193,7 @@ fn synthetic_fo3_fos() -> Vec<u8> {
 }
 
 fn synthetic_fo3_fos_with_av(av_count: usize, av_entries: usize) -> Vec<u8> {
-    let fids = [CG00, VAULT101D, PLAYER_REF, PLAYER_BASE, PLAYER_CLASS, BS_QUEST];
+    let fids = [TEST_QUEST, TEST_CELL, PLAYER_REF, PLAYER_BASE, PLAYER_CLASS, BS_QUEST];
     let mut h = FosBuf::new();
     h.u32(0x28).bar();
     h.0.extend([0u8; 64]);
@@ -203,11 +204,11 @@ fn synthetic_fo3_fos_with_av(av_count: usize, av_entries: usize) -> Vec<u8> {
         .bar()
         .u32(4)
         .bar()
-        .s("Lone Wanderer")
-        .s("Vault Dweller")
+        .s("Test Player")
+        .s("Test Title")
         .u32(2)
         .bar()
-        .s("Vault 101");
+        .s("Test Cell");
     h.u16(9).bar();
     h.0.extend_from_slice(b"001.02.03");
 
@@ -239,9 +240,9 @@ fn synthetic_fo3_fos_with_av(av_count: usize, av_entries: usize) -> Vec<u8> {
         .bar()
         .r(2)
         .bar()
-        .f32(-5275.89)
-        .f32(-7148.17)
-        .f32(7542.54)
+        .f32(-5000.0)
+        .f32(-7000.0)
+        .f32(7500.0)
         .bar()
         .r(1)
         .bar();
@@ -280,7 +281,7 @@ fn synthetic_fo3_fos_with_av(av_count: usize, av_entries: usize) -> Vec<u8> {
 
     let mut p = FosBuf::new();
     p.r(2);
-    for v in [-5275.89f32, -7148.17, 7542.54, 0.0, 0.0, 1.5] {
+    for v in [-5000.0f32, -7000.0, 7500.0, 0.0, 0.0, 1.5] {
         p.f32(v);
     }
     p.bar();
@@ -325,31 +326,31 @@ fn fallout3_native_save_load_round_trip_preserves_big_guns_cg00_and_empty_repu()
     assert!(data.reputations.is_empty(), "FO3 load order has 0 REPU records");
 
     let mut g = Game::new(&data, World::new(&forms, &refs, SimConfig::default()), GameConfig::default());
-    g.player.name = Some("Lone Wanderer".into());
+    g.player.name = Some("Test Player".into());
     g.player.level = Some(2);
     g.player.tag_skills.insert(BIG_GUNS);
     g.player.tag_skills.insert(GUNS);
     g.player.tag_skills.insert(REPAIR);
     g.player.skill_points.insert(BIG_GUNS, 25.0);
     g.player.skill_points.insert(GUNS, 15.0);
-    assert!(g.start_quest(FormId(CG00)));
-    g.quests.entry(FormId(CG00)).or_default().stages_done.insert(100);
-    let obj = g.quests.entry(FormId(CG00)).or_default().objectives.entry(10).or_default();
+    assert!(g.start_quest(FormId(TEST_QUEST)));
+    g.quests.entry(FormId(TEST_QUEST)).or_default().stages_done.insert(100);
+    let obj = g.quests.entry(FormId(TEST_QUEST)).or_default().objectives.entry(10).or_default();
     obj.displayed = true;
     obj.completed = true;
-    g.ui.active_quest = Some(FormId(CG00));
+    g.ui.active_quest = Some(FormId(TEST_QUEST));
 
     let snap = g.checked_snapshot().expect("checked snapshot");
     let mut header = SaveHeader::new(SaveKind::Manual);
     header.plugins = plugin_entries();
-    header.player_name = "Lone Wanderer".into();
+    header.player_name = "Test Player".into();
     header.level = 2;
-    header.location = "Vault 101".into();
-    header.place.interior = Some(VAULT101D);
-    header.place.feet = [-5275.89, -7148.17, 7542.54];
+    header.location = "Test Cell".into();
+    header.place.interior = Some(TEST_CELL);
+    header.place.feet = [-5000.0, -7000.0, 7500.0];
 
     let mut engine = EngineSnapshot::new();
-    engine.active_quest = Some(CG00);
+    engine.active_quest = Some(TEST_QUEST);
     let body_bytes = serde_json::to_vec(&SaveBody::new(snap, engine)).expect("serialize body");
 
     let dir = std::env::temp_dir().join(format!("nvf-fo3-save-rt-{}", std::process::id()));
@@ -364,9 +365,9 @@ fn fallout3_native_save_load_round_trip_preserves_big_guns_cg00_and_empty_repu()
 
     assert_eq!(loaded_hdr.plugins.len(), 6);
     assert_eq!(loaded_hdr.plugins[0].name, "Fallout3.esm");
-    assert_eq!(loaded_hdr.place.interior, Some(VAULT101D));
-    assert_eq!(loaded_hdr.player_name, "Lone Wanderer");
-    assert_eq!(loaded_body.engine.active_quest, Some(CG00));
+    assert_eq!(loaded_hdr.place.interior, Some(TEST_CELL));
+    assert_eq!(loaded_hdr.player_name, "Test Player");
+    assert_eq!(loaded_body.engine.active_quest, Some(TEST_QUEST));
 
     let restored = Game::restore(
         &data,
@@ -382,10 +383,10 @@ fn fallout3_native_save_load_round_trip_preserves_big_guns_cg00_and_empty_repu()
     assert_eq!(restored.player.skill_points.get(&GUNS).copied(), Some(15.0));
     assert!(restored.player.reputation.is_empty());
     assert!(restored.player.challenges.is_empty());
-    assert!(restored.quest_state(FormId(CG00)).stages_done.contains(&100));
-    assert!(restored.quest_state(FormId(CG00)).objectives[&10].completed);
+    assert!(restored.quest_state(FormId(TEST_QUEST)).stages_done.contains(&100));
+    assert!(restored.quest_state(FormId(TEST_QUEST)).objectives[&10].completed);
     // `active_quest` is persisted in `EngineSnapshot` (asserted above), not `GameSnapshot`.
-    assert_eq!(loaded_body.engine.active_quest, Some(CG00));
+    assert_eq!(loaded_body.engine.active_quest, Some(TEST_QUEST));
 }
 
 #[test]
@@ -406,15 +407,15 @@ fn fallout3_fos_converts_to_nvfsave_and_restores_cleanly() {
     };
     let converted = convert_fos(&fos, &data, &forms, &refs, &opts).expect("convert FO3 .fos");
     assert!(converted.report.missing_plugins.is_empty());
-    assert_eq!(converted.header.player_name, "Lone Wanderer");
-    assert_eq!(converted.header.location, "Vault 101");
+    assert_eq!(converted.header.player_name, "Test Player");
+    assert_eq!(converted.header.location, "Test Cell");
     assert_eq!(converted.header.plugins.len(), 6);
     assert_eq!(converted.header.plugins[0].name, "Fallout3.esm");
     assert!(!converted.report.converted.contains_key("reputations"));
     assert!(!converted.report.converted.contains_key("challenges"));
     assert_eq!(converted.report.converted.get("player_tag_skills").copied(), Some(3));
     assert_eq!(converted.report.converted.get("player_skill_points").copied(), Some(2));
-    assert_eq!(converted.body.engine.active_quest, Some(CG00));
+    assert_eq!(converted.body.engine.active_quest, Some(TEST_QUEST));
 
     let restored = Game::restore(
         &data,
@@ -430,7 +431,7 @@ fn fallout3_fos_converts_to_nvfsave_and_restores_cleanly() {
     assert_eq!(restored.player.skill_points.get(&GUNS).copied(), Some(15.0));
     assert!(restored.player.reputation.is_empty());
     assert!(restored.player.challenges.is_empty());
-    assert!(restored.quest_state(FormId(CG00)).stages_done.contains(&100));
+    assert!(restored.quest_state(FormId(TEST_QUEST)).stages_done.contains(&100));
     assert!(restored.quest_state(FormId(BS_QUEST)).running);
 }
 

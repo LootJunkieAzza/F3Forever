@@ -68,7 +68,7 @@ pub fn default_preset_for(kind: GameKind) -> &'static str {
 }
 
 /// Apply `kind`'s default HUD and Pip-Boy colours before `settings::apply_stored` reads
-/// `F3Forever.ini`, so absent keys default to Vault-Tec Green on Fallout 3 and Amber on
+/// `F3Forever.ini`, so absent keys default to Green on Fallout 3 and Amber on
 /// Fallout: New Vegas while explicit INI choices still win.
 pub fn apply_game_kind_defaults(kind: GameKind) {
     let rgb = default_rgb_for(kind);
@@ -408,7 +408,7 @@ mod tests {
     }
 
     #[test]
-    fn fallout3_defaults_to_vault_tec_green_while_ini_override_wins() {
+    fn fallout3_defaults_to_green_while_ini_override_wins() {
         let _kind = crate::interface::game_kind_at(GameKind::FalloutNV);
         let _colours = crate::interface::colours_at(AMBER_RGB, AMBER_RGB);
 
@@ -425,7 +425,7 @@ mod tests {
         app.add_plugins(UiColourPlugin);
         crate::settings::apply_stored(app.world_mut());
         assert_eq!(hud_rgb(), [46, 207, 255], "explicit INI hud-colour wins");
-        assert_eq!(pipboy_rgb(), [26, 255, 128], "unset pipboy-colour keeps Vault-Tec Green");
+        assert_eq!(pipboy_rgb(), [26, 255, 128], "unset pipboy-colour keeps Green");
 
         apply_game_kind_defaults(GameKind::FalloutNV);
         assert_eq!(hud_rgb(), AMBER_RGB);

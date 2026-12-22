@@ -37,6 +37,9 @@ pub const WILD_WASTELAND_EDID: &str = "WildWasteland";
 /// masters' value, and "Courier" in the owner's screenshot of the menu].
 pub const DEFAULT_NAME: &str = "Courier";
 /// Fallback player name for native Fallout 3 saves when `player.name` is unset.
+/// An untagged term: `[hypothesis]` that the data files' own shown text uses it. It needs
+/// a record citation or an in-game observation (`[observed: …]`), else our own wording
+/// (issue #43).
 pub const FO3_DEFAULT_NAME: &str = "Lone Wanderer";
 
 /// Fallback player name for `kind` when `player.name` is unset.

@@ -352,6 +352,9 @@ fn view(rt: &mut crate::script::Runtime, sim: &mut SimState, combat: Option<&cra
                     if rt.game.is_fallout3() {
                         let dr = a.dr_raw as f32 / 100.0;
                         let at = |k: f32| (dr * fnv_combat::condition::armor_mult(k)).round() as i32;
+                        // An internal tag, never drawn: the menu picks its title by it and
+                        // shows `sInventoryDamageResistance` through the label table
+                        // (`fnv_ui::strings::BUILT_IN`; `tiles::repair_services_menu::figures`).
                         ("DR", at(condition), at(to))
                     } else {
                         let at = |k: f32| (a.dt * fnv_combat::condition::armor_mult(k)).round() as i32;
