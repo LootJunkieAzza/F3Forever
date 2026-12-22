@@ -2120,7 +2120,7 @@ fn fallout3_reload_only_jamming_and_vats_weapon_wear() {
     assert!(condition::jam_chance(&fnv, 0.0) > 0.0);
     assert_eq!(condition::reload_jam_chance(&fnv, 0.0), 0.0);
 
-    // VATS weapon wear honours fVATSDamageToWeaponMult (5.0 in Fallout3.esm).
+    // VATS weapon wear honours fVATSDamageToWeaponMult (the test sets its own value; what Fallout 3 uses is a [hypothesis], combat-rules.md §20).
     let mut r = Rules::defaults();
     r.vats_damage_to_weapon_mult = 5.0;
     let w = gun(20);
