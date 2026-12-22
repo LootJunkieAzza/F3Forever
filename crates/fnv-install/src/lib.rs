@@ -112,6 +112,10 @@ impl GameKind {
     }
 
     /// Per-user folder name used by the original game under `My Games` and Local AppData.
+    /// `Fallout3` is [hypothesis: as the contributor states, no install or documentation
+    /// named; the write guard refuses writes by this name, so a wrong one would leave the
+    /// original's folder unguarded. Confirmed by: the folders an install of Fallout 3
+    /// makes; layer0-install.md "Fallout 3"].
     pub fn user_dir_name(&self) -> &'static str {
         match self {
             GameKind::FalloutNV => "FalloutNV",
@@ -137,9 +141,11 @@ impl GameKind {
 }
 
 /// Files in a Fallout 3 `Data` folder NVForever cannot run without: the base master and
-/// the archives of Fallout 3 GOTY's `Fallout_default.ini` `[Archive] SArchiveList`.
-/// There is no `Update.bsa` or `Textures2.bsa`. The add-on masters are optional
-/// ([`FO3_ADDON_MASTERS`]).
+/// the archives of Fallout 3 GOTY's `Fallout_default.ini` `[Archive] SArchiveList`
+/// [observed: Fallout 3 GOTY Fallout_default.ini, as the contributor states; edition and
+/// date not recorded]. There is no `Update.bsa` or `Textures2.bsa` [hypothesis: no
+/// listing of a Fallout 3 `Data` folder is recorded]. The add-on masters are optional
+/// ([`FO3_ADDON_MASTERS`]). layer0-install.md "Fallout 3".
 pub const FO3_REQUIRED_DATA_FILES: [&str; 7] = [
     "Fallout3.esm",
     "Fallout - Textures.bsa",
@@ -150,7 +156,10 @@ pub const FO3_REQUIRED_DATA_FILES: [&str; 7] = [
     "Fallout - Misc.bsa",
 ];
 
-/// Fallout 3 GOTY's official add-on masters in canonical `DLCList.txt` order.
+/// Fallout 3 GOTY's official add-on masters in canonical `DLCList.txt` order
+/// [hypothesis: the five names, the order and the file `DLCList.txt` are as the
+/// contributor states; no file read or documentation is recorded. Confirmed by: that
+/// file in an install; layer0-install.md "Fallout 3"].
 pub const FO3_ADDON_MASTERS: [&str; 5] = [
     "Anchorage.esm",
     "ThePitt.esm",
@@ -443,7 +452,8 @@ impl EngineHome {
 /// `%LOCALAPPDATA%\<game>` [observed]). Original saves here are read on explicit import only, never
 /// written (owner decision 2026-12-01, #4984). Windows: `Documents\My Games\<game>` [documented: community/xEdit
 /// docs; verify on the user's PC], where Documents is the Documents known folder, so a
-/// Documents folder redirected (e.g. to OneDrive or another drive) is followed.
+/// Documents folder redirected (e.g. to OneDrive or another drive) is followed. For Fallout 3
+/// `<game>` is `Fallout3` [hypothesis: [`GameKind::user_dir_name`]].
 pub fn original_user_dir_for(kind: GameKind) -> Option<PathBuf> {
     if cfg!(windows) {
         directories::UserDirs::new()
@@ -628,7 +638,7 @@ pub struct Config {
     pub code_page: Option<String>,
     /// `[Interface] CjkFontPath`, absolute or relative to the INI.
     pub cjk_font_path: Option<PathBuf>,
-    /// Optional Native TTW dual-wasteland configuration (`[DualWasteland]`).
+    /// Optional paired-install configuration (`[DualWasteland]`).
     pub dual_wasteland: DualWastelandConfig,
 }
 

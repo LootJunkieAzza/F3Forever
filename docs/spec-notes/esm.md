@@ -251,3 +251,30 @@ scenarios and goldens are untouched (parity-lab/AGENT.md).
    The schema decodes them since #1001, so both now start with a new game; neither has a
    script (only dialogue conditions). Whether the original reads a 2-byte DATA the same
    way is [hypothesis].
+
+## Fallout 3 (native): record layouts that differ
+
+No Fallout 3 game data and no running Fallout 3 was at hand when this section was
+written (2026-12-22, #41, #42): each fact is as strong as the code comment or commit it
+comes from. "As the contributor states" marks an observation whose tool, probe and date
+are not recorded, so it cannot be reproduced from the repository. Index:
+[fallout3-support.md](fallout3-support.md).
+
+- **`ARMO.DNAM` is 4 bytes.** New Vegas's is 12: DR (stored × 100), DT and flags
+  [documented: xEdit wbDefinitionsFNV.pas, `schemas/fnv/objects.json`]. Fallout 3's is
+  read as the DR followed directly by the flags, with no DT [observed: all 316 ARMO
+  records of Fallout 3 GOTY, of which 16 helmets set bit 0 of the flags, as the
+  contributor states in the schema's note; tool and date not recorded; hypothesis: the
+  meaning of the two bytes after the DR]. The schema holds both sizes as a union chosen
+  by the subrecord's length and writes back the size it read (commit e62129ff,
+  2026-12-19). What follows from "no DT" in the rules: [combat-rules.md](combat-rules.md)
+  §20.2, [repair.md](repair.md) §6.
+- **Shorter records in test fixtures** [hypothesis]. The synthetic Fallout 3 plugins
+  the tests build assume these sizes: CELL.XCLL 36, INFO.DATA 3, INFO.TRDT 16, PACK.PKDD
+  and PTDT 12, WEAP.DNAM 120 or 124, NPC_.DATA 25, DOBJ.DATA 84 (first written in
+  combat-rules.md, now its §20.4). They are assumed, not read from Fallout3.esm: the
+  fixtures show that the decoder takes records of those sizes, not that the shipped
+  master holds them.
+- Not measured: how much of Fallout3.esm and its add-ons the schema decodes. The
+  coverage figures in this note and in docs/status.md are New Vegas's ten masters.
+  `fnvtool esm survey` over a Fallout 3 `Data` folder would give them.

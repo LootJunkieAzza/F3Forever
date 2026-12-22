@@ -524,7 +524,9 @@ fn open(
 fn resume_game(paused: &mut Paused, next: &mut NextState<PlayState>, sfx_fade: Option<&mut crate::sfx::SfxFade>) {
     paused.0 = false;
     next.set(PlayState::Playing);
-    // `FadeSFX` restores after a video plays [documented: catalogue notes].
+    // `FadeSFX` restores after a video plays [hypothesis: the catalogue's row says only
+    // "useful around video playback" (docs/spec-notes/script-functions-catalogue.md,
+    // FadeSFX); design: restored here].
     if let Some(fade) = sfx_fade {
         fade.restore();
     }

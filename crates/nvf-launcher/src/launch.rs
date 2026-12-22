@@ -165,7 +165,8 @@ pub fn check_command_line(exe: &Path, args: &[String], mod_layers: &[PathBuf], w
 }
 
 /// The game's folder inside a Steam library: the Game of the Year edition's first, then
-/// the original release's [hypothesis: the folder names Steam gives the two editions].
+/// the original release's [hypothesis: the folder names Steam gives the two editions; no
+/// Steam library holding Fallout 3 is recorded as looked at; layer0-install.md "Fallout 3"].
 pub(crate) const STEAM_GAMES: [&str; 2] = ["Fallout 3 goty", "Fallout 3"];
 
 /// Where the game usually is, most likely first, to fill the Game folder box with when
@@ -183,7 +184,7 @@ pub fn usual_game_folders(home: Option<&Path>, windows: bool) -> Vec<PathBuf> {
     let mut folders: Vec<PathBuf> =
         libraries.iter().flat_map(|lib| STEAM_GAMES.iter().map(move |g| lib.join("steamapps").join("common").join(g))).collect();
     if windows {
-        // [hypothesis: GOG's default folder for the game]
+        // [hypothesis: GOG's default folder for the game; none recorded as looked at]
         folders.push(PathBuf::from(r"C:\GOG Games\Fallout 3 GOTY"));
     }
     folders

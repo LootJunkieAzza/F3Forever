@@ -41,14 +41,20 @@ pub const INTRO_KEY: &str = "sIntroMovie";
 /// The quest New Game starts without `sCharGenQuest` (the original's default names it by
 /// FormID, `00102037`).
 pub const DEFAULT_CHARGEN_QUEST: &str = "VCG00";
-/// The quest New Game starts for native Fallout 3 without `sCharGenQuest` (`CG00`).
+/// The quest New Game starts for native Fallout 3 without `sCharGenQuest` [observed:
+/// Fallout 3 GOTY Fallout_default.ini, as the contributor states; edition and date not
+/// recorded]. Its Editor ID is taken to be `CG00` [hypothesis:
+/// docs/spec-notes/appearance-changes.md calls QUST 0x0001F388 `CG04`; the two disagree
+/// and need a read of the data, docs/spec-notes/fallout3-support.md §2].
 pub const FO3_DEFAULT_CHARGEN_QUEST: &str = "0001F388";
 /// Test aid: `key=value` lines of `[General]`, `;`-separated, read in place of the INI's
 /// in an unattended run (`sCharGenQuest=001FFFF8;sIntroMovie=`).
 pub const TEST_AID_ENV: &str = "NVF_PLAY_TEST_GAME_START";
 /// The intro film without `sIntroMovie` [owner, 2026-10-15].
 pub const DEFAULT_INTRO: &str = "video\\fnvintro.bik";
-/// The intro film for native Fallout 3 without `sIntroMovie`.
+/// The intro film for native Fallout 3 without `sIntroMovie` [observed: Fallout 3 GOTY
+/// Fallout_default.ini, as the contributor states; edition and date not recorded; New
+/// Vegas's own `Fallout_default.ini` names the same file, documented, module notes].
 pub const FO3_DEFAULT_INTRO: &str = "video\\fallout intro vsk.bik";
 
 /// The default start quest for `kind`.

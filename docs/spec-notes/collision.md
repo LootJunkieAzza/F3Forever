@@ -197,3 +197,23 @@ Not a scenario.
    visibly above or inside objects.
 3. `meshes\triggers\collisionboxstatic.nif` (20.0.0.4, no block-size table) is not analysed
    by the commands; `fnv_collide::nif::collision_objects` reads it when called directly.
+
+## 7. Fallout 3 (native): bhkConvexListShape
+
+No Fallout 3 game data and no running Fallout 3 was at hand when this section was
+written (2026-12-22, #41, #42): each fact is as strong as the code comment or commit it
+comes from. "As the contributor states" marks an observation whose tool, probe and date
+are not recorded, so it cannot be reproduced from the repository. Index:
+[fallout3-support.md](fallout3-support.md).
+
+- **The block** [documented: nif.xml, `<niobject name="bhkConvexListShape">`, read as
+  documentation]: a count and that many references to sub-shapes, then a material, a
+  radius, two unknown values, a child shape property, a use-cached-AABB byte and four
+  unknown bytes (`schemas/nif/havok.json`).
+- **Its size** [observed: all 71 instances in Fallout 3 GOTY's archives have 33 bytes
+  after the sub-shape references (4 + 4 + 4 + 4 + 12 + 1 + 4), as the contributor states
+  in the schema's note; tool and date not recorded] (commits 02b24776 and d2f002a9,
+  2026-12-19). None of §3's New Vegas corpus has the block [hypothesis: it is not in
+  §3's table; not counted again].
+- **Conversion** [design]: as bhkListShape, a compound of the sub-shapes with identity
+  transforms (`fnv_collide::nif`). The radius and the other fields are not used.

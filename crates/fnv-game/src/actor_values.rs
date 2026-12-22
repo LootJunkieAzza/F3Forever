@@ -92,7 +92,9 @@ pub const SPECIALS: std::ops::RangeInclusive<u16> = STRENGTH..=LUCK;
 pub const SKILLS: std::ops::RangeInclusive<u16> = BARTER..=UNARMED;
 
 /// Whether `code` is an active skill for this game: Fallout 3 keeps Big Guns (33) and
-/// omits Survival (44); Fallout: New Vegas (and TTW) keeps Survival and omits Big Guns.
+/// omits Survival (44) [hypothesis: the contributor's statement of the original, no
+/// record read or screen named; levelup.md §10]; Fallout: New Vegas (and TTW) keeps
+/// Survival and omits Big Guns [observed: `crate::levelup::menu_skills`].
 pub fn is_active_skill(code: u16, is_fallout3: bool) -> bool {
     SKILLS.contains(&code) && if is_fallout3 { code != SURVIVAL } else { code != BIG_GUNS }
 }

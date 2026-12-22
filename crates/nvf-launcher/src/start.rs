@@ -41,8 +41,11 @@ pub const DEFAULT_QUEST: &str = "00102037";
 /// `engine/nvf-play/src/game_start.rs`).
 pub const DEFAULT_FILM: &str = "FNVIntro.bik";
 
-/// Fallout 3's default new-game quest (`CG00`, FormID `0001F388`) and intro film from
-/// Fallout 3 GOTY's `Fallout_default.ini`.
+/// Fallout 3's default new-game quest (FormID `0001F388`) and intro film from
+/// Fallout 3 GOTY's `Fallout_default.ini` [observed: Fallout 3 GOTY Fallout_default.ini,
+/// as the contributor states; edition and date not recorded]. That the quest's Editor ID
+/// is `CG00` is [hypothesis: docs/spec-notes/appearance-changes.md calls QUST 0x0001F388
+/// `CG04`; the two disagree and need a read of the data, fallout3-support.md §2].
 pub const FO3_DEFAULT_QUEST: &str = "0001F388";
 pub const FO3_DEFAULT_FILM: &str = "Fallout INTRO Vsk.bik";
 
@@ -77,8 +80,8 @@ impl Fields {
         Fields { quest: DEFAULT_QUEST.into(), film: DEFAULT_FILM.into(), no_film: false }
     }
 
-    /// The opening a fresh Fallout 3 game uses: quest `0001F388` (`CG00`) and
-    /// `Fallout INTRO Vsk.bik`.
+    /// The opening a fresh Fallout 3 game uses: quest `0001F388` (`CG00` [hypothesis],
+    /// [`FO3_DEFAULT_QUEST`]) and `Fallout INTRO Vsk.bik`.
     pub fn fallout3() -> Fields {
         Fields { quest: FO3_DEFAULT_QUEST.into(), film: FO3_DEFAULT_FILM.into(), no_film: false }
     }

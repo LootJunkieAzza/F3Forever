@@ -1918,6 +1918,9 @@ fn run_with_args(line: Vec<String>) -> AppExit {
         if default_plugins {
             args.plugins = fnv_vfs::FO3_DEFAULT_PLUGINS.map(String::from).to_vec();
         }
+        // The default `--world` and `--cell` for Fallout 3 are the Editor IDs `Wasteland`
+        // and `MegatonTown` [hypothesis: as the contributor states, no record read
+        // recorded; docs/spec-notes/fallout3-support.md §2].
         if !cli_flag_passed(cli_args, "--world") && args.world == "WastelandNV" {
             args.world = "Wasteland".to_string();
         }

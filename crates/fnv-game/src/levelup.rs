@@ -26,19 +26,28 @@ pub const SKILL_MAX: i32 = 100;
 /// is 2 (default)"; observed: not among FalloutNV.esm's GMST].
 pub const DEFAULT_LEVELS_PER_PERK: i32 = 2;
 
-/// `iLevelsPerPerk` in native Fallout 3 when the masters do not set it (a perk every level).
+/// `iLevelsPerPerk` in native Fallout 3 when the masters do not set it (a perk every level)
+/// [hypothesis: no source recorded for Fallout 3's built-in default. Confirmed by: a
+/// documentation page naming it, or a perk offered at every level in the running original
+/// with no `iLevelsPerPerk` in the load order; levelup.md §10].
 pub const DEFAULT_FO3_LEVELS_PER_PERK: i32 = 1;
 
-/// `iLevelUpSkillPointsBase` and `iLevelUpSkillPointsInterval` in native Fallout 3
-/// [documented: GECK wiki "Derived Skill Settings"; observed: Fallout 3 GOTY 1.7.0.3,
-/// read-only `GMST` scan of `Fallout3.esm` sets 11 and 1, yielding `10 + INT`].
+/// `iLevelUpSkillPointsBase` and `iLevelUpSkillPointsInterval` in native Fallout 3 when
+/// the masters do not set them [hypothesis: the fallbacks 11 and 1, yielding `10 + INT`.
+/// The contributor states that a read-only `GMST` scan of `Fallout3.esm` (Fallout 3 GOTY
+/// 1.7.0.3; tool and date not recorded, not reproducible from the repository) found 11
+/// and 1, and names GECK wiki "Derived Skill Settings" (which wiki and the page's address
+/// not given, page not located). FalloutNV.esm holds the same pair [observed, levelup.md
+/// §1]. A value the load order sets is read as it is; levelup.md §10].
 pub const DEFAULT_FO3_SKILL_POINTS_BASE: i32 = 11;
 pub const DEFAULT_FO3_SKILL_POINTS_INTERVAL: i32 = 1;
 
 /// The skill points a level brings in Fallout 3 at a permanent Intelligence:
 /// `base + (intelligence - 1) * interval` (`iLevelUpSkillPointsBase` = 11,
-/// `iLevelUpSkillPointsInterval` = 1 -> `10 + INT`) [documented: GECK wiki "Derived Skill
-/// Settings", Fallout 3].
+/// `iLevelUpSkillPointsInterval` = 1 -> `10 + INT`) [hypothesis: the formula's shape,
+/// said to be documented at GECK wiki "Derived Skill Settings", page not located; that
+/// the two settings are Fallout 3's rule is the GECK wiki "Skill Rate" page's "Unused in
+/// New Vegas" (documented, [`skill_points`]); levelup.md §10].
 pub fn skill_points_fo3(base: i32, interval: i32, intelligence: i32) -> i32 {
     base + (intelligence - 1) * interval
 }
@@ -97,7 +106,8 @@ pub fn points_for(g: &mut Game, level: i32) -> i32 {
 
 /// Whether reaching `level` brings a perk: every `iLevelsPerPerk` levels [documented:
 /// GECK wiki, iLevelsPerPerk; hypothesis: counted from level 0, so levels 2, 4, 6 … in
-/// New Vegas (default 2) and every level in Fallout 3 (default 1)].
+/// New Vegas (default 2) and every level in Fallout 3 (default 1, itself a hypothesis:
+/// [`DEFAULT_FO3_LEVELS_PER_PERK`])].
 pub fn perk_due(g: &Game, level: i32) -> bool {
     let default = if g.is_fallout3() { DEFAULT_FO3_LEVELS_PER_PERK } else { DEFAULT_LEVELS_PER_PERK };
     let every = setting(g, "iLevelsPerPerk", default as f64) as i32;
@@ -122,7 +132,8 @@ pub fn advance(g: &mut Game) -> i32 {
 
 /// The skills in the menu's order, by name: every skill except Big Guns in New Vegas
 /// [observed: the owner's screenshots of the level-up menu list the thirteen of the
-/// tag-skill menu in the same order], and every skill except Survival in Fallout 3.
+/// tag-skill menu in the same order], and every skill except Survival in Fallout 3
+/// [hypothesis: `crate::actor_values::is_active_skill`].
 pub fn menu_skills(g: &Game) -> Vec<u16> {
     let mut skills: Vec<u16> = SKILLS.filter(|&c| is_active_skill(c, g.is_fallout3())).collect();
     skills.sort_by_key(|&c| chargen::skill_name(g, c).to_lowercase());

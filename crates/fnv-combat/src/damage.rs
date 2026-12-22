@@ -333,11 +333,16 @@ pub use fnv_sim::inventory::{condition_mult, CONDITION_DAMAGE_PENALTY, CONDITION
 /// Weapon damage condition multiplier for `kind` at `condition` (`0..=1`):
 /// - New Vegas (`!t.linear_condition`): full damage at or above `r.condition_damage_threshold`
 ///   (75 %), falling by `r.condition_damage_penalty` below it.
-/// - Fallout 3 (`t.linear_condition`): linear across `0..=1` using the Fallout 3 GMSTs
+/// - Fallout 3 (`t.linear_condition`): linear across `0..=1`,
 ///   `fDamageGunWeapCondBase + fDamageGunWeapCondMult * c` (`0.66 + 0.34 * c`) for guns and
 ///   `fDamageMeleeWeapCondBase + fDamageMeleeWeapCondMult * c` (`0.50 + 0.50 * c`) for melee
-///   and unarmed [hypothesis: Fallout 3 Weapon Damage Formula; observed:
-///   `Fallout3.esm` GMST values].
+///   and unarmed [hypothesis: both that the original reads these settings this way and the
+///   fallback values (`tuning::FO3_SETTINGS`). The contributor names a "Fallout 3 Weapon
+///   Damage Formula" page (site not given, page not located) and `Fallout3.esm` GMST
+///   values (tool and date not recorded, not reproducible from the repository). The gun
+///   pair is 0.66 and 0.34 in FalloutNV.esm [observed, combat-rules.md §17]; the melee pair
+///   has no source. Confirmed by: a GMST read of `Fallout3.esm` and damage measured in the
+///   running original at several conditions; combat-rules.md §20].
 pub fn weapon_condition_mult(r: &Rules, t: &CombatTuning, kind: AttackKind, condition: f32) -> f32 {
     let c = condition.clamp(0.0, 1.0);
     if t.linear_condition && !r.weapon_condition_override {

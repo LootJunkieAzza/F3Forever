@@ -44,8 +44,13 @@ pub fn weapon_wear(r: &Rules, w: &WeaponStats, ammo_effects: &[&AmmoEffect]) -> 
     apply_effects(per_shot, ammo_effects, "Weapon Condition Mod").max(0.0)
 }
 
-/// [`weapon_wear`] with V.A.T.S. degradation [hypothesis] (`fVATSDamageToWeaponMult`, `5.0` in
-/// `Fallout3.esm`, `1.0` default in New Vegas) applied when `in_vats` is true.
+/// [`weapon_wear`] with V.A.T.S. degradation (`fVATSDamageToWeaponMult`) applied when
+/// `in_vats` is true [hypothesis: that the setting scales the wear of a V.A.T.S. shot, and
+/// the fallback 1.0 where the masters set none, in either game (`tuning::FO3_SETTINGS`;
+/// FalloutNV.esm sets 1.0, observed, combat-rules.md §17). An earlier wording here said
+/// `5.0` in `Fallout3.esm`: no tool or date is recorded for it, it is not reproducible
+/// from the repository, and it awaits a GMST read of `Fallout3.esm`; a value the load
+/// order sets is read as it is; combat-rules.md §20].
 pub fn weapon_wear_in_vats(r: &Rules, w: &WeaponStats, ammo_effects: &[&AmmoEffect], in_vats: bool) -> f32 {
     let base = weapon_wear(r, w, ammo_effects);
     if in_vats {
@@ -100,10 +105,12 @@ pub fn armor_mult(condition: f32) -> f32 {
 }
 
 /// Fallout 3 linear armour condition floor when the masters carry no `fArmorRatingBase`
-/// [observed: `Fallout3.esm` `fArmorRatingBase = 0.20`].
+/// [hypothesis: the contributor states `Fallout3.esm` sets `fArmorRatingBase = 0.20`,
+/// tool and date not recorded, not reproducible from the repository; as the fallback for
+/// masters that carry none it has no source; combat-rules.md §20].
 pub const FO3_ARMOR_RATING_BASE: f32 = 0.20;
 /// Fallout 3 linear armour condition ceiling when the masters carry no `fArmorRatingMax`
-/// [observed: `Fallout3.esm` `fArmorRatingMax = 1.0`].
+/// [hypothesis: as [`FO3_ARMOR_RATING_BASE`], for `fArmorRatingMax = 1.0`].
 pub const FO3_ARMOR_RATING_MAX: f32 = 1.0;
 
 /// [`armor_mult`] with another `penalty` in place of the hard-coded 1.0
@@ -114,9 +121,10 @@ pub fn armor_mult_with(condition: f32, penalty: f32) -> f32 {
 }
 
 /// Fallout 3 linear armour DR multiplier across `0..=1`:
-/// `rating_base + (rating_max - rating_base) * condition` (`0.20 + 0.80 * c` in
-/// `Fallout3.esm`) [hypothesis: Fallout 3 Armor Rating Formula; observed:
-/// `Fallout3.esm` `fArmorRatingBase = 0.20`, `fArmorRatingMax = 1.0`].
+/// `rating_base + (rating_max - rating_base) * condition` (`0.20 + 0.80 * c` with the
+/// fallbacks) [hypothesis: the curve's shape and both values. The contributor names a
+/// "Fallout 3 Armor Rating Formula" page (site not given, page not located) and
+/// `Fallout3.esm` GMST values (tool and date not recorded); combat-rules.md §20].
 pub use fnv_sim::inventory::armor_mult_fo3;
 
 /// Effective armour condition multiplier selecting Fallout 3's linear curve when
@@ -131,7 +139,8 @@ pub fn armor_mult_for(r: &Rules, t: &CombatTuning, condition: f32, penalty: f32)
 
 /// The chance one shot jams a weapon at `condition` (the owner's playtest list 5 item 9)
 /// [design]: none at or above [`CombatTuning::jam_condition`] (75 %, where the HUD's
-/// condition bar marks it; 0 % in Fallout 3 where jams happen on reload), growing to
+/// condition bar marks it; 0 % with Fallout 3's tuning, where jams happen on reload
+/// [hypothesis for the original, combat-rules.md §20]), growing to
 /// [`CombatTuning::jam_chance_max`] at zero along [`CombatTuning::jam_curve`].
 pub fn jam_chance(t: &CombatTuning, condition: f32) -> f32 {
     if t.jam_condition <= 0.0 || condition >= t.jam_condition {
@@ -142,7 +151,9 @@ pub fn jam_chance(t: &CombatTuning, condition: f32) -> f32 {
 }
 
 /// The chance a reload jams a worn weapon at `condition` (Fallout 3 reload-only jamming;
-/// 0.0 in New Vegas where [`CombatTuning::reload_jam_chance_max`] is 0.0) [design].
+/// 0.0 in New Vegas where [`CombatTuning::reload_jam_chance_max`] is 0.0) [design: the
+/// chance and its curve; hypothesis: that the original's Fallout 3 jams on reload
+/// only, no source or measurement recorded, combat-rules.md §20].
 pub fn reload_jam_chance(t: &CombatTuning, condition: f32) -> f32 {
     if t.reload_jam_chance_max <= 0.0 || condition >= 1.0 {
         return 0.0;
@@ -238,8 +249,8 @@ impl CombatForms {
     }
 
     /// [`CombatForms::armor_values_worn_with_lookup`] using [`armor_mult_for`] so native
-    /// Fallout 3 applies its linear `fArmorRatingBase`..`fArmorRatingMax` curve while
-    /// New Vegas keeps its 50 % buffer curve.
+    /// Fallout 3 applies its linear `fArmorRatingBase`..`fArmorRatingMax` curve
+    /// [hypothesis, combat-rules.md §20] while New Vegas keeps its 50 % buffer curve.
     pub fn armor_values_worn_for(
         &self,
         r: &Rules,

@@ -1,5 +1,7 @@
 //! [observed] Native Fallout 3 tile names and omissions below follow the GOTY
-//! Fallout - Misc.bsa entry menus/main/inventory_menu.xml.
+//! Fallout - Misc.bsa entry menus/main/inventory_menu.xml (as the
+//! contributor states; tool, edition and date not recorded,
+//! docs/spec-notes/fallout3-support.md §5).
 //! The Pip-Boy's ITEMS page drawn from `menus\main\inventory_menu.xml`, behind
 //! `[UI] TileMenus=InventoryMenu` [design: ui-tile-tree.md §6.2 step 3; the contract:
 //! docs/spec-notes/pipboy.md §5.2.1; issues #1513, #1468]. On by default [design, #2215;

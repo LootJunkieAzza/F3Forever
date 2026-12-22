@@ -130,7 +130,11 @@ fn groups(flags: [bool; 7]) -> Vec<&'static str> {
 /// 83 `controls_locked` events of build 0.9.1 were these locks].
 const OPENING_QUEST: (&str, u32) = ("FalloutNV.esm", 0x0010_4C1C);
 const OPENING_CELL: &str = "GSDocMitchellHouse";
-/// Fallout 3's opening quests (`CG00` 0x0001F388, `CG01` 0x00014E83) in `Vault101d`.
+/// Fallout 3's opening quests (`CG00` 0x0001F388, `CG01` 0x00014E83) in `Vault101d`
+/// [hypothesis: the Editor IDs, the second FormID and the cell are as the contributor
+/// states, no record read recorded; 0x0001F388 is the start quest of Fallout 3 GOTY's
+/// Fallout_default.ini (observed, as the contributor states; edition and date not
+/// recorded); docs/spec-notes/fallout3-support.md §2].
 const FO3_OPENING_QUESTS: [(&str, u32); 2] = [("Fallout3.esm", 0x0001_F388), ("Fallout3.esm", 0x0001_4E83)];
 const FO3_OPENING_CELL: &str = "Vault101d";
 

@@ -2398,18 +2398,83 @@ PROBE|w6d6_43_limb_damage_formula_and_small_frame|torso(loc=0,h=16.50,l=0.37,ec=
 processing, `DamageInput { target: u32, attacker: option<u32>, weapon: option<u32>,
 base: f64 }` yields `DamageOutput { damage: f64 }`. Damage is nonnegative health points.
 
-## Native Fallout 3 assumptions
+## 20. Native Fallout 3 assumptions
+
+Rules used only when `Fallout3.esm` is the base master at load-order index 0
+(`Game::is_fallout3`, `CombatTuning::fallout3`); New Vegas and Tale of Two Wastelands
+keep §1 to §19. Written up on 2026-12-22 (#41, #42) with no Fallout 3 game data and no
+running Fallout 3 at hand: each claim about the original below is as strong as what the
+code comments and commits say, no more, and none of it has a parity-lab golden. The
+index of the Fallout 3 facts is [fallout3-support.md](fallout3-support.md).
 
 [hypothesis] Gun and melee fDamageGunWeapCond* and fDamageMeleeWeapCond*
 coefficients interpolate damage with condition. Armor rating interpolates
 between fArmorRatingBase and fArmorRatingMax. fVATSDamageToWeaponMult scales
 wear on VATS shots. These interpretations lack public confirmation.
 
+### 20.1 Condition curves
+
+- **Weapons** [hypothesis]. Damage is multiplied by a straight line in the condition
+  c (0 to 1): `fDamageGunWeapCondBase + fDamageGunWeapCondMult × c` for guns,
+  `fDamageMeleeWeapCondBase + fDamageMeleeWeapCondMult × c` for melee and unarmed
+  (`damage::weapon_condition_mult`, `Game::weapon_condition_mult_for`). Where the load
+  order sets none of them the fallbacks are 0.66, 0.34, 0.50 and 0.50
+  (`tuning::FO3_SETTINGS`). What supports them: FalloutNV.esm holds the gun pair at 0.66
+  and 0.34 [observed, §17], where New Vegas makes no use of it; the melee pair has no
+  source anywhere. The code comments used to say "observed: `Fallout3.esm` GMST values"
+  and name a "Fallout 3 Weapon Damage Formula" page: no tool, probe or date is named for
+  the first and no site for the second, so the observation in Fallout3.esm was not
+  reproducible from the repository and awaits confirmation (a GMST read of Fallout3.esm
+  with `fnvtool esm decode`, and damage measured in the running original at several
+  conditions).
+- **Armour** [hypothesis]. A piece gives the share `fArmorRatingBase + (fArmorRatingMax −
+  fArmorRatingBase) × c` of its DR (`fnv_sim::inventory::armor_mult_fo3`,
+  `condition::armor_mult_for`, `Game::armor_condition_mult`, the Pip-Boy card
+  `pipboy::items::card_dr_fo3`). Fallbacks 0.20 and 1.0
+  (`condition::FO3_ARMOR_RATING_BASE`, `FO3_ARMOR_RATING_MAX`). The comments said both
+  "when the masters carry no `fArmorRatingBase`" and "observed: `Fallout3.esm`
+  `fArmorRatingBase = 0.20`", and named a "Fallout 3 Armor Rating Formula" page with no
+  site: as above, not reproducible from the repository, awaiting a GMST read.
+- **Overrides** [design]. With a script's or a tweak's own condition penalty in force
+  (`Rules::weapon_condition_override`, `armor_condition_override`) New Vegas's buffered
+  curves of §17 are used in Fallout 3 too.
+- **V.A.T.S. wear** [hypothesis]. A V.A.T.S. shot's wear is multiplied by
+  `fVATSDamageToWeaponMult` (`condition::weapon_wear_in_vats`); the fallback is 1.0 in
+  either game, as FalloutNV.esm has it [observed, §17]. A comment said "`5.0` in
+  `Fallout3.esm`" while the table held 1.0; the 5.0 has no tool or date, is not in the
+  code, and awaits a GMST read (a value the load order sets is read as it is).
+
+### 20.2 Armour without DT
+
+- [hypothesis] Fallout 3's armour has DR and no DT (its `ARMO.DNAM` is 4 bytes,
+  [esm.md](esm.md) "Fallout 3"), and there is no 20 % floor under what armour lets
+  through: `CombatTuning::fallout3` sets `dt_floor` 0, so DR takes its percentage up to
+  the cap `fMaxArmorRating`. The cap's fallback 85 is New Vegas's value [observed,
+  combat-data.md §3]; that Fallout 3's is the same has no source recorded
+  (`nvf_play::combat::shown_dr`).
+- [design] The Pip-Boy and the repair menus show DR where New Vegas shows DT
+  ([fallout3-support.md](fallout3-support.md) §5).
+
+### 20.3 Jamming
+
+- [hypothesis] In Fallout 3 a worn weapon jams when it is reloaded and never while
+  firing. This is the contributor's statement of the original; no source or measurement
+  is recorded.
+- [design] So `CombatTuning::fallout3` sets `jam_condition` 0 (no firing jams) and
+  `reload_jam_chance_max` 0.35: the chance a reload jams is 0.35 × (1 − c) raised to
+  `jam_curve` (`condition::reload_jam_chance`). The 0.35 and the curve are ours.
+
+### 20.4 Synthetic fixtures
+
 [hypothesis] Synthetic form-version 15 saves model 72 actor values in three
-arrays plus health damage (217 entries). Version 27 still expects 232.
+arrays plus health damage (217 entries). Version 27 still expects 232. The save layout
+is written up in [save-files.md](save-files.md) §9, where it belongs.
 Synthetic v0.94 fixtures assume byte sizes CELL.XCLL 36, INFO.DATA 3,
 INFO.TRDT 16, PACK.PKDD and PTDT 12, WEAP.DNAM 120 or 124, NPC_.DATA 25,
-DOBJ.DATA 84. Neither fixture establishes what shipped saves or records contain.
+DOBJ.DATA 84 ([esm.md](esm.md) "Fallout 3"). Neither fixture establishes what shipped
+saves or records contain.
+
+### 20.5 Radio and inventory
 
 [design] In both games StartRadioConversation ignores disabled stations.
 This changes NV to prevent an unavailable station starting scripted dialogue.

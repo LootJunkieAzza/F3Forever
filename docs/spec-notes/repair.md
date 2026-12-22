@@ -520,3 +520,28 @@ geometry checks do not establish a phone outcome.
 ## Wave 6D-9 `SetWeaponHealthPerc` cap formula
 
 - **`SetWeaponHealthPerc 100` caps at `(base_health - 1) / base_health`** [observed: 2026-11-25, Fallout: New Vegas 1.4.0.525 (040020D0) + xNVSE 6.4.9 + JIP LN NVSE 57.30 (5730), 10 official base masters, GSDocMitchellHouse (0x00103DF9), isolated clean-room staging (read-only PrintToConsole; zero writes to game install or Saves), committed catalog `tools/capture/nvse/catalogs/wave6d9_dialogue_quests_containers_barter.json`, `w6d9_41_weapon_health_perc_set_mod_and_unarmed_cap`: `PROBE|w6d9_41_weapon_health_perc_set_mod_and_unarmed_cap|unarm=100.00|eq50=50.00|s100=98.75|s50=50.00|m+25=75.00|mLo=100.00|mHi=100.00` and `w6d9p2_41_weapon_health_cap_formula`: `PROBE|w6d9p2_41_weapon_health_cap_formula|cap(80=98.75,200=99.50,600=99.83,1000=99.90)|mod(-40=10.00,-60=100.00)`; no DLL, PDB, or third-party source consulted]: rather than a fixed `99.83%` constant (which was only `599/600` on a 600-HP weapon), `SetWeaponHealthPerc 100` caps at 1 HP below the weapon's base health (`79/80 = 98.75%`, `199/200 = 99.50%`, `599/600 = 99.83%`, `999/1000 = 99.90%`). `[design]`: when base health is missing or `<= 1`, F3Forever keeps `0.9983` as a fallback cap.
+
+## 6. Fallout 3 (native: `Fallout3.esm` at load-order index 0)
+
+No Fallout 3 game data and no running Fallout 3 was at hand when this section was
+written (2026-12-22, #41, #42): each fact is as strong as the code comment or commit it
+comes from. "As the contributor states" marks an observation whose tool, probe and date
+are not recorded, so it cannot be reproduced from the repository. Index:
+[fallout3-support.md](fallout3-support.md).
+
+- **The cap on the player's own repairs** [hypothesis]. A repair from the inventory (§5)
+  raises an item no higher than the fraction `0.40 + 0.60 × Repair / 100` of full
+  condition: 40 % at Repair 0, 70 % at 50, 100 % at 100
+  (`repair::max_repair_condition_fo3`, `merged_condition_for`). An item already above the
+  cap is never lowered [design]. The gain itself is §5's formula. Evidence: the code
+  comment said "documented: Fallout Wiki "Fallout 3 Item Repair Formula" (40% + 0.6% ×
+  Repair)"; which wiki site and the page's address are not given and the page was not
+  located, so it is a hypothesis until the page is cited with its site, or the highest
+  condition a repair reaches is read off the running original at two Repair skills.
+- **What a vendor repairs** [hypothesis; design]. New Vegas's rule (§4) lists armour only
+  with a DT of 1 or more. Fallout 3's armour is taken to have DR and no DT
+  ([esm.md](esm.md) "Fallout 3"), so there every damaged piece with positive health is
+  listed, as weapons are (`repair::vendor_lists_for`). That the original's Fallout 3
+  vendors repair every such piece has not been observed.
+- **DR on the cards** [design]: the vendor's menu and the Pip-Boy's Repair page show the
+  armour's DR where New Vegas shows DT ([fallout3-support.md](fallout3-support.md) §5).
