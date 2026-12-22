@@ -1,5 +1,5 @@
-//! Native TTW dual-wasteland configuration, and install guards
-//! (`docs/design/native-ttw.md`) [design].
+//! Paired-install configuration, and install guards
+//! (`docs/design/paired-installs.md`) [design].
 //!
 //! Kept in a dedicated module so `lib.rs` carries only thin hooks and single-game
 //! Fallout: New Vegas / Fallout 3 behavior stays unchanged when dual-wasteland mode is off.
@@ -34,7 +34,7 @@ pub(crate) fn secondary_games_in_use() -> Vec<&'static GameInstall> {
 }
 
 impl GameKind {
-    /// The other wasteland in a Native TTW dual-wasteland session.
+    /// The other wasteland in a paired-install session.
     pub fn other(self) -> GameKind {
         match self {
             GameKind::FalloutNV => GameKind::Fallout3,
@@ -58,7 +58,7 @@ impl EngineHome {
     }
 
     /// Per-wasteland plugin list file: `<home>/plugins.txt` in single-game or classic MPI
-    /// TTW mode; `<home>/plugins-fo3.txt` or `<home>/plugins-fnv.txt` in Native TTW
+    /// TTW mode; `<home>/plugins-fo3.txt` or `<home>/plugins-fnv.txt` in paired
     /// dual-wasteland mode so Fallout 3 and Fallout: New Vegas DLC lists never collide.
     pub fn plugins_file_for(&self, kind: GameKind, dual_wasteland: bool) -> PathBuf {
         if !dual_wasteland {

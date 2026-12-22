@@ -220,7 +220,7 @@ pub struct MainMenu {
     theme: Option<Theme>,
     logo_aspect: Option<f32>,
     logo_hidden: bool,
-    /// When Native TTW dual-wasteland mode is active and the player clicks New Game,
+    /// When paired-install mode is active and the player clicks New Game,
     /// holds the currently highlighted starting wasteland (`Some(Fallout3 | FalloutNV)`).
     /// Always `None` in single-game and classic MPI TTW runs.
     wasteland_choice: Option<fnv_install::GameKind>,
@@ -769,7 +769,7 @@ fn choose(
     if *page != Page::Main || request.0.is_some() || came_back {
         return;
     }
-    // Native TTW dual-wasteland New Game chooser modal.
+    // Paired-install New Game chooser modal.
     if let Some(mut chosen) = menu.wasteland_choice {
         let mut confirm: Option<fnv_install::GameKind> = None;
         let mut cancel = false;
@@ -835,7 +835,7 @@ fn choose(
                 commands.entity(r).despawn();
             }
             if dual_session.as_deref().is_some_and(|ds| ds.active != dest) {
-                info!("main menu: Native TTW New Game -> {}", dest.wasteland_slug());
+                info!("main menu: paired New Game -> {}", dest.wasteland_slug());
                 if let Some(ref mut tx) = wasteland_travel {
                     tx.write(crate::dual_wasteland::WastelandTravelRequest {
                         destination: dest,
@@ -920,7 +920,7 @@ fn choose(
             if let Some(ds) = dual_session.as_deref() {
                 menu.wasteland_choice = Some(ds.active);
                 spawn_wasteland_choice(&mut commands, ds.active);
-                info!("main menu: opened Native TTW New Game wasteland chooser");
+                info!("main menu: opened paired New Game wasteland chooser");
                 return;
             }
             // The intro film plays first (`crate::intro`), then the held game begins.

@@ -1,11 +1,11 @@
-//! Native TTW dual-wasteland launch guards and install helpers
-//! (`docs/design/native-ttw.md`) [design].
+//! Paired-install launch guards and install helpers
+//! (`docs/design/paired-installs.md`) [design].
 //!
 //! Kept in a dedicated module so `launch.rs` stays minimal for periodic upstream merges.
 
 use std::path::Path;
 
-/// Primary and any linked Native TTW dual-wasteland installs configured in `F3Forever.ini`.
+/// Primary and any linked installs of a paired setup configured in `F3Forever.ini`.
 pub fn games_from_ini(text: &str) -> Vec<fnv_install::GameInstall> {
     let cfg = fnv_install::Config::from_ini(text);
     let mut games: Vec<fnv_install::GameInstall> = Vec::new();

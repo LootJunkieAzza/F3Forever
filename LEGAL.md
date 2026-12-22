@@ -48,12 +48,10 @@ F3Forever's placeholder logo (the green "F3 FOREVER" tile: `engine/nvforever/ass
 `f3forever.ico`, `crates/nvf-launcher/assets/` and the Android launcher icons) was supplied by
 the owner (2026-12-20). It uses no Fallout or Bethesda mark, art or game asset.
 
-The frame of the Classic dialogue presenter (`engine/nvf-play/assets/dialogue/classic.png`,
-inherited from NVForever) is, by its contributor's statement, original artwork made with an
-image generator for that purpose, not extracted or derived from any game or mod
-(`engine/nvf-play/assets/dialogue/README.md`). It carries no Fallout or Bethesda mark.
-Whether to keep shipping it is open
-([#45](https://github.com/LootJunkieAzza/F3Forever/issues/45)).
+The frame of the Classic dialogue presenter (`engine/nvf-play/assets/dialogue/classic.png`)
+is the project's own plain drawing, made by the script beside it. It replaced the picture
+inherited from NVForever (2026-12-22,
+[#45](https://github.com/LootJunkieAzza/F3Forever/issues/45)).
 
 These names are used only to say what F3Forever is compatible with and which file formats
 and behaviours it describes. Their use does not imply any affiliation or endorsement, and
@@ -207,15 +205,15 @@ On this page:
 ## Paired installs and Tale of Two Wastelands
 
 F3Forever can link a Fallout 3 install and a New Vegas install and move one character
-between them ([docs/design/native-ttw.md](docs/design/native-ttw.md)). That feature is
+between them ([docs/design/paired-installs.md](docs/design/paired-installs.md)). That feature is
 F3Forever's own design. It uses no file, script, asset or installer logic of the *Tale of
 Two Wastelands* mod, reads each game's archives in place and copies nothing between the
 two installs, and it is not affiliated with or endorsed by that mod's team. The mod itself
 is a mod like any other: a player who wants it installs it, and F3Forever reads its plugin
 as it reads any plugin in the load order. Some inherited notes describe what that plugin's
 records and scripts do, observed from a player's own installed copy as data; none of its
-text is in this repository. The feature's working name in code and documents, "Native
-TTW", is under review ([#44](https://github.com/LootJunkieAzza/F3Forever/issues/44)).
+text is in this repository. It was first called "Native TTW"; the name was dropped so that it is not
+mistaken for that mod's work ([#44](https://github.com/LootJunkieAzza/F3Forever/issues/44)).
 
 ## Mods we reimplement, with permission
 

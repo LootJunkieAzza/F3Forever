@@ -30,7 +30,7 @@ The original games' user folders
 their plugin lists `%LOCALAPPDATA%\Fallout3\plugins.txt` and
 `%LOCALAPPDATA%\FalloutNV\plugins.txt` are protected from writes
 (`fnv_install::guard_write`; both whichever game is played, and both installs of a
-paired setup: [native-ttw.md](native-ttw.md)). The folder name `Fallout3` is a
+paired setup: [paired-installs.md](paired-installs.md)). The folder name `Fallout3` is a
 `[hypothesis]` by analogy with New Vegas's until read on an install. F3Forever keeps its own
 settings, saves and load order, so playing either game never changes the other.
 

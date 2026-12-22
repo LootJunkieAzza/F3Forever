@@ -10,7 +10,7 @@ as F3Forever.** Issue and pull request numbers above #1000, and owner decisions 
 before 2026-12-19, are NVForever's (github.com/LootJunkieAzza/NVForever); F3Forever adopts
 the decisions, and its own numbers are the small ones. The "Read first" audits below are
 about New Vegas; for native Fallout 3 read `docs/design/fallout3-support.md`,
-`docs/spec-notes/fallout3-support.md` and `docs/design/native-ttw.md` first, and this
+`docs/spec-notes/fallout3-support.md` and `docs/design/paired-installs.md` first, and this
 repository's open issues.
 
 The state of every system is in `docs/status.md`; the open gameplay decisions for the owner
