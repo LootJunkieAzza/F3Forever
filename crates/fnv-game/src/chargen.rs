@@ -36,11 +36,11 @@ pub const WILD_WASTELAND_EDID: &str = "WildWasteland";
 /// The name the name menu offers when the game has no `sDefaultPlayerName` [observed: the
 /// masters' value, and "Courier" in the owner's screenshot of the menu].
 pub const DEFAULT_NAME: &str = "Courier";
-/// Fallback player name for native Fallout 3 saves when `player.name` is unset.
-/// An untagged term: `[hypothesis]` that the data files' own shown text uses it. It needs
-/// a record citation or an in-game observation (`[observed: …]`), else our own wording
-/// (issue #43).
-pub const FO3_DEFAULT_NAME: &str = "Lone Wanderer";
+/// The name the name menu offers in native Fallout 3 when the load order has no
+/// `sDefaultPlayerName` [design: our own word (LEGAL.md, strings the data files do not
+/// hold). What the original offers is not recorded: no record is cited and nothing was
+/// observed in the running game (#43)].
+pub const FO3_DEFAULT_NAME: &str = "Player";
 
 /// Fallback player name for `kind` when `player.name` is unset.
 pub fn default_name_for(kind: fnv_install::GameKind) -> &'static str {
