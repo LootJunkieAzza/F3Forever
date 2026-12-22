@@ -10,7 +10,9 @@ ordinary plugin list and literal asset paths.
   in plugins-fo3.txt and plugins-fnv.txt.
 - [x] Mount secondary archives below primary archives and loose files. Explicit
   crossgame paths are available only after a fallback archive mounts.
-- [x] Connect session selection to startup and travel.
+- [x] Select an installed wasteland at startup.
+- [x] Save the departing world before travel and resume the destination's travel
+  save for this playthrough. Covered by unit tests; not yet tried in a running game.
 
 Stations, perks, dropboxes, follower limits and balance belong in a companion
 Code Mod. The engine supplies no gameplay presets.
@@ -31,8 +33,12 @@ Code Mod. The engine supplies no gameplay presets.
 
 ## Session handoff [design]
 
-Desktop play resolves the enabled pair unless an explicit --data override or
-benchmark selects an independent run. New game offers both installs. A switch
+Desktop play resolves the enabled pair after standard game setup. Explicit
+--data, Mod Organizer 2 and benchmark starts keep the selected single install.
+With an invalid pair an ordinary start logs a warning and plays the primary game;
+a start that names a game (--wasteland: travel, a chosen new game, a restart in
+paired play) stops with the reason, so it never opens the other game. New game
+offers both installs when pairing succeeds. A switch
 starts the current executable with --wasteland and --playthrough. Travel also
 passes --dual-passport for the checked passport in that playthrough. Import
 restores progress and carries descriptor metadata forward. Ordinary restarts
@@ -43,9 +49,10 @@ Before travel the departing game is saved to its own travel save,
 saves/dual/<id>/travel-fo3 or travel-fnv; the handoff waits until it is on disk,
 and a save that cannot be made (not now, or failed) cancels the travel. The
 destination goes on from its own travel save in that playthrough (--load), so its
-world is kept; only its first visit starts a new game there. An ordinary start
-with a broken pairing plays the single game; a start that names a wasteland
-stops with the reason.
+world is kept; only its first visit starts a new game there.
+
+The engine reserves the mod id engine-dual. Each mod may store 48 stash keys per
+playthrough, keeping the complete listing below 4096 bytes [design].
 
 API 0.3 mods with interop.call, game.read and save can call engine-dual through
 mod_interop.call_mod during paired play. Empty travel queues a switch to the

@@ -21,7 +21,7 @@ impl Vfs {
     /// - Non-colliding paths from the secondary wasteland resolve transparently through
     ///   normal [`Vfs::read`] / [`Vfs::exists`] calls (so cross-game NIFs and their
     ///   textures render natively).
-    /// - Every secondary entry is also indexed under [`CROSS_GAME_PREFIX`]
+    /// - Every named secondary entry is also indexed under [`CROSS_GAME_PREFIX`]
     ///   (`crossgame\<path>`), allowing cross-game items whose top-level model or icon
     ///   path exists in both games to address the secondary BSA explicitly.
     ///
@@ -245,12 +245,28 @@ mod tests {
     }
 
     #[test]
+    fn unnamed_secondary_supports_unprefixed_hash_lookup_only() {
+        let dir = fixture("secondary-hash");
+        let mut vfs = Vfs::open(&dir, &[]).unwrap();
+        let key = r"meshes\sample.nif";
+        archive(&dir.join("two.bsa"), b"meshes", b"secondary", false, false);
+        assert_eq!(vfs.mount_fallback_archive_files(&[("two.bsa".into(), dir.join("two.bsa"))]), 1);
+        assert!(!vfs.index.contains_key(key));
+        assert_eq!(vfs.source_kind(key), Some(SourceKind::Stored));
+        assert_eq!(vfs.read_range(key, 1, 3).unwrap().unwrap().0, b"eco");
+        assert!(vfs.source_kind(r"meshes\crossgame\sample.nif").is_none());
+        drop(vfs);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn primary_hash_beats_secondary_name() {
         let dir = fixture("hashed");
         let key = r"meshes\sample.nif";
         archive(&dir.join("one.bsa"), b"meshes", b"primary", false, false);
         let mut vfs = Vfs::open(&dir, &["one.bsa".into()]).unwrap();
         assert!(!vfs.index.contains_key(key));
+        assert_primary(&vfs, key);
         archive(&dir.join("two.bsa"), b"meshes", b"secondary", true, true);
         assert_eq!(
             vfs.mount_fallback_archive_files(&[("two.bsa".into(), dir.join("two.bsa"))]),

@@ -474,13 +474,13 @@ pub fn info_of(r: &Row, combat: Option<&crate::combat::Combat>, sim: &mut SimSta
             if let Some(a) = cf.and_then(|f| f.armor.get(&r.item)) {
                 let worn = sim.world.equipment(FormId::PLAYER_REF).unwrap_or_default();
                 if is_fo3 {
-                    let (base, max) = script.as_ref().and_then(|s| s.rt.as_ref()).map_or((FO3_ARMOR_RATING_BASE, FO3_ARMOR_RATING_MAX), |rt| {
-                        (
-                            rt.game.world.setting_f32("fArmorRatingBase").unwrap_or(FO3_ARMOR_RATING_BASE),
-                            rt.game.world.setting_f32("fArmorRatingMax").unwrap_or(FO3_ARMOR_RATING_MAX),
-                        )
-                    });
-                    let dr = card_dr_fo3(a, r.condition.unwrap_or(1.0), base, max);
+                    let rating = |armor: &fnv_combat::data::ArmorStats, condition| {
+                        if let Some(rt) = script.as_ref().and_then(|s| s.rt.as_ref()) {
+                            return (armor.dr_raw as f32 / 100.0) * rt.game.armor_condition_mult(condition) as f32;
+                        }
+                        card_dr_fo3(armor, condition, FO3_ARMOR_RATING_BASE, FO3_ARMOR_RATING_MAX)
+                    };
+                    let dr = rating(a, r.condition.unwrap_or(1.0));
                     i.first = Some((FirstStat::Resistance, built_in_label("sInventoryDamageResistance"), format!("{dr:.0}")));
                     if tweaks.compare_armor && a.slots != 0 && !worn.contains(&r.item) {
                         let inv = sim.world.peek(FormId::PLAYER_REF).and_then(|s| s.inventory.as_ref());
@@ -488,7 +488,7 @@ pub fn info_of(r: &Row, combat: Option<&crate::combat::Combat>, sim: &mut SimSta
                             .iter()
                             .filter_map(|e| Some((cf?.armor.get(e)?, inv.and_then(|i| i.condition_in_use(*e)).unwrap_or(1.0))))
                             .filter(|(o, _)| o.slots & a.slots != 0)
-                            .map(|(o, c)| card_dr_fo3(o, c, base, max))
+                            .map(|(o, c)| rating(o, c))
                             .sum();
                         if let Some((_, _, v)) = i.first.as_mut() {
                             *v = format!("{v} ({:+.0})", dr - replaced);

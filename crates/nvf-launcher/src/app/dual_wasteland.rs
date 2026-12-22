@@ -3,6 +3,7 @@ use fnv_install::GameKind;
 
 impl App {
     pub(super) fn reload_dual_wasteland_state(&mut self) {
+        self.dual_installs_cache.take();
         let prev_tab = self.dual_wasteland.active_plugin_tab;
         self.dual_wasteland = crate::dual_wasteland::DualWastelandUiState::from_ini(&self.ini_text);
         self.dual_wasteland.active_plugin_tab = prev_tab;
@@ -183,5 +184,42 @@ impl App {
         });
         });
         ui.add_space(12.0);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn single_game_fo3_discovery_activates_its_master() {
+        let root = std::env::temp_dir().join(format!("adopt-fo3-{}", std::process::id()));
+        let home = EngineHome::new(root.join("home"));
+        let mut app = App::initial_state(Some(home.clone()));
+        assert_eq!(app.base_master(), "Fallout3.esm");
+        assert_eq!(app.dual_wasteland.active, GameKind::Fallout3);
+        let game = root.join("game");
+        let data = game.join("Data");
+        std::fs::create_dir_all(&data).unwrap();
+        for name in ["Fallout3.esm", "ExampleOptional.esp"] {
+            std::fs::write(data.join(name), b"fixture").unwrap();
+        }
+        app.ini_text = format!("[Game]\nPath={}\n", game.display());
+        app.reload_dual_wasteland_state();
+        app.mods = Some(plugins::PluginList::default());
+        app.adopt_listed_plugins(&home);
+        let list = &app.mods.as_ref().unwrap().entries;
+        assert!(list.iter().any(|p| p.name == "Fallout3.esm" && p.active));
+        assert!(list.iter().any(|p| p.name == "ExampleOptional.esp" && !p.active));
+        let nv = root.join("nv");
+        std::fs::create_dir_all(nv.join("Data")).unwrap();
+        std::fs::write(nv.join("Data/FalloutNV.esm"), b"fixture").unwrap();
+        app.ini_text.push_str(&format!("[DualWasteland]\nEnabled=1\nFalloutNVPath={}\n", nv.display()));
+        app.reload_dual_wasteland_state();
+        app.dual_wasteland.active_plugin_tab = GameKind::FalloutNV;
+        assert!(app.dual_active());
+        assert_eq!(app.base_master(), "FalloutNV.esm");
+        assert_eq!(app.active_plugin_game().unwrap().root, GameInstall::open(&nv).unwrap().root);
+        std::fs::remove_dir_all(root).unwrap();
     }
 }

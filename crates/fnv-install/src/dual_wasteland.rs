@@ -54,7 +54,7 @@ impl EngineHome {
     /// dual-wasteland mode so Fallout 3 and Fallout: New Vegas DLC lists never collide.
     pub fn plugins_file_for(&self, kind: GameKind, dual_wasteland: bool) -> PathBuf {
         if !dual_wasteland {
-            return self.plugins_file();
+            return self.root.join(crate::plugins::PLUGINS_FILE);
         }
         match kind {
             GameKind::Fallout3 => self.root.join("plugins-fo3.txt"),
@@ -150,7 +150,12 @@ impl DualWastelandConfig {
     }
 
     pub(crate) fn write_to_ini(&self, mut text: String) -> String {
-        if self == &Self::default() && ini_get(&text, "DualWasteland", "Enabled").is_none() {
+        // [design] Nothing to say that the text does not say already: leave it as it is
+        // rather than add a disabled section.
+        if !self.enabled && self.active.is_none()
+            && ini_get(&text, "DualWasteland", "Enabled").is_none()
+            && self == &Self::from_ini(&text)
+        {
             return text;
         }
         for (name, value) in [
@@ -249,15 +254,10 @@ impl Config {
 impl DualWastelandInstalls {
     /// Register both read-only roots when starting the selected session.
     pub fn protect(&self) {
-        let active = self.for_kind(self.active);
-        let other = self.other(self.active);
-        crate::remember_game(active);
-        // The first `remember_game` wins, and start-up may already have registered the
-        // other install (a New Vegas primary with `ActiveWasteland=fo3`): guard whichever
-        // of the two that one is not, so both stay write-protected.
-        let same = |a: &GameInstall, b: &GameInstall| a.contains(&b.root) && b.contains(&a.root);
-        let secondary = if crate::GAME_IN_USE.get().is_some_and(|g| same(g, other)) { active } else { other };
-        remember_secondary_game(secondary);
+        // Startup may already have registered the primary before the active
+        // wasteland was selected. OnceLock retains that first registration.
+        let primary = crate::GAME_IN_USE.get_or_init(|| self.for_kind(self.active).clone());
+        remember_secondary_game(self.other(primary.kind));
     }
 }
 
@@ -300,9 +300,9 @@ mod tests {
         let pair = parsed.resolve_dual_wasteland(None).unwrap().unwrap();
         assert_eq!(pair.active, GameKind::Fallout3);
         assert_eq!(pair.other(pair.active).kind, GameKind::FalloutNV);
-        remember_secondary_game(&pair.fallout3);
-        assert!(crate::protected_folders().contains(&pair.fallout3.root));
-        assert!(crate::guard_write(&fo3.join("blocked"), None).is_err());
+        // Process-wide OnceLock registration is covered in tests/dual_guard_nv_primary.rs
+        // so unit tests in --lib do not race with remembered_game_refuses_writes_without_a_game_at_hand.
+        assert!(crate::guard_write(&fo3.join("blocked"), Some(&pair.fallout3)).is_err());
         assert!(crate::guard_write(&fnv.join("blocked"), Some(&pair.fallout_nv)).is_err());
         std::fs::remove_dir_all(t).unwrap();
     }

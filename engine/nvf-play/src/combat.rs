@@ -526,6 +526,8 @@ fn sync_condition_penalty(c: &mut Combat, script: Option<&ScriptState>) {
     if let Some(rt) = script.and_then(|s| s.rt.as_ref()) {
         let t = &rt.game.tweaks;
         // The player's tweaks on the damage rules [design: docs/design/tweaks.md].
+        c.rules.weapon_condition_override = rt.game.has_weapon_condition_override();
+        c.rules.armor_condition_override = rt.game.has_armor_condition_override();
         c.rules.condition_damage_penalty = if t.no_condition_damage_penalty { 0.0 } else { rt.game.condition_damage_penalty() };
         c.rules.condition_damage_threshold = if t.no_condition_damage_buffer { 1.0 } else { fnv_combat::damage::CONDITION_DAMAGE_THRESHOLD };
         apply_critical_tweaks(&mut c.rules, t);
@@ -5620,7 +5622,7 @@ pub(crate) fn target_armor(c: &Combat, script: Option<&mut ScriptState>, sim: &m
 /// (default) or `zone` is `None`, sums all worn armour identically to vanilla.
 pub(crate) fn target_armor_for_zone(c: &Combat, mut script: Option<&mut ScriptState>, sim: &mut SimState, target: FormId, zone: Option<Zone>) -> (f32, f32) {
     // The player's tweak: how fast worn-down armour loses its DT and DR [design: docs/design/tweaks.md].
-    let penalty = script.as_deref().and_then(|s| s.rt.as_ref()).map_or(1.0, |rt| rt.game.tweaks.armor_condition_penalty as f32);
+    let penalty = script.as_deref().and_then(|s| s.rt.as_ref()).map_or(1.0, |rt| rt.game.armor_condition_penalty() as f32);
     let localized = zone.filter(|_| c.localized_dt_dr);
     let worn = worn_armor(&c.forms, sim, target);
     let armor_for = |pen: f32| match localized {

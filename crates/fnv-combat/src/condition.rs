@@ -122,7 +122,7 @@ pub use fnv_sim::inventory::armor_mult_fo3;
 /// Effective armour condition multiplier selecting Fallout 3's linear curve when
 /// [`CombatTuning::linear_condition`] is set, else New Vegas's [`armor_mult_with`].
 pub fn armor_mult_for(r: &Rules, t: &CombatTuning, condition: f32, penalty: f32) -> f32 {
-    if t.linear_condition {
+    if t.linear_condition && !r.armor_condition_override && penalty == ARMOR_CONDITION_PENALTY {
         armor_mult_fo3(condition, r.armor_rating_base, r.armor_rating_max)
     } else {
         armor_mult_with(condition, penalty)
