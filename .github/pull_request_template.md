@@ -19,7 +19,8 @@ See [CONTRIBUTING.md](https://github.com/LootJunkieAzza/F3Forever/blob/main/CONT
       in the original game, or is tagged `[hypothesis]` or `[design]` and listed in
       "What changed". Text the game shows that is not in its data files is tagged
       `[observed]` from the running game or is my own wording; none was read out of the
-      game's executable. `[observed: FalloutNV.esm …]` facts say how they were read.
+      game's executable (`Fallout3.exe`, `FalloutNV.exe`, any edition). `[observed: Fallout3.esm …]`
+      and `[observed: FalloutNV.esm …]` facts say how they were read.
       Nothing here adds game content (perks, items, minigames, quests) to the engine;
       that goes in a code mod.
 - [ ] No parity-lab goldens, scenarios, tolerances or comparators were changed to make

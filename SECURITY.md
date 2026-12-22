@@ -10,12 +10,13 @@ Examples of what to report:
 
 - a crafted plugin, archive, mesh, save or other file that makes F3Forever run code, or
   read or write files outside its own folders;
-- F3Forever writing into the game folder or `Documents\My Games\FalloutNV`, which it
+- F3Forever writing into a game folder or `Documents\My Games\Fallout3` /
+  `Documents\My Games\FalloutNV` (either game's, in paired play), which it
   must never do ([docs/design/install-layout.md](docs/design/install-layout.md));
 - a release download that doesn't match what the release workflow built.
 
 Ordinary crashes on files that aren't crafted to attack it are bugs. Report those with
-the [issue forms](https://github.com/LootJunkieAzza/NVForever/issues/new/choose).
+the [issue forms](https://github.com/LootJunkieAzza/F3Forever/issues/new/choose).
 
 ## What to expect
 
