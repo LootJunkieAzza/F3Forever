@@ -7,6 +7,17 @@ impl App {
         let prev_tab = self.dual_wasteland.active_plugin_tab;
         self.dual_wasteland = crate::dual_wasteland::DualWastelandUiState::from_ini(&self.ini_text);
         self.dual_wasteland.active_plugin_tab = prev_tab;
+        self.remember_guarded_games();
+    }
+
+    /// Tell the process-wide write guard of every install the settings name, the linked
+    /// second game of a paired setup too, so the writes that pass no list of their own (the
+    /// home folder's move, the updater, themes, downloads, code-mod installs) are refused
+    /// inside each of them (#38). Installs are only ever added.
+    pub(super) fn remember_guarded_games(&self) {
+        for g in self.guarded_games() {
+            fnv_install::remember_secondary_game(&g);
+        }
     }
 
     pub(super) fn dual_installs(&self) -> Option<fnv_install::DualWastelandInstalls> {

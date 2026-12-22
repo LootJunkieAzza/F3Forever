@@ -549,7 +549,7 @@ pub(crate) fn original_overlaps(home: &Path) -> Vec<Violation> {
 /// for NVForever's own output (Photo Mode's photos, #6639) is refused inside any of them;
 /// [`guard_write`] holds the same line for every single file.
 pub fn protected_folders() -> Vec<PathBuf> {
-    GAME_IN_USE.get().into_iter().chain(dual_wasteland::secondary_game_in_use()).map(|g| g.root.clone()).chain(original_dirs()).collect()
+    GAME_IN_USE.get().into_iter().chain(dual_wasteland::secondary_games_in_use()).map(|g| g.root.clone()).chain(original_dirs()).collect()
 }
 
 /// The game install this process reads, set once at start-up ([`remember_game`]).
@@ -585,7 +585,7 @@ pub fn child_ci(dir: &Path, name: &str) -> Option<PathBuf> {
 /// Gatekeeper for every file NVForever writes: never into `game`, the remembered game
 /// install ([`remember_game`]) or the original game's user folder.
 pub fn guard_write(path: &Path, game: Option<&GameInstall>) -> Result<(), InstallError> {
-    for g in [game, GAME_IN_USE.get(), dual_wasteland::secondary_game_in_use()].into_iter().flatten() {
+    for g in [game, GAME_IN_USE.get()].into_iter().flatten().chain(dual_wasteland::secondary_games_in_use()) {
         if g.contains(path) {
             return Err(InstallError::WriteDenied {
                 path: path.to_path_buf(),

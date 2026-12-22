@@ -37,7 +37,12 @@ Desktop play resolves the enabled pair after standard game setup. Explicit
 --data, Mod Organizer 2 and benchmark starts keep the selected single install.
 With an invalid pair an ordinary start logs a warning and plays the primary game;
 a start that names a game (--wasteland: travel, a chosen new game, a restart in
-paired play) stops with the reason, so it never opens the other game. New game
+paired play) stops with the reason, so it never opens the other game. A home or
+program folder that overlaps either install stops every start, and both installs
+are registered as read-only as soon as the pair is known, used or not (#38). The
+launcher registers every install its settings name the same way, so its own
+writes (the home folder's move, updates, themes, downloads) are refused in both.
+New game
 offers both installs when pairing succeeds. A switch
 starts the current executable with --wasteland and --playthrough. Travel also
 passes --dual-passport for the checked passport in that playthrough. Import

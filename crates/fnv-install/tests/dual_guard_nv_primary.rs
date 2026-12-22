@@ -1,4 +1,4 @@
-//! Separate test process because the install guards are process-wide OnceLocks.
+//! Separate test process because the install guards are process-wide.
 use fnv_install::{
     DualWastelandInstalls, GameInstall, GameKind, guard_write, protected_folders, remember_game,
 };

@@ -1273,6 +1273,8 @@ impl App {
         if let Some(g) = app.game() {
             fnv_install::remember_game(&g);
         }
+        // A paired setup's second install is as read-only as the first (#38).
+        app.remember_guarded_games();
         // A swap cut short in its renames (the window closed, the power lost) is finished
         // first; a swap cut short before them leaves only files to tidy away.
         // The folder the launcher runs from, whether or not nvforever is still beside it.

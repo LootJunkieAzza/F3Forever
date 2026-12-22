@@ -107,8 +107,9 @@ pub fn current() -> Option<HomeChoice> {
 }
 
 /// Why `new` cannot be NVForever's home, moved from `current`: empty when it can. Refused
-/// are a path that is not absolute; a folder inside the game install (`game`, else the
-/// one this process remembered) or holding it; a folder overlapping the original game's
+/// are a path that is not absolute; a folder inside a game install (`game`, the one this
+/// process remembered, and every other install it knows: a paired setup's second game,
+/// #38) or holding it; a folder overlapping the original game's
 /// `My Games\FalloutNV` or its load-order folder ([`crate::check_separation`]'s rules);
 /// and a folder inside the current home or holding it (a copy into itself).
 pub fn check_new_home(new: &Path, current: &Path, game: Option<&GameInstall>) -> Vec<Violation> {
@@ -117,7 +118,7 @@ pub fn check_new_home(new: &Path, current: &Path, game: Option<&GameInstall>) ->
         v.push(Violation(format!("{} is not a full path (it must start with a drive or a root folder)", new.display())));
         return v;
     }
-    for g in [game, GAME_IN_USE.get()].into_iter().flatten() {
+    for g in [game, GAME_IN_USE.get()].into_iter().flatten().chain(crate::dual_wasteland::secondary_games_in_use()) {
         if is_within(new, &g.root) || is_within(&g.root, new) {
             v.push(Violation(format!("{} overlaps the game install {}", new.display(), g.root.display())));
             break;

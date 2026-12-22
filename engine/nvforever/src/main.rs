@@ -1722,40 +1722,58 @@ fn take_transit_banner(key: &str) -> Option<String> {
     value
 }
 
+/// Why a paired start cannot go ahead ([`dual_wasteland_installs`]).
+enum PairProblem {
+    /// The pair cannot be used (a setting, a missing file): an ordinary start plays the
+    /// single game instead.
+    Unavailable(String),
+    /// The home or the program overlaps one of the two installs: no start goes on, since
+    /// its saves and logs would land in an original game's folder (#38).
+    Overlap(String),
+}
+
 /// [design] Pairing is optional. Standard setup has already adopted the home,
-/// resolved the primary installation and validated its separation. An error only when
-/// `--wasteland` names a game that cannot be opened.
+/// resolved the primary installation and validated its separation. An error when
+/// `--wasteland` names a game that cannot be opened, and for any start when the home or
+/// the program overlaps either install of the pair. Once both installs are known they are
+/// registered as read-only, whether or not the pair is then used.
 fn dual_wasteland_installs(
     args: &Args,
     home: &fnv_install::EngineHome,
     primary: &fnv_install::GameInstall,
 ) -> Result<Option<fnv_install::DualWastelandInstalls>, String> {
-    let resolve = || -> Result<_, String> {
-        let cfg = fnv_install::Config::load(home).map_err(|e| e.to_string())?;
+    let resolve = || -> Result<_, PairProblem> {
+        let unavailable = |e: fnv_install::InstallError| PairProblem::Unavailable(e.to_string());
+        let cfg = fnv_install::Config::load(home).map_err(unavailable)?;
         if !cfg.dual_wasteland.enabled && args.wasteland.is_none() {
             return Ok(None);
         }
-        let mut pair = cfg.resolve_dual_wasteland(Some(primary)).map_err(|e| e.to_string())?
-            .ok_or("two enabled installs are required")?;
+        let mut pair = cfg.resolve_dual_wasteland(Some(primary)).map_err(unavailable)?
+            .ok_or_else(|| PairProblem::Unavailable("two enabled installs are required".into()))?;
+        // From here on the second install is known: it is read-only even when the start
+        // falls back to the single game below.
+        fnv_install::remember_secondary_game(&pair.fallout3);
+        fnv_install::remember_secondary_game(&pair.fallout_nv);
+        let overlap = pair.check_separation(home, std::env::current_exe().ok().as_deref());
+        if !overlap.is_empty() {
+            return Err(PairProblem::Overlap(fnv_install::InstallError::Overlap(overlap).to_string()));
+        }
         if let Some(kind) = args.wasteland.as_deref() {
             pair.active = if kind == "fo3" { fnv_install::GameKind::Fallout3 } else { fnv_install::GameKind::FalloutNV };
         }
-        pair.check_all_files().map_err(|e| e.to_string())?;
-        let overlap = pair.check_separation(home, std::env::current_exe().ok().as_deref());
-        if !overlap.is_empty() {
-            return Err(fnv_install::InstallError::Overlap(overlap).to_string());
-        }
+        pair.check_all_files().map_err(unavailable)?;
         Ok(Some(pair))
     };
     match resolve() {
+        Ok(pair) => Ok(pair),
+        Err(PairProblem::Overlap(e)) => Err(e),
         // A start that names a game (travel, a chosen new game, a paired restart) must not
         // open the other one with this one's save or passport.
-        Err(e) if args.wasteland.is_some() => Err(e),
-        Err(e) => {
+        Err(PairProblem::Unavailable(e)) if args.wasteland.is_some() => Err(e),
+        Err(PairProblem::Unavailable(e)) => {
             eprintln!("warning: dual setup unavailable ({e}). Continuing with the single game selected by setup.");
             Ok(None)
         }
-        pair => pair,
     }
 }
 
@@ -4753,6 +4771,14 @@ mod tests {
         std::fs::write(home.config_file(), format!("[DualWasteland]\nEnabled=1\nFallout3Path={}\n", secondary.root.display())).unwrap();
         let pair = dual_wasteland_installs(&args, &home, &primary).unwrap().unwrap();
         assert_eq!(pair.for_kind(pair.active).root, secondary.root);
+        // #38: a home inside the second install stops every start, the ordinary one too,
+        // and the second install is read-only from the moment the pair is known.
+        let inside = EngineHome::new(secondary.root.join("F3Forever"));
+        std::fs::create_dir_all(&inside.root).unwrap();
+        std::fs::copy(home.config_file(), inside.config_file()).unwrap();
+        assert!(dual_wasteland_installs(&parse(&["--play"]), &inside, &primary).is_err());
+        assert!(dual_wasteland_installs(&args, &inside, &primary).is_err());
+        assert!(fnv_install::guard_write(&inside.root.join("Saves").join("a.fos"), None).is_err());
         std::fs::remove_dir_all(root).unwrap();
     }
 
