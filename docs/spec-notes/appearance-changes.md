@@ -93,7 +93,9 @@ So the NPC cases below are built for mods and the console; the quests need the p
 
 ## 5. MatchFaceGeometry (Fallout 3's)
 
-- **Who calls it** [observed: Tale of Two Wastelands 3.4's masters, decompiled privately]:
+- **Who calls it** [observed: the compiled script records in Tale of Two Wastelands 3.4's
+  masters (data files, not a program), turned back into text privately; the owner's
+  statement of 2026-12-23, #51]:
   Fallout3.esm's Vault101ExitScript (SCPT 0x0605CF93) and CG04 stage 65 (QUST 0x0001F388)
   on Dad, after `MatchRace player`, with a global as the percentage
   (`MatchFaceGeometry player CGMatchFace`). The New Vegas masters never call it.

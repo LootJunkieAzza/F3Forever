@@ -54,8 +54,8 @@ The design, by subsystem: [docs/design/fallout3-support.md](../design/fallout3-s
 - **What that quest is called** [hypothesis; open question]. The engine's comments and
   the design doc call QUST 0x0001F388 `CG00`, with no tool named.
   [appearance-changes.md](appearance-changes.md) §5 calls the same FormID `CG04`
-  ("CG04 stage 65 (QUST 0x0001F388)") [observed there: Tale of Two Wastelands 3.4's
-  masters, decompiled privately]. The two disagree; which is right is not decided here.
+  ("CG04 stage 65 (QUST 0x0001F388)") [observed there: the compiled script records in
+  Tale of Two Wastelands 3.4's masters (data files), turned back into text privately]. The two disagree; which is right is not decided here.
   It needs a read of the record's EDID in Fallout3.esm (`fnvtool esm decode`). Nothing
   in the start depends on the name: the quest is started by FormID.
 - **The cell and the marker** [hypothesis]. The player is put at the reference

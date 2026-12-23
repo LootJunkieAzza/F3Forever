@@ -45,8 +45,11 @@ Gamebryo, Havok, SpeedTree, FaceGen, Bink, Steam, Windows and all other product 
 company names mentioned in this repository are trademarks of their respective owners.
 
 F3Forever's placeholder logo (the green "F3 FOREVER" tile: `engine/nvforever/assets/icon.png`,
-`f3forever.ico`, `crates/nvf-launcher/assets/` and the Android launcher icons) was supplied by
-the owner (2026-12-20). It uses no Fallout or Bethesda mark, art or game asset.
+`f3forever.ico`, `crates/nvf-launcher/assets/` and the Android launcher icons) is the owner's
+own: it was made for this project with an AI tool at the owner's direction (2026-12-20; the
+owner's statement of 2026-12-23,
+[#52](https://github.com/LootJunkieAzza/F3Forever/issues/52)). It uses no Fallout or Bethesda
+mark, art or game asset.
 
 The frame of the Classic dialogue presenter (`engine/nvf-play/assets/dialogue/classic.png`)
 is the project's own plain drawing, made by the script beside it. It replaced the picture
