@@ -41,6 +41,12 @@ pub const INTRO_KEY: &str = "sIntroMovie";
 /// The quest New Game starts without `sCharGenQuest` (the original's default names it by
 /// FormID, `00102037`).
 pub const DEFAULT_CHARGEN_QUEST: &str = "VCG00";
+/// The quest New Game starts for native Fallout 3 without `sCharGenQuest` [observed:
+/// Fallout 3 GOTY Fallout_default.ini, as the contributor states; edition and date not
+/// recorded]. Its Editor ID is taken to be `CG00` [hypothesis:
+/// docs/spec-notes/appearance-changes.md calls QUST 0x0001F388 `CG04`; the two disagree
+/// and need a read of the data, docs/spec-notes/fallout3-support.md §2].
+pub const FO3_DEFAULT_CHARGEN_QUEST: &str = "0001F388";
 /// Test aid: `key=value` lines of `[General]`, `;`-separated, read in place of the INI's
 /// in an unattended run (`sCharGenQuest=001FFFF8;sIntroMovie=`).
 pub const TEST_AID_ENV: &str = "NVF_PLAY_TEST_GAME_START";
@@ -51,34 +57,13 @@ pub const DEFAULT_INTRO: &str = "video\\fnvintro.bik";
 /// Vegas's own `Fallout_default.ini` names the same file, documented, module notes].
 pub const FO3_DEFAULT_INTRO: &str = "video\\fallout intro vsk.bik";
 
-/// The start quest for `kind` when `F3Forever.ini` names none. New Vegas: VCG00. Fallout
-/// 3: the one the install's own `Fallout_default.ini` names, read as the game starts
-/// ([`install_chargen_quest`]); the code holds no FormID or name for it [design, #50: the
-/// project had two names for the quest and no record read behind either]. `None`: that
-/// file is not there or names no quest.
-pub fn default_chargen_quest_for(kind: GameKind) -> Option<String> {
+/// The default start quest for `kind`.
+pub fn default_chargen_quest_for(kind: GameKind) -> &'static str {
     match kind {
-        GameKind::FalloutNV => Some(DEFAULT_CHARGEN_QUEST.into()),
-        GameKind::Fallout3 => install_chargen_quest(),
+        GameKind::FalloutNV => DEFAULT_CHARGEN_QUEST,
+        GameKind::Fallout3 => FO3_DEFAULT_CHARGEN_QUEST,
     }
 }
-
-/// `[General] sCharGenQuest` of a `Fallout_default.ini`'s text, when it names a quest.
-pub fn chargen_quest_of(default_ini: &str) -> Option<String> {
-    ini_get(default_ini, SECTION, CHARGEN_KEY).map(|v| unquote(&v).trim().to_string()).filter(|v| !v.is_empty())
-}
-
-/// The start quest the install's own `Fallout_default.ini` names (the file beside the
-/// Data folder this run reads, opened read-only).
-pub fn install_chargen_quest() -> Option<String> {
-    let data = fnv_game::mod_files::data_dir()?;
-    let path = fnv_install::child_ci(data.parent()?, "Fallout_default.ini")?;
-    chargen_quest_of(&String::from_utf8_lossy(&std::fs::read(path).ok()?))
-}
-
-/// What the log and the warnings say when Fallout 3 has no start quest to fall back on.
-pub const NO_INSTALL_QUEST: &str = "F3Forever.ini has no sCharGenQuest and the install's Fallout_default.ini \
-    was not found or names none; set sCharGenQuest in F3Forever.ini's [General]";
 
 /// The default intro movie for `kind`.
 pub fn default_intro_for(kind: GameKind) -> &'static str {
@@ -91,9 +76,7 @@ pub fn default_intro_for(kind: GameKind) -> &'static str {
 /// What a new game starts with (module notes).
 #[derive(Resource, Clone, Debug, PartialEq)]
 pub struct GameStart {
-    /// `sCharGenQuest` as written (a FormID or an Editor ID). Empty (native Fallout 3
-    /// without the key): the install's own default, looked up when New Game starts
-    /// ([`default_chargen_quest_for`]).
+    /// `sCharGenQuest` as written (a FormID or an Editor ID).
     pub chargen_quest: String,
     /// The intro film's path in the data (`video\…`, lower case); `None`: no film.
     pub intro: Option<String>,
@@ -109,10 +92,7 @@ impl GameStart {
     /// Default start quest and intro film for `kind`.
     pub fn default_for(kind: GameKind) -> GameStart {
         GameStart {
-            chargen_quest: match kind {
-                GameKind::FalloutNV => DEFAULT_CHARGEN_QUEST.into(),
-                GameKind::Fallout3 => String::new(),
-            },
+            chargen_quest: default_chargen_quest_for(kind).into(),
             intro: Some(default_intro_for(kind).into()),
         }
     }
@@ -154,8 +134,7 @@ impl GameStart {
             s = GameStart::parse_for(&format!("[{SECTION}]\n{}\n", lines.replace(';', "\n")), kind);
             from = format!("test aid {TEST_AID_ENV}");
         }
-        let quest = if s.chargen_quest.is_empty() { "(the install's Fallout_default.ini)" } else { s.chargen_quest.as_str() };
-        info!("game start: {CHARGEN_KEY}={quest} {INTRO_KEY}={} ({from})", s.intro.as_deref().unwrap_or("(none)"));
+        info!("game start: {CHARGEN_KEY}={} {INTRO_KEY}={} ({from})", s.chargen_quest, s.intro.as_deref().unwrap_or("(none)"));
         s
     }
 
@@ -189,9 +168,7 @@ impl GameStart {
 
     /// The start quest in `g`'s data.
     pub fn quest(&self, g: &Game) -> Result<FormId, String> {
-        let own = self.chargen_quest.trim();
-        let installed = if own.is_empty() { Some(default_chargen_quest_for(g.game_kind()).ok_or_else(|| NO_INSTALL_QUEST.to_string())?) } else { None };
-        let s = installed.as_deref().unwrap_or(own);
+        let s = self.chargen_quest.trim();
         let hex = s.strip_prefix("0x").or_else(|| s.strip_prefix("0X")).unwrap_or(s);
         let q = if hex.len() == 8 && hex.bytes().all(|b| b.is_ascii_hexdigit()) {
             FormId(u32::from_str_radix(hex, 16).map_err(|e| e.to_string())?)
@@ -212,7 +189,7 @@ impl GameStart {
 pub fn not_a_quest_for(value: &str, resolved: FormId, kind: GameKind) -> String {
     let opening = match kind {
         GameKind::FalloutNV => "the New Vegas opening (VCG00)",
-        GameKind::Fallout3 => "the Fallout 3 opening",
+        GameKind::Fallout3 => "the Fallout 3 opening (CG00)",
     };
     format!(
         "{value} ({resolved}) is not a quest in the load order; New Game starts {opening} \
@@ -317,14 +294,9 @@ mod tests {
     }
 
     #[test]
-    fn fallout3_takes_its_start_quest_from_the_install_while_ini_overrides_win() {
+    fn fallout3_defaults_to_cg00_and_intro_vsk_while_ini_overrides_win() {
         let fo3 = GameStart::default_for(GameKind::Fallout3);
-        assert_eq!(fo3.chargen_quest, "", "no quest in the code: the install's file names it");
-        // Made-up values: the key in any case, quoted or not, empty is none.
-        assert_eq!(chargen_quest_of("[General]\nSCharGenQuest=00ABCDEF\n").as_deref(), Some("00ABCDEF"));
-        assert_eq!(chargen_quest_of("[general]\nscharGenQuest=\"MyStart\"\n").as_deref(), Some("MyStart"));
-        assert_eq!(chargen_quest_of("[General]\nsCharGenQuest=\n"), None);
-        assert_eq!(chargen_quest_of("[Other]\nsCharGenQuest=00ABCDEF\n"), None);
+        assert_eq!(fo3.chargen_quest, "0001F388");
         assert_eq!(fo3.intro.as_deref(), Some("video\\fallout intro vsk.bik"));
         assert_eq!(GameStart::parse_for("", GameKind::Fallout3), fo3);
 
@@ -337,11 +309,11 @@ mod tests {
         assert_eq!(overridden.chargen_quest, "001FFFF8");
         assert_eq!(overridden.intro.as_deref(), Some("video\\custom.bik"));
         let silenced = GameStart::parse_for("[General]\nsIntroMovie=\n", GameKind::Fallout3);
-        assert_eq!(silenced.chargen_quest, "");
+        assert_eq!(silenced.chargen_quest, "0001F388");
         assert_eq!(silenced.intro, None);
 
         let m = not_a_quest_for("001FFFF8", FormId(0x001FFFF8), GameKind::Fallout3);
-        assert!(m.contains("Fallout 3 opening instead"), "{m}");
+        assert!(m.contains("Fallout 3 opening (CG00) instead"), "{m}");
         let n = fallback_notice_for("001FFFF8", GameKind::Fallout3);
         assert!(n.contains("Fallout 3 opening starts instead"), "{n}");
     }
