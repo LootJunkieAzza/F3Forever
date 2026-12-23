@@ -1498,7 +1498,7 @@
       ]
      },
      "confidence": "documented",
-     "note": "xEdit wbDefinitionsFNV.pas ARMO record; SetOptionalFrom(2); DR is stored x100 (wbDiv(100)). 4-byte Fallout 3 layout (observed across all 316 FO3 GOTY ARMO records: 16 power/eyebot helmets set bit 0 at bytes 2..4) stores flags directly after dr with no dt; 12-byte FNV layout is unchanged."
+     "note": "xEdit wbDefinitionsFNV.pas ARMO record; SetOptionalFrom(2); DR is stored x100 (wbDiv(100)). 4-byte Fallout 3 layout (observed across all 316 FO3 GOTY ARMO records, as the contributor states; tool and date not recorded: 16 power/eyebot helmets set bit 0 at bytes 2..4) stores flags directly after dr with no dt; 12-byte FNV layout is unchanged."
     },
     "BNAM": {
      "name": "Overrides Animation Sounds",

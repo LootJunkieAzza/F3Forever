@@ -800,8 +800,10 @@ impl Game<'_> {
     ///   slope, #7272), reading [`Self::armor_condition_penalty`].
     /// - Native Fallout 3 without an override ([`Self::has_armor_condition_override`]): linear
     ///   `fArmorRatingBase + (fArmorRatingMax - fArmorRatingBase) * condition`
-    ///   (`0.20 + 0.80 * c` in `Fallout3.esm`). With one, New Vegas's curve, the same as in
-    ///   combat (`fnv_combat::condition::armor_mult_for`) [design].
+    ///   (`0.20 + 0.80 * c` with the fallbacks) [hypothesis: the curve and both values, as
+    ///   `fnv_combat::condition::FO3_ARMOR_RATING_BASE`; combat-rules.md §20]. With one,
+    ///   New Vegas's curve, the same as in combat (`fnv_combat::condition::armor_mult_for`)
+    ///   [design].
     pub fn armor_condition_mult(&self, condition: f32) -> f64 {
         let c = f64::from(condition).clamp(0.0, 1.0);
         if self.is_fallout3() && !self.has_armor_condition_override() {

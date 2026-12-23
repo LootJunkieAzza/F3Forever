@@ -140,10 +140,9 @@ impl Words {
             condition: word("sInventoryCondition"),
             damage: word("sInventoryDamage"),
             threshold: word("sInventoryDamageThreshold"),
-            resistance: {
-                let s = word("sInventoryDamageResistance");
-                if s.is_empty() { "DR".to_string() } else { s }
-            },
+            // `word` already falls back to the sourced label table
+            // (`fnv_ui::strings::BUILT_IN`), so no literal of our own here (issue #43).
+            resistance: word("sInventoryDamageResistance"),
             cancel_hint: crate::pad::game_hint(&word("sPCMenuHintE"), &[KeyCode::KeyE, KeyCode::Escape], crate::pad::at_menu(codes::REPAIR)),
         }
     }

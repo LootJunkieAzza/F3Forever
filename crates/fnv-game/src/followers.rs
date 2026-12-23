@@ -74,6 +74,8 @@ impl Game<'_> {
         if actor == FormId::PLAYER_REF {
             return self.coop_from_others.nerve;
         }
+        // None in native Fallout 3 [design; hypothesis: that the original's Fallout 3 has
+        // no such bonus, no source recorded; fallout3-support.md §3].
         if self.is_fallout3() || !self.is_teammate(actor) {
             return 0.0;
         }

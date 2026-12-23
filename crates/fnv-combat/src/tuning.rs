@@ -236,7 +236,11 @@ const SETTINGS: &[(&str, f32)] = &[
     ("fVATSPlayerDamageMult", 0.75),
 ];
 
-// [hypothesis] Native Fallout 3 condition and VATS coefficients.
+// Native Fallout 3 condition and VATS coefficients: the fallbacks where the masters set
+// none [hypothesis, all seven: no read of `Fallout3.esm` and no measurement in the running
+// original is recorded in the repository; combat-rules.md §20]. Of these FalloutNV.esm
+// holds `fDamageGunWeapCondBase` / `Mult` 0.66 / 0.34 and `fVATSDamageToWeaponMult` 1.0
+// [observed, combat-rules.md §17]; the melee pair and the armour pair have no source.
 const FO3_SETTINGS: &[(&str, f32)] = &[
     ("fDamageGunWeapCondBase", 0.66),
     ("fDamageGunWeapCondMult", 0.34),
@@ -473,20 +477,25 @@ pub struct CombatTuning {
     pub jam_curve: f32,
     /// How long a jam keeps the weapon from firing when no jam clip is known, seconds.
     pub jam_fallback: f32,
-    /// Use Fallout 3's linear weapon & armour condition curves (`fDamageGunWeapCond*`,
+    /// Use linear weapon & armour condition curves (`fDamageGunWeapCond*`,
     /// `fDamageMeleeWeapCond*`, `fArmorRatingBase`..`fArmorRatingMax`) instead of New
-    /// Vegas's 75 % weapon / 50 % armour condition buffers.
+    /// Vegas's 75 % weapon / 50 % armour condition buffers [hypothesis: that these are
+    /// Fallout 3's curves; no source or measurement recorded, combat-rules.md §20].
     pub linear_condition: bool,
-    /// Maximum chance a reload jams at zero condition (Fallout 3 reloads jam on worn
-    /// weapons while firing never jams mid-magazine; 0.0 in New Vegas where firing jams
-    /// below [`Self::jam_condition`]) [design].
+    /// Maximum chance a reload jams at zero condition; 0.0 in New Vegas, where firing jams
+    /// below [`Self::jam_condition`]. The number and the curve are ours [design]. That
+    /// Fallout 3's reloads jam on worn weapons while firing never jams mid-magazine is
+    /// the contributor's statement of the original [hypothesis: no source or measurement
+    /// recorded; combat-rules.md §20].
     pub reload_jam_chance_max: f32,
 }
 
 impl CombatTuning {
     /// Tuning for native Fallout 3: no New Vegas 20 % DT floor (so DR-only armour
     /// mitigates cleanly down to `1.0 - fMaxArmorRating / 100`, 15 % at DR 85), linear
-    /// weapon & armour condition curves, and reload-only jamming (`jam_condition = 0.0`).
+    /// weapon & armour condition curves, and reload-only jamming (`jam_condition = 0.0`)
+    /// [hypothesis, each of the three as a claim about the original: no source or
+    /// measurement recorded; design: the 0.35; combat-rules.md §20].
     pub fn fallout3() -> Self {
         CombatTuning {
             dt_floor: 0.0,

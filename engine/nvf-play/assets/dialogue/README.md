@@ -1,11 +1,14 @@
-# Classic dialogue artwork
+# Classic dialogue frame
 
-Original AI-generated artwork created by the PR author using ChatGPT image generation
-for F3Forever's Classic dialogue frame; not extracted or derived from *Fallout: New Vegas*,
-Bethesda assets, or any third-party mod. Contributed by the author under the repository's
-own licence (`GPL-3.0-or-later`; carries no upstream third-party copyright/licence
-restrictions).
+`classic.png` is the project's own drawing: flat colours, lines and the word TRADE, made by
+`make_classic.py` in this folder. It replaced an earlier, generated picture on 2026-12-22
+(#45), which looked too much like the dialogue screen of the first Fallout games to ship.
+Nothing in it is extracted or derived from a game or a mod. It is under the repository's
+licence (`GPL-3.0-or-later`).
 
-`classic.png` is the bundled 1774×887 (2:1) blank casing, byte-for-byte as supplied.
-Its SHA-256 is `8c84a4dffd64c6ef85a560a355da5c11d08db9ece1af4f5f1519a428c4561b46`.
+It is the bundled 1774×887 (2:1) blank frame; its openings are where
+`dialogue_touch/classic.rs` (`WIDE`) expects them. Its SHA-256 is
+`7ca7a7ef2c06be3bfd26bab0353009dadd2920beaf700c7c20e48de3fdde240b`
+(CI checks it: `.github/workflows/game-data-guard.yml`).
 The live world, text and controls are rendered separately by the Classic dialogue presenter.
+A player's own picture can replace it: `Textures/Interface/F3Forever/Dialogue/classic.png`.

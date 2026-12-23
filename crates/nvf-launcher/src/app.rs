@@ -249,7 +249,7 @@ pub struct App {
     edits: BTreeMap<String, String>,
     // Game folder.
     game_edit: String,
-    /// Native TTW (Dual Wasteland) setup and plugin tab state.
+    /// Paired-install setup and plugin tab state.
     dual_wasteland: crate::dual_wasteland::DualWastelandUiState,
     /// The paired installs as last resolved, with the INI text they came from: the Game
     /// and Mods pages ask several times a frame, and resolving opens both installs.
@@ -753,9 +753,9 @@ enum PathFor {
     IniExe,
     /// The Game page's game folder box.
     GameFolder,
-    /// The Native TTW card's Fallout: New Vegas folder box (off Windows).
+    /// The paired-install card's Fallout: New Vegas folder box (off Windows).
     DualFalloutNVFolder,
-    /// The Native TTW card's Fallout 3 folder box (off Windows).
+    /// The paired-install card's Fallout 3 folder box (off Windows).
     DualFallout3Folder,
     /// The Game page's Home folder row: the folder to move the home to (#6080).
     HomeFolder,
@@ -1273,6 +1273,8 @@ impl App {
         if let Some(g) = app.game() {
             fnv_install::remember_game(&g);
         }
+        // A paired setup's second install is as read-only as the first (#38).
+        app.remember_guarded_games();
         // A swap cut short in its renames (the window closed, the power lost) is finished
         // first; a swap cut short before them leaves only files to tidy away.
         // The folder the launcher runs from, whether or not nvforever is still beside it.

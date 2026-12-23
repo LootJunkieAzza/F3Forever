@@ -729,9 +729,10 @@ fn black_text(fade: [f32; 4], brightness: f32, modifiers: impl FnOnce() -> Vec<S
 /// 0.24 against the original's 0.53, 0.54 with them]. Its HDR values stay; gameplay
 /// modifiers (`effect`) compose on top as before.
 /// Cap the Fallout 3 post-tonemap contrast black-point shift `contrast_avg_lum * (contrast - 1.0)`
-/// so stacked `IMAD` grades (`CG00BirthBaseISFX` + `CG00BirthISFX` on `VaultImageSpace01`: -31.2/255)
-/// and `WastelandImageSpace01` (-15.4/255) do not crush ambient-lit actor faces to pure black
-/// silhouettes under NVForever's linear grade curve [hypothesis: original-game grade calibration].
+/// so stacked image-space modifiers (character generation's, which shift the black point
+/// several times further than the wasteland's own image space does) do not crush
+/// ambient-lit actor faces to pure black silhouettes under NVForever's linear grade curve
+/// [hypothesis: original-game grade calibration].
 /// Leaves New Vegas untouched (`is_fallout3 == false`).
 const FO3_MAX_CONTRAST_BLACK_SHIFT: f32 = 0.03;
 
@@ -1864,18 +1865,19 @@ mod tests {
     #[test]
     fn clamp_contrast_avg_lum_caps_only_fo3_black_point_shift() {
         use super::{clamp_contrast_avg_lum, FO3_MAX_CONTRAST_BLACK_SHIFT};
-        // CG00 stacked grade: contrast 1.80, avg_lum 0.153 -> shift 0.1224 -> clamped to 0.03.
-        let clamped = clamp_contrast_avg_lum(1.80, 0.153, true);
-        assert!((clamped * 0.80 - FO3_MAX_CONTRAST_BLACK_SHIFT).abs() < 1e-6);
-        // WastelandImageSpace01: contrast 1.55, avg_lum 0.11 -> shift 0.0605 -> clamped to 0.03.
-        let wasteland = clamp_contrast_avg_lum(1.55, 0.11, true);
-        assert!((wasteland * 0.55 - FO3_MAX_CONTRAST_BLACK_SHIFT).abs() < 1e-6);
+        // Made-up inputs. A strong stacked grade: contrast 3.0, avg_lum 0.1 -> shift 0.2 ->
+        // clamped to the cap.
+        let clamped = clamp_contrast_avg_lum(3.0, 0.1, true);
+        assert!((clamped * 2.0 - FO3_MAX_CONTRAST_BLACK_SHIFT).abs() < 1e-6);
+        // A milder one still over the cap: contrast 1.5, avg_lum 0.1 -> shift 0.05 -> clamped.
+        let milder = clamp_contrast_avg_lum(1.5, 0.1, true);
+        assert!((milder * 0.5 - FO3_MAX_CONTRAST_BLACK_SHIFT).abs() < 1e-6);
         // Mild shift below cap stays exact.
         assert_eq!(clamp_contrast_avg_lum(1.20, 0.14, true), 0.14);
         // Contrast <= 1.0 stays exact.
         assert_eq!(clamp_contrast_avg_lum(0.85, 0.48, true), 0.48);
         // New Vegas is completely untouched.
-        assert_eq!(clamp_contrast_avg_lum(1.80, 0.153, false), 0.153);
+        assert_eq!(clamp_contrast_avg_lum(3.0, 0.1, false), 0.1);
     }
 
     #[test]

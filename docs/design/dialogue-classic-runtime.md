@@ -6,17 +6,14 @@ override is present, it uses the same bundled PNG on desktop and Android. The
 desktop executable embeds it; Android reads `assets/dialogue/classic.png` from
 the APK via the native asset manager. No file is written into the player's data.
 
-Original AI-generated artwork created by the PR author using ChatGPT image generation
-for F3Forever's Classic dialogue frame; not extracted or derived from *Fallout: New Vegas*,
-Bethesda assets, or any third-party mod. Contributed by the author under the repository's
-own licence (`GPL-3.0-or-later`; carries no upstream third-party copyright/licence
-restrictions).
+The bundled frame is the project's own plain drawing, made by a script
+(`engine/nvf-play/assets/dialogue/make_classic.py`); nothing in it comes from a game or a mod.
 
 The bundled atlas is a 1774×887 (2:1) PNG. Local 8-bit RGB/RGBA overrides can
 use that layout or the previous 1447×1087 layout, with openings and controls
 in the corresponding positions.
 
-The real supplied casing, lamps, speaker and controls remain opaque and retain their
+The frame and its controls remain opaque and retain their
 original colours. A bounded connected-black mask clears the four actual rounded
 apertures in memory: the left scene window, upper-right NPC text screen, lower-right
 response screen and lower-left caps readout. The original PNG is never edited and no
@@ -25,7 +22,7 @@ content remover; different dimensions or absent apertures are refused.
 
 The casing is cut into four bands (header, world window, controls, dialogue screens)
 that meet in plain dark gaps. One uniform scale fits the whole picture into the safe
-canvas, so the tubes, grille, cables, speaker, lights, every rounded corner, the
+canvas, so the header, every rounded corner, the
 caps bezel corners and Trade hardware keep their native aspect at any admitted window shape.
 Spare width or height goes only to flexible segments: the two plain dark gaps
 beside the header tubes and the straight bars and interiors of the openings. On a

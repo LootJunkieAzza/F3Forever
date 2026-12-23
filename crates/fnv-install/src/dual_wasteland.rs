@@ -1,5 +1,5 @@
-//! Native TTW dual-wasteland configuration, and install guards
-//! (`docs/design/native-ttw.md`) [design].
+//! Paired-install configuration, and install guards
+//! (`docs/design/paired-installs.md`) [design].
 //!
 //! Kept in a dedicated module so `lib.rs` carries only thin hooks and single-game
 //! Fallout: New Vegas / Fallout 3 behavior stays unchanged when dual-wasteland mode is off.
@@ -9,24 +9,32 @@ use crate::{
     InstallError, Violation,
 };
 use std::path::{Path, PathBuf};
-use std::sync::OnceLock;
+use std::sync::Mutex;
 
-/// The linked secondary wasteland install in Native TTW mode, also strictly read-only.
-pub(crate) static SECONDARY_GAME_IN_USE: OnceLock<GameInstall> = OnceLock::new();
+/// The other original installs this process knows besides [`crate::GAME_IN_USE`]: the linked
+/// second wasteland of a paired session, and in the launcher every install its settings
+/// name. All strictly read-only. The list only grows, so a guard never loosens (#38).
+static OTHER_GAMES_IN_USE: Mutex<Vec<&'static GameInstall>> = Mutex::new(Vec::new());
 
-/// Remember a linked secondary wasteland install in Native TTW mode so [`crate::guard_write`]
-/// refuses writes into BOTH original game directories.
+/// Remember another original install (the linked second wasteland, or any install the
+/// settings name) so [`crate::guard_write`] and
+/// [`crate::home_location::check_new_home`] refuse it as they refuse the first. Every
+/// call adds its install; one already remembered is not added twice.
 pub fn remember_secondary_game(game: &GameInstall) {
-    let _ = SECONDARY_GAME_IN_USE.set(game.clone());
+    let mut games = OTHER_GAMES_IN_USE.lock().unwrap_or_else(|e| e.into_inner());
+    if !games.iter().any(|g| key(&g.root) == key(&game.root)) {
+        // A handful per process (the installs a settings file can name), kept for its life.
+        games.push(Box::leak(Box::new(game.clone())));
+    }
 }
 
-/// The remembered secondary wasteland install, if any.
-pub(crate) fn secondary_game_in_use() -> Option<&'static GameInstall> {
-    SECONDARY_GAME_IN_USE.get()
+/// The remembered other installs ([`remember_secondary_game`]).
+pub(crate) fn secondary_games_in_use() -> Vec<&'static GameInstall> {
+    OTHER_GAMES_IN_USE.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
 impl GameKind {
-    /// The other wasteland in a Native TTW dual-wasteland session.
+    /// The other wasteland in a paired-install session.
     pub fn other(self) -> GameKind {
         match self {
             GameKind::FalloutNV => GameKind::Fallout3,
@@ -50,7 +58,7 @@ impl EngineHome {
     }
 
     /// Per-wasteland plugin list file: `<home>/plugins.txt` in single-game or classic MPI
-    /// TTW mode; `<home>/plugins-fo3.txt` or `<home>/plugins-fnv.txt` in Native TTW
+    /// TTW mode; `<home>/plugins-fo3.txt` or `<home>/plugins-fnv.txt` in paired
     /// dual-wasteland mode so Fallout 3 and Fallout: New Vegas DLC lists never collide.
     pub fn plugins_file_for(&self, kind: GameKind, dual_wasteland: bool) -> PathBuf {
         if !dual_wasteland {
@@ -254,10 +262,12 @@ impl Config {
 impl DualWastelandInstalls {
     /// Register both read-only roots when starting the selected session.
     pub fn protect(&self) {
-        // Startup may already have registered the primary before the active
-        // wasteland was selected. OnceLock retains that first registration.
-        let primary = crate::GAME_IN_USE.get_or_init(|| self.for_kind(self.active).clone());
-        remember_secondary_game(self.other(primary.kind));
+        // Startup may already have registered the primary before the active wasteland was
+        // selected; the first registration stays. Both roots are remembered whichever it
+        // was, so neither depends on the other's kind.
+        crate::GAME_IN_USE.get_or_init(|| self.for_kind(self.active).clone());
+        remember_secondary_game(&self.fallout3);
+        remember_secondary_game(&self.fallout_nv);
     }
 }
 

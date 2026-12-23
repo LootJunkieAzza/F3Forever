@@ -80,9 +80,8 @@ pub const MAIN_STORY: &[&str] = &[
 /// Fallout3.esm's base-game main story. Kept for the logs and tools alongside
 /// [`MAIN_STORY`] [design]. Verified against Fallout3.esm `QUST` records
 /// [observed: Fallout 3 GOTY `Fallout3.esm`, 192 `QUST` records, read-only scan of
-/// `EDID`/`INDX`/`SCTX`]. `MQ12` ("Last Rites") has 0 stages and 0 objectives in
-/// `Fallout3.esm` and is omitted; `MQ11LD` drives Liberty Prime's assault stages and
-/// calls `SetStage MQ11 40`.
+/// `EDID`/`INDX`/`SCTX`]. Quest `MQ12` has no stages and no objectives there and is
+/// omitted; `MQ11LD` is a support quest whose stage 50 advances `MQ11`.
 pub const FO3_MAIN_STORY: &[&str] = &[
     // Opening (Vault 101).
     "CG00", "CG01", "CG02", "CG03", "CG03Test", "CG04", "CGTutorial",
@@ -90,7 +89,7 @@ pub const FO3_MAIN_STORY: &[&str] = &[
     "MQ01", "MQ02", "MQ03", "MQ04", "MQ05", "MQ06", "MQ07", "MQ08", "MQ09", "MQ10", "MQ11",
     // Ending / Project Purity branch and search marker.
     "MQA", "MQSearch",
-    // Support quest driving MQ11's Liberty Prime assault (stage 50 sets MQ11 stage 40).
+    // Support quest whose stage 50 advances MQ11.
     "MQ11LD",
 ];
 

@@ -12,7 +12,7 @@ picked from a small dropdown, bring the feel of the game's own menus: a warm amb
 
 ## Goals
 
-- Three themes: **Classic** (F3Forever's look), **Mojave amber**, **Phosphor green**. F3Forever shows
+- Three themes: **Classic** (NVForever's look, which F3Forever starts from), **Mojave amber**, **Phosphor green**. F3Forever shows
   Phosphor green when the INI names no theme or one that is not there (`theme::DEFAULT_ID`;
   owner decision 2026-12-19, F3Forever: the look of Fallout 3's own interface).
 - A dropdown in the top bar's upper left, under the "F3Forever" title, that switches the

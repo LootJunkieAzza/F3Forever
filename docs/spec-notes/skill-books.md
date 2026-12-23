@@ -107,3 +107,24 @@ book functions (GetBookSkill, GetBookFlags, …).
 
 ### Wave 6D-7 Live Observation (2026-11-25)
 - **Skill book pool, Comprehension, and 98/100 consumption** [observed 2026-11-25, Fallout: New Vegas 1.4.0.525 (`040020D0`) + `xNVSE 6.4.9` + `JIP LN NVSE 57.30 (5730)`, 10 official base masters, `GSDocMitchellHouse` (`0x00103DF9`), isolated clean-room staging, catalog `tools/capture/nvse/catalogs/wave6d7_actors_avs_aid_slots_observed.json`, probe `w6d7_10_skill_book_equip_pool_comprehension_and_cap`]: equipping a skill book adds `+3` (`+4` with `Comprehension`) into the permanent modifier pool (`start(45.0/45.0)|noComp(45.0/48.0/48.0,c=0)|comp(45.0/52.0,c=0)`) and consumes the book even at skill `98` and `100` (`at98(113.0/100.0,c=0)|at100(115.0,c=0)`).
+
+## 8. Fallout 3 (native: `Fallout3.esm` at load-order index 0)
+
+No Fallout 3 game data and no running Fallout 3 was at hand when this section was
+written (2026-12-22, #41, #42): each fact is as strong as the code comment or commit it
+comes from. "As the contributor states" marks an observation whose tool, probe and date
+are not recorded, so it cannot be reproduced from the repository. Index:
+[fallout3-support.md](fallout3-support.md).
+
+- **The points** [hypothesis]. A book is worth `fBookPerkBonus` when the load order
+  sets it; where it does not, 1 in Fallout 3 (`books::DEFAULT_FO3_BOOK_POINTS`,
+  `default_book_points_for`; the Pip-Boy's preview: `pipboy::items::book_preview_base`),
+  against New Vegas's 3 (§3). The actor's entry point 11 entries then change it as in §3,
+  which is how the comment's "+2 with Comprehension" comes about. The comment was tagged
+  [design], but "+1, +2 with Comprehension" is a claim about the original and has no
+  source recorded. Whether Fallout3.esm carries `fBookPerkBonus`, and with what value,
+  has not been read: if it does, that value is used and this fallback never applies.
+  Confirmed by: a GMST read of Fallout3.esm (`fnvtool esm decode`) and a book read in
+  the running original with and without Comprehension.
+- Everything else in §1 to §5 is used unchanged [hypothesis: not checked against
+  Fallout 3's records].

@@ -609,7 +609,7 @@ pub(crate) fn stat(combat: Option<&crate::combat::Combat>, o: &Offer, condition:
         Gear::Weapon => c.forms.weapons.get(&o.item).filter(|w| w.base_damage > 0).map(|w| (super::labels::built_in_label("sInventoryDamage"), (w.base_damage as f32 * fnv_combat::damage::condition_mult(condition)).round() as i32)),
         Gear::Armor => c.forms.armor.get(&o.item).map(|a| {
             if is_fallout3 {
-                ("DR", (a.dr_raw as f32 / 100.0 * fnv_combat::condition::armor_mult(condition)).round() as i32)
+                (super::labels::built_in_label("sInventoryDamageResistance"), (a.dr_raw as f32 / 100.0 * fnv_combat::condition::armor_mult(condition)).round() as i32)
             } else {
                 (super::labels::built_in_label("sInventoryDamageThreshold"), (a.dt * fnv_combat::condition::armor_mult(condition)).round() as i32)
             }

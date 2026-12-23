@@ -988,8 +988,11 @@ fn system_colour(v: &Value) -> Option<[f32; 3]> {
         Value::Num(n) if *n == 4.0 => Some(rgb(interface::pipboy_rgb())),
         // Fixed colours, the same whatever `uHUDColor` / `uPipboyColor` say [observed:
         // FalloutNV.exe 1.4.0.525, 2026-12-08, menu-xml.md §3.1.2]: 3 green, 5 amber.
-        // On native Fallout 3, system color 5 follows the active HUD colour (Vault-Tec Green
-        // by default, or the user's INI override) instead of unconditionally drawing Amber.
+        // On native Fallout 3, system color 5 follows the active HUD colour (green
+        // by default, or the user's INI override) instead of unconditionally drawing Amber
+        // [design: so Fallout 3's menus are not amber; hypothesis: what the original's
+        // Fallout 3 draws for colour 5 has not been observed,
+        // docs/spec-notes/fallout3-support.md §5].
         Value::Num(n) if *n == 3.0 => Some(rgb([33, 231, 121])),
         Value::Num(n) if *n == 5.0 => {
             if interface::default_game_kind() == fnv_install::GameKind::Fallout3 {

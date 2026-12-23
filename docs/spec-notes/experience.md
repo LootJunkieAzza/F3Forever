@@ -281,3 +281,27 @@ waits out [CAUTION] as the owner described (§3).
 crediting positive awards, `XpRewardInput { source: u32, base: f64 }` yields
 `XpRewardOutput { xp: f64 }` in nonnegative experience points. Source codes
 0–8 are kill, lock, terminal, mine, speech, discovery, script, repair and pickpocket.
+
+## 10. Fallout 3 (native: `Fallout3.esm` at load-order index 0)
+
+No Fallout 3 game data and no running Fallout 3 was at hand when this section was
+written (2026-12-22, #41, #42): each fact is as strong as the code comment or commit it
+comes from. "As the contributor states" marks an observation whose tool, probe and date
+are not recorded, so it cannot be reproduced from the repository. Index:
+[fallout3-support.md](fallout3-support.md).
+
+- **The cap** [hypothesis]. `iMaxCharacterLevel` falls back to 20 where the load order
+  does not set it (`experience::DEFAULT_FO3_MAX_LEVEL`); a master that sets it is read as
+  it is, so with Broken Steel the cap is whatever `BrokenSteel.esm` sets
+  (`experience::max_level`). The 5 levels each of New Vegas's story add-ons (§3) come
+  only with those masters, which a Fallout 3 load order does not hold. Evidence: the code comment says
+  "observed: Fallout 3 GOTY 1.7.0.3, read-only GMST scan: unset in Fallout3.esm,
+  overridden to 30 by BrokenSteel.esm" (as the contributor states; tool and date not
+  recorded). Even taken as it stands, that supports "unset in the master" and Broken
+  Steel's 30, not the built-in 20, which a master that does not carry the setting cannot
+  show. The 20 has no source and awaits a documentation page naming the default, or the
+  level at which the running original stops without Broken Steel.
+- **What a level needs** [hypothesis]: the formula and the fallbacks of §3 are used
+  unchanged; that Fallout 3's settings and built-in defaults are the same has not been
+  checked.
+- **Skill points and perks**: [levelup.md](levelup.md) §10.

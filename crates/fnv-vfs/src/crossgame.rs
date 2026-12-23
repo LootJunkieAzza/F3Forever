@@ -1,5 +1,5 @@
-//! Native TTW read-only secondary wasteland BSA fallback mounting and `crossgame\`
-//! addressing (`docs/design/native-ttw.md`) [design].
+//! Paired-install read-only secondary wasteland BSA fallback mounting and `crossgame\`
+//! addressing (`docs/design/paired-installs.md`) [design].
 //!
 //! Secondary archives always mount below every primary archive and loose file so they
 //! never shadow active-wasteland assets.
@@ -7,14 +7,14 @@
 use super::*;
 
 /// Virtual prefix for explicitly addressing secondary-wasteland assets mounted in
-/// Native TTW dual-wasteland mode (`crossgame\meshes\...`, `crossgame\textures\...`),
+/// Paired-install mode (`crossgame\meshes\...`, `crossgame\textures\...`),
 /// resolving directly against the linked wasteland's read-only archives even when the
 /// active wasteland ships a different file at the same relative path [design].
 pub const CROSS_GAME_PREFIX: &str = "crossgame\\";
 
 impl Vfs {
     /// Mount the secondary wasteland's read-only BSA archives at **strictly lowest
-    /// precedence** for Native TTW cross-game carried items [design]:
+    /// precedence** for paired-install cross-game carried items [design]:
     ///
     /// - Any path already present in the active wasteland's archives or loose files is
     ///   never overwritten.
@@ -125,7 +125,7 @@ impl Vfs {
         mounted
     }
 
-    /// Number of Native TTW secondary fallback archives currently mounted.
+    /// Number of paired-install secondary fallback archives currently mounted.
     pub fn fallback_archive_count(&self) -> usize {
         self.archives
             .len()

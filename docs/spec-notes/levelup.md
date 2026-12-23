@@ -279,3 +279,37 @@ The source handlers in `functions/player_source.rs` run `AdvancePCLevel` and
 portable controls, receiver policy and unmeasured native encoding. Portable controls
 passed for c4 in hosted composite `23388a32d`; revision-specific results are recorded
 in PR #2772. Original-game parity remains unverified.
+
+## 10. Fallout 3 (native: `Fallout3.esm` at load-order index 0)
+
+No Fallout 3 game data and no running Fallout 3 was at hand when this section was
+written (2026-12-22, #41, #42): each fact is as strong as the code comment or commit it
+comes from. "As the contributor states" marks an observation whose tool, probe and date
+are not recorded, so it cannot be reproduced from the repository. Index:
+[fallout3-support.md](fallout3-support.md).
+
+- **Skill points a level** [hypothesis]. `iLevelUpSkillPointsBase + (Intelligence − 1) ×
+  iLevelUpSkillPointsInterval` at the permanent Intelligence
+  (`levelup::skill_points_fo3`); the perks of §9 then change it as in New Vegas. Where
+  the load order sets neither setting the fallbacks are 11 and 1, so 10 + Intelligence
+  (`DEFAULT_FO3_SKILL_POINTS_BASE`, `DEFAULT_FO3_SKILL_POINTS_INTERVAL`). Evidence:
+  that the two settings are Fallout 3's rule is the GECK wiki "Skill Rate" page's
+  "Unused in New Vegas" [documented, §4]; FalloutNV.esm holds 11 and 1 [observed, §1].
+  The code comment also said "documented: GECK wiki "Derived Skill Settings"" (which
+  wiki and the page's address not given; page not located) and "observed: Fallout 3 GOTY
+  1.7.0.3, read-only GMST scan of Fallout3.esm sets 11 and 1" (as the contributor
+  states; tool and date not recorded). The constants are named as the defaults "when the
+  masters do not set it" and were tagged as set by Fallout3.esm: the two cannot both be
+  the evidence, the observation in Fallout3.esm was not reproducible from the repository,
+  and it awaits confirmation (a GMST read with `fnvtool esm decode`). Until then the
+  fallback pair and the formula's shape are hypotheses.
+- **A perk every level** [hypothesis]. `iLevelsPerPerk` falls back to 1 in Fallout 3
+  (`DEFAULT_FO3_LEVELS_PER_PERK`, `levelup::perk_due`), against New Vegas's documented
+  2 (§1). No source is recorded for Fallout 3's built-in default. It would be confirmed
+  by a documentation page naming it, or by a perk offered at every level in the running
+  original with no `iLevelsPerPerk` in the load order.
+- **The skills listed** [hypothesis]. Big Guns (actor value 33) is an active skill and
+  Survival (44) is left out (`actor_values::is_active_skill`, `levelup::menu_skills`, the
+  tag-skill menu of chargen). The contributor's statement of the original; no record
+  read or screen is named.
+- **The level cap**: [experience.md](experience.md) §10.

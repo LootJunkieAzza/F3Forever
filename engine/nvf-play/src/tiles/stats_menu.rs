@@ -1,5 +1,7 @@
 //! [observed] Native Fallout 3 tile names and omissions below follow the GOTY
-//! Fallout - Misc.bsa entry menus/main/stats_menu.xml.
+//! Fallout - Misc.bsa entry menus/main/stats_menu.xml (as the
+//! contributor states; tool, edition and date not recorded,
+//! docs/spec-notes/fallout3-support.md §5).
 //! The Pip-Boy's STATS page ([`TILED_TABS`]) drawn from `menus\main\stats_menu.xml`,
 //! behind `[UI] TileMenus=StatsMenu` [design: ui-tile-tree.md §6.2 step 3; the contracts:
 //! docs/spec-notes/pipboy.md §5.1.1 to §5.1.3; issue #1513].

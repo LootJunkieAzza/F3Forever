@@ -1,14 +1,14 @@
 # Contributing to F3Forever
 
-Thanks for helping. F3Forever is a clean-room reimplementation of the *Fallout: New Vegas*
-engine, so a few rules here are stricter than in most projects. Please read
+Thanks for helping. F3Forever is a clean-room reimplementation of the *Fallout 3* and
+*Fallout: New Vegas* engine, so a few rules here are stricter than in most projects. Please read
 **[Clean-room rules](#clean-room-rules)** before you write any code. A pull request that
 breaks them can't be merged, however good it is.
 
 ## Ways to help
 
 - **Report bugs and differences from the original** with the
-  [issue forms](https://github.com/LootJunkieAzza/NVForever/issues/new/choose). Never
+  [issue forms](https://github.com/LootJunkieAzza/F3Forever/issues/new/choose). Never
   attach game files. Crash logs from `Documents\My Games\F3Forever\logs` are fine. Say which build you ran (Stable or Nightly, and the version line from the pause
   menu or launcher).
   Report security problems privately instead: see [SECURITY.md](SECURITY.md).
@@ -28,8 +28,11 @@ These come from [LEGAL.md](LEGAL.md), which has the full reasoning.
    symbols from any platform. No disassembly or decompilation of the game, the G.E.C.K.
    or the engine. If you have worked from such material for *Fallout* or Gamebryo, please
    don't contribute code for the same systems.
-2. **Don't circumvent DRM.** The Steam `FalloutNV.exe` code section is encrypted. It is
-   not unpacked.
+2. **Don't circumvent DRM, and leave the programs alone.** No program of either game
+   (`Fallout3.exe`, `FalloutNV.exe`, their launchers, the G.E.C.K.) is disassembled,
+   decompiled or unpacked, in any edition and whether or not it is protected. The Steam
+   `FalloutNV.exe` code section is encrypted; a program that is not encrypted is treated
+   the same.
 3. **Write it down first.** Formats and behaviour are described in plain language in
    `docs/spec-notes/`, and then the code is written from those notes. Tag every factual
    claim in a note:
@@ -41,6 +44,11 @@ These come from [LEGAL.md](LEGAL.md), which has the full reasoning.
      from a probe names a **committed** probe (in a `tools/capture` catalog or in the same
      pull request) whose printed output contains the values quoted.
    - `[hypothesis]`: not yet verified.
+
+   **Fallout 3 has no capture tool yet.** The capture plugin runs on xNVSE, in New Vegas
+   only, and the parity lab's goldens are New Vegas's. So a Fallout 3 fact is
+   `[documented]`, `[observed]` in the data files (rule 10), or `[hypothesis]`; "seen in
+   the running game" needs a screenshot or recording you keep, and says so.
 
    Never invent offsets, opcodes or field meanings. A `[hypothesis]` tag is fine. A guess
    without one is not.
@@ -55,7 +63,7 @@ These come from [LEGAL.md](LEGAL.md), which has the full reasoning.
    from the load order when it has them. Otherwise a word seen on the original's screen
    in the running game may be used, tagged `[observed: …]` with where it was seen and
    checked in game; or write F3Forever's own wording. Never pull text out of
-   `FalloutNV.exe` or another game binary (strings tools, hex editors, disassemblers,
+   `Fallout3.exe`, `FalloutNV.exe` or another game binary (strings tools, hex editors, disassemblers,
    memory dumps) or dump the built-in game-setting values in bulk (LEGAL.md).
 6. **Commit no game data.** That means no `.esm`/`.esp`/`.bsa`, meshes, textures, audio,
    saves or executables, and no screenshots or frames rendered from game data. Goldens,
@@ -63,8 +71,9 @@ These come from [LEGAL.md](LEGAL.md), which has the full reasoning.
    repository. CI checks this (`game-data-guard`), but don't rely on it. It refuses
    every image except the app's own icons and the vendored Bevy files; an image of
    F3Forever's own is added to its allow-list by path, in the pull request that adds it.
-7. **Don't write into the game.** The F3Forever program never writes into the game folder
-   or `Documents\My Games\FalloutNV`. See
+7. **Don't write into the game.** The F3Forever program never writes into a game folder
+   or `Documents\My Games\Fallout3` / `Documents\My Games\FalloutNV` (with two games
+   linked for paired play, neither one's). See
    [docs/design/install-layout.md](docs/design/install-layout.md).
 8. **Refer to the game's data; don't copy its content** (owner decision 2026-12-07,
    #6538). Naming a record by FormID or EditorID, and code that acts on a vanilla record
@@ -81,8 +90,11 @@ These come from [LEGAL.md](LEGAL.md), which has the full reasoning.
    code mod, which registers its own records and carries its logic
    ([docs/design/code-mods.md](docs/design/code-mods.md); F3Forever's own content is a
    first-party code mod, #6540), never hard-coded in the engine.
-10. **Say how an `[observed: FalloutNV.esm …]` fact was read**: the tool (`fnvtool`, the
-   G.E.C.K., xEdit) and the record, so a reviewer can check it on their own copy.
+10. **Say how an `[observed: Fallout3.esm …]` or `[observed: FalloutNV.esm …]` fact was
+   read** (any master or add-on): the tool (`fnvtool`, the G.E.C.K., xEdit), the game's
+   edition and the record, so a reviewer can check it on their own copy. A built-in
+   default that the masters do not set is not an observation of the master: cite a page
+   for it or tag it `[hypothesis]`.
 
 ### The parity lab
 

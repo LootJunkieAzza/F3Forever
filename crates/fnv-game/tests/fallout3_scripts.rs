@@ -203,32 +203,34 @@ end
 }
 
 #[test]
-fn cg00_shaped_start_chargen_quest_advances_stages() {
+fn start_quest_script_advances_stages_across_menu_and_game_mode() {
     let (schema, table, fjson) = load_schema_and_table();
+    // Our own test script: the menu block sets the quest's first stage once, that stage
+    // moves on to stage 10, stage 10 arms a countdown, and the game block sets stage 20
+    // when the countdown has run out.
     let src = "\
-scn SynthCG00Script
-float timer
-short runTimer
+scn SynthStartQuestScript
+float wait
+short armed
 begin MenuMode
-    if GetStage SynthCG00 < 5
-        SetStage SynthCG00 0
+    if GetStage SynthStartQuest < 10
+        SetStage SynthStartQuest 0
     endif
 end
 begin GameMode
-    if runTimer == 1
-        if timer > 0
-            set timer to timer - GetSecondsPassed
-        elseif GetStage SynthCG00 == 5
-            SetStage SynthCG00 6
+    if armed == 1
+        set wait to wait - GetSecondsPassed
+        if wait <= 0
+            SetStage SynthStartQuest 20
         endif
     endif
 end
 ";
     let scpt_vars = vec![
-        VarDecl { index: 1, name: "timer".into(), ty: VarType::FloatOrRef },
-        VarDecl { index: 2, name: "runTimer".into(), ty: VarType::Int },
+        VarDecl { index: 1, name: "wait".into(), ty: VarType::FloatOrRef },
+        VarDecl { index: 2, name: "armed".into(), ty: VarType::Int },
     ];
-    let env = QuestEnv { edid: "SynthCG00", form: 0x00002002, vars: scpt_vars.clone() };
+    let env = QuestEnv { edid: "SynthStartQuest", form: 0x00002002, vars: scpt_vars.clone() };
     let scpt_refs = vec![RefSlot::Form(0x00002002)];
     let compiled_main = compile(
         src,
@@ -246,23 +248,23 @@ end
         b"SCPT",
         0,
         0x00002001,
-        &[sub(b"EDID", z("SynthCG00Script"))]
+        &[sub(b"EDID", z("SynthStartQuestScript"))]
             .into_iter()
             .chain(unit(
                 1,
                 &compiled_main.bytes,
-                &[(1, "timer", 0), (2, "runTimer", 1)],
+                &[(1, "wait", 0), (2, "armed", 1)],
                 &[0x00002002],
             ))
             .collect::<Vec<_>>(),
     );
 
-    let s0 = compile("SetStage SynthCG00 5\n", &table, &env, None);
-    let s5 = compile("set SynthCG00.timer to 0.1\nset SynthCG00.runTimer to 1\n", &table, &env, None);
-    let s6 = compile("SetPCYoung 1\nSetPCToddler 1\nKillQuestUpdates\n", &table, &env, None);
+    let s0 = compile("SetStage SynthStartQuest 10\n", &table, &env, None);
+    let s10 = compile("set SynthStartQuest.wait to 0.2\nset SynthStartQuest.armed to 1\n", &table, &env, None);
+    let s20 = compile("set SynthStartQuest.armed to 0\nKillQuestUpdates\nSetPCToddler 1\nSetPCYoung 1\n", &table, &env, None);
     assert!(s0.errors().next().is_none(), "s0 compile: {:?}", s0.diags);
-    assert!(s5.errors().next().is_none(), "s5 compile: {:?}", s5.diags);
-    assert!(s6.errors().next().is_none(), "s6 compile: {:?}", s6.diags);
+    assert!(s10.errors().next().is_none(), "s10 compile: {:?}", s10.diags);
+    assert!(s20.errors().next().is_none(), "s20 compile: {:?}", s20.diags);
 
     let stage_subs = |idx: i16, c: &fnv_script::compile::Compiled| -> Vec<_> {
         let mut v = vec![sub(b"INDX", idx.to_le_bytes().to_vec()), sub(b"QSDT", vec![0])];
@@ -279,19 +281,19 @@ end
     };
 
     let mut q_subs = vec![
-        sub(b"EDID", z("SynthCG00")),
+        sub(b"EDID", z("SynthStartQuest")),
         sub(b"DATA", [vec![0, 0, 0, 0], 0.01f32.to_le_bytes().to_vec()].concat()),
         sub(b"SCRI", u32s(&[0x00002001])),
     ];
     q_subs.extend(stage_subs(0, &s0));
-    q_subs.extend(stage_subs(5, &s5));
-    q_subs.extend(stage_subs(6, &s6));
+    q_subs.extend(stage_subs(10, &s10));
+    q_subs.extend(stage_subs(20, &s20));
 
     let mut bytes = tes4();
     bytes.extend(top(b"SCPT", &scpt));
     bytes.extend(top(b"QUST", &record(b"QUST", 0, 0x00002002, &q_subs)));
 
-    let plugin = Plugin::parse(&bytes, "SynthFO3CG.esm".into()).expect("parse plugin");
+    let plugin = Plugin::parse(&bytes, "SynthStartQuest.esm".into()).expect("parse plugin");
     let plugins = [plugin];
     let lo = LoadOrder::new(&plugins).expect("load order");
     let refs = RefTable::build(&lo, &schema);
@@ -300,12 +302,12 @@ end
 
     let cfg = GameConfig { frame_seconds: 0.05, ..GameConfig::default() };
     let mut g = Game::new(&data, World::new(&forms, &refs, SimConfig::default()), cfg);
-    let cg00 = FormId(0x00002002);
-    assert!(g.start_chargen_quest(cg00));
-    assert_eq!(g.quest_state(cg00).stage(), 5, "MenuMode must trigger stage 0 -> stage 5");
+    let quest = FormId(0x00002002);
+    assert!(g.start_chargen_quest(quest));
+    assert_eq!(g.quest_state(quest).stage(), 10, "MenuMode must trigger stage 0 -> stage 10");
 
     g.frames(10);
-    assert_eq!(g.quest_state(cg00).stage(), 6, "GameMode timer must advance CG00 to stage 6");
+    assert_eq!(g.quest_state(quest).stage(), 20, "GameMode countdown must advance the quest to stage 20");
     assert!(g.player.young, "SetPCYoung 1 must set player.young");
     assert!(g.player.toddler, "SetPCToddler 1 must set player.toddler");
     assert_eq!(g.ui.quest_updates_killed, 1, "KillQuestUpdates must increment counter");

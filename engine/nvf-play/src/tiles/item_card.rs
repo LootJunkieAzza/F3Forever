@@ -1,5 +1,7 @@
 //! [observed] Native Fallout 3 tile names and omissions below follow the GOTY
-//! Fallout - Misc.bsa entry menus/prefabs/inventory/item_stats_display.xml.
+//! Fallout - Misc.bsa entry menus/prefabs/inventory/item_stats_display.xml (as the
+//! contributor states; tool, edition and date not recorded,
+//! docs/spec-notes/fallout3-support.md §5).
 //! DPSInfo carries &-sInventoryDamage; at row 0. DamageResistInfo shows DR.
 //! T15c: the selected item's figures written into a file's `item_stats_display.xml` cards
 //! [documented: the prefab; the container, barter, inventory menus include it]. What a card

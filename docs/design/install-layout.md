@@ -12,8 +12,8 @@ beyond reading the game data.
 | **F3Forever home** | `Documents\My Games\F3Forever\` (or the launcher's Home folder, or `F3FOREVER_HOME`; [Moving the home](#moving-the-home-6080)) | F3Forever | `F3Forever.ini`, `plugins.txt` (its own load order), `saves\`, `logs\` (run logs, crash reports), `mods\`, `themes\` (the launcher's player-made themes), `picture-loading` (while the launcher decodes a theme picture; a leftover one skips that picture once) |
 | F3Forever cache | `%LOCALAPPDATA%\F3Forever\cache\` (`<home>\cache` with a chosen home or `F3FOREVER_HOME`) | F3Forever | generated LOD; can be deleted |
 
-The home is beside the original game's own `My Games\FalloutNV` (owner request
-2026-10-16), never inside it. The cache stays in Local AppData [our choice]: it can grow to
+The home is beside the original games' own `My Games\Fallout3` and `My Games\FalloutNV`
+(owner request 2026-10-16, NVForever's, for the latter), never inside either. The cache stays in Local AppData [our choice]: it can grow to
 gigabytes and Documents is often synced (OneDrive).
 
 F3Forever writes beside the executable only for player-requested upscaler
@@ -25,9 +25,13 @@ downloads. **Download DLSS…** stages and installs NVIDIA's files in
 ([owner decision 2026-12-01, #5046](https://github.com/LootJunkieAzza/NVForever/pull/5046)).
 Both downloads use staging beside their destinations and keep the original game's folder read-only.
 
-The original game's user folder
-`%USERPROFILE%\Documents\My Games\FalloutNV` (its INIs and saves) and its plugin list
-`%LOCALAPPDATA%\FalloutNV\plugins.txt` are protected from writes. F3Forever keeps its own
+The original games' user folders
+`%USERPROFILE%\Documents\My Games\Fallout3` and `...\FalloutNV` (their INIs and saves) and
+their plugin lists `%LOCALAPPDATA%\Fallout3\plugins.txt` and
+`%LOCALAPPDATA%\FalloutNV\plugins.txt` are protected from writes
+(`fnv_install::guard_write`; both whichever game is played, and both installs of a
+paired setup: [paired-installs.md](paired-installs.md)). The folder name `Fallout3` is a
+`[hypothesis]` by analogy with New Vegas's until read on an install. F3Forever keeps its own
 settings, saves and load order, so playing either game never changes the other.
 
 Original saves are read on explicit import only, never written
@@ -201,7 +205,7 @@ the home elsewhere: the launcher's Game folder page has a **Home folder** row
 **Where the choice is kept** [design]. `F3Forever.ini` is in the home, so it cannot say
 where the home is. The choice is one line, the home's absolute path, in
 `home-location.txt` in the per-user local data folder: `%LOCALAPPDATA%\F3Forever` on
-Windows, `~/Library/Application Support/NVForever` on macOS, `$XDG_DATA_HOME/nvforever` or
+Windows, `~/Library/Application Support/F3Forever` on macOS, `$XDG_DATA_HOME/f3forever` or
 `~/.local/share/f3forever` elsewhere (the `directories` crate's local data folder, where
 the cache already is). The launcher and the game both find it without the home. Empty
 lines and `#` lines are skipped, so the file can carry a note; deleting it goes back to

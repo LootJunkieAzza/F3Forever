@@ -4641,7 +4641,10 @@ pub fn shown_dt(c: &Combat, mut script: Option<&mut ScriptState>, sim: &mut SimS
 
 /// The Damage Resistance the Pip-Boy shows for `target` in Fallout 3 mode: worn armour DR
 /// (scaled by Fallout 3's linear `fArmorRatingBase..=fArmorRatingMax` curve when in native
-/// Fallout 3) plus the actor's own DamageResist (AV 18), capped at `fMaxArmorRating` (85%).
+/// Fallout 3) plus the actor's own DamageResist (AV 18), capped at `fMaxArmorRating` (85%
+/// where the load order sets none [hypothesis: 85 is New Vegas's value
+/// (docs/spec-notes/combat-data.md); that Fallout 3's is the same has no source recorded,
+/// nor has a read of `Fallout3.esm` for the setting; docs/spec-notes/combat-rules.md §20]).
 pub fn shown_dr(c: &Combat, script: Option<&mut ScriptState>, sim: &mut SimState, target: FormId) -> f32 {
     let cap = script.as_deref().and_then(|s| s.rt.as_ref())
         .filter(|rt| rt.game.is_fallout3())

@@ -237,11 +237,8 @@ documentation. Neither tag there claims anything about the original game. The gr
   observations. The entire `dialogue/classic.png` image stretches cleanly to fill 100% × 100%
   of the mobile viewport (zero black borders, no edge-only strip stretching) with the live
   portrait, speech, responses, caps and TRADE openings mapped proportionally inside the
-  stretched layout (keeping interactive text/controls inside safe insets). Original
-  AI-generated artwork created by the PR author using ChatGPT image generation (not
-  extracted or derived from *Fallout: New Vegas*, Bethesda assets, or any third-party mod)
-  and contributed under the repository's `GPL-3.0-or-later` licence (carrying no upstream
-  third-party copyright/licence restrictions). Its TRADE control opens the existing barter menu.
+  stretched layout (keeping interactive text/controls inside safe insets). The bundled frame is the
+  project's own plain drawing, made by a script (`make_classic.py` beside it). Its TRADE control opens the existing barter menu.
 - Round-2 and Round-3 mobile defaults and layout rules (`[design]`): Android defaults
   double-tap look space for VATS (`touch-vats-double-tap-v1`) On, auto-move lock target
   (`touch-auto-move-lock-v1`) On positioned `1.95 × stick_radius` above the movement

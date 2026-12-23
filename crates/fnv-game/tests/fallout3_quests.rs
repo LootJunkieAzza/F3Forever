@@ -84,7 +84,7 @@ fn build_plugin_with_faction_and_npc() -> Vec<u8> {
         0x00000400, // persistent
         0x00003003,
         &[
-            sub(b"EDID", z("SynthShortyREF")),
+            sub(b"EDID", z("SynthTargetREF")),
             sub(b"NAME", u32s(&[0x00003002])),
             sub(b"DATA", achr_data),
         ],
@@ -111,15 +111,16 @@ fn clear_actors_factions_player_enemy_flag_accepts_zero_arg_calling_ref() {
     let env = StaticEnv {
         forms: vec![
             ("SynthCrimeFaction", 0x00003001, *b"FACT"),
-            ("SynthShortyREF", 0x00003003, *b"REFR"),
+            ("SynthTargetREF", 0x00003003, *b"REFR"),
         ],
     };
 
-    // Build raw SCDA bytecode identical to Fallout3.esm MS01 stage 45:
-    // `1C 00 01 00 CA 11 00 00` = ref 1 (`SynthShortyREF`).ClearActorsFactionsPlayerEnemyFlag (0 args).
+    // Raw SCDA bytecode of a reference call with no arguments, the 0-argument
+    // calling-reference form of the function, in this engine's own encoding:
+    // `1C 00 01 00 CA 11 00 00` = ref 1 (`SynthTargetREF`).ClearActorsFactionsPlayerEnemyFlag (0 args).
     let raw_bytes: Vec<u8> = vec![0x1C, 0x00, 0x01, 0x00, 0xCA, 0x11, 0x00, 0x00];
     let mut q_subs = vec![
-        sub(b"EDID", z("SynthMS01")),
+        sub(b"EDID", z("SynthFlagQuest")),
         sub(b"DATA", [vec![0, 0, 0, 0], 0.01f32.to_le_bytes().to_vec()].concat()),
         sub(b"INDX", 45i16.to_le_bytes().to_vec()),
         sub(b"QSDT", vec![0]),
@@ -127,7 +128,7 @@ fn clear_actors_factions_player_enemy_flag_accepts_zero_arg_calling_ref() {
     q_subs.extend(unit(0, &raw_bytes, &[], &[0x00003003]));
 
     // Also compile the 1-argument catalogue form in stage 46.
-    let explicit = compile("ClearActorsFactionsPlayerEnemyFlag SynthShortyREF\n", &table, &env, None);
+    let explicit = compile("ClearActorsFactionsPlayerEnemyFlag SynthTargetREF\n", &table, &env, None);
     assert!(explicit.errors().next().is_none(), "compile errors: {:?}", explicit.diags);
     let refs46: Vec<u32> = explicit
         .refs

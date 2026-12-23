@@ -1,7 +1,17 @@
-# CLAUDE.md — standing instructions for AI sessions on NVForever
+# CLAUDE.md — standing instructions for AI sessions on F3Forever
 
-NVForever is an open-source, clean-room reimplementation of the Fallout: New Vegas engine
-(OpenMW-style). The owner wants sessions to work autonomously, including pushing.
+F3Forever is native Fallout 3 support for the NVForever engine: an open-source, clean-room
+reimplementation of the Fallout 3 and Fallout: New Vegas engine (OpenMW-style). It starts
+from NVForever at commit `9483c5b0` (2026-12-18) and keeps its rules. The owner wants
+sessions to work autonomously, including pushing.
+
+**This file is inherited from NVForever and still says "NVForever" in most places: read it
+as F3Forever.** Issue and pull request numbers above #1000, and owner decisions dated
+before 2026-12-19, are NVForever's (github.com/LootJunkieAzza/NVForever); F3Forever adopts
+the decisions, and its own numbers are the small ones. The "Read first" audits below are
+about New Vegas; for native Fallout 3 read `docs/design/fallout3-support.md`,
+`docs/spec-notes/fallout3-support.md` and `docs/design/paired-installs.md` first, and this
+repository's open issues.
 
 The state of every system is in `docs/status.md`; the open gameplay decisions for the owner
 are in `docs/owner-review.md` (ranked, most important first: add a bullet, never a running log), the
@@ -25,9 +35,15 @@ extender source read): `docs/design/extender-compat.md`, core tasks in
 
 - Clean room: describe formats/behaviour in plain language in `docs/spec-notes/`, implement
   from those notes. No leaked Bethesda/Gamebryo source. No DRM circumvention (the Steam
-  `FalloutNV.exe` code section is encrypted; do not unpack it).
+  `FalloutNV.exe` code section is encrypted; do not unpack it). The same holds for
+  `Fallout3.exe`, both launchers and the G.E.C.K. in every edition, encrypted or not: never
+  disassembled, decompiled, unpacked or read for strings.
 - Tag every factual claim `[documented]` (cite page/file), `[observed]` or `[hypothesis]`.
-  Never invent offsets, opcodes or field meanings.
+  Never invent offsets, opcodes or field meanings. There is no capture tool for the
+  running Fallout 3 (the capture plugin and the parity lab's goldens are New Vegas's): a
+  Fallout 3 fact is documented, observed in the data files (say the tool, edition and
+  record) or a hypothesis. A built-in default the masters do not set is not "observed in
+  the .esm".
 - Ship no game data. Goldens and game-derived dumps stay private and are never committed
   (`.gitignore` blocks game files).
 - Work in layer order (docs/design/layer1.md … layer5.md; Layers 1–5 are done, Layers 6–7 are
@@ -44,7 +60,8 @@ extender source read): `docs/design/extender-compat.md`, core tasks in
   otherwise our own words (LEGAL.md). Never text read out of `FalloutNV.exe` or another
   game binary (strings tools, hex editors, disassemblers, memory dumps) or a bulk dump of
   the built-in game-setting values.
-- NVForever never writes into the game folder or `Documents\My Games\FalloutNV`
+- NVForever never writes into a game folder or `Documents\My Games\Fallout3` /
+  `Documents\My Games\FalloutNV`, for either game and for both installs of a paired setup
   (`crates/fnv-install`, docs/design/install-layout.md).
 - Use the Rust ecosystem fully (owner decision); plan in docs/design/dependencies.md.
 
@@ -196,6 +213,10 @@ without `--data` that must start like a player's sets `NVF_REPORTS=0`.
   unfinished: say so in the draft's description and on the issue, or close it.
 
 ## Graphics board (rendering and graphics options)
+
+**The board and the ids below are NVForever's.** F3Forever has no board of its own yet:
+from this repository do not add or move cards there; the comment on the issue is the
+whole claim.
 
 Who does what on the graphics work is on one GitHub Project, for people and sessions alike:
 https://github.com/users/LootJunkieAzza/projects/2. A card is an issue; the order of the work is

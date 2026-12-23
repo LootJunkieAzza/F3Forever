@@ -1998,11 +1998,11 @@ fn split_beam_applies_30_percent_damage_bonus_after_additive_damage_mods() {
 #[test]
 fn big_guns_skill_scales_heavy_weapons_without_fnv_exclusion() {
     for (name, dmg) in [
-        ("Minigun", 5),
-        ("Missile Launcher", 150),
-        ("Fat Man", 1600),
-        ("Flamer", 14),
-        ("Gatling Laser", 8),
+        ("TestHeavyA", 10),
+        ("TestHeavyB", 100),
+        ("TestHeavyC", 1000),
+        ("TestHeavyD", 20),
+        ("TestHeavyE", 40),
     ] {
         let w = WeaponStats {
             edid: Some(name.into()),
@@ -2083,7 +2083,7 @@ fn fallout3_linear_weapon_and_armor_condition_curves_differ_from_fnv_buffers() {
     forms.armor.insert(
         armor_id,
         fnv_combat::data::ArmorStats {
-            edid: Some("Vault101Armor".into()),
+            edid: Some("TestArmorA".into()),
             name: None,
             health: 100,
             dt: 0.0,
@@ -2120,7 +2120,7 @@ fn fallout3_reload_only_jamming_and_vats_weapon_wear() {
     assert!(condition::jam_chance(&fnv, 0.0) > 0.0);
     assert_eq!(condition::reload_jam_chance(&fnv, 0.0), 0.0);
 
-    // VATS weapon wear honours fVATSDamageToWeaponMult (5.0 in Fallout3.esm).
+    // VATS weapon wear honours fVATSDamageToWeaponMult (the test sets its own value; what Fallout 3 uses is a [hypothesis], combat-rules.md §20).
     let mut r = Rules::defaults();
     r.vats_damage_to_weapon_mult = 5.0;
     let w = gun(20);
@@ -2142,10 +2142,10 @@ fn rock_it_launcher_junk_ammo_choices_and_shot_chain() {
     const PROJ: FormId = FormId(0x0007_0001);
 
     let mut forms = CombatForms::default();
-    let mut w = gun(50);
-    w.edid = Some("WeapRockItLauncher".into());
+    let mut w = gun(40);
+    w.edid = Some("TestJunkLauncher".into());
     w.ammo = Some(JUNK_LIST);
-    w.clip_size = 12;
+    w.clip_size = 10;
     w.projectile = Some(PROJ);
     forms.weapons.insert(ROCK_IT, w.clone());
     forms.sigs.insert(ROCK_IT, *b"WEAP");
@@ -2161,7 +2161,7 @@ fn rock_it_launcher_junk_ammo_choices_and_shot_chain() {
     assert_eq!(chain.ammo, Some(TEDDY_BEAR));
     assert_eq!(chain.projectile, Some(PROJ));
     assert_eq!(chain.projectile_from, Some("weapon"));
-    assert!(close(chain.damage_per_projectile, 50.0));
+    assert!(close(chain.damage_per_projectile, 40.0));
 
     // Control: a FLST containing weapons/armour (not MISC junk) is rejected.
     let mut bad_w = w.clone();

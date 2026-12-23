@@ -121,7 +121,7 @@ body:
   - type: textarea
     id: game-install
     attributes:
-      label: Your Fallout New Vegas install
+      label: Your Fallout 3 (or New Vegas) install
       description: Store (Steam, GOG, Epic, disc), Ultimate Edition or which add-ons, and any mods or extra plugins in the load order. Did you run `fnvtool setup`?
       placeholder: Steam, Ultimate Edition, no mods, fnvtool setup done
     validations:

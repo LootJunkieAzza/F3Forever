@@ -68,7 +68,8 @@ pub fn match_race(g: &mut Game, ctx: &Ctx, a: &Args) -> Result<Value, String> {
 /// `ClearActorsFactionsPlayerEnemyFlag [actor]` or `actor.ClearActorsFactionsPlayerEnemyFlag`:
 /// the player is no longer an enemy of any crime-tracking faction `actor` belongs to
 /// [documented: catalogue summary; observed: Fallout 3 GOTY 1.7.0.3, read-only `QUST`/`SCPT`
-/// scan — `Fallout3.esm` `MS01` stage 45 calls `ShortyREF.ClearActorsFactionsPlayerEnemyFlag`
+/// scan, as the contributor states, tool and date not recorded (scripts.md "Fallout 3"):
+/// `Fallout3.esm` `MS01` stage 45 calls `ShortyREF.ClearActorsFactionsPlayerEnemyFlag`
 /// with 0 arguments, and `Anchorage.esm` `DLC02ElevSwitchAboveSCRIPT` calls
 /// `DLC02DefenderSibleyRef.ClearActorsFactionsPlayerEnemyFlag` with 0 arguments], as
 /// ClearFactionPlayerEnemyFlag on each. When no explicit argument is passed, defaults to
@@ -315,7 +316,8 @@ pub fn trigger_screen_blood(g: &mut Game, _ctx: &Ctx, a: &Args) -> Result<Value,
 }
 
 /// `FadeSFX seconds`: every sound but music fades out over `seconds` [documented:
-/// catalogue summary and notes; "it seems to come back only after a video plays"].
+/// docs/spec-notes/script-functions-catalogue.md, the FadeSFX row]; that the sound comes
+/// back only after a video plays is a [hypothesis] (engine/nvf-play/src/sfx.rs).
 /// Drained by `nvf_play::sfx::SfxFade` and restored when a scripted video finishes.
 pub fn fade_sfx(g: &mut Game, _ctx: &Ctx, a: &Args) -> Result<Value, String> {
     let s = Some(a.num_or(0, 0.0)).filter(|v| v.is_finite()).unwrap_or(0.0);

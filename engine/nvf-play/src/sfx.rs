@@ -276,9 +276,11 @@ fn script_fades(mut commands: Commands, time: Res<Time>, mut fading: Query<(Enti
 }
 
 /// Global script-driven SFX fade (`FadeSFX seconds`, `fnv_game::functions::fo3`) for all
-/// non-music sound effects [documented: GECK wiki FadeSFX: "every sound but music fades
-/// out over seconds; it seems to come back only after a video plays"]. Restored to `1.0`
-/// when a scripted film finishes (`crate::intro`). Exact no-op (`multiplier == 1.0`) when
+/// non-music sound effects [documented: docs/spec-notes/script-functions-catalogue.md,
+/// FadeSFX: "Fades out all sound except music over the given number of seconds, useful
+/// around video playback."; hypothesis: that the sound comes back only after a video
+/// plays, which that row does not say (an earlier wording here gave it as a quotation)].
+/// Restored to `1.0` when a scripted film finishes (`crate::intro`) [design]. Exact no-op (`multiplier == 1.0`) when
 /// `FadeSFX` has never been called.
 #[derive(Resource, Debug, Clone, Copy, PartialEq)]
 pub struct SfxFade {

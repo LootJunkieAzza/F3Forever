@@ -100,8 +100,10 @@ pub fn kind_name(kind: u8) -> &'static str {
 /// The player's reference and base form.
 pub const PLAYER_REF: u32 = 0x14;
 pub const PLAYER_BASE: u32 = 0x7;
-/// The player's class, whose record holds the tag skills (`FalloutNV.esm` and `Fallout3.esm`
-/// `PlayerClass`; the one `CLAS` the saves change, save-files.md §6.1) [observed].
+/// The player's class, whose record holds the tag skills (`FalloutNV.esm` `PlayerClass`;
+/// the one `CLAS` the saves change, save-files.md §6.1) [observed]. That `Fallout3.esm`'s
+/// `PlayerClass` has the same FormID is [hypothesis: no Fallout 3 record or save read is
+/// recorded; save-files.md §9].
 pub const PLAYER_CLASS: u32 = 0x0005_7E6A;
 
 /// A cursor over the file's bytes.
@@ -381,8 +383,8 @@ pub struct FosPlayer {
     pub appearance: Option<FosPlayerAppearance>,
     /// Tag skills, as actor value codes (PlayerClass, change flag 1) [observed: vanilla 1.4.0.525 A/B save pairs].
     pub tag_skills: Vec<u32>,
-    /// Whether the actor-value block (`232` entries in New Vegas, `217` in Fallout 3)
-    /// matched the observed bar-separated layout.
+    /// Whether the actor-value block (`232` entries in New Vegas [observed], `217` in
+    /// Fallout 3 [hypothesis, save-files.md §9]) matched the bar-separated layout.
     pub av_parsed: bool,
     /// The first array of actor-value modifiers by code (§6.4), non-zero entries
     /// [observed: nvfairport's equal the worn Vault 21 Jumpsuit's enchantment; vanilla 1.4.0.525
@@ -820,7 +822,9 @@ pub struct Fos {
     pub header: FosHeader,
     /// Uncompressed RGB screenshot pixels (`screenshot_width * screenshot_height * 3`, §3.2).
     pub screenshot_rgb: Vec<u8>,
-    /// Form version byte after the screenshot (`15` for Fallout 3, `27` for New Vegas).
+    /// Form version byte after the screenshot (`27` for New Vegas [observed, save-files.md
+    /// §4]; `15` for Fallout 3 [hypothesis: no shipped Fallout 3 save has been observed,
+    /// save-files.md §9]).
     pub form_version: u8,
     /// The load order the save was made with; a form ID's top byte indexes it (§4).
     pub plugins: Vec<String>,
@@ -839,9 +843,12 @@ const AV_COUNT: usize = 77;
 #[cfg(test)]
 const AV_ENTRIES: usize = 232;
 /// The number of actor values in each modifier array of a hypothetical Fallout 3 `.fos` save
-/// (`0..71`; Fallout 3 lacks New Vegas's `72..=76` Hardcore/DT actor values).
+/// (`0..71`; Fallout 3 lacks New Vegas's `72..=76` Hardcore/DT actor values) [hypothesis:
+/// the count and the reason for it; tested only against fixtures this crate builds itself,
+/// no shipped Fallout 3 save has been observed; save-files.md §9].
 const FO3_AV_COUNT: usize = 72;
-/// f32 entries in a hypothetical Fallout 3 `.fos` player record (`72 * 3 + 1 = 217`).
+/// f32 entries in a hypothetical Fallout 3 `.fos` player record (`72 * 3 + 1 = 217`)
+/// [hypothesis: follows from [`FO3_AV_COUNT`] and New Vegas's three arrays and one more].
 #[cfg(test)]
 const FO3_AV_ENTRIES: usize = FO3_AV_COUNT * 3 + 1;
 
@@ -2857,7 +2864,9 @@ impl Fos {
             .collect()
     }
 
-    /// [hypothesis] Form version 15 selects the shorter synthetic layout.
+    /// [hypothesis] Form version 15 selects the shorter synthetic layout: that Fallout 3's
+    /// saves carry 15 has no source recorded and no shipped Fallout 3 save has been
+    /// observed (save-files.md §9).
     pub fn is_fallout3_save(&self) -> bool {
         self.form_version == 15
     }
@@ -6256,8 +6265,13 @@ mod tests {
         assert_eq!(pl.power_armor_training, Some(true));
     }
 
+    /// Made-up FormIDs of the synthetic Fallout 3 save's quest and interior cell: nothing
+    /// under test keys on them.
+    const TEST_QUEST: u32 = 0x0001_0100;
+    const TEST_CELL: u32 = 0x0001_0200;
+
     /// Build a minimal synthetic Fallout 3 `.fos` save with `Fallout3.esm` + 5 DLCs,
-    /// `CG00` (`0x0001_F388`), `Vault101d` (`0x0002_8138`), `PLAYER_CLASS` (`0x0005_7E6A`)
+    /// a made-up quest ([`TEST_QUEST`]) and interior cell ([`TEST_CELL`]), `PLAYER_CLASS` (`0x0005_7E6A`)
     /// tagging `BIG_GUNS` (33), `GUNS`/Small Guns (41), and `REPAIR` (39), a `bit 22`
     /// spent-skill list containing `BIG_GUNS` (33), zero `REPU` and zero `CHAL` records.
     fn fo3_save(av_entries: usize) -> Vec<u8> {
@@ -6268,15 +6282,18 @@ mod tests {
     /// layout, 15 the native Fallout 3 one ([`Fos::is_fallout3_save`]).
     fn fo3_save_with_form_version(av_entries: usize, form_version: u8) -> Vec<u8> {
         let fids = [
-            0x0001_F388u32, // [1] CG00 quest
-            0x0002_8138,    // [2] Vault101d interior cell
+            TEST_QUEST,     // [1] a made-up quest
+            TEST_CELL,      // [2] a made-up interior cell
             PLAYER_REF,     // [3] player ref 0x14
             PLAYER_BASE,    // [4] player base 0x7
             PLAYER_CLASS,   // [5] PlayerClass 0x0005_7E6A
             0x0300_1234,    // [6] BrokenSteel.esm quest
         ];
         let mut h = Build { b: Vec::new() };
-        h.u32(0x28).bar(); // non-FNV header version word must parse cleanly
+        // A non-FNV header version word must parse cleanly. The 0x28 is made up for the
+        // fixture [hypothesis: what a shipped Fallout 3 save holds here is not known,
+        // save-files.md §9].
+        h.u32(0x28).bar();
         h.b.extend([0u8; 64]);
         h.bar()
             .u32(2)
@@ -6285,13 +6302,13 @@ mod tests {
             .bar()
             .u32(4)
             .bar()
-            .s("Lone Wanderer")
+            .s("Test Player")
             .bar()
-            .s("Vault Dweller")
+            .s("Test Title")
             .bar()
             .u32(2)
             .bar()
-            .s("Vault 101")
+            .s("Test Cell")
             .bar()
             .s("001.02.03");
         let mut b = MAGIC.to_vec();
@@ -6318,7 +6335,7 @@ mod tests {
         let table_at = b.len();
         b.extend([0u8; 32 + 78]);
 
-        // Global table 1: type 1 (location + active quest CG00)
+        // Global table 1: type 1 (location + the active quest)
         let g1 = b.len();
         let mut t1 = Build { b: Vec::new() };
         t1.u32(0xFF00_0001)
@@ -6331,9 +6348,9 @@ mod tests {
             .bar()
             .r(2)
             .bar()
-            .f32(-5275.89)
-            .f32(-7148.17)
-            .f32(7542.54)
+            .f32(-5000.0)
+            .f32(-7000.0)
+            .f32(7500.0)
             .bar()
             .r(1)
             .bar();
@@ -6341,7 +6358,7 @@ mod tests {
         b.extend((t1.b.len() as u32).to_le_bytes());
         b.extend(&t1.b);
 
-        // Changed forms: CG00, BrokenSteel quest, Player base, PlayerClass, Player ref.
+        // Changed forms: the test quest, BrokenSteel quest, Player base, PlayerClass, Player ref.
         // Zero REPU and zero CHAL records.
         let cf = b.len();
         let mut q = Build { b: Vec::new() };
@@ -6373,7 +6390,7 @@ mod tests {
 
         let mut p = Build { b: Vec::new() };
         p.r(2);
-        for v in [-5275.89f32, -7148.17, 7542.54, 0.0, 0.0, 1.5] {
+        for v in [-5000.0f32, -7000.0, 7500.0, 0.0, 0.0, 1.5] {
             p.f32(v);
         }
         p.bar();
@@ -6404,7 +6421,7 @@ mod tests {
         for f in fids {
             b.extend(f.to_le_bytes());
         }
-        b.extend(0u32.to_le_bytes()); // 0 worldspaces (interior Vault101d)
+        b.extend(0u32.to_le_bytes()); // 0 worldspaces (an interior cell)
         let tail = b.len();
         b.extend([5, 0, 0, 0, 0, 0, 0, 0, BAR]);
         let table = [fid, tail, g1, cf, g2, 1, 1, 5];
@@ -6417,9 +6434,9 @@ mod tests {
     #[test]
     fn parses_synthetic_fallout3_fos_with_dlcs_big_guns_and_no_repu_or_chal() {
         let f = Fos::parse(&fo3_save(AV_ENTRIES)).expect("FO3 .fos parses");
-        assert_eq!(f.header.player_name, "Lone Wanderer");
-        assert_eq!(f.header.karma_title, "Vault Dweller");
-        assert_eq!(f.header.location, "Vault 101");
+        assert_eq!(f.header.player_name, "Test Player");
+        assert_eq!(f.header.karma_title, "Test Title");
+        assert_eq!(f.header.location, "Test Cell");
         assert_eq!(f.header.level, 2);
         assert_eq!(f.header.play_seconds(), Some(3723.0));
         assert_eq!(
@@ -6437,15 +6454,15 @@ mod tests {
         assert!(f.challenges().is_empty(), "FO3 has zero CHAL records");
 
         let loc = f.player_location_global().expect("location global");
-        assert_eq!(loc.cell_or_world, Some(0x0002_8138));
-        assert_eq!(loc.active_quest, Some(0x0001_F388));
+        assert_eq!(loc.cell_or_world, Some(TEST_CELL));
+        assert_eq!(loc.active_quest, Some(TEST_QUEST));
 
         let quests: Vec<FosQuest> = f.quests().into_iter().map(Result::unwrap).collect();
         assert_eq!(quests.len(), 2);
-        let cg00 = quests.iter().find(|q| q.form == 0x0001_F388).expect("CG00");
-        assert_eq!(cg00.running(), Some(true));
-        assert_eq!(cg00.stages, [(100, true)]);
-        assert_eq!(cg00.objectives, [(10, 3)]);
+        let quest = quests.iter().find(|q| q.form == TEST_QUEST).expect("the test quest");
+        assert_eq!(quest.running(), Some(true));
+        assert_eq!(quest.stages, [(100, true)]);
+        assert_eq!(quest.objectives, [(10, 3)]);
         let bs = quests.iter().find(|q| q.form == 0x0300_1234).expect("BrokenSteel quest");
         assert_eq!(bs.running(), Some(true));
 
@@ -6458,7 +6475,7 @@ mod tests {
         assert_eq!(p.av_damage, [(33, -2.0)]);
         assert_eq!(p.health_damage, Some(-12.5));
         assert_eq!(p.skill_points, [(33, 25.0), (41, 15.0)]);
-        assert_eq!(p.place.map(|(at, _, _)| at), Some(0x0002_8138));
+        assert_eq!(p.place.map(|(at, _, _)| at), Some(TEST_CELL));
     }
 
     #[test]
@@ -6466,23 +6483,23 @@ mod tests {
         // [hypothesis] Synthetic layout uses 217 AV entries (72×3+1) and form_version = 15,
         // followed by scale, actor extras (factions + teammates), inventory, bit-22 spent
         // skill points, notes/schematics, and perks.
-        const ITEM_10MM: u32 = 8105;
-        const FACTION_BOS: u32 = 8106;
-        const DOGMEAT: u32 = 8107;
-        const NOTE_ROCKIT: u32 = 8108;
-        const PERK_COMPREHENSION: u32 = 8109;
+        const TEST_ITEM: u32 = 8105;
+        const TEST_FACTION: u32 = 8106;
+        const TEST_TEAMMATE: u32 = 8107;
+        const TEST_NOTE: u32 = 8108;
+        const TEST_PERK: u32 = 8109;
 
         let fids = [
-            8110, // 1: CG00
-            8111, // 2: Vault101d
+            8110, // 1: a quest
+            8111, // 2: a cell
             PLAYER_REF,  // 3
             PLAYER_BASE, // 4
             PLAYER_CLASS,// 5
-            ITEM_10MM,   // 6
-            FACTION_BOS, // 7
-            DOGMEAT,     // 8
-            NOTE_ROCKIT, // 9
-            PERK_COMPREHENSION, // 10
+            TEST_ITEM,   // 6
+            TEST_FACTION, // 7
+            TEST_TEAMMATE,     // 8
+            TEST_NOTE, // 9
+            TEST_PERK, // 10
         ];
         let mut h = Build { b: Vec::new() };
         h.u32(0x28).bar();
@@ -6589,15 +6606,15 @@ mod tests {
         assert_eq!(pl.av_damage, [(33, -3.0)]);
         assert_eq!(pl.health_damage, Some(-15.0));
         assert_eq!(pl.scale, Some(1.0));
-        assert_eq!(pl.factions, [(Some(FACTION_BOS), 1)]);
-        assert_eq!(pl.teammates, [Some(DOGMEAT)]);
+        assert_eq!(pl.factions, [(Some(TEST_FACTION), 1)]);
+        assert_eq!(pl.teammates, [Some(TEST_TEAMMATE)]);
         let inv = pl.inventory.as_ref().expect("inventory parsed");
         assert_eq!(inv.len(), 1);
-        assert_eq!(inv[0].item, Some(ITEM_10MM));
+        assert_eq!(inv[0].item, Some(TEST_ITEM));
         assert_eq!(inv[0].count, 1);
         assert_eq!(pl.skill_points, [(33, 18.0), (41, 12.0)]);
-        assert_eq!(pl.notes, [NOTE_ROCKIT]);
-        assert_eq!(pl.perks, [(Some(PERK_COMPREHENSION), 1)]);
+        assert_eq!(pl.notes, [TEST_NOTE]);
+        assert_eq!(pl.perks, [(Some(TEST_PERK), 1)]);
     }
 
     #[test]
@@ -6605,7 +6622,7 @@ mod tests {
         let f = Fos::parse(&fo3_save(217)).expect("shorter FO3 AV array still parses container");
         let p = f.player().expect("player fails soft on shorter AV array");
         assert!(!p.av_parsed);
-        assert_eq!(p.place.map(|(at, _, _)| at), Some(0x0002_8138));
+        assert_eq!(p.place.map(|(at, _, _)| at), Some(TEST_CELL));
         assert_eq!(p.special, Some([5, 6, 5, 5, 7, 5, 6]));
         assert_eq!(p.tag_skills, [33, 41, 39]);
         assert!(f.reputations().is_empty());
@@ -6621,7 +6638,7 @@ mod tests {
             assert!(f.is_fallout3_save());
             let p = f.player().expect("player fails soft on truncated native FO3 AV array");
             assert!(!p.av_parsed, "{entries} entries must not parse as an AV block");
-            assert_eq!(p.place.map(|(at, _, _)| at), Some(0x0002_8138));
+            assert_eq!(p.place.map(|(at, _, _)| at), Some(TEST_CELL));
             assert_eq!(p.special, Some([5, 6, 5, 5, 7, 5, 6]));
             assert_eq!(p.tag_skills, [33, 41, 39]);
         }
@@ -6632,7 +6649,7 @@ mod tests {
         let f = Fos::parse(&fo3_save(100)).expect("truncated FO3 AV array still parses container");
         let p = f.player().expect("player fails soft on truncated AV array");
         assert!(!p.av_parsed);
-        assert_eq!(p.place.map(|(at, _, _)| at), Some(0x0002_8138));
+        assert_eq!(p.place.map(|(at, _, _)| at), Some(TEST_CELL));
         assert_eq!(p.special, Some([5, 6, 5, 5, 7, 5, 6]));
         assert_eq!(p.tag_skills, [33, 41, 39]);
         assert!(f.reputations().is_empty());

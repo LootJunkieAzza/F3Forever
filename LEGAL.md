@@ -1,9 +1,13 @@
 # Legal notice
 
 F3Forever is a free, open-source project: a clean-room reimplementation of the engine
-behaviour of *Fallout: New Vegas*, written from scratch in Rust. It is an engine only. To
-do anything with it you need the data files of your own lawfully purchased copy of the
-game.
+behaviour of *Fallout 3* and *Fallout: New Vegas*, written from scratch in Rust. It is an
+engine only. To do anything with it you need the data files of your own lawfully
+purchased copy of the game you play.
+
+F3Forever is a modified version of [NVForever](https://github.com/LootJunkieAzza/NVForever),
+its sister project, taken at commit `9483c5b0` (2026-12-18); see
+[What is inherited from NVForever](#what-is-inherited-from-nvforever).
 
 This page describes how the project is run. It is not legal advice.
 
@@ -11,24 +15,31 @@ This page describes how the project is run. It is not legal advice.
 
 F3Forever is an independent, non-commercial project made by volunteers. It is not
 affiliated with, endorsed by, sponsored by or otherwise connected to Bethesda Softworks,
-ZeniMax Media, Microsoft, Obsidian Entertainment, Valve, or any other company involved in
-making or publishing *Fallout: New Vegas* or the middleware it uses.
+ZeniMax Media, Microsoft, Bethesda Game Studios, Obsidian Entertainment, Valve, or any
+other company involved in making or publishing *Fallout 3* or *Fallout: New Vegas* or the
+middleware they use.
 
-- F3Forever contains no code from the original game, from its editor (the G.E.C.K.) or
-  from the Gamebryo engine.
+- F3Forever contains no code from either original game, from their editor (the G.E.C.K.)
+  or from the Gamebryo engine.
 - F3Forever is not a replacement for buying the game. It does not run without the
   original data files and does not help anyone obtain them.
-- F3Forever does not circumvent copy protection. The Steam executable's code section is
-  encrypted and the project does not unpack it.
-- F3Forever does not modify the original game. It never writes into the game folder or
-  into `Documents\My Games\FalloutNV`; the game's `Data` folder is read-only input
-  ([docs/design/install-layout.md](docs/design/install-layout.md)).
+- F3Forever does not circumvent copy protection, and no program of either game is
+  disassembled, decompiled or unpacked: not `Fallout3.exe`, `FalloutNV.exe`, their
+  launchers or the G.E.C.K., in any edition (Steam, GOG, retail), and whether or not the
+  file is protected. The Steam `FalloutNV.exe` has an encrypted code section; an edition
+  whose program is not encrypted is treated exactly the same.
+- F3Forever does not modify the original games. It never writes into a game folder or
+  into `Documents\My Games\Fallout3` or `Documents\My Games\FalloutNV` (nor the matching
+  folders under `%LOCALAPPDATA%`); a game's `Data` folder is read-only input
+  ([docs/design/install-layout.md](docs/design/install-layout.md)). With two games linked
+  for paired play, both are read-only.
 
 ## Trademark acknowledgements
 
-*Fallout*, *Fallout: New Vegas* and related names and logos are trademarks or registered
-trademarks of Bethesda Softworks LLC, a ZeniMax Media company, in the United States
-and/or other countries. *Fallout: New Vegas* was developed by Obsidian Entertainment.
+*Fallout*, *Fallout 3*, *Fallout: New Vegas* and related names and logos are trademarks or
+registered trademarks of Bethesda Softworks LLC, a ZeniMax Media company, in the United
+States and/or other countries. *Fallout 3* was developed by Bethesda Game Studios and
+*Fallout: New Vegas* by Obsidian Entertainment.
 
 Gamebryo, Havok, SpeedTree, FaceGen, Bink, Steam, Windows and all other product and
 company names mentioned in this repository are trademarks of their respective owners.
@@ -36,6 +47,11 @@ company names mentioned in this repository are trademarks of their respective ow
 F3Forever's placeholder logo (the green "F3 FOREVER" tile: `engine/nvforever/assets/icon.png`,
 `f3forever.ico`, `crates/nvf-launcher/assets/` and the Android launcher icons) was supplied by
 the owner (2026-12-20). It uses no Fallout or Bethesda mark, art or game asset.
+
+The frame of the Classic dialogue presenter (`engine/nvf-play/assets/dialogue/classic.png`)
+is the project's own plain drawing, made by the script beside it. It replaced the picture
+inherited from NVForever (2026-12-22,
+[#45](https://github.com/LootJunkieAzza/F3Forever/issues/45)).
 
 These names are used only to say what F3Forever is compatible with and which file formats
 and behaviours it describes. Their use does not imply any affiliation or endorsement, and
@@ -79,7 +95,8 @@ may be:
 
 - a name or term that the data files' own shown text already uses, such as
   "S.P.E.C.I.A.L.", which FalloutNV.esm writes in perk descriptions and messages; it is
-  spelled as the data spells it and the record is cited where the label is defined;
+  spelled as the data spells it and the record is cited where the label is defined (a
+  label shown when playing Fallout 3 cites a record of Fallout3.esm or its add-ons);
 - a word or short phrase seen on the original's screen in the running game, tagged
   `[observed: …]` with where it was seen (a screenshot or capture of the running original,
   kept privately) and checked in game (maintainer's decision, 2026-12-03, #5560);
@@ -89,7 +106,7 @@ Where the original's wording names a brand from the game's fiction, F3Forever us
 wording instead.
 
 What is never used is text read out of the program itself: string tables or text pulled
-from `FalloutNV.exe` or any other game binary with a strings tool, hex editor,
+from `Fallout3.exe`, `FalloutNV.exe` or any other game binary with a strings tool, hex editor,
 disassembler, debugger or memory dump, and bulk dumps of the built-in game-setting
 values. The game's own dialogue, quest text, messages, names, notes and menu layouts are read at run
 time from your game's files and are not in this repository.
@@ -102,7 +119,8 @@ F3Forever follows a clean-room process, in the spirit of OpenMW.
 
 1. *Public documentation.* Community and vendor documentation of the file formats and
    the scripting language: the UESP format pages, the G.E.C.K. wiki, Microsoft's DDS
-   documentation, the xEdit project's record definitions (Mozilla Public License 2.0) and
+   documentation, the xEdit project's record definitions for both games (Mozilla Public
+   License 2.0) and
    the niftools `nif.xml` description of NIF blocks. xEdit's definitions and `nif.xml`
    are read as documentation and re-expressed in this project's own data format
    (`schemas/`); no code from either is included and no code is generated from them
@@ -125,6 +143,10 @@ F3Forever follows a clean-room process, in the spirit of OpenMW.
    screenshots. It works only through xNVSE's public plugin interface and the game's own
    script language; it uses no game memory addresses and no game data structures
    ([docs/spec-notes/xnvse-capture.md](docs/spec-notes/xnvse-capture.md)).
+   **This covers New Vegas only.** xNVSE does not run in Fallout 3, and the project has
+   no tool yet that observes the running Fallout 3. Fallout 3 behaviour is therefore
+   taken from documentation and from the data files; anything else is tagged
+   `[hypothesis]` until it can be observed.
 
 **Sources we do not use**
 
@@ -132,7 +154,9 @@ F3Forever follows a clean-room process, in the spirit of OpenMW.
 - No decompiled or disassembled game or editor code. Of the game's executable, only
   unencrypted data was read (version resource, import table, plain strings and the type
   names they include), to identify the game build and the third-party components it uses
-  ([docs/spec-notes/layer0-install.md](docs/spec-notes/layer0-install.md)).
+  ([docs/spec-notes/layer0-install.md](docs/spec-notes/layer0-install.md)). That was
+  `FalloutNV.exe`. What, if anything, was read from `Fallout3.exe` is recorded in the
+  same note; the engine's code opens neither program.
 - No code or notes from other projects whose provenance does not meet these rules; such
   projects are not opened. Before this rule was tightened (2026-10-30), one such project,
   nv-rs, whose own policy admits leaked debug symbols and translated decompiled code, was
@@ -151,14 +175,50 @@ F3Forever follows a clean-room process, in the spirit of OpenMW.
 - The implementation is written from those notes, not from the original program.
 - Each layer is checked twice: against independent readers written from the same notes
   (`tools/capture/oracle_*.py`), and against captures from the original game, by the
-  parity lab ([parity-lab/README.md](parity-lab/README.md)).
+  parity lab ([parity-lab/README.md](parity-lab/README.md)). The lab's reference outputs
+  are for New Vegas 1.4.0.525 only: no Fallout 3 behaviour has been checked against
+  captures of the original yet.
 
 Contributions are accepted on the same terms: by contributing you confirm that your work
 follows these rules and that you have the right to submit it, and each commit is signed
 off under the [Developer Certificate of Origin](https://developercertificate.org/)
 ([CONTRIBUTING.md](CONTRIBUTING.md#licence)).
 
+## What is inherited from NVForever
+
+F3Forever starts from NVForever's code at commit `9483c5b0` (2026-12-18) and has been
+changed since; this repository's history shows the changes. It keeps NVForever's rules.
+On this page:
+
+- Everything dated before 2026-12-19 is NVForever's history: its observations of New
+  Vegas, the single past use of nv-rs and how it was replaced, the owner's and
+  maintainer's decisions, and the permissions other authors gave. F3Forever has the same
+  maintainer and adopts those decisions as its own.
+- Issue and pull request numbers above #1000, and any given with a date before
+  2026-12-19, are in
+  [NVForever's tracker](https://github.com/LootJunkieAzza/NVForever/issues), not this
+  repository's.
+- Where notes under `docs/` say "F3Forever" in an observation dated before 2026-12-19, the
+  program that was run was NVForever at that date; the name was changed with the rest of
+  the text.
+
+## Paired installs and Tale of Two Wastelands
+
+F3Forever can link a Fallout 3 install and a New Vegas install and move one character
+between them ([docs/design/paired-installs.md](docs/design/paired-installs.md)). That feature is
+F3Forever's own design. It uses no file, script, asset or installer logic of the *Tale of
+Two Wastelands* mod, reads each game's archives in place and copies nothing between the
+two installs, and it is not affiliated with or endorsed by that mod's team. The mod itself
+is a mod like any other: a player who wants it installs it, and F3Forever reads its plugin
+as it reads any plugin in the load order. Some inherited notes describe what that plugin's
+records and scripts do, observed from a player's own installed copy as data; none of its
+text is in this repository. It was first called "Native TTW"; the name was dropped so that it is not
+mistaken for that mod's work ([#44](https://github.com/LootJunkieAzza/F3Forever/issues/44)).
+
 ## Mods we reimplement, with permission
+
+This section is inherited from NVForever. The three mods are New Vegas mods and apply when
+playing New Vegas data.
 
 F3Forever plays three minigames from other authors' mods, all by
 [Luke2172](https://www.nexusmods.com/newvegas/users/523258) ([Ko-fi](https://ko-fi.com/luke2172)):
@@ -189,8 +249,9 @@ The program is distributed in the hope that it will be useful, but WITHOUT ANY W
 without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
 This licence covers F3Forever's own code, schemas and documentation. It does not cover,
-and grants no rights in, *Fallout: New Vegas* or its data files, which remain the property
-of their owners and subject to the terms under which you bought the game.
+and grants no rights in, *Fallout 3*, *Fallout: New Vegas* or their data files, which
+remain the property of their owners and subject to the terms under which you bought the
+games.
 
 Third-party Rust crates that F3Forever depends on keep their own licences (MIT,
 Apache-2.0 and similar permissive licences, and a few MPL-2.0 crates). The allowed set is

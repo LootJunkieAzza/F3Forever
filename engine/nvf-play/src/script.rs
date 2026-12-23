@@ -246,7 +246,10 @@ impl NewGameClock {
 /// has in Doc Mitchell's house, cell 0x00103DF9 [observed: layer5-captures.md §10.2].
 pub const NEW_GAME_CELL: &str = "GSDocMitchellHouse";
 /// Fallout 3's new-game opening cell (`Vault101d`, 0x00028138) and start marker
-/// (`CG00PlayerStartMarker`, 0x00039562).
+/// (`CG00PlayerStartMarker`, 0x00039562) [hypothesis: the names and FormIDs are as the
+/// contributor states; no record read (tool, date) is recorded. Confirmed by: an
+/// `fnvtool esm` read of `Fallout3.esm`'s CELL and REFR;
+/// docs/spec-notes/fallout3-support.md §2].
 pub const FO3_NEW_GAME_CELL: &str = "Vault101d";
 pub const FO3_NEW_GAME_CELL_ID: u32 = 0x0002_8138;
 pub const FO3_NEW_GAME_START: &str = "CG00PlayerStartMarker";

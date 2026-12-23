@@ -30,16 +30,16 @@ before them (`git shortlog -sn` lists them all).
 
 # F3Forever
 
-An open-source, clean-room reimplementation of the **Fallout: New Vegas** engine, in the
-spirit of OpenMW. It runs on the data files of *your own copy* of the game; it ships no
+An open-source, clean-room reimplementation of the **Fallout 3** and **Fallout: New Vegas**
+engine, in the spirit of OpenMW. It runs on the data files of *your own copy* of the game; it ships no
 Bethesda content and contains no Bethesda or Gamebryo code.
 
 F3Forever is not affiliated with or endorsed by Bethesda Softworks, ZeniMax Media,
-Microsoft or Obsidian Entertainment. See [LEGAL.md](LEGAL.md).
+Microsoft, Bethesda Game Studios or Obsidian Entertainment. See [LEGAL.md](LEGAL.md).
 
 ## Getting started
 
-1. Own and install *Fallout: New Vegas* (base game; DLC optional).
+1. Own and install *Fallout 3* (base game or Game of the Year Edition; add-ons optional).
 2. Download a build from the [releases page](https://github.com/LootJunkieAzza/F3Forever/releases)
    and unpack it **outside** the game folder.
 3. Run `f3forever.exe` (or `./f3forever.sh` on Linux) and point it at your game folder
@@ -139,12 +139,12 @@ Needs [Rust](https://rustup.rs) and Python 3.11+.
 
 On Apple Silicon, use a native Rust toolchain and Xcode Command Line Tools. The command
 below builds the macOS executable; it uses Metal and reads the same `Data` directory as
-the Windows version. You don't need to run `FalloutNV.exe`. Settings, saves and logs on
-macOS go in `~/Library/Application Support/NVForever`.
+the Windows version. You don't need to run the original game's program. Settings, saves and logs on
+macOS go in `~/Library/Application Support/F3Forever`.
 
 ```bash
 cd engine
-cargo run --release --bin f3forever -- --data "<path to Fallout New Vegas>/Data"
+cargo run --release --bin f3forever -- --data "<path to Fallout 3>/Data"
 ```
 
 The launcher is a separate program, from the repository root:
@@ -168,7 +168,7 @@ Chat, questions and playtesting: [Discord](https://discord.gg/AGVJQRSUrH).
 ## Bugs
 
 Report bugs and differences from the original with the
-[issue forms](https://github.com/LootJunkieAzza/NVForever/issues/new/choose). Crash
+[issue forms](https://github.com/LootJunkieAzza/F3Forever/issues/new/choose). Crash
 reports are written to `Documents\My Games\F3Forever\logs`. Never attach game files.
 
 ## Contributing

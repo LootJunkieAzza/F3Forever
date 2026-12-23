@@ -142,14 +142,18 @@ impl Game<'_> {
     /// Stewie's `no_condition_damage_penalty` / `no_condition_damage_buffer` tweaks
     /// (matching `fnv_combat::damage` and `engine/nvf-play/src/combat.rs`).
     /// In native Fallout 3 without an override ([`Self::has_weapon_condition_override`]),
-    /// uses Fallout 3's linear
-    /// `fDamageGunWeapCondBase + fDamageGunWeapCondMult * c` (`0.66 + 0.34 * c`).
+    /// uses the linear
+    /// `fDamageGunWeapCondBase + fDamageGunWeapCondMult * c` (`0.66 + 0.34 * c` with the
+    /// fallbacks) [hypothesis: the curve and the values, as
+    /// `fnv_combat::damage::weapon_condition_mult`; combat-rules.md §20].
     pub fn weapon_condition_mult(&self, condition: f32) -> f32 {
         self.weapon_condition_mult_for(condition, false)
     }
 
     /// [`Self::weapon_condition_mult`] selecting gun vs melee/unarmed linear GMSTs in
-    /// native Fallout 3 (`fDamageMeleeWeapCondBase` / `Mult` = `0.50` / `0.50` for melee).
+    /// native Fallout 3 (`fDamageMeleeWeapCondBase` / `Mult` = `0.50` / `0.50` for melee
+    /// where the masters set none) [hypothesis: no source for the melee pair;
+    /// combat-rules.md §20].
     pub fn weapon_condition_mult_for(&self, condition: f32, melee: bool) -> f32 {
         if self.tweaks.no_condition_damage_penalty {
             return 1.0;

@@ -262,14 +262,16 @@ pub fn card_dt(a: &fnv_combat::data::ArmorStats, condition: f32, penalty: f32) -
 
 pub use fnv_combat::condition::{FO3_ARMOR_RATING_BASE, FO3_ARMOR_RATING_MAX};
 
-/// The DR on an armour's card in native Fallout 3: linear `base + (max - base) * condition`.
+/// The DR on an armour's card in native Fallout 3: linear `base + (max - base) * condition`
+/// [hypothesis: `fnv_combat::condition::FO3_ARMOR_RATING_BASE`].
 pub fn card_dr_fo3(a: &fnv_combat::data::ArmorStats, condition: f32, base: f32, max: f32) -> f32 {
     (a.dr_raw as f32 / 100.0) * fnv_combat::condition::armor_mult_fo3(condition, base, max)
 }
 
 /// Base skill-book points for the Pip-Boy book preview before Comprehension / perk entry
 /// points: `fBookPerkBonus` when defined by the load order, else `1.0` in Fallout 3
-/// (`+1`, `+2` with Comprehension) and `fnv_game::books::DEFAULT_BOOK_POINTS` (`3.0`) in FNV.
+/// (`+1`, `+2` with Comprehension) [hypothesis: `fnv_game::books::DEFAULT_FO3_BOOK_POINTS`,
+/// docs/spec-notes/skill-books.md §8] and `fnv_game::books::DEFAULT_BOOK_POINTS` (`3.0`) in FNV.
 pub(crate) fn book_preview_base(is_fallout3: bool, setting: Option<f32>) -> f64 {
     let default = if is_fallout3 { 1.0 } else { fnv_game::books::DEFAULT_BOOK_POINTS };
     setting.map_or(default, f64::from)

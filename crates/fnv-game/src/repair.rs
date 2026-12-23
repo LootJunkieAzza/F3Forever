@@ -128,7 +128,10 @@ pub fn merged_condition(s: &MergeSettings, target: f32, source: f32, skill: f32)
 
 /// The highest condition fraction the player may self-repair an item to in Fallout 3:
 /// `0.40 + 0.60 * Repair / 100` (40 % at Repair 0, 70 % at Repair 50, 100 % at Repair 100)
-/// [documented: Fallout Wiki "Fallout 3 Item Repair Formula" (`40% + 0.6% * Repair`)].
+/// [hypothesis: said to be documented at Fallout Wiki "Fallout 3 Item Repair Formula"
+/// (`40% + 0.6% * Repair`); which wiki site and the page's address are not given, page
+/// not located. Confirmed by: the page, cited with its site, or the highest condition a
+/// repair reaches in the running original at two Repair skills; repair.md §6].
 pub fn max_repair_condition_fo3(skill: f32) -> f32 {
     (0.40 + 0.60 * skill.clamp(0.0, 100.0) / 100.0).clamp(0.0, 1.0)
 }
@@ -285,7 +288,10 @@ pub fn vendor_lists(gear: Gear, health: Option<i32>, dt: Option<f32>, condition:
 }
 
 /// Like [`vendor_lists`], except in Fallout 3 armour uses DR only (`DT == 0`), so any
-/// damaged armour with positive health is repairable by a vendor.
+/// damaged armour with positive health is repairable by a vendor [hypothesis: that
+/// Fallout 3's armour records carry no DT (the 4-byte `ARMO.DNAM`, esm.md "Fallout 3")
+/// and that its vendors repair every such piece; design: the rule is New Vegas's with
+/// the DT test left out; repair.md §6].
 pub fn vendor_lists_for(gear: Gear, health: Option<i32>, dt: Option<f32>, condition: f32, is_fallout3: bool) -> bool {
     if is_fallout3 {
         health.is_some_and(|h| h > 0) && condition < SHOWN_FULL

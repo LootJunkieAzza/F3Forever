@@ -1699,3 +1699,56 @@ and Trudy's lines in the VCG02 / VCG03 part are still `say_info` / `say_first` i
 ## Masterless plugin visibility of engine-reserved base forms
 
 - [design] During script compilation in `fnv-script`, plugin 0 definitions with FormIDs below `0x0000_0800` (the engine-reserved range below `fnv_esm::edit::FIRST_OBJECT_ID`, including engine globals such as `GameHour` `0x0000_0038`) remain visible to masterless plugins (plugins with zero `TES4` `MAST` entries) through `LoadOrderIndex::def` and `PluginEnv::local_form`, while plugin 0 forms at or above `0x0000_0800` stay isolated unless declared as a master.
+
+## Fallout 3 (native): what its scripts and conditions need
+
+No Fallout 3 game data and no running Fallout 3 was at hand when this section was
+written (2026-12-22, #41, #42): each fact is as strong as the code comment or commit it
+comes from. "As the contributor states" marks an observation whose tool, probe and date
+are not recorded, so it cannot be reproduced from the repository. Index:
+[fallout3-support.md](fallout3-support.md).
+
+What Tale of Two Wastelands' Fallout 3 scripts call was counted earlier, from the
+owner's TTW data (docs/handoff/ttw-fo3-script-audit-2026-11-02.md); the facts below came
+with the native Fallout 3 work (commits ba9eeb76, 612fede9 and c064e4aa, 2026-12-19).
+
+- **Sin, opcode 0x121C, and Tan, opcode 0x121E.** What they compute (the sine or
+  tangent of an angle in degrees; with a non-zero second argument the arcsine or
+  arctangent in degrees) is [documented: script-functions-catalogue.md, their rows]
+  (`functions::misc::sin`, `tan`). The opcodes are [observed: Fallout 3 GOTY 1.7.0.3,
+  read-only `SCPT` `SCDA` bytecode scan, as the contributor states; tool and date not
+  recorded]: 0x121C in BrokenSteel.esm's `DLC03TeslaChainEffectVTwo01..03Script`, 0x121E
+  in Fallout3.esm's `MQ11LDPrimeSCRIPT` and the same three Broken Steel scripts.
+  `schemas/script/functions.json` marks both `opcode_evidence: observed`,
+  `opcode_games: Fallout3`. Sqrt is 0x121F [observed in New Vegas's scripts, the
+  schema's `script_calls`], next after them. A decompile of the named scripts with
+  `fnvtool script decompile` over Fallout 3's masters would make the two reproducible.
+- **WhichServiceMenu, condition index 323 (opcode 0x1143).** The index and the name are
+  [documented: xEdit wbCTDAFunctions (Core/wbDefinitionsFNV.pas), "Index: 323; Name:
+  'WhichServiceMenu'"], without parameters; the GECK wiki lists the function as unused
+  [documented, as `fnv_game::cond` cites it]. Its one use in Fallout 3's six masters is
+  the INFO 0x000200F4 of Fallout3.esm, compared with 1 [observed: Fallout 3 GOTY
+  1.7.0.3, read-only `CTDA` scan of 65,688 entries, as the contributor states; tool and
+  date not recorded]. What the original returns is not known, so the condition answers
+  0 and logs no unhandled function [design: no service-menu codes are made up]
+  (`cond::WHICH_SERVICE_MENU`, `Game::condition_value`). With 0 that one response's
+  condition is false [hypothesis: whether the original ever makes it true].
+- **ClearActorsFactionsPlayerEnemyFlag (0x11CA) without an argument.** The function is
+  §7.3's [documented: catalogue summary]. Called on a reference with no argument it
+  acts on that reference [observed: Fallout 3 GOTY 1.7.0.3, read-only `QUST`/`SCPT`
+  scan, as the contributor states; tool and date not recorded: stage 45 of Fallout3.esm's
+  `MS01` calls it on `ShortyREF` and Anchorage.esm's `DLC02ElevSwitchAboveSCRIPT` on
+  `DLC02DefenderSibleyRef`, both with 0 arguments] (`functions::fo3::
+  clear_actors_factions_player_enemy_flag`). That the calling reference is what the
+  original uses then is [hypothesis: the reading that fits a call with no argument].
+- **The add-ons' start messages.** In co-op a guest is not shown the add-ons' start-up
+  messages [design, New Vegas's rule]. For Fallout 3 the messages are the MESG records
+  `DLC01DownloadMessage`, `DLC02StartMessage`, `DLC03StartMessage`, `DLC04StartMessage`
+  and `DLC05StartMessage` [observed: Fallout 3 GOTY 1.7.0.3, read-only `MESG` EDID scan
+  of the five add-on masters, as the contributor states; tool and date not recorded]
+  (`functions::misc::dlc_start_message`).
+- **Functions only Fallout 3's scripts call** (SetPCToddler, TriggerLODApocalypse,
+  FadeSFX and the rest): §7.3 and `functions::fo3`, written before the native work. Of
+  FadeSFX the catalogue says only that all sound but music fades out over the seconds
+  given, "useful around video playback"; that the sound comes back when a scripted film
+  ends is [hypothesis; design: restored there] (`nvf_play::sfx::SfxFade`).

@@ -424,11 +424,11 @@ enum Leaving {
     No,
     /// Asked; saves in flight are still being written. `None`: the main menu.
     Asked(Option<LoadRequest>),
-    /// Native TTW wasteland switch requested.
+    /// Paired-install wasteland switch requested.
     AskedWasteland(WastelandHandoffRequest),
     /// The screen is up since this many frames.
     Covered(Option<LoadRequest>, u32),
-    /// The screen is up for a Native TTW wasteland switch.
+    /// The screen is up for a paired-install wasteland switch.
     CoveredWasteland(WastelandHandoffRequest, u32),
     #[cfg(not(target_os = "android"))]
     Waiting(Successor),
@@ -539,7 +539,7 @@ pub fn with_run_seconds(args: &mut [String], left: f32) {
     }
 }
 
-/// Build successor arguments for a Native TTW wasteland transition, stripping the
+/// Build successor arguments for a paired-install wasteland transition, stripping the
 /// departing wasteland's `--data`, `--plugins`, `--wasteland`, `--dual-passport`,
 /// `--playthrough`, `--transit-banner` and `--load` flags before inserting the
 /// destination's: its travel save (`--load`) when it has one, else `--new-game`.

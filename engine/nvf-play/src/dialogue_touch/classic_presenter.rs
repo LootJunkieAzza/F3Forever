@@ -320,7 +320,7 @@ mod tests {
     #[test]
     fn classic_painter_uses_the_bundled_casing_unless_the_user_overrides_it() {
         for (override_art, template, expected_pixel) in [
-            (false, classic::Template::Wide, [56, 40, 21, 255]),
+            (false, classic::Template::Wide, [30, 36, 40, 255]),
             (true, classic::Template::Legacy, [37, 51, 73, 255]),
         ] {
             let (mut app, window, _, files) = scene_with_art(Vec2::new(800.,360.), 1., 1., true, override_art);

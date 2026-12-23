@@ -236,8 +236,10 @@ pub fn lod_model(full: &str, exists: impl Fn(&str) -> bool) -> Option<String> {
 }
 
 /// [`lod_model`] with `apocalypse` (`TriggerLODApocalypse`): when true, prefers
-/// `<stem>_lod_pa.nif` when shipped (observed in Fallout 3's `Fallout - Meshes.bsa`:
-/// `megatonextwall01..05_lod_pa.nif` and `megatongatehouse01_lod_pa.nif`).
+/// `<stem>_lod_pa.nif` when shipped [observed: Fallout 3 GOTY, `Fallout - Meshes.bsa`
+/// directory listing, `megatonextwall01..05_lod_pa.nif` and
+/// `megatongatehouse01_lod_pa.nif`, as the contributor states; tool, edition and date
+/// not recorded; docs/spec-notes/fallout3-support.md §4].
 pub fn lod_model_for(full: &str, apocalypse: bool, exists: impl Fn(&str) -> bool) -> Option<String> {
     let stem = full.strip_suffix(".nif").or_else(|| full.strip_suffix(".NIF"))?;
     if stem.to_ascii_lowercase().ends_with("_lod") {

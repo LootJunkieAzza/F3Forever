@@ -41,7 +41,7 @@
     {"op": "choose", "topic": "VFreeformFreesideVFSLocalVictim03Topic000", "label": "roy 000"},
     {"op": "choose", "topic": "VFreeformFreesideVFSLocalVictim03Topic004", "label": "roy 004"},
     {"op": "wait_talk"},
-    {"op": "note", "text": "The walk over to Wayne: Roy's GameMode timer (0.5 s, not run while a conversation is open) has him say FSRoyTellsWayneToTalk first. Moving at once would put Roy's later SayTo to the player (VFSRoyTalksToPlayer, which shows objective 65 again) after the King completes 65, and the King's 'Have you found anything out?' greeting would then hold for the rest of the quest."},
+    {"op": "note", "text": "The walk over to Wayne: Roy's GameMode timer (0.5 s, not run while a conversation is open) has him say FSRoyTellsWayneToTalk first. Moving at once would put Roy's later SayTo to the player (VFSRoyTalksToPlayer, which shows objective 65 again) after the King completes 65, and the King's greeting that asks for news would then hold for the rest of the quest."},
     {"op": "advance_seconds", "seconds": 4},
     {"op": "move_player", "to": "VFSWayneREF"},
     {"op": "talk", "actor": "VFSWayneREF", "label": "wayne greeting"},

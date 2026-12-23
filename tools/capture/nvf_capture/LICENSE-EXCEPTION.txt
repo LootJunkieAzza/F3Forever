@@ -12,5 +12,5 @@ by the terms of their own licences, the licensors of this Program grant you addi
 permission to convey the resulting work.
 
 This permission covers only nvf_capture (tools/capture/nvf_capture in the NVForever
-repository). It grants no rights in Fallout: New Vegas or xNVSE. You may remove it from
+repository and in F3Forever, which carries a copy of it). It grants no rights in Fallout: New Vegas or xNVSE. You may remove it from
 your own modified copies; if you do, the GNU General Public License applies without it.
