@@ -108,7 +108,7 @@ recorded]`: [scripts.md](../spec-notes/scripts.md) "Fallout 3 (native)".
 
 ### 5. Engine Startup, UI, Lighting, Audio, Benchmark, and Consumers
 - **Startup & HUD (`nvf-play`, `nvforever`):** starts new Fallout 3 games on quest
-  `0001F388` (called `CG00` here `[hypothesis]`: another note calls it `CG04`) in
+  `0001F388` (kept as a FormID; its Editor ID has not been read from the data, #50) in
   `Vault101d` `[hypothesis]`, defaults HUD and Pip-Boy tint to green `[design]` (the
   existing Green preset, reused; not a claim about the original's default), gates New
   Vegas-only UI warnings (`ItemModMenu`, `stats_H20_button`, `IM_ItemIconBadge`), and

@@ -1995,7 +1995,7 @@ mod tests {
             }
         );
         let remap = PluginRemap::new(&saved, &reordered);
-        assert_eq!(remap.map(0x0001_F388), Some(0x0001_F388)); // CG00 stays at index 0
+        assert_eq!(remap.map(0x0001_F388), Some(0x0001_F388)); // a master's form stays at index 0
         assert_eq!(remap.map(0x0002_8138), Some(0x0002_8138)); // Vault101d stays at index 0
         assert_eq!(remap.map(0x0005_7E6A), Some(0x0005_7E6A)); // PlayerClass stays at index 0
         assert_eq!(remap.map(0x0300_1234), Some(0x0100_1234)); // BrokenSteel 3 -> 1
