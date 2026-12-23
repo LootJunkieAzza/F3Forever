@@ -43,9 +43,9 @@ pub const INTRO_KEY: &str = "sIntroMovie";
 pub const DEFAULT_CHARGEN_QUEST: &str = "VCG00";
 /// The quest New Game starts for native Fallout 3 without `sCharGenQuest` [observed:
 /// Fallout 3 GOTY Fallout_default.ini, as the contributor states; edition and date not
-/// recorded]. Its Editor ID is taken to be `CG00` [hypothesis:
-/// docs/spec-notes/appearance-changes.md calls QUST 0x0001F388 `CG04`; the two disagree
-/// and need a read of the data, docs/spec-notes/fallout3-support.md §2].
+/// recorded]. Kept as a FormID, as that file gives it: the code gives the quest no name,
+/// because its Editor ID has not been read from the data (the project's notes call it
+/// both `CG00` and `CG04`; #50, docs/spec-notes/fallout3-support.md §2).
 pub const FO3_DEFAULT_CHARGEN_QUEST: &str = "0001F388";
 /// Test aid: `key=value` lines of `[General]`, `;`-separated, read in place of the INI's
 /// in an unattended run (`sCharGenQuest=001FFFF8;sIntroMovie=`).
@@ -189,7 +189,7 @@ impl GameStart {
 pub fn not_a_quest_for(value: &str, resolved: FormId, kind: GameKind) -> String {
     let opening = match kind {
         GameKind::FalloutNV => "the New Vegas opening (VCG00)",
-        GameKind::Fallout3 => "the Fallout 3 opening (CG00)",
+        GameKind::Fallout3 => "the Fallout 3 opening",
     };
     format!(
         "{value} ({resolved}) is not a quest in the load order; New Game starts {opening} \
@@ -294,7 +294,7 @@ mod tests {
     }
 
     #[test]
-    fn fallout3_defaults_to_cg00_and_intro_vsk_while_ini_overrides_win() {
+    fn fallout3_defaults_to_its_start_quest_and_intro_vsk_while_ini_overrides_win() {
         let fo3 = GameStart::default_for(GameKind::Fallout3);
         assert_eq!(fo3.chargen_quest, "0001F388");
         assert_eq!(fo3.intro.as_deref(), Some("video\\fallout intro vsk.bik"));
@@ -313,7 +313,7 @@ mod tests {
         assert_eq!(silenced.intro, None);
 
         let m = not_a_quest_for("001FFFF8", FormId(0x001FFFF8), GameKind::Fallout3);
-        assert!(m.contains("Fallout 3 opening (CG00) instead"), "{m}");
+        assert!(m.contains("Fallout 3 opening instead") && !m.contains("CG0"), "{m}");
         let n = fallback_notice_for("001FFFF8", GameKind::Fallout3);
         assert!(n.contains("Fallout 3 opening starts instead"), "{n}");
     }

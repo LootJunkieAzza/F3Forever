@@ -51,8 +51,9 @@ The design, by subsystem: [docs/design/fallout3-support.md](../design/fallout3-s
   new Fallout 3 game starts the quest with FormID `0001F388`, and without `sIntroMovie`
   it plays `Fallout INTRO Vsk.bik` (`nvf_play::game_start`, `nvf_launcher::start`;
   [layer0-install.md](layer0-install.md)).
-- **What that quest is called** [hypothesis; open question]. The engine's comments and
-  the design doc call QUST 0x0001F388 `CG00`, with no tool named.
+- **What that quest is called** [hypothesis; open question, #50]. The code starts it by
+  FormID and gives it no name (2026-12-23). Earlier comments and other notes call QUST
+  0x0001F388 `CG00`, with no tool named.
   [appearance-changes.md](appearance-changes.md) §5 calls the same FormID `CG04`
   ("CG04 stage 65 (QUST 0x0001F388)") [observed there: the compiled script records in
   Tale of Two Wastelands 3.4's masters (data files), turned back into text privately]. The two disagree; which is right is not decided here.
@@ -65,7 +66,7 @@ The design, by subsystem: [docs/design/fallout3-support.md](../design/fallout3-s
   record read is recorded. Confirmed by reading the CELL and the REFR in Fallout3.esm.
 - **The opening's control lock** [hypothesis]. Player reports leave out locked-controls
   events while one of two quests runs in `Vault101d`: 0x0001F388 and 0x00014E83, which
-  the code calls `CG00` and `CG01` (`nvforever::reports::controls`). A quest at
+  the code names by FormID only (`nvforever::reports::controls`). A quest at
   0x00014E83 that sets the player's childhood is [observed: Fallout3.esm QUST
   0x06014E83 in TTW's load order, `functions::fo3`]; its Editor ID and that it locks the
   controls are as the contributor states.
