@@ -561,7 +561,9 @@ impl Radio {
 }
 
 /// The file a song plays from a receiver: the `_mono.ogg` or `_mono.mp3` beside the named
-/// file when the archives have it, else the named file (see the module notes).
+/// file when the archives have it, else the named file (see the module notes). That Fallout 3 ships
+/// `_mono.mp3` copies is a [hypothesis: as the contributor states; tool and date not recorded;
+/// docs/spec-notes/fallout3-support.md §6].
 pub fn receiver_file(named: &str, exists: impl Fn(&str) -> bool) -> String {
     if let Some(stem) = named.strip_suffix(".mp3").or_else(|| named.strip_suffix(".wav")) {
         for ext in ["_mono.ogg", "_mono.mp3"] {
