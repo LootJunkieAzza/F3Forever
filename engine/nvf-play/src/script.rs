@@ -1188,8 +1188,11 @@ impl Runtime {
                 // #3229: never a silent empty start; fall back to the active game's opening
                 // quest, with a notice naming the setting.
                 let kind = g.game_kind();
-                let default_quest = crate::game_start::default_chargen_quest_for(kind);
-                let fallback = GameStart { chargen_quest: default_quest.into(), ..self.start.clone() };
+                let Some(default_quest) = crate::game_start::default_chargen_quest_for(kind) else {
+                    warn!("new game: {}; no opening quest started", crate::game_start::NO_INSTALL_QUEST);
+                    return;
+                };
+                let fallback = GameStart { chargen_quest: default_quest.clone(), ..self.start.clone() };
                 match fallback.quest(g) {
                     Ok(q) if g.start_chargen_quest(q) => {
                         info!("new game: falling back to {default_quest}: the {} opening starts", kind.display_name());
