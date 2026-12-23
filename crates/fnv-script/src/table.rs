@@ -201,7 +201,8 @@ pub struct FunctionTable {
     pub ext_names: HashMap<u16, String>,
     /// Lower-case names (and aliases) of functions whose opcodes the catalogue has from
     /// another game's data only (`opcode_games` without `FalloutNV`): Sin and Tan, seen
-    /// in Fallout 3's bytecode [observed: ba9eeb76c, Fallout 3 GOTY `SCDA` scan]. The
+    /// in Fallout 3's bytecode [observed: ba9eeb76c, Fallout 3 GOTY `SCDA` scan,
+    /// as the contributor states; tool and date not recorded]. The
     /// classic grammar compiles them to that opcode; the extender grammar keeps calling
     /// them by name, as it did before they had one (their rows are in `unnumbered` too).
     pub foreign_numbered: std::collections::HashSet<String>,

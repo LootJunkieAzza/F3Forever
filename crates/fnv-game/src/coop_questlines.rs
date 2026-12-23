@@ -106,7 +106,8 @@ pub const LINES: &[LineDef] = &[
 
 /// Fallout 3 questlines for native Fallout 3 co-op (`GameKind::Fallout3`), verified
 /// against `Fallout3.esm` `QUST` records and the five official add-on masters
-/// [observed: `Fallout3.esm` QUST EDIDs; design: mirrors [`LINES`] layout, <= 64 rows].
+/// [observed: `Fallout3.esm` QUST EDIDs, as the contributor states; tool and date not recorded;
+/// design: mirrors [`LINES`] layout, <= 64 rows].
 /// The shown names are the project's own labels, built from names the data files' own
 /// records use (quest, add-on and companion names): `[hypothesis]` for those names until
 /// each is cited to its record, and they are not yet in `lang/` (issue #43).

@@ -80,7 +80,7 @@ pub const MAIN_STORY: &[&str] = &[
 /// Fallout3.esm's base-game main story. Kept for the logs and tools alongside
 /// [`MAIN_STORY`] [design]. Verified against Fallout3.esm `QUST` records
 /// [observed: Fallout 3 GOTY `Fallout3.esm`, 192 `QUST` records, read-only scan of
-/// `EDID`/`INDX`/`SCTX`]. Quest `MQ12` has no stages and no objectives there and is
+/// `EDID`/`INDX`/`SCTX`, as the contributor states; tool and date not recorded]. Quest `MQ12` has no stages and no objectives there and is
 /// omitted; `MQ11LD` is a support quest whose stage 50 advances `MQ11`.
 pub const FO3_MAIN_STORY: &[&str] = &[
     // Opening (Vault 101).
