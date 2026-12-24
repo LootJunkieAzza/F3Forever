@@ -33,7 +33,7 @@ hand, from the code comments and commits alone. So:
 | Sin 0x121C, Tan 0x121E, WhichServiceMenu (index 323), ClearActorsFactionsPlayerEnemyFlag with no argument, the five add-on start messages | documented, and observed as the contributor states | [scripts.md](scripts.md) "Fallout 3 (native)" |
 | The 4-byte `ARMO.DNAM`; record sizes the fixtures assume | observed as the contributor states; hypothesis | [esm.md](esm.md) "Fallout 3 (native)" |
 | `bhkConvexListShape`, 33 bytes after its sub-shapes | documented (nif.xml); observed as the contributor states | [collision.md](collision.md) §7 |
-| The `.fos` layout: form version 15, 72 actor values, 217 entries, the header word | hypothesis; no shipped Fallout 3 save observed | [save-files.md](save-files.md) §9 |
+| The `.fos` layout: form version **21**, **73** actor values, **220** entries, no language field, the leading word is the header size | observed on five saves written by GOTY 1.7.0.4 | [save-files.md](save-files.md) §9 |
 | Steam app ids, required files, archive list, add-on order, the user folder's name, INI defaults | hypothesis, but the files and INI values observed as the contributor states | [layer0-install.md](layer0-install.md) "Fallout 3 (native: install detection)" |
 | Start quest, cell and marker; default world and cell | observed as the contributor states (the INI's FormID); hypothesis (the rest) | §2 below |
 | Companion wheel and Nerve off; main-story and questline lists | design; hypothesis; observed as the contributor states | §3 below |
@@ -172,7 +172,7 @@ With a Fallout 3 GOTY install (read-only), in this order of value:
    `fBookPerkBonus`. That settles what the masters set; the built-in defaults for what
    they do not set need the running original or a documentation page.
 2. The EDID of QUST 0x0001F388 and 0x00014E83, CELL 0x00028138 and REFR 0x00039562.
-3. One save made by the original, for [save-files.md](save-files.md) §9.
+3. ~~One save made by the original, for [save-files.md](save-files.md) §9.~~ Done: five read 2026-12-23, §9.
 4. The folders the game makes under `Documents\My Games` and `%LOCALAPPDATA%` (the write
    guard), and its `DLCList.txt` if it has one.
 5. Archive listings (`fnvtool bsa list`) for the files of §4 to §6, with the date.

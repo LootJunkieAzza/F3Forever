@@ -24,8 +24,13 @@ const BS_QUEST: u32 = 0x0300_1234;
 const BAR: u8 = 0x7C;
 const AV_COUNT: usize = 77;
 const AV_ENTRIES: usize = 232;
-const FO3_AV_COUNT: usize = 72;
-const FO3_AV_ENTRIES: usize = 217;
+/// Actor values and f32 entries in a Fallout 3 player record, and the save's form
+/// version byte: all three [observed] on five saves written by Fallout 3 GOTY 1.7.0.4
+/// (fnv-save's `save-files.md` §9). The earlier 72/217/15 were hypotheses that no save
+/// the original wrote agrees with.
+const FO3_AV_COUNT: usize = 73;
+const FO3_AV_ENTRIES: usize = 220;
+const FO3_FORM_VERSION: u8 = 21;
 
 const FO3_PLUGINS: [&str; 6] = [
     "Fallout3.esm",
@@ -222,7 +227,7 @@ fn synthetic_fo3_fos_with_av(av_count: usize, av_entries: usize) -> Vec<u8> {
     for name in FO3_PLUGINS {
         pl.s(name);
     }
-    b.push(15); // FO3 form version
+    b.push(FO3_FORM_VERSION); // FO3 form version
     b.extend((pl.0.len() as u32).to_le_bytes());
     b.extend(&pl.0);
     let table_at = b.len();
@@ -436,7 +441,7 @@ fn fallout3_fos_converts_to_nvfsave_and_restores_cleanly() {
 }
 
 #[test]
-fn synthetic_fallout3_217_entry_fos_converts_with_av_and_skill_points_intact() {
+fn synthetic_fallout3_220_entry_fos_converts_with_av_and_skill_points_intact() {
     let (schema, table, fjson) = load_schema_and_table();
     let plugins = build_fo3_plugins();
     let lo = LoadOrder::new(&plugins).expect("load order");
@@ -444,9 +449,9 @@ fn synthetic_fallout3_217_entry_fos_converts_with_av_and_skill_points_intact() {
     let forms = FormStore::build(&lo, &schema);
     let data = GameData::build(&lo, &schema, table, &fjson, &refs);
 
-    let fos = Fos::parse(&synthetic_fo3_fos_with_av(FO3_AV_COUNT, FO3_AV_ENTRIES)).expect("parse 217-entry FO3 .fos");
+    let fos = Fos::parse(&synthetic_fo3_fos_with_av(FO3_AV_COUNT, FO3_AV_ENTRIES)).expect("parse 220-entry FO3 .fos");
     assert!(fos.is_fallout3_save());
-    assert!(fos.player().expect("parse 217-entry FO3 player").av_parsed, "217-entry FO3 save must parse player AVs");
+    assert!(fos.player().expect("parse 220-entry FO3 player").av_parsed, "220-entry FO3 save must parse player AVs");
     let opts = ConvertOptions {
         kind: SaveKind::Manual,
         plugins: plugin_entries(),

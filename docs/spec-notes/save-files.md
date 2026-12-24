@@ -864,44 +864,47 @@ global table (or unmapped trailing bytes of type 2), unsupported created `0xFF` 
 ignored `.nvse` co-save in `skipped` [design; converted field readings `[hypothesis]` where
 tagged in §§3–6.6]. The game runtime itself remains `.nvfsave`-only.
 
-## 9. Fallout 3 saves [hypothesis throughout]
+## 9. Fallout 3 saves [observed, five saves]
 
-**No shipped Fallout 3 save has been observed.** Everything in §1 to §8 comes from New
-Vegas saves. What `fnv_save::fos` does for Fallout 3 is a guess at the layout, tested
-only against fixtures the code itself builds (`fnv-save`'s own tests and
-`crates/fnv-game/tests/fallout3_save.rs`), so the tests show that the reader and the
-fixture builder agree with each other and nothing about the original's files. The
-commit that added it (bd6d46dd, 2026-12-19) is titled "verify Fallout 3 .fos parsing";
-what it verifies is this agreement. First written in combat-rules.md's "Native Fallout 3
-assumptions" (now [combat-rules.md](combat-rules.md) §20.4) and moved here on
-2026-12-22 (#41, #42). Index of the Fallout 3 facts:
-[fallout3-support.md](fallout3-support.md).
+**Five saves written by the original Fallout 3 have now been read.** Edition: Game of the Year,
+`Fallout3.exe` FileVersion **1.7.0.4**, the Steam release, run on Linux through Proton; saves written
+2025-01-18; read 2026-12-23 with `fnvtool save inspect-fos` built from this tree. The saves are the
+owner's own, kept private and never committed, as §1's are. Their load order is **52 plugins** —
+`Fallout3.esm`, the five add-ons and 46 mods including the Unofficial Fallout 3 Patch — so anything
+below that a mod could plausibly touch is called out as such; the form version, the header layout and
+the actor-value count are written by the engine and are not among them.
 
-- **Form version 15** [hypothesis]. The byte of §4 is taken to be 15 in a Fallout 3
-  save, and 15 alone selects the Fallout 3 reading (`Fos::is_fallout3_save`). No source
-  is recorded for the 15.
-- **72 actor values, 217 entries** [hypothesis]. The player record's block of §6.4 is
-  read as three arrays of 72 values and one more f32 (72 × 3 + 1 = 217) in place of New
-  Vegas's 77 and 232 [observed for New Vegas, §6.4]. The reason given in the code is
-  that Fallout 3 lacks New Vegas's actor values 72 to 76; neither the count nor the
-  reason has a source. The reader is fail-soft [design]: in a version-15 save it tries
-  217 entries, requires the bytes after them to look like the rest of the record, and
-  falls back to 232; when neither fits, the place, S.P.E.C.I.A.L. and tag skills are
-  still returned and `FosPlayer::av_parsed` is false.
-- **The header's first word** [hypothesis]. §3.1's leading u32 is read and not
-  interpreted. The fixtures put 0x28 there to show that a value other than New Vegas's
-  is accepted; 0x28 is made up for the fixture and is not a claim about Fallout 3's
-  header.
-- **The player's class** [hypothesis]. The tag skills are read from the CLAS at FormID
-  0x00057E6A, FalloutNV.esm's `PlayerClass` [observed, §6.1]; that Fallout3.esm's
-  `PlayerClass` has the same FormID is assumed, with no record or save read recorded.
-- **Everything else** (the header's fields, the tables, the changed forms, the item
-  extras) is read exactly as for New Vegas [hypothesis: assumed the same].
-- **The converter and the plugin check** (`fnvtool save convert`, §6.6;
-  `fnv_save`'s plugin check and remap) have tests over a load order of `Fallout3.esm`
-  and its five add-ons, on fixtures the tests build [design]; with the layout above
-  unconfirmed, a converted Fallout 3 save is unconfirmed too.
+Four of the five hypotheses this section carried were wrong, and the first two stopped any save the
+original wrote from being read at all.
 
-What would settle it: one save made by the original Fallout 3 (kept private, as §1's
-are), read with `fnvtool save inspect-fos`, and its form version, header word and
-actor-value block written up here as [observed].
+- **The header has no language field** [observed, all five]. New Vegas writes 64 NUL-padded bytes
+  (`ENGLISH`) after the first u32 (§3.1); Fallout 3 writes none and goes straight to the screenshot
+  width. Reading a Fallout 3 header as New Vegas's swallows those 65 bytes and then fails on the
+  first `|` that is not there — *"expected | at 69, found 0x20"*, the `0x20` being a space inside the
+  location name. **All five failed exactly this way.** `parse_header` now tries both layouts and
+  keeps whichever consumes the whole header, whose length the size at `0x0B` declares; that needs no
+  form version, which matters because the form version is not read until after the screenshot (§4).
+- **Form version is 21, not 15** [observed, all five]. The 15 had no source recorded and matches
+  nothing the original wrote; New Vegas writes 27 (§4). `Fos::is_fallout3_save` now tests 21. The
+  changed forms carry the same byte, as they do in New Vegas.
+- **73 actor values, 220 entries — not 72 and 217** [observed, all five]. 73 is the *only* count in
+  `50..=100` whose block parses with a valid post-AV boundary, and it holds for every save; 71, 72,
+  74 and New Vegas's 77 all fail. The old 72 was reasoned from "Fallout 3 lacks New Vegas's
+  `72..=76`"; the reasoning does not survive contact with a save.
+- **The header's first word is the header size** [observed, all five]. Not an opaque constant: it is
+  the byte length of the header that follows and varies with the strings — 92, 77, 96, 96 and 96
+  across the five. The fixtures' made-up `0x28` was wrong in kind, not merely in value. The second
+  u32 is `0x30` (48) in all five, the same value New Vegas carries (§3.1).
+- **The screenshot is 512x288** in all five, as New Vegas's is (§3.2).
+- **The player's class** stays [hypothesis]. Tag skills read correctly through the CLAS at
+  `0x00057E6A` in all five — three tags in the four saves taken after character creation, none in the
+  one taken before the Vault 101 G.O.A.T. — which is consistent with `PlayerClass` sharing that
+  FormID in `Fallout3.esm`. A plausible read is not a record read, and no `Fallout3.esm` record was
+  opened.
+- **Everything else** (the tables, the changed forms, the item extras) parsed without error in all
+  five once the two defects above were fixed: 5,076 actor changes, 2,041 `ACHR`, 3,036 `ACRE`, 190
+  `QUST` and 13 global tables in one of them. Far more corroboration than a fixture gives, though
+  still not a field-by-field check.
+
+Reproducing it: `fnvtool save inspect-fos "<a Fallout 3 .fos>"`, then read `player_av_parsed` — false
+on every one of these saves before the fixes, true after.

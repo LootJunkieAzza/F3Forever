@@ -383,8 +383,8 @@ pub struct FosPlayer {
     pub appearance: Option<FosPlayerAppearance>,
     /// Tag skills, as actor value codes (PlayerClass, change flag 1) [observed: vanilla 1.4.0.525 A/B save pairs].
     pub tag_skills: Vec<u32>,
-    /// Whether the actor-value block (`232` entries in New Vegas [observed], `217` in
-    /// Fallout 3 [hypothesis, save-files.md §9]) matched the bar-separated layout.
+    /// Whether the actor-value block (`232` entries in New Vegas, `220` in Fallout 3
+    /// [both observed, save-files.md §9]) matched the bar-separated layout.
     pub av_parsed: bool,
     /// The first array of actor-value modifiers by code (§6.4), non-zero entries
     /// [observed: nvfairport's equal the worn Vault 21 Jumpsuit's enchantment; vanilla 1.4.0.525
@@ -843,22 +843,30 @@ const AV_COUNT: usize = 77;
 #[cfg(test)]
 const AV_ENTRIES: usize = 232;
 /// The number of actor values in each modifier array of a hypothetical Fallout 3 `.fos` save
-/// (`0..71`; Fallout 3 lacks New Vegas's `72..=76` Hardcore/DT actor values) [hypothesis:
-/// the count and the reason for it; tested only against fixtures this crate builds itself,
-/// no shipped Fallout 3 save has been observed; save-files.md §9].
-const FO3_AV_COUNT: usize = 72;
-/// f32 entries in a hypothetical Fallout 3 `.fos` player record (`72 * 3 + 1 = 217`)
-/// [hypothesis: follows from [`FO3_AV_COUNT`] and New Vegas's three arrays and one more].
+/// [observed: five saves written by Fallout 3 GOTY 1.7.0.4, save-files.md §9]. 73 is the
+/// only count in 50..=100 whose block parses with a valid post-AV boundary, in every one of
+/// them; 71, 72, 74 and New Vegas's 77 all fail. The earlier 72 was a hypothesis reasoned
+/// from "Fallout 3 lacks New Vegas's 72..=76", and no save the original wrote agrees with it.
+/// The `u8` form version a Fallout 3 save carries (§4) [observed: five saves from GOTY
+/// 1.7.0.4]; New Vegas writes 27 (0x1B) [observed, §4].
+const FO3_FORM_VERSION: u8 = 21;
+const FO3_AV_COUNT: usize = 73;
+/// f32 entries in a Fallout 3 `.fos` player record (`73 * 3 + 1 = 220`) [observed, §9:
+/// follows from [`FO3_AV_COUNT`] and New Vegas's three arrays and one more].
 #[cfg(test)]
 const FO3_AV_ENTRIES: usize = FO3_AV_COUNT * 3 + 1;
 
-fn parse_header(bytes: &[u8]) -> Result<FosHeader, FosError> {
+/// The header's fields (§3.1), with or without New Vegas's 64-byte language field, and
+/// how many bytes they took. See [`parse_header`] for why both layouts are tried.
+fn parse_header_fields(bytes: &[u8], language: bool) -> Result<(FosHeader, usize), FosError> {
     let mut c = Cur::new(bytes, 0);
     let mut h = FosHeader::default();
     c.u32()?;
     c.bar()?;
-    c.take(64)?;
-    c.bar()?;
+    if language {
+        c.take(64)?;
+        c.bar()?;
+    }
     h.screenshot_width = c.u32()?;
     c.bar()?;
     h.screenshot_height = c.u32()?;
@@ -871,7 +879,37 @@ fn parse_header(bytes: &[u8]) -> Result<FosHeader, FosError> {
     c.bar()?;
     h.location = c.string_field(true)?;
     h.play_time = c.string_field(false)?;
-    Ok(h)
+    Ok((h, c.p))
+}
+
+/// The header (§3.1), whichever game wrote it.
+///
+/// New Vegas writes a 64-byte NUL-padded language (`ENGLISH`) after the first u32 [observed,
+/// §3.1]; **Fallout 3 writes no such field** [observed, §9]. Reading a Fallout 3 header as New
+/// Vegas's swallows 65 bytes of real fields and then fails on the first `|` that is not there,
+/// which is why no save the original Fallout 3 wrote could be read at all.
+///
+/// `bytes` is exactly the header the size at 0x0B declares -- both callers slice it that way --
+/// so the layout that consumes **all** of it is the right one. That is an exact test rather than
+/// a guess, and it needs no form version, which is not read until after the screenshot (§4).
+/// When neither fits exactly the New Vegas result or its error stands, as before.
+fn parse_header(bytes: &[u8]) -> Result<FosHeader, FosError> {
+    // Play time is read without its trailing `|` (`string_field(false)`), so a layout that
+    // fits leaves either nothing or that one bar [observed: 92-byte header, 91 bytes read].
+    let fits = |used: usize| used == bytes.len()
+        || (used + 1 == bytes.len() && bytes.get(used) == Some(&BAR));
+    let nv = parse_header_fields(bytes, true);
+    if let Ok((h, used)) = nv.as_ref() {
+        if fits(*used) {
+            return Ok(h.clone());
+        }
+    }
+    if let Ok((h, used)) = parse_header_fields(bytes, false) {
+        if fits(used) {
+            return Ok(h);
+        }
+    }
+    nv.map(|(h, _)| h)
 }
 
 fn screenshot_end(header: &FosHeader, start: u64) -> Result<u64, FosError> {
@@ -2864,17 +2902,17 @@ impl Fos {
             .collect()
     }
 
-    /// [hypothesis] Form version 15 selects the shorter synthetic layout: that Fallout 3's
-    /// saves carry 15 has no source recorded and no shipped Fallout 3 save has been
-    /// observed (save-files.md §9).
+    /// Form version 21 selects the Fallout 3 layout [observed: five saves written by
+    /// Fallout 3 GOTY 1.7.0.4, save-files.md §9; New Vegas writes 27 (0x1B), §4]. The 15
+    /// assumed before had no source and matched nothing the original wrote.
     pub fn is_fallout3_save(&self) -> bool {
-        self.form_version == 15
+        self.form_version == FO3_FORM_VERSION
     }
 
     /// Parse `av_count * 3 + 1` bar-separated `f32` actor-value entries starting at `start`.
     /// When `require_post_boundary` is true, also verify that the byte pair immediately
     /// following the AV block is the post-AV header (`0x00 |`) or end-of-record so a
-    /// shorter candidate (217) does not stop early inside a 232-entry block.
+    /// shorter candidate (220) does not stop early inside a 232-entry block.
     #[allow(clippy::type_complexity)]
     fn parse_player_av_block<'a>(
         start: &Cur<'a>,
@@ -2936,8 +2974,8 @@ impl Fos {
         if let Some(at) = at {
             p.place = Some((at, [v[0], v[1], v[2]], [v[3], v[4], v[5]]));
         }
-        // Parse the AV block fail-soft: hypothetical Fallout 3 saves carry 217 entries (72×3+1),
-        // while New Vegas (and TTW) saves carry 232 entries (77×3+1). Saves with unmapped
+        // Parse the AV block fail-soft: Fallout 3 saves carry 220 entries (73×3+1) [observed,
+        // §9], while New Vegas (and TTW) saves carry 232 entries (77×3+1) [observed]. Saves with unmapped
         // pre-AV change-flag blocks still keep place, SPECIAL, and tag skills intact.
         let parsed_av = if self.is_fallout3_save() {
             Self::parse_player_av_block(&c, FO3_AV_COUNT, true)
@@ -6479,8 +6517,9 @@ mod tests {
     }
 
     #[test]
-    fn parses_synthetic_fallout3_217_entry_fos_with_full_player_state() {
-        // [hypothesis] Synthetic layout uses 217 AV entries (72×3+1) and form_version = 15,
+    fn parses_synthetic_fallout3_220_entry_fos_with_full_player_state() {
+        // Synthetic layout uses 220 AV entries (73×3+1) and form_version = 21, both
+        // [observed] on saves the original wrote (save-files.md §9),
         // followed by scale, actor extras (factions + teammates), inventory, bit-22 spent
         // skill points, notes/schematics, and perks.
         const TEST_ITEM: u32 = 8105;
@@ -6519,7 +6558,7 @@ mod tests {
         b.extend([0u8; 6]);
         let mut pl = Build { b: Vec::new() };
         pl.u8(1).bar().s("Fallout3.esm").bar();
-        b.push(15); // FO3 form_version
+        b.push(FO3_FORM_VERSION); // FO3 form_version
         b.extend((pl.b.len() as u32).to_le_bytes());
         b.extend(&pl.b);
         let table_at = b.len();
@@ -6596,11 +6635,11 @@ mod tests {
             b[table_at + i * 4..table_at + i * 4 + 4].copy_from_slice(&(*v as u32).to_le_bytes());
         }
 
-        let f = Fos::parse(&b).expect("217-entry FO3 .fos parses");
+        let f = Fos::parse(&b).expect("220-entry FO3 .fos parses");
         assert!(f.is_fallout3_save());
-        assert_eq!(f.form_version, 15);
+        assert_eq!(f.form_version, FO3_FORM_VERSION);
         let pl = f.player().expect("FO3 player parses completely");
-        assert!(pl.av_parsed, "217-entry FO3 AV block must parse cleanly");
+        assert!(pl.av_parsed, "220-entry FO3 AV block must parse cleanly");
         assert_eq!(pl.av_modifiers, [(33, 4.0)]);
         assert_eq!(pl.av_base, [(33, 8.0)]);
         assert_eq!(pl.av_damage, [(33, -3.0)]);
@@ -6629,12 +6668,12 @@ mod tests {
         assert!(f.challenges().is_empty());
     }
 
-    /// A native Fallout 3 save (form version 15) whose AV block fits neither the 217- nor the
-    /// 232-entry layout takes the last fallback and still fails soft.
+    /// A native Fallout 3 save (form version 21 [observed]) whose AV block fits neither the
+    /// 220- nor the 232-entry layout takes the last fallback and still fails soft.
     #[test]
     fn native_fallout3_fos_with_truncated_av_array_fails_soft_keeping_tags_and_place() {
         for entries in [100, 150] {
-            let f = Fos::parse(&fo3_save_with_form_version(entries, 15)).expect("truncated native FO3 AV array still parses container");
+            let f = Fos::parse(&fo3_save_with_form_version(entries, FO3_FORM_VERSION)).expect("truncated native FO3 AV array still parses container");
             assert!(f.is_fallout3_save());
             let p = f.player().expect("player fails soft on truncated native FO3 AV array");
             assert!(!p.av_parsed, "{entries} entries must not parse as an AV block");
