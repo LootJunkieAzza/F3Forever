@@ -21,15 +21,22 @@ hand, from the code comments and commits alone. So:
 - Nothing here has been checked against the running original, and there are no
   parity-lab goldens for Fallout 3.
 
+Since **2026-12-24** the game's own data is in reach: §8 item 1's GMST scan was run with
+`fnvtool esm decode` against Fallout 3 GOTY 1.7.0.4 (Steam), and the rows it settles carry
+their FormID and raw `DATA` bytes so anyone with the game can read them back (#48). That
+closes the *values* the masters carry, and nothing about a running game.
+
 ## 1. Where each fact is written
 
 | Fact | Tag | Note |
 |---|---|---|
-| Skill points a level (11, 1: 10 + Intelligence), a perk every level, Big Guns active and Survival hidden | hypothesis | [levelup.md](levelup.md) §10 |
-| Level cap 20 without Broken Steel | hypothesis | [experience.md](experience.md) §10 |
-| Skill book points (1) | hypothesis | [skill-books.md](skill-books.md) §8 |
+| Skill points a level (11, 1: 10 + Intelligence) | observed (#48) | [levelup.md](levelup.md) §10 |
+| A perk every level, Big Guns active and Survival hidden | hypothesis (`iLevelsPerPerk` absent from the masters, #48) | [levelup.md](levelup.md) §10 |
+| Level cap 20 without Broken Steel | hypothesis (absent from the masters; Broken Steel sets 30, observed #48) | [experience.md](experience.md) §10 |
+| Skill book points (1) | hypothesis (`fBookPerkBonus` absent from the masters, #48) | [skill-books.md](skill-books.md) §8 |
 | Repair cap 0.40 + 0.60 × Repair / 100; vendors repair armour without DT | hypothesis | [repair.md](repair.md) §6 |
-| Linear weapon and armour condition curves, V.A.T.S. wear, no DT floor, the DR cap, reload jamming | hypothesis (the 0.35 jam chance: design) | [combat-rules.md](combat-rules.md) §20 |
+| The seven condition / V.A.T.S. GMST values, and the DR cap 85 | observed (#48) | [combat-rules.md](combat-rules.md) §20.1, §20.2 |
+| That those settings drive linear condition curves and V.A.T.S. wear; no DT floor; reload jamming | hypothesis (the 0.35 jam chance: design) | [combat-rules.md](combat-rules.md) §20 |
 | Sin 0x121C, Tan 0x121E, WhichServiceMenu (index 323), ClearActorsFactionsPlayerEnemyFlag with no argument, the five add-on start messages | documented, and observed as the contributor states | [scripts.md](scripts.md) "Fallout 3 (native)" |
 | The 4-byte `ARMO.DNAM`; record sizes the fixtures assume | observed as the contributor states; hypothesis | [esm.md](esm.md) "Fallout 3 (native)" |
 | `bhkConvexListShape`, 33 bytes after its sub-shapes | documented (nif.xml); observed as the contributor states | [collision.md](collision.md) §7 |
@@ -166,11 +173,19 @@ no tool, method or date recorded, so each is awaiting confirmation]
 
 With a Fallout 3 GOTY install (read-only), in this order of value:
 
-1. `fnvtool esm decode` of Fallout3.esm's and BrokenSteel.esm's GMSTs: the condition
+1. ~~`fnvtool esm decode` of Fallout3.esm's and BrokenSteel.esm's GMSTs: the condition
    settings, `fArmorRatingBase` / `Max`, `fMaxArmorRating`, `fVATSDamageToWeaponMult`,
    `iLevelUpSkillPointsBase` / `Interval`, `iLevelsPerPerk`, `iMaxCharacterLevel`,
-   `fBookPerkBonus`. That settles what the masters set; the built-in defaults for what
-   they do not set need the running original or a documentation page.
+   `fBookPerkBonus`.~~ **Done 2026-12-24 (#48)**: every EDID on this list, over both
+   plugins, GOTY 1.7.0.4 (Steam). The values with their FormIDs and raw `DATA` bytes are in
+   [combat-rules.md](combat-rules.md) §20.1 and §20.2. One correction came out of it —
+   `fVATSDamageToWeaponMult` is **5.0**, not the 1.0 the code held.
+
+   As this item says, it settles only what the masters set. Three of the list are **absent
+   from both plugins**: `iLevelsPerPerk`, `fBookPerkBonus` and `iMaxCharacterLevel` (Broken
+   Steel sets the last to 30, the base game nothing). For those the built-in default is what
+   native Fallout 3 always uses, so they still need the running original or a documentation
+   page — the scan sharpened that question rather than closing it.
 2. The EDID of QUST 0x0001F388 and 0x00014E83, CELL 0x00028138 and REFR 0x00039562.
 3. One save made by the original, for [save-files.md](save-files.md) §9.
 4. The folders the game makes under `Documents\My Games` and `%LOCALAPPDATA%` (the write

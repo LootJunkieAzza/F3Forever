@@ -45,12 +45,12 @@ pub fn weapon_wear(r: &Rules, w: &WeaponStats, ammo_effects: &[&AmmoEffect]) -> 
 }
 
 /// [`weapon_wear`] with V.A.T.S. degradation (`fVATSDamageToWeaponMult`) applied when
-/// `in_vats` is true [hypothesis: that the setting scales the wear of a V.A.T.S. shot, and
-/// the fallback 1.0 where the masters set none, in either game (`tuning::FO3_SETTINGS`;
-/// FalloutNV.esm sets 1.0, observed, combat-rules.md §17). An earlier wording here said
-/// `5.0` in `Fallout3.esm`: no tool or date is recorded for it, it is not reproducible
-/// from the repository, and it awaits a GMST read of `Fallout3.esm`; a value the load
-/// order sets is read as it is; combat-rules.md §20].
+/// `in_vats` is true [hypothesis: that the setting scales the wear of a V.A.T.S. shot —
+/// the GMST's value is known, what it multiplies is not. Observed: `Fallout3.esm` sets
+/// 5.0 (0x000CA013, `DATA` `0000a040`) against FalloutNV.esm's 1.0, so the two games'
+/// fallbacks differ (`tuning::FO3_SETTINGS`, combat-rules.md §17 and §20). A value the
+/// load order sets is read as it is, so the fallback only shows on masters that carry
+/// none].
 pub fn weapon_wear_in_vats(r: &Rules, w: &WeaponStats, ammo_effects: &[&AmmoEffect], in_vats: bool) -> f32 {
     let base = weapon_wear(r, w, ammo_effects);
     if in_vats {
@@ -105,12 +105,13 @@ pub fn armor_mult(condition: f32) -> f32 {
 }
 
 /// Fallout 3 linear armour condition floor when the masters carry no `fArmorRatingBase`
-/// [hypothesis: the contributor states `Fallout3.esm` sets `fArmorRatingBase = 0.20`,
-/// tool and date not recorded, not reproducible from the repository; as the fallback for
-/// masters that carry none it has no source; combat-rules.md §20].
+/// [observed: `Fallout3.esm` sets `fArmorRatingBase = 0.2` (0x0003D31F, `DATA`
+/// `cdcc4c3e`), read with `fnvtool esm decode` from GOTY 1.7.0.4 (Steam) on 2026-12-24;
+/// combat-rules.md §20. What any master that carries none would use is still unknown].
 pub const FO3_ARMOR_RATING_BASE: f32 = 0.20;
 /// Fallout 3 linear armour condition ceiling when the masters carry no `fArmorRatingMax`
-/// [hypothesis: as [`FO3_ARMOR_RATING_BASE`], for `fArmorRatingMax = 1.0`].
+/// [observed: as [`FO3_ARMOR_RATING_BASE`], `fArmorRatingMax = 1` (0x000C84DD, `DATA`
+/// `0000803f`)].
 pub const FO3_ARMOR_RATING_MAX: f32 = 1.0;
 
 /// [`armor_mult`] with another `penalty` in place of the hard-coded 1.0
@@ -122,9 +123,10 @@ pub fn armor_mult_with(condition: f32, penalty: f32) -> f32 {
 
 /// Fallout 3 linear armour DR multiplier across `0..=1`:
 /// `rating_base + (rating_max - rating_base) * condition` (`0.20 + 0.80 * c` with the
-/// fallbacks) [hypothesis: the curve's shape and both values. The contributor names a
-/// "Fallout 3 Armor Rating Formula" page (site not given, page not located) and
-/// `Fallout3.esm` GMST values (tool and date not recorded); combat-rules.md §20].
+/// fallbacks) [hypothesis: the curve's shape only. The contributor names a "Fallout 3
+/// Armor Rating Formula" page (site not given, page not located), so what the two settings
+/// are *used for* is still unsourced; their values are now observed, see
+/// [`FO3_ARMOR_RATING_BASE`]; combat-rules.md §20].
 pub use fnv_sim::inventory::armor_mult_fo3;
 
 /// Effective armour condition multiplier selecting Fallout 3's linear curve when
@@ -250,7 +252,9 @@ impl CombatForms {
 
     /// [`CombatForms::armor_values_worn_with_lookup`] using [`armor_mult_for`] so native
     /// Fallout 3 applies its linear `fArmorRatingBase`..`fArmorRatingMax` curve
-    /// [hypothesis, combat-rules.md §20] while New Vegas keeps its 50 % buffer curve.
+    /// [hypothesis: that the curve is the one the original applies — the settings exist in
+    /// `Fallout3.esm`, observed, but not what reads them; combat-rules.md §20] while New
+    /// Vegas keeps its 50 % buffer curve.
     pub fn armor_values_worn_for(
         &self,
         r: &Rules,

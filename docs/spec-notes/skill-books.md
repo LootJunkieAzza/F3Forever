@@ -122,9 +122,14 @@ are not recorded, so it cannot be reproduced from the repository. Index:
   against New Vegas's 3 (§3). The actor's entry point 11 entries then change it as in §3,
   which is how the comment's "+2 with Comprehension" comes about. The comment was tagged
   [design], but "+1, +2 with Comprehension" is a claim about the original and has no
-  source recorded. Whether Fallout3.esm carries `fBookPerkBonus`, and with what value,
-  has not been read: if it does, that value is used and this fallback never applies.
-  Confirmed by: a GMST read of Fallout3.esm (`fnvtool esm decode`) and a book read in
-  the running original with and without Comprehension.
+  source recorded.
+
+  The GMST read this section asked for is done [observed, #48]: **`fBookPerkBonus` is
+  absent from both `Fallout3.esm` and `BrokenSteel.esm`** (`fnvtool esm decode --schema
+  schemas/fnv --edid fBookPerkBonus`, GOTY 1.7.0.4 (Steam), 2026-12-24, "no matching
+  record" for each). So the fallback is not a corner case — it is what native Fallout 3
+  always uses, and the 1 against New Vegas's 3 is the whole of the difference. The value
+  itself is still unsourced. Confirmed by: a book read in the running original with and
+  without Comprehension.
 - Everything else in §1 to §5 is used unchanged [hypothesis: not checked against
   Fallout 3's records].

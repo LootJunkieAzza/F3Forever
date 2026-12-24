@@ -2403,46 +2403,79 @@ base: f64 }` yields `DamageOutput { damage: f64 }`. Damage is nonnegative health
 Rules used only when `Fallout3.esm` is the base master at load-order index 0
 (`Game::is_fallout3`, `CombatTuning::fallout3`); New Vegas and Tale of Two Wastelands
 keep §1 to §19. Written up on 2026-12-22 (#41, #42) with no Fallout 3 game data and no
-running Fallout 3 at hand: each claim about the original below is as strong as what the
-code comments and commits say, no more, and none of it has a parity-lab golden. The
-index of the Fallout 3 facts is [fallout3-support.md](fallout3-support.md).
+running Fallout 3 at hand: each claim about the original below was then as strong as what
+the code comments and commits said, no more. On **2026-12-24** the seven condition and
+V.A.T.S. GMSTs were read out of `Fallout3.esm` (#48, below), so their *values* are now
+sourced; none of it has a parity-lab golden and no claim here rests on a running Fallout 3.
+The index of the Fallout 3 facts is [fallout3-support.md](fallout3-support.md).
 
 [hypothesis] Gun and melee fDamageGunWeapCond* and fDamageMeleeWeapCond*
 coefficients interpolate damage with condition. Armor rating interpolates
 between fArmorRatingBase and fArmorRatingMax. fVATSDamageToWeaponMult scales
-wear on VATS shots. These interpretations lack public confirmation.
+wear on VATS shots. These interpretations — what the settings are *used for* — still lack
+public confirmation; §20.1 now separates them from the values, which do not.
 
 ### 20.1 Condition curves
 
-- **Weapons** [hypothesis]. Damage is multiplied by a straight line in the condition
-  c (0 to 1): `fDamageGunWeapCondBase + fDamageGunWeapCondMult × c` for guns,
-  `fDamageMeleeWeapCondBase + fDamageMeleeWeapCondMult × c` for melee and unarmed
-  (`damage::weapon_condition_mult`, `Game::weapon_condition_mult_for`). Where the load
-  order sets none of them the fallbacks are 0.66, 0.34, 0.50 and 0.50
-  (`tuning::FO3_SETTINGS`). What supports them: FalloutNV.esm holds the gun pair at 0.66
-  and 0.34 [observed, §17], where New Vegas makes no use of it; the melee pair has no
-  source anywhere. The code comments used to say "observed: `Fallout3.esm` GMST values"
-  and name a "Fallout 3 Weapon Damage Formula" page: no tool, probe or date is named for
-  the first and no site for the second, so the observation in Fallout3.esm was not
-  reproducible from the repository and awaits confirmation (a GMST read of Fallout3.esm
-  with `fnvtool esm decode`, and damage measured in the running original at several
-  conditions).
-- **Armour** [hypothesis]. A piece gives the share `fArmorRatingBase + (fArmorRatingMax −
-  fArmorRatingBase) × c` of its DR (`fnv_sim::inventory::armor_mult_fo3`,
-  `condition::armor_mult_for`, `Game::armor_condition_mult`, the Pip-Boy card
-  `pipboy::items::card_dr_fo3`). Fallbacks 0.20 and 1.0
-  (`condition::FO3_ARMOR_RATING_BASE`, `FO3_ARMOR_RATING_MAX`). The comments said both
-  "when the masters carry no `fArmorRatingBase`" and "observed: `Fallout3.esm`
-  `fArmorRatingBase = 0.20`", and named a "Fallout 3 Armor Rating Formula" page with no
-  site: as above, not reproducible from the repository, awaiting a GMST read.
+**The values are observed; the uses are not.** The GMST read below settles what
+`Fallout3.esm` stores. It cannot show what the engine multiplies by it — that still needs
+damage measured in the running original at several conditions.
+
+The scan, which anyone with the game can repeat
+(`fnvtool esm decode --schema schemas/fnv --edid <EDID> "<Data>/Fallout3.esm"`, Fallout 3
+GOTY 1.7.0.4, Steam, 2026-12-24; `DATA` is little-endian, so a float wants
+`struct.unpack('<f')`):
+
+| EDID | FormID | `DATA` | value |
+|---|---|---|---|
+| `fDamageGunWeapCondBase` | 0x0002316A | `c3f5283f` | 0.66 |
+| `fDamageGunWeapCondMult` | 0x00023169 | `7b14ae3e` | 0.34 |
+| `fDamageMeleeWeapCondBase` | 0x0002316C | `0000003f` | 0.5 |
+| `fDamageMeleeWeapCondMult` | 0x0002316B | `0000003f` | 0.5 |
+| `fArmorRatingBase` | 0x0003D31F | `cdcc4c3e` | 0.2 |
+| `fArmorRatingMax` | 0x000C84DD | `0000803f` | 1.0 |
+| `fVATSDamageToWeaponMult` | 0x000CA013 | `0000a040` | 5.0 |
+
+`BrokenSteel.esm` overrides none of the seven.
+
+- **Weapons** [observed, the four values; hypothesis, the curve]. Damage is multiplied by a
+  straight line in the condition c (0 to 1): `fDamageGunWeapCondBase +
+  fDamageGunWeapCondMult × c` for guns, `fDamageMeleeWeapCondBase +
+  fDamageMeleeWeapCondMult × c` for melee and unarmed (`damage::weapon_condition_mult`,
+  `Game::weapon_condition_mult_for`). The fallbacks 0.66, 0.34, 0.50 and 0.50
+  (`tuning::FO3_SETTINGS`) are now `Fallout3.esm`'s own, by the table above; the melee
+  pair, which had no source anywhere, is confirmed exactly. FalloutNV.esm holds the same
+  gun pair [observed, §17], where New Vegas makes no use of it. What remains unsourced is
+  the straight line itself: a "Fallout 3 Weapon Damage Formula" page is named with no site
+  and has not been located.
+- **Armour** [observed, both values; hypothesis, the curve]. A piece gives the share
+  `fArmorRatingBase + (fArmorRatingMax − fArmorRatingBase) × c` of its DR
+  (`fnv_sim::inventory::armor_mult_fo3`, `condition::armor_mult_for`,
+  `Game::armor_condition_mult`, the Pip-Boy card `pipboy::items::card_dr_fo3`). The
+  fallbacks 0.20 and 1.0 (`condition::FO3_ARMOR_RATING_BASE`, `FO3_ARMOR_RATING_MAX`) are
+  `Fallout3.esm`'s, by the table above. The "Fallout 3 Armor Rating Formula" page is still
+  named with no site, so the interpolation is unsourced.
 - **Overrides** [design]. With a script's or a tweak's own condition penalty in force
   (`Rules::weapon_condition_override`, `armor_condition_override`) New Vegas's buffered
   curves of §17 are used in Fallout 3 too.
-- **V.A.T.S. wear** [hypothesis]. A V.A.T.S. shot's wear is multiplied by
-  `fVATSDamageToWeaponMult` (`condition::weapon_wear_in_vats`); the fallback is 1.0 in
-  either game, as FalloutNV.esm has it [observed, §17]. A comment said "`5.0` in
-  `Fallout3.esm`" while the table held 1.0; the 5.0 has no tool or date, is not in the
-  code, and awaits a GMST read (a value the load order sets is read as it is).
+- **V.A.T.S. wear** [observed, the value; hypothesis, the use]. A V.A.T.S. shot's wear is
+  multiplied by `fVATSDamageToWeaponMult` (`condition::weapon_wear_in_vats`). **The
+  comment that said "`5.0` in `Fallout3.esm`" was right and the table was wrong:** the
+  scan reads 5.0, against FalloutNV.esm's 1.0 [observed, §17], and `tuning::FO3_SETTINGS`
+  now holds 5.0. This is the only one of the seven where the two games disagree, and the
+  only value this scan changed.
+
+  It changes no live game. `FO3_SETTINGS` supplies a *fallback*, and a load order that
+  sets the GMST is read as it is — so on any real install, Fallout 3's or New Vegas's, the
+  plugin's value was already winning. What was wrong was the table, and anything derived
+  from `Rules::defaults()`.
+
+  One wrinkle the disagreement exposes: `FO3_SETTINGS` is chained onto `SETTINGS` for both
+  games, so `Rules::defaults()` now reports 5.0 under New Vegas too. No game path takes
+  it, because FalloutNV.esm always sets the setting. Making the fallback game-dependent
+  would mean threading `CombatTuning` into `condition::weapon_wear_in_vats` the way
+  `condition::armor_mult_for` already takes it — worth doing if a load order carrying
+  neither master's value ever has to behave correctly in both games.
 
 ### 20.2 Armour without DT
 
@@ -2450,8 +2483,10 @@ wear on VATS shots. These interpretations lack public confirmation.
   [esm.md](esm.md) "Fallout 3"), and there is no 20 % floor under what armour lets
   through: `CombatTuning::fallout3` sets `dt_floor` 0, so DR takes its percentage up to
   the cap `fMaxArmorRating`. The cap's fallback 85 is New Vegas's value [observed,
-  combat-data.md §3]; that Fallout 3's is the same has no source recorded
-  (`nvf_play::combat::shown_dr`).
+  combat-data.md §3] **and Fallout 3's own** [observed: `Fallout3.esm` 0x0007E3B8, `DATA`
+  `0000aa42` = 85, same scan as §20.1; `BrokenSteel.esm` does not override it], so the
+  shared fallback is right for both (`nvf_play::combat::shown_dr`). That the DR percentage
+  applies with no floor under it is still the [hypothesis] here.
 - [design] The Pip-Boy and the repair menus show DR where New Vegas shows DT
   ([fallout3-support.md](fallout3-support.md) §5).
 
