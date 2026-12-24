@@ -27,18 +27,22 @@ pub const SKILL_MAX: i32 = 100;
 pub const DEFAULT_LEVELS_PER_PERK: i32 = 2;
 
 /// `iLevelsPerPerk` in native Fallout 3 when the masters do not set it (a perk every level)
-/// [hypothesis: no source recorded for Fallout 3's built-in default. Confirmed by: a
+/// [hypothesis: Fallout 3's built-in default, which no plugin can show. Observed: neither
+/// `Fallout3.esm` nor `BrokenSteel.esm` carries the GMST at all (`fnvtool esm decode`,
+/// GOTY 1.7.0.4 Steam, 2026-12-24), so the fallback is what native Fallout 3 always uses
+/// and it decides the game outright — all the more reason to source it. Confirmed by: a
 /// documentation page naming it, or a perk offered at every level in the running original
 /// with no `iLevelsPerPerk` in the load order; levelup.md §10].
 pub const DEFAULT_FO3_LEVELS_PER_PERK: i32 = 1;
 
 /// `iLevelUpSkillPointsBase` and `iLevelUpSkillPointsInterval` in native Fallout 3 when
-/// the masters do not set them [hypothesis: the fallbacks 11 and 1, yielding `10 + INT`.
-/// The contributor states that a read-only `GMST` scan of `Fallout3.esm` (Fallout 3 GOTY
-/// 1.7.0.3; tool and date not recorded, not reproducible from the repository) found 11
-/// and 1, and names GECK wiki "Derived Skill Settings" (which wiki and the page's address
-/// not given, page not located). FalloutNV.esm holds the same pair [observed, levelup.md
-/// §1]. A value the load order sets is read as it is; levelup.md §10].
+/// the masters do not set them, yielding `10 + INT` [observed: `Fallout3.esm` sets
+/// `iLevelUpSkillPointsBase` 11 (0x000603A8, `DATA` `0b000000`) and
+/// `iLevelUpSkillPointsInterval` 1 (0x000603A9, `01000000`), read with `fnvtool esm
+/// decode` from GOTY 1.7.0.4 (Steam) on 2026-12-24; `BrokenSteel.esm` sets neither.
+/// FalloutNV.esm holds the same pair, levelup.md §1. The earlier 1.7.0.3 scan recorded no
+/// tool or date; this one replaces it. Hypothesis: that these are also the *built-in*
+/// defaults, which only a load order carrying neither could show; levelup.md §10].
 pub const DEFAULT_FO3_SKILL_POINTS_BASE: i32 = 11;
 pub const DEFAULT_FO3_SKILL_POINTS_INTERVAL: i32 = 1;
 

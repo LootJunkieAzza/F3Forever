@@ -294,10 +294,12 @@ are not recorded, so it cannot be reproduced from the repository. Index:
   does not set it (`experience::DEFAULT_FO3_MAX_LEVEL`); a master that sets it is read as
   it is, so with Broken Steel the cap is whatever `BrokenSteel.esm` sets
   (`experience::max_level`). The 5 levels each of New Vegas's story add-ons (§3) come
-  only with those masters, which a Fallout 3 load order does not hold. Evidence: the code comment says
-  "observed: Fallout 3 GOTY 1.7.0.3, read-only GMST scan: unset in Fallout3.esm,
-  overridden to 30 by BrokenSteel.esm" (as the contributor states; tool and date not
-  recorded). Even taken as it stands, that supports "unset in the master" and Broken
+  only with those masters, which a Fallout 3 load order does not hold. Evidence
+  [observed, #48]: `iMaxCharacterLevel` really is absent from `Fallout3.esm`, and
+  `BrokenSteel.esm` sets it to 30 (0x0100107B, `DATA` `1e000000`) — read with
+  `fnvtool esm decode --schema schemas/fnv --edid iMaxCharacterLevel`, GOTY 1.7.0.4
+  (Steam), 2026-12-24, replacing the earlier 1.7.0.3 scan that recorded no tool or date.
+  That settles "unset in the master" and Broken
   Steel's 30, not the built-in 20, which a master that does not carry the setting cannot
   show. The 20 has no source and awaits a documentation page naming the default, or the
   level at which the running original stops without Broken Steel.

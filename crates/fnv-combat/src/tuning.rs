@@ -236,19 +236,27 @@ const SETTINGS: &[(&str, f32)] = &[
     ("fVATSPlayerDamageMult", 0.75),
 ];
 
-// Native Fallout 3 condition and VATS coefficients: the fallbacks where the masters set
-// none [hypothesis, all seven: no read of `Fallout3.esm` and no measurement in the running
-// original is recorded in the repository; combat-rules.md §20]. Of these FalloutNV.esm
-// holds `fDamageGunWeapCondBase` / `Mult` 0.66 / 0.34 and `fVATSDamageToWeaponMult` 1.0
-// [observed, combat-rules.md §17]; the melee pair and the armour pair have no source.
+// Native Fallout 3 condition and VATS coefficients [observed: all seven are GMSTs in
+// `Fallout3.esm`, read with `fnvtool esm decode` from Fallout 3 GOTY 1.7.0.4 (Steam) on
+// 2026-12-24; combat-rules.md §20.1]. The FormID and the raw `DATA` bytes are given so each
+// one can be read back: the plugin is the source, this table only mirrors it.
+//
+// Note `fVATSDamageToWeaponMult`, the one of the seven where the two games disagree:
+// FalloutNV.esm sets 1.0 [observed, combat-rules.md §17], `Fallout3.esm` sets 5.0. This
+// table is chained onto `SETTINGS` for both games, so New Vegas reads 5.0 only through
+// `Rules::defaults()` — "no load order", which no game path takes, since FalloutNV.esm
+// always sets the setting and `from_forms` then reads 1.0 from it. Making the fallback
+// itself game-dependent would mean threading `CombatTuning` into
+// `condition::weapon_wear_in_vats` the way `condition::armor_mult_for` already takes it;
+// worth doing if a load order without the GMST ever has to behave correctly in both games.
 const FO3_SETTINGS: &[(&str, f32)] = &[
-    ("fDamageGunWeapCondBase", 0.66),
-    ("fDamageGunWeapCondMult", 0.34),
-    ("fDamageMeleeWeapCondBase", 0.50),
-    ("fDamageMeleeWeapCondMult", 0.50),
-    ("fArmorRatingBase", 0.20),
-    ("fArmorRatingMax", 1.0),
-    ("fVATSDamageToWeaponMult", 1.0),
+    ("fDamageGunWeapCondBase", 0.66),    // 0x0002316A, c3f5283f
+    ("fDamageGunWeapCondMult", 0.34),    // 0x00023169, 7b14ae3e
+    ("fDamageMeleeWeapCondBase", 0.50),  // 0x0002316C, 0000003f
+    ("fDamageMeleeWeapCondMult", 0.50),  // 0x0002316B, 0000003f
+    ("fArmorRatingBase", 0.20),          // 0x0003D31F, cdcc4c3e
+    ("fArmorRatingMax", 1.0),            // 0x000C84DD, 0000803f
+    ("fVATSDamageToWeaponMult", 5.0),    // 0x000CA013, 0000a040
 ];
 
 impl Rules {

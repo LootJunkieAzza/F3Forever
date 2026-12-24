@@ -22,11 +22,12 @@ use fnv_sim::FormId;
 pub const DEFAULT_MAX_LEVEL: i32 = 30;
 
 /// `iMaxCharacterLevel` in native Fallout 3 when the masters do not set it [hypothesis:
-/// the built-in default 20, for which no source is recorded. The contributor states that
-/// a read-only `GMST` scan (Fallout 3 GOTY 1.7.0.3; tool and date not recorded) found the
-/// setting absent from `Fallout3.esm` and set to 30 by `BrokenSteel.esm`: that supports
-/// "unset" and Broken Steel's 30 (read from the load order, not from here), not the 20.
-/// Confirmed by: a documentation page naming the default, or the level at which the
+/// the built-in default 20, for which no source is recorded. Observed, replacing the
+/// earlier 1.7.0.3 scan that recorded no tool or date: the setting is absent from
+/// `Fallout3.esm` and set to 30 by `BrokenSteel.esm` (0x0100107B, `DATA` `1e000000`), read
+/// with `fnvtool esm decode` from GOTY 1.7.0.4 (Steam) on 2026-12-24. That settles "unset"
+/// and Broken Steel's 30 — which is read from the load order, not from here — but not the
+/// 20. Confirmed by: a documentation page naming the default, or the level at which the
 /// running original stops without Broken Steel; experience.md §10].
 pub const DEFAULT_FO3_MAX_LEVEL: i32 = 20;
 

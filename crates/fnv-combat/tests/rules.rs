@@ -2120,14 +2120,20 @@ fn fallout3_reload_only_jamming_and_vats_weapon_wear() {
     assert!(condition::jam_chance(&fnv, 0.0) > 0.0);
     assert_eq!(condition::reload_jam_chance(&fnv, 0.0), 0.0);
 
-    // VATS weapon wear honours fVATSDamageToWeaponMult (the test sets its own value; what Fallout 3 uses is a [hypothesis], combat-rules.md §20).
-    let mut r = Rules::defaults();
-    r.vats_damage_to_weapon_mult = 5.0;
+    // VATS weapon wear honours fVATSDamageToWeaponMult, whose fallback is Fallout 3's own
+    // 5.0 and not New Vegas's 1.0 [observed: Fallout3.esm 0x000CA013, combat-rules.md §20].
+    let r = Rules::defaults();
+    assert!(close(r.vats_damage_to_weapon_mult, 5.0));
     let w = gun(20);
     let normal = condition::weapon_wear_in_vats(&r, &w, &[], false);
     let vats = condition::weapon_wear_in_vats(&r, &w, &[], true);
     assert!(close(normal, r.damage_to_weapon_value));
     assert!(close(vats, r.damage_to_weapon_value * 5.0));
+
+    // A load order that sets it wins over the fallback, in either game.
+    let mut overridden = Rules::defaults();
+    overridden.vats_damage_to_weapon_mult = 1.0;
+    assert!(close(condition::weapon_wear_in_vats(&overridden, &w, &[], true), overridden.damage_to_weapon_value));
 }
 
 #[test]
