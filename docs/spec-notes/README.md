@@ -23,3 +23,11 @@ here was written there, about *Fallout: New Vegas*.
   xNVSE, in New Vegas only; the parity lab's goldens are New Vegas 1.4.0.525). A Fallout 3
   fact is `[documented]`, `[observed]` in the data files (say the tool, the edition and
   the record), or `[hypothesis]`.
+- **Observations from a mod's data files are about that mod, not the base game (#51).**
+  A player's lawfully installed mod (such as *Tale of Two Wastelands* 3.4) may be read as
+  data to describe what that mod's load order does, tagged `[observed: <mod name and
+  version>, <tool>, <date>]` with the record FormID/EditorID. Because mods edit records,
+  add fixes and shift load-order indices, a mod-data observation is never taken as a fact
+  about unmodified *Fallout 3* or *Fallout: New Vegas* masters without checking the
+  unmodified base game's masters directly; until verified there, any claim about the
+  original game stays `[hypothesis]`.

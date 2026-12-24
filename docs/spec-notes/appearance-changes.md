@@ -93,12 +93,18 @@ So the NPC cases below are built for mods and the console; the quests need the p
 
 ## 5. MatchFaceGeometry (Fallout 3's)
 
-- **Who calls it** [observed: the compiled script records in Tale of Two Wastelands 3.4's
-  masters (data files, not a program), turned back into text privately; the owner's
-  statement of 2026-12-23, #51]:
-  Fallout3.esm's Vault101ExitScript (SCPT 0x0605CF93) and CG04 stage 65 (QUST 0x0001F388)
-  on Dad, after `MatchRace player`, with a global as the percentage
-  (`MatchFaceGeometry player CGMatchFace`). The New Vegas masters never call it.
+- **Who calls it** [observed: standalone `Fallout3.esm` and its five official add-ons
+  (`Anchorage.esm`, `ThePitt.esm`, `BrokenSteel.esm`, `PointLookout.esm`, `Zeta.esm`),
+  Fallout 3 GOTY (GOG 1.7.0.3), `fnvtool esm decode` and `fnvtool script decompile`
+  across all 8,717 script units of `Fallout3.esm`, 2026-12-24; earlier noted from the
+  compiled script records in Tale of Two Wastelands 3.4's masters (data files, not a
+  program), turned back into text privately — the owner's statement of 2026-12-23, #51]:
+  exactly two script units in `Fallout3.esm` call `MatchFaceGeometry` (none in the five
+  official add-ons): `Vault101ExitScript` (`SCPT 0x0005CF93`; index `06`, `0x0605CF93`,
+  in TTW 3.4's load order) and `CG00` stage 65 entry 0 (`QUST 0x0001F388`, earlier
+  mislabeled `CG04` in the TTW note), both after `MatchRace` against the player
+  (`0x00000014`) with `GLOB 0x00071F09` (`CGMatchFace`) as the percentage argument. The
+  New Vegas masters never call it.
 - **What it does** [documented: GECK wiki MatchFaceGeometry]: the calling actor's face
   geometry moves `percent` (0–100) of the way from its current face to the source's;
   100 is the same face; the face texture is not changed.

@@ -35,7 +35,7 @@ hand, from the code comments and commits alone. So:
 | `bhkConvexListShape`, 33 bytes after its sub-shapes | documented (nif.xml); observed as the contributor states | [collision.md](collision.md) §7 |
 | The `.fos` layout: form version 15, 72 actor values, 217 entries, the header word | hypothesis; no shipped Fallout 3 save observed | [save-files.md](save-files.md) §9 |
 | Steam app ids, required files, archive list, add-on order, the user folder's name, INI defaults | hypothesis, but the files and INI values observed as the contributor states | [layer0-install.md](layer0-install.md) "Fallout 3 (native: install detection)" |
-| Start quest, cell and marker; default world and cell | observed as the contributor states (the INI's FormID); hypothesis (the rest) | §2 below |
+| Start quest, cell and marker; default world and cell | observed (EDIDs in Fallout3.esm, 2026-12-24); observed as the contributor states (INI FormID); hypothesis (the rest) | §2 below |
 | Companion wheel and Nerve off; main-story and questline lists | design; hypothesis; observed as the contributor states | §3 below |
 | `*.postapocalypse.nif` and `_lod_pa.nif` distant models | observed as the contributor states | §4 below |
 | Menu tiles Fallout 3's files lack; system colour 5; the green default; DR in place of DT | observed as the contributor states; design | §5 below |
@@ -51,25 +51,26 @@ The design, by subsystem: [docs/design/fallout3-support.md](../design/fallout3-s
   new Fallout 3 game starts the quest with FormID `0001F388`, and without `sIntroMovie`
   it plays `Fallout INTRO Vsk.bik` (`nvf_play::game_start`, `nvf_launcher::start`;
   [layer0-install.md](layer0-install.md)).
-- **What that quest is called** [hypothesis; open question, #50]. The code starts it by
-  FormID and gives it no name (2026-12-23). Earlier comments and other notes call QUST
-  0x0001F388 `CG00`, with no tool named.
-  [appearance-changes.md](appearance-changes.md) §5 calls the same FormID `CG04`
-  ("CG04 stage 65 (QUST 0x0001F388)") [observed there: the compiled script records in
-  Tale of Two Wastelands 3.4's masters (data files), turned back into text privately]. The two disagree; which is right is not decided here.
-  It needs a read of the record's EDID in Fallout3.esm (`fnvtool esm decode`). Nothing
-  in the start depends on the name: the quest is started by FormID.
-- **The cell and the marker** [hypothesis]. The player is put at the reference
-  `CG00PlayerStartMarker` (0x00039562) in the interior `Vault101d` (0x00028138)
-  (`nvf_play::script::FO3_NEW_GAME_CELL`, `FO3_NEW_GAME_START` and their FormIDs). The
-  names and FormIDs are as the contributor states (commit 60c642d3, 2026-12-19); no
-  record read is recorded. Confirmed by reading the CELL and the REFR in Fallout3.esm.
-- **The opening's control lock** [hypothesis]. Player reports leave out locked-controls
-  events while one of two quests runs in `Vault101d`: 0x0001F388 and 0x00014E83, which
-  the code names by FormID only (`nvforever::reports::controls`). A quest at
-  0x00014E83 that sets the player's childhood is [observed: Fallout3.esm QUST
-  0x06014E83 in TTW's load order, `functions::fo3`]; its Editor ID and that it locks the
-  controls are as the contributor states.
+- **What that quest is called** [observed: standalone `Fallout3.esm`, Fallout 3 GOTY
+  (GOG 1.7.0.3), `fnvtool esm decode`, 2026-12-24; settles #50 / #51]. The code starts it
+  by FormID and gives it no name (2026-12-23). In unmodified `Fallout3.esm`, `QUST
+  0x0001F388` has Editor ID `CG00` (not `CG04`, as the earlier TTW 3.4 note in
+  [appearance-changes.md](appearance-changes.md) §5 had written). Nothing in the start
+  depends on the name: the quest is started by FormID.
+- **The cell and the marker** [observed: EDIDs in standalone `Fallout3.esm`, Fallout 3
+  GOTY (GOG 1.7.0.3), `fnvtool esm decode`, 2026-12-24; runtime placement still
+  hypothesis]. `CELL 0x00028138` has Editor ID `Vault101d` and `REFR 0x00039562` has
+  Editor ID `CG00PlayerStartMarker` (`nvf_play::script::FO3_NEW_GAME_CELL`,
+  `FO3_NEW_GAME_START` and their FormIDs). That the running original places the player at
+  this marker is not yet observed in game.
+- **The opening's control lock** [observed: EDIDs in standalone `Fallout3.esm`, Fallout 3
+  GOTY (GOG 1.7.0.3), `fnvtool esm decode`, 2026-12-24; control-lock behaviour still
+  hypothesis]. Player reports leave out locked-controls events while one of two quests
+  runs in `Vault101d`: `QUST 0x0001F388` (`CG00`) and `QUST 0x00014E83` (`CG01`), which
+  the code names by FormID only (`nvforever::reports::controls`). That `0x00014E83` sets
+  the player's childhood was earlier noted from `0x06014E83` in TTW's load order
+  (`functions::fo3`); that these quests lock controls in the running original is not yet
+  observed in game.
 - **Default world and cell for a run that names none** [hypothesis]: the Editor IDs
   `Wasteland` and `MegatonTown` (`nvforever`'s `main.rs`), as the contributor states.
 
@@ -171,7 +172,9 @@ With a Fallout 3 GOTY install (read-only), in this order of value:
    `iLevelUpSkillPointsBase` / `Interval`, `iLevelsPerPerk`, `iMaxCharacterLevel`,
    `fBookPerkBonus`. That settles what the masters set; the built-in defaults for what
    they do not set need the running original or a documentation page.
-2. The EDID of QUST 0x0001F388 and 0x00014E83, CELL 0x00028138 and REFR 0x00039562.
+2. ~~The EDID of QUST 0x0001F388 and 0x00014E83, CELL 0x00028138 and REFR 0x00039562.~~
+   Settled 2026-12-24 via `fnvtool esm decode` on standalone `Fallout3.esm` (Fallout 3
+   GOTY, GOG 1.7.0.3): `CG00`, `CG01`, `Vault101d`, `CG00PlayerStartMarker` (§2).
 3. One save made by the original, for [save-files.md](save-files.md) §9.
 4. The folders the game makes under `Documents\My Games` and `%LOCALAPPDATA%` (the write
    guard), and its `DLCList.txt` if it has one.

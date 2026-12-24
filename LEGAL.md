@@ -215,7 +215,11 @@ two installs, and it is not affiliated with or endorsed by that mod's team. The 
 is a mod like any other: a player who wants it installs it, and F3Forever reads its plugin
 as it reads any plugin in the load order. Some inherited notes describe what that plugin's
 records and scripts do, observed from a player's own installed copy as data; none of its
-text is in this repository. It was first called "Native TTW"; the name was dropped so that it is not
+text is in this repository. Under [docs/spec-notes/README.md](docs/spec-notes/README.md)
+([#51](https://github.com/LootJunkieAzza/F3Forever/issues/51)), an observation from a
+mod's data files names the mod, its version and the tool used, describes only that mod's
+load order, and is never taken as a fact about unmodified *Fallout 3* or *Fallout: New
+Vegas* masters without checking the unmodified masters directly. It was first called "Native TTW"; the name was dropped so that it is not
 mistaken for that mod's work ([#44](https://github.com/LootJunkieAzza/F3Forever/issues/44)).
 
 ## Mods we reimplement, with permission
