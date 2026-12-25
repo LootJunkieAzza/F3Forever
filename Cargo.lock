@@ -1539,6 +1539,7 @@ dependencies = [
  "fnv-install",
  "fnv-nav",
  "fnv-save",
+ "fnv-save-convert",
  "fnv-script",
  "fnv-sim",
  "fnv-ui",
@@ -1644,6 +1645,20 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "fnv-save-convert"
+version = "0.10.0"
+dependencies = [
+ "fnv-esm",
+ "fnv-game",
+ "fnv-save",
+ "fnv-script",
+ "fnv-sim",
+ "png",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -1766,6 +1781,7 @@ dependencies = [
  "fnv-pbr",
  "fnv-phys",
  "fnv-save",
+ "fnv-save-convert",
  "fnv-script",
  "fnv-sim",
  "fnv-spt",

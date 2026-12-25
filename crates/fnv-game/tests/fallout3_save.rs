@@ -8,7 +8,7 @@ use common::{group, record, sub, top, z};
 use fnv_esm::{LoadOrder, Plugin, Schema};
 use fnv_game::actor_values::{BIG_GUNS, GUNS, REPAIR};
 use fnv_game::data::GameData;
-use fnv_game::fos_convert::{convert_fos, ConvertOptions};
+use fnv_save_convert::fos_convert::{convert_fos, ConvertOptions};
 use fnv_game::game::{Game, GameConfig, GameSnapshot};
 use fnv_save::fos::{Fos, PLAYER_BASE, PLAYER_CLASS, PLAYER_REF, TYPE_ACHR, TYPE_CLAS, TYPE_NPC, TYPE_QUST};
 use fnv_save::{EngineSnapshot, PluginEntry, SaveBody, SaveHeader, SaveKind};
