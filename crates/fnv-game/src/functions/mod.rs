@@ -16,6 +16,7 @@
 //! lists every function with its evidence.
 
 pub(crate) mod actor;
+pub use actor::{forget_relations, sync_carry};
 mod ai_state;
 pub mod camera;
 pub mod console;
