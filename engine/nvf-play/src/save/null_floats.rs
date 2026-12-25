@@ -7,6 +7,7 @@
 //! and the save loads. Every other error names the field it is about.
 
 use serde::de::DeserializeOwned;
+#[cfg(test)]
 use serde_json::Value;
 
 /// At most this many fields are repaired before the save is refused: each repair reads
@@ -57,7 +58,8 @@ pub fn from_slice<T: DeserializeOwned>(bytes: &mut [u8], repaired: &mut Vec<Stri
 }
 
 /// [`from_slice`] for a body already read into a [`Value`]: the field is found by its path.
-pub fn from_value<T: DeserializeOwned>(v: &mut Value, repaired: &mut Vec<String>) -> Result<T, String> {
+#[cfg(test)]
+fn from_value<T: DeserializeOwned>(v: &mut Value, repaired: &mut Vec<String>) -> Result<T, String> {
     loop {
         let e = match serde_path_to_error::deserialize::<_, T>(&*v) {
             Ok(t) => return Ok(t),
@@ -75,6 +77,7 @@ pub fn from_value<T: DeserializeOwned>(v: &mut Value, repaired: &mut Vec<String>
     }
 }
 
+#[cfg(test)]
 fn field<'a>(mut v: &'a mut Value, path: &serde_path_to_error::Path) -> Option<&'a mut Value> {
     use serde_path_to_error::Segment;
     for s in path.iter() {
